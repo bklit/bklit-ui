@@ -142,6 +142,12 @@ export function ChartExampleFrame({
         className="my-0"
         code={fullCode}
         liveChartPreview
+        previewClassName={
+          previewLayout === "flush"
+            ? // Clear the Present / Replay icons that sit over the top-right corner.
+              "overflow-hidden p-0 sm:p-0 [--chart-toolbar-end:6.5rem]"
+            : undefined
+        }
         previewMinHeight={0}
         previewOverlay={
           <div className="absolute top-3 right-3 z-10 flex items-center gap-1.5">

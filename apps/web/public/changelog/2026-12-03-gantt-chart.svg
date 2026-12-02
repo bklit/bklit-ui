@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" fill="none" stroke="#000" stroke-linecap="round">
+  <rect x="260" y="237.0" width="160" height="26" rx="13.0" fill="#000" fill-opacity="0.85" stroke="none"/>
+  <rect x="420" y="309.0" width="220" height="26" rx="13.0" fill="#000" fill-opacity="0.7" stroke="none"/>
+  <rect x="520" y="381.0" width="340" height="26" rx="13.0" fill="#000" fill-opacity="0.55" stroke="none"/>
+  <rect x="860" y="453.0" width="220" height="26" rx="13.0" fill="#000" fill-opacity="0.45" stroke="none"/>
+  <rect x="760" y="525.0" width="420" height="26" rx="13.0" fill="#000" fill-opacity="0.35" stroke="none"/>
+  <rect x="1180" y="597.0" width="160" height="26" rx="13.0" fill="#000" fill-opacity="0.25" stroke="none"/>
+  <path d="M426,250 H432 Q442,250 442,260 V276.0 Q442,286.0 432,286.0 H408 Q398,286.0 398,296.0 V312 Q398,322 408,322 H406" stroke-width="3" stroke-opacity="0.6" stroke-dasharray="6 10"/>
+  <path d="M416,322 L404,315 L404,329 Z" fill="#000" fill-opacity="0.6" stroke="none"/>
+  <path d="M646,322 H652 Q662,322 662,332 V348.0 Q662,358.0 652,358.0 H508 Q498,358.0 498,368.0 V384 Q498,394 508,394 H506" stroke-width="3" stroke-opacity="0.6" stroke-dasharray="6 10"/>
+  <path d="M516,394 L504,387 L504,401 Z" fill="#000" fill-opacity="0.6" stroke="none"/>
+  <path d="M866,394 H872 Q882,394 882,404 V420.0 Q882,430.0 872,430.0 H848 Q838,430.0 838,440.0 V456 Q838,466 848,466 H846" stroke-width="3" stroke-opacity="0.6" stroke-dasharray="6 10"/>
+  <path d="M856,466 L844,459 L844,473 Z" fill="#000" fill-opacity="0.6" stroke="none"/>
+  <path d="M1086,466 H1092 Q1102,466 1102,476 V600 Q1102,610 1112,610 H1166" stroke-width="3" stroke-opacity="0.6" stroke-dasharray="6 10"/>
+  <path d="M1176,610 L1164,603 L1164,617 Z" fill="#000" fill-opacity="0.6" stroke="none"/>
+  <path d="M700 190 V720" stroke-width="2" stroke-opacity="0.5"/>
+  <circle cx="700" cy="190" r="7" fill="#000" fill-opacity="0.5" stroke="none"/>
+</svg>

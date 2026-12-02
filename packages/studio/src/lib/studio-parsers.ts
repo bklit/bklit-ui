@@ -529,7 +529,7 @@ export const studioSearchParams = {
     "pattern"
   ),
   weekendsColor: parseAsString.withDefault("var(--chart-foreground-muted)"),
-  weekendsOpacity: parseAsFloat.withDefault(0.45),
+  weekendsOpacity: parseAsFloat.withDefault(0.22),
   weekendsPatternScale: parseAsFloat.withDefault(1.5),
   weekendsAlign: parseAsStringLiteral([
     "auto",
@@ -545,7 +545,7 @@ export const studioSearchParams = {
     "none",
   ]).withDefault("pattern"),
   deadlineColor: parseAsString.withDefault("var(--chart-negative)"),
-  deadlineOpacity: parseAsFloat.withDefault(0.6),
+  deadlineOpacity: parseAsFloat.withDefault(0.3),
   deadlinePatternScale: parseAsFloat.withDefault(1.5),
   deadlineFade: parseAsBoolean.withDefault(true),
   deadlineFadeLength: parseAsFloat.withDefault(0.5),
@@ -915,6 +915,66 @@ export const studioSearchParams = {
   seriesFadeBottoms: parseAsString.withDefault(""),
   patternScale: parseAsFloat.withDefault(1),
   seriesPatternScales: parseAsString.withDefault(""),
+  ganttScale: parseAsStringLiteral(["week", "month"]).withDefault("month"),
+  ganttTrack: parseAsBoolean.withDefault(true),
+  ganttRowHeight: parseAsInteger.withDefault(44),
+  ganttData: parseAsStringLiteral([
+    "project",
+    "subscriptions",
+    "roadmap",
+  ]).withDefault("project"),
+  ganttRevealed: parseAsBoolean.withDefault(false),
+  ganttBarHeight: parseAsInteger.withDefault(22),
+  ganttPannable: parseAsBoolean.withDefault(true),
+  ganttSelectable: parseAsBoolean.withDefault(true),
+  ganttBodyHeight: parseAsInteger.withDefault(0),
+  ganttLabelWidth: parseAsInteger.withDefault(200),
+  ganttLabelTitle: parseAsString.withDefault(""),
+  ganttAxisHover: parseAsStringLiteral([
+    "auto",
+    "fade",
+    "highlight",
+    "none",
+  ]).withDefault("auto"),
+  ganttTodayLabel: parseAsString.withDefault("Today"),
+  ganttTodayShowDate: parseAsBoolean.withDefault(true),
+  ganttGridTiers: parseAsStringLiteral([
+    "all",
+    "month-week",
+    "month",
+  ]).withDefault("all"),
+  ganttGridHorizontal: parseAsBoolean.withDefault(false),
+  ganttGridFade: parseAsStringLiteral([
+    "none",
+    "top",
+    "bottom",
+    "both",
+  ]).withDefault("both"),
+  ganttGridDashed: parseAsBoolean.withDefault(true),
+  ganttDepCurve: parseAsStringLiteral(["step", "bump"]).withDefault("step"),
+  ganttDepCorner: parseAsStringLiteral(["round", "bevel", "miter"]).withDefault(
+    "round"
+  ),
+  ganttDepCornerRadius: parseAsFloat.withDefault(6),
+  ganttDepDashed: parseAsBoolean.withDefault(true),
+  ganttDepArrow: parseAsBoolean.withDefault(true),
+  ganttDepStartDot: parseAsBoolean.withDefault(false),
+  ganttDepStrokeWidth: parseAsFloat.withDefault(1.5),
+  ganttDepOpacity: parseAsFloat.withDefault(0.5),
+  ganttDepFlow: parseAsBoolean.withDefault(true),
+  ganttDepConnect: parseAsBoolean.withDefault(true),
+  ganttDepDisconnect: parseAsBoolean.withDefault(true),
+  ganttTrackPadding: parseAsFloat.withDefault(4),
+  ganttRadius: parseAsFloat.withDefault(11),
+  ganttGap: parseAsFloat.withDefault(3),
+  ganttDimOnHover: parseAsBoolean.withDefault(true),
+  ganttStartLabel: parseAsBoolean.withDefault(false),
+  ganttShowProgress: parseAsBoolean.withDefault(true),
+  ganttProgressOpacity: parseAsFloat.withDefault(0.35),
+  ganttTooltipCrosshair: parseAsBoolean.withDefault(true),
+  ganttTooltipPill: parseAsBoolean.withDefault(true),
+  ganttTooltipBubble: parseAsBoolean.withDefault(true),
+  ganttTooltipAnimate: parseAsBoolean.withDefault(true),
 };
 
 export interface StudioUrlState {
@@ -1513,6 +1573,86 @@ export interface StudioUrlState {
   patternScale: number;
   /** Pipe-encoded per-series `patternScale` overrides. */
   seriesPatternScales: string;
+  /** Gantt zoom preset. */
+  ganttScale: "week" | "month";
+  /** Gantt bar tracks. */
+  ganttTrack: boolean;
+  /** Gantt row height (px). */
+  ganttRowHeight: number;
+  /** Gantt demo dataset. */
+  ganttData: "project" | "subscriptions" | "roadmap";
+  /** Gantt Today reveal (previous week / month shown). */
+  ganttRevealed: boolean;
+  /** Gantt bar height (px). */
+  ganttBarHeight: number;
+  /** Gantt trackpad / drag panning + pinch zoom. */
+  ganttPannable: boolean;
+  /** Gantt click-to-select bars. */
+  ganttSelectable: boolean;
+  /** Gantt rows area max height (px); 0 = no limit. */
+  ganttBodyHeight: number;
+  /** Gantt label column width (px). */
+  ganttLabelWidth: number;
+  /** Gantt label column heading (empty = dataset default). */
+  ganttLabelTitle: string;
+  /** Gantt bottom axis hover effect. */
+  ganttAxisHover: "auto" | "fade" | "highlight" | "none";
+  /** Gantt Today chip label. */
+  ganttTodayLabel: string;
+  /** Gantt Today chip shows the date. */
+  ganttTodayShowDate: boolean;
+  /** Gantt grid tiers. */
+  ganttGridTiers: "all" | "month-week" | "month";
+  /** Gantt grid row dividers. */
+  ganttGridHorizontal: boolean;
+  /** Gantt grid vertical fade. */
+  ganttGridFade: "none" | "top" | "bottom" | "both";
+  /** Gantt grid dashed lines. */
+  ganttGridDashed: boolean;
+  /** Gantt link routing. */
+  ganttDepCurve: "step" | "bump";
+  /** Gantt step link corners. */
+  ganttDepCorner: "round" | "bevel" | "miter";
+  /** Gantt link corner radius (px). */
+  ganttDepCornerRadius: number;
+  /** Gantt dashed links. */
+  ganttDepDashed: boolean;
+  /** Gantt link arrowheads. */
+  ganttDepArrow: boolean;
+  /** Gantt link start dot. */
+  ganttDepStartDot: boolean;
+  /** Gantt link width. */
+  ganttDepStrokeWidth: number;
+  /** Gantt resting link opacity. */
+  ganttDepOpacity: number;
+  /** Gantt selected dashed links flow. */
+  ganttDepFlow: boolean;
+  /** Gantt drag-to-connect handles. */
+  ganttDepConnect: boolean;
+  /** Gantt remove-link buttons. */
+  ganttDepDisconnect: boolean;
+  /** Gantt track padding (px). */
+  ganttTrackPadding: number;
+  /** Gantt bar corner radius (px). */
+  ganttRadius: number;
+  /** Gantt gap between segments (px). */
+  ganttGap: number;
+  /** Gantt dim other rows on hover. */
+  ganttDimOnHover: boolean;
+  /** Gantt start-date label left of bars. */
+  ganttStartLabel: boolean;
+  /** Gantt progress fills. */
+  ganttShowProgress: boolean;
+  /** Gantt not-yet-done opacity. */
+  ganttProgressOpacity: number;
+  /** Gantt tooltip crosshair. */
+  ganttTooltipCrosshair: boolean;
+  /** Gantt tooltip date pill. */
+  ganttTooltipPill: boolean;
+  /** Gantt tooltip bubble. */
+  ganttTooltipBubble: boolean;
+  /** Gantt tooltip easing. */
+  ganttTooltipAnimate: boolean;
 }
 
 /** Full default state for chart switches (nuqs used `null` to clear keys; in-memory state needs real defaults). */
@@ -1862,13 +2002,13 @@ export function defaultStudioState(
     weekendsDays: "sat-sun",
     weekendsFillType: "pattern",
     weekendsColor: "var(--chart-foreground-muted)",
-    weekendsOpacity: 0.45,
+    weekendsOpacity: 0.22,
     weekendsPatternScale: 1.5,
     weekendsAlign: "auto",
     deadlinePosition: 0.65,
     deadlineFillType: "pattern",
     deadlineColor: "var(--chart-negative)",
-    deadlineOpacity: 0.6,
+    deadlineOpacity: 0.3,
     deadlinePatternScale: 1.5,
     deadlineFade: true,
     deadlineFadeLength: 0.5,
@@ -2101,6 +2241,46 @@ export function defaultStudioState(
     seriesFadeBottoms: "",
     patternScale: 1,
     seriesPatternScales: "",
+    ganttScale: "month",
+    ganttTrack: true,
+    ganttRowHeight: 44,
+    ganttData: "project",
+    ganttRevealed: false,
+    ganttBarHeight: 22,
+    ganttPannable: true,
+    ganttSelectable: true,
+    ganttBodyHeight: 0,
+    ganttLabelWidth: 200,
+    ganttLabelTitle: "",
+    ganttAxisHover: "auto",
+    ganttTodayLabel: "Today",
+    ganttTodayShowDate: true,
+    ganttGridTiers: "all",
+    ganttGridHorizontal: false,
+    ganttGridFade: "both",
+    ganttGridDashed: true,
+    ganttDepCurve: "step",
+    ganttDepCorner: "round",
+    ganttDepCornerRadius: 6,
+    ganttDepDashed: true,
+    ganttDepArrow: true,
+    ganttDepStartDot: false,
+    ganttDepStrokeWidth: 1.5,
+    ganttDepOpacity: 0.5,
+    ganttDepFlow: true,
+    ganttDepConnect: true,
+    ganttDepDisconnect: true,
+    ganttTrackPadding: 4,
+    ganttRadius: 11,
+    ganttGap: 3,
+    ganttDimOnHover: true,
+    ganttStartLabel: false,
+    ganttShowProgress: true,
+    ganttProgressOpacity: 0.35,
+    ganttTooltipCrosshair: true,
+    ganttTooltipPill: true,
+    ganttTooltipBubble: true,
+    ganttTooltipAnimate: true,
     ...overrides,
   };
 }

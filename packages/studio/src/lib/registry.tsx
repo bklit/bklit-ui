@@ -23,6 +23,7 @@ import { AreaStudioPreview } from "@/components/charts/area-studio-preview";
 import { CandlestickStudioPreview } from "@/components/charts/candlestick-studio-preview";
 import { ChoroplethStudioPreview } from "@/components/charts/choropleth-studio";
 import { FunnelStudioPreview } from "@/components/charts/funnel-studio-preview";
+import { GanttStudioPreview } from "@/components/charts/gantt-studio-preview";
 import { GaugeStudioPreview } from "@/components/charts/gauge-studio-preview";
 import { HeatmapStudioPreview } from "@/components/charts/heatmap-studio-preview";
 import { LineChartStudioStandardPreview } from "@/components/charts/line-chart-studio-standard-preview";
@@ -94,6 +95,11 @@ import {
   SCATTER_JITTER_SERIES,
   STUDIO_SERIES_KEYS,
 } from "./demo-data";
+import {
+  ganttChartControlGroups,
+  ganttCodegen,
+  resolveGanttComponents,
+} from "./gantt-studio";
 import { isProfitLossLineMode } from "./line-chart-mode";
 import { getLineSeriesYAxisId } from "./line-series-y-axis";
 import { motionEnterPropsCodegen } from "./motion-codegen";
@@ -1006,6 +1012,20 @@ const sankeyConfig: StudioChartConfig = {
   generateCode: (state) => sankeyCodegen(state),
 };
 
+const ganttConfig: StudioChartConfig = {
+  slug: "gantt-chart",
+  label: chartLabels["gantt-chart"],
+  scrambleData: false,
+  controls: [],
+  controlGroups: ganttChartControlGroups,
+  resolveComponents: resolveGanttComponents,
+  render: (state, ctx) => <GanttStudioPreview ctx={ctx} state={state} />,
+  generateCode: (state) =>
+    ganttCodegen(state, (layer) =>
+      isStudioComponentVisible(state, `gantt.${layer}`)
+    ),
+};
+
 const heatmapConfig: StudioChartConfig = {
   slug: "heatmap-chart",
   label: chartLabels["heatmap-chart"],
@@ -1044,6 +1064,7 @@ export const studioRegistry: Record<ChartSlug, StudioChartConfig> = {
   "radial-chart": radialConfig,
   "candlestick-chart": candlestickConfig,
   "funnel-chart": funnelConfig,
+  "gantt-chart": ganttConfig,
   "sunburst-chart": sunburstConfig,
   "live-line-chart": liveLineConfig,
   "choropleth-chart": choroplethConfig,

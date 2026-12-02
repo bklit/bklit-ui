@@ -1,6 +1,7 @@
 "use client";
 
 import {
+  isChartInRegistry,
   registryV0ExampleJsonUrl,
   StudioCodeSheetTrigger,
   type StudioUrlState,
@@ -31,15 +32,27 @@ export function WebStudioCodeSheet({ state }: { state: StudioUrlState }) {
           >
             Documentation
           </Button>
-          <OpenInV0Button
-            chart={state.chart}
-            registryJsonUrl={registryV0ExampleJsonUrl(state.chart)}
-            surface="studio"
-          />
+          {isChartInRegistry(state.chart) ? (
+            <OpenInV0Button
+              chart={state.chart}
+              registryJsonUrl={registryV0ExampleJsonUrl(state.chart)}
+              surface="studio"
+            />
+          ) : null}
         </>
       }
       installSection={
-        <PackageManagerTabs className={sheetCodeCardClass} name={state.chart} />
+        isChartInRegistry(state.chart) ? (
+          <PackageManagerTabs
+            className={sheetCodeCardClass}
+            name={state.chart}
+          />
+        ) : (
+          <p className="rounded-xl border px-4 py-3 text-muted-foreground text-sm">
+            Beta: not on the shadcn CLI yet. The code below is a reference for
+            when it ships.
+          </p>
+        )
       }
       renderDataCode={(data) => (
         <DocsCodeBlock

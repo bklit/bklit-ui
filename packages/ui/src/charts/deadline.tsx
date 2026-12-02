@@ -21,7 +21,7 @@ export interface DeadlineProps {
   color?: string;
   /** Default: `"pattern"` (diagonal stripes). `"none"` draws only the line. */
   fillType?: DeadlineFillType;
-  /** Default: 0.6 for `pattern`, 0.12 for `solid`, 0.25 for `gradient`. */
+  /** Default: 0.3 for `pattern`, 0.06 for `solid`, 0.12 for `gradient`. */
   fillOpacity?: number;
   /** `gradient` only — opacity at the region's right edge. Default: 0 */
   gradientToOpacity?: number;
@@ -43,7 +43,7 @@ export interface DeadlineProps {
   strokeWidth?: number;
   /** Default: undefined (solid). */
   strokeDasharray?: string;
-  /** Default: 1 */
+  /** Default: 0.5 */
   strokeOpacity?: number;
   /** Text drawn beside the marker line. */
   label?: string;
@@ -66,12 +66,12 @@ const LABEL_FLIP_WIDTH = 96;
 
 function defaultFillOpacity(fillType: DeadlineFillType): number {
   if (fillType === "pattern") {
-    return 0.6;
+    return 0.3;
   }
   if (fillType === "gradient") {
-    return 0.25;
+    return 0.12;
   }
-  return 0.12;
+  return 0.06;
 }
 
 interface DeadlineRegion {
@@ -295,7 +295,7 @@ export function Deadline({
   stroke,
   strokeWidth = 1,
   strokeDasharray,
-  strokeOpacity = 1,
+  strokeOpacity = 0.5,
   label,
   labelPosition = "top",
   labelColor,

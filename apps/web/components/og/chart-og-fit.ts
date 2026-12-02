@@ -45,6 +45,7 @@ export const designWidth: Record<ChartExamplePreviewLayout, number | null> = {
   wide: 760,
   heatmap: 860,
   inline: 600,
+  flush: 960,
 };
 
 const GRAPHIC_SELECTOR =

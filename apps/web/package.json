@@ -24,6 +24,7 @@
     "@openpanel/nextjs": "^1.5.1",
     "@sparticuz/chromium-min": "^149.0.0",
     "@tanstack/charts": "1.1.0",
+    "@tanstack/react-virtual": "^3.14.31",
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
     "d3-scale": "4.0.2",

@@ -15,6 +15,13 @@ import { axisSpotlight, glassDatePill } from "./date-pill-recipes";
 import { diamondMarkers } from "./diamond-markers";
 import { dotMatrix } from "./dot-matrix";
 import { eventMarkers } from "./event-markers";
+import {
+  ganttGradientRoadmap,
+  ganttLargeTimeline,
+  ganttPatternedSchedule,
+  ganttProjectPlan,
+  ganttSubscriptionTimeline,
+} from "./gantt-recipes";
 import { gapFill } from "./gap-fill";
 import {
   gaugeConicKpi,
@@ -95,6 +102,11 @@ export const recipes: Recipe[] = [
   choroplethVisitorMap,
   choroplethTiltedDotMap,
   choroplethPointerPinMap,
+  ganttProjectPlan,
+  ganttSubscriptionTimeline,
+  ganttGradientRoadmap,
+  ganttPatternedSchedule,
+  ganttLargeTimeline,
 ];
 
 /** Gallery sections, in display order. */
@@ -161,5 +173,11 @@ export const recipeCategories: {
     title: "Maps",
     description:
       "Choropleth maps — dot grids, markers and a 3D camera that flies to what you click.",
+  },
+  {
+    id: "timelines",
+    title: "Timelines",
+    description:
+      "Gantt charts — subscription phases, gradient roadmaps and patterned schedules.",
   },
 ];

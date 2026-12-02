@@ -2327,6 +2327,147 @@
       ]
     },
     {
+      "name": "gantt-chart",
+      "type": "registry:component",
+      "title": "Gantt Chart",
+      "description": "A composable Gantt timeline: configurable bar fills, progress, dependency links you can draw and remove, a Today reveal, week ⇄ month zoom, pinch and pan, weekends, deadlines and bklit hover",
+      "registryDependencies": [
+        "@bklit/utils",
+        "@bklit/chart-context",
+        "@bklit/patterns",
+        "@bklit/x-axis",
+        "@bklit/chart-tooltip",
+        "@bklit/legend",
+        "@bklit/weekends",
+        "@bklit/deadline"
+      ],
+      "dependencies": [
+        "motion"
+      ],
+      "cssVars": {
+        "light": {
+          "chart-link": "oklch(0.55 0.01 260)",
+          "chart-link-active": "oklch(0.637 0.237 25.331)"
+        },
+        "dark": {
+          "chart-link": "oklch(0.72 0.01 260)",
+          "chart-link-active": "oklch(0.704 0.191 22.216)"
+        }
+      },
+      "files": [
+        {
+          "path": "src/charts/gantt/gantt-axis.tsx",
+          "type": "registry:component",
+          "target": "components/charts/gantt/gantt-axis.tsx"
+        },
+        {
+          "path": "src/charts/gantt/gantt-bars.tsx",
+          "type": "registry:component",
+          "target": "components/charts/gantt/gantt-bars.tsx"
+        },
+        {
+          "path": "src/charts/gantt/gantt-chart.tsx",
+          "type": "registry:component",
+          "target": "components/charts/gantt/gantt-chart.tsx"
+        },
+        {
+          "path": "src/charts/gantt/gantt-connect.tsx",
+          "type": "registry:component",
+          "target": "components/charts/gantt/gantt-connect.tsx"
+        },
+        {
+          "path": "src/charts/gantt/gantt-context.tsx",
+          "type": "registry:component",
+          "target": "components/charts/gantt/gantt-context.tsx"
+        },
+        {
+          "path": "src/charts/gantt/gantt-css.ts",
+          "type": "registry:component",
+          "target": "components/charts/gantt/gantt-css.ts"
+        },
+        {
+          "path": "src/charts/gantt/gantt-deadline.tsx",
+          "type": "registry:component",
+          "target": "components/charts/gantt/gantt-deadline.tsx"
+        },
+        {
+          "path": "src/charts/gantt/gantt-dependencies.tsx",
+          "type": "registry:component",
+          "target": "components/charts/gantt/gantt-dependencies.tsx"
+        },
+        {
+          "path": "src/charts/gantt/gantt-fill.tsx",
+          "type": "registry:component",
+          "target": "components/charts/gantt/gantt-fill.tsx"
+        },
+        {
+          "path": "src/charts/gantt/gantt-grid.tsx",
+          "type": "registry:component",
+          "target": "components/charts/gantt/gantt-grid.tsx"
+        },
+        {
+          "path": "src/charts/gantt/gantt-header.tsx",
+          "type": "registry:component",
+          "target": "components/charts/gantt/gantt-header.tsx"
+        },
+        {
+          "path": "src/charts/gantt/gantt-labels.tsx",
+          "type": "registry:component",
+          "target": "components/charts/gantt/gantt-labels.tsx"
+        },
+        {
+          "path": "src/charts/gantt/gantt-links.ts",
+          "type": "registry:component",
+          "target": "components/charts/gantt/gantt-links.ts"
+        },
+        {
+          "path": "src/charts/gantt/gantt-pan.ts",
+          "type": "registry:component",
+          "target": "components/charts/gantt/gantt-pan.ts"
+        },
+        {
+          "path": "src/charts/gantt/gantt-rows.ts",
+          "type": "registry:component",
+          "target": "components/charts/gantt/gantt-rows.ts"
+        },
+        {
+          "path": "src/charts/gantt/gantt-scale-toggle.tsx",
+          "type": "registry:component",
+          "target": "components/charts/gantt/gantt-scale-toggle.tsx"
+        },
+        {
+          "path": "src/charts/gantt/gantt-scales.ts",
+          "type": "registry:component",
+          "target": "components/charts/gantt/gantt-scales.ts"
+        },
+        {
+          "path": "src/charts/gantt/gantt-today.tsx",
+          "type": "registry:component",
+          "target": "components/charts/gantt/gantt-today.tsx"
+        },
+        {
+          "path": "src/charts/gantt/gantt-tooltip.tsx",
+          "type": "registry:component",
+          "target": "components/charts/gantt/gantt-tooltip.tsx"
+        },
+        {
+          "path": "src/charts/gantt/gantt-viewport.ts",
+          "type": "registry:component",
+          "target": "components/charts/gantt/gantt-viewport.ts"
+        },
+        {
+          "path": "src/charts/gantt/gantt-weekends.tsx",
+          "type": "registry:component",
+          "target": "components/charts/gantt/gantt-weekends.tsx"
+        },
+        {
+          "path": "src/charts/gantt/index.ts",
+          "type": "registry:component",
+          "target": "components/charts/gantt/index.ts"
+        }
+      ]
+    },
+    {
       "name": "sankey-chart",
       "type": "registry:component",
       "title": "Sankey Diagram",
@@ -2937,6 +3078,30 @@
         },
         {
           "path": "registry/examples/funnel-chart-index.ts",
+          "type": "registry:lib",
+          "target": "components/charts/index.ts"
+        }
+      ]
+    },
+    {
+      "name": "gantt-chart-example",
+      "type": "registry:example",
+      "title": "Gantt Chart Example",
+      "description": "Composable gantt-chart demo for Open in v0",
+      "registryDependencies": [
+        "@bklit/gantt-chart"
+      ],
+      "dependencies": [
+        "motion"
+      ],
+      "files": [
+        {
+          "path": "registry/examples/gantt-chart.tsx",
+          "type": "registry:page",
+          "target": "app/page.tsx"
+        },
+        {
+          "path": "registry/examples/gantt-chart-index.ts",
           "type": "registry:lib",
           "target": "components/charts/index.ts"
         }
