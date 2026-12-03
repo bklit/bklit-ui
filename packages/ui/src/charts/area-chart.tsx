@@ -149,7 +149,25 @@ export function AreaChart({
   });
   const containerRef = useRef<HTMLDivElement>(null);
   const margin = useStableMargin({ ...DEFAULT_MARGIN, ...marginProp });
-  const lines = useMemo(() => extractAreaConfigs(children), [children]);
+  const areas = useMemo(() => extractAreaConfigs(children), [children]);
+  // The shell only reads the series fields; key them by a string signature so
+  // new `children` identities (every parent render) skip shell recomputation.
+  const linesSignature = useMemo(
+    () =>
+      JSON.stringify(
+        areas.map(({ dataKey, stroke, strokeWidth, yAxisId }) => ({
+          dataKey,
+          stroke,
+          strokeWidth,
+          yAxisId,
+        }))
+      ),
+    [areas]
+  );
+  const lines = useMemo(
+    () => JSON.parse(linesSignature) as LineConfig[],
+    [linesSignature]
+  );
   const [chartPhase, setChartPhase] = useState<ChartPhase>(() =>
     resolveRestingChartPhase(status)
   );
@@ -203,7 +221,7 @@ export function AreaChart({
               >
                 {children}
                 {/* Resolve labels together, above all fills and outside their edge masks. */}
-                <AreaValueLabels series={lines} />
+                <AreaValueLabels series={areas} />
               </TimeSeriesChartInner>
             ) : null
           }
