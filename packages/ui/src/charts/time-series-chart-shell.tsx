@@ -2,7 +2,7 @@
 
 import { bisector, extent } from "d3-array";
 import { scaleLinear, scaleTime } from "d3-scale";
-import type { Transition } from "motion/react";
+import { type Transition, useReducedMotion } from "motion/react";
 import {
   Children,
   cloneElement,
@@ -289,7 +289,7 @@ export const TimeSeriesChartInner = memo(function TimeSeriesChartCore({
   data,
   xDataKey,
   margin,
-  animationDuration,
+  animationDuration: requestedAnimationDuration,
   animationEasing = DEFAULT_ANIMATION_EASING,
   enterTransition,
   revealSignature = "",
@@ -321,6 +321,9 @@ export const TimeSeriesChartInner = memo(function TimeSeriesChartCore({
   // Unique per instance — shared clipPath ids crop later charts (#226).
   const uniqueClipPathId = `${clipPathId}-${useId().replace(/:/g, "")}`;
   const staticPreview = useStaticChartPreview();
+  // A zero duration starts at rest: no clip reveal, bar grow or marker enter.
+  const reducedMotion = useReducedMotion();
+  const animationDuration = reducedMotion ? 0 : requestedAnimationDuration;
   const innerWidth = width - margin.left - margin.right;
   const innerHeight = height - margin.top - margin.bottom;
 

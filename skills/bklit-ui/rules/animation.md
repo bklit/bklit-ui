@@ -37,7 +37,7 @@ const [replay, setReplay] = useState(0);
 
 ## Reduced motion
 
-Handled **partially**. `useReducedMotion()` is checked by data-change path tweens, Y-domain tweens, the gauge, sunburst, heatmap enter, grid shimmer, and the line loading sweep. The cartesian clip-path reveal, bar grow/stagger, pie/ring/radar enters, tooltip springs, and live scrolling do **not** check it.
+Handled **partially**. `useReducedMotion()` is checked by the line, area and composed enter reveal, data-change path tweens, Y-domain tweens, the gauge, sunburst, heatmap enter, grid shimmer, and the line loading sweep and pulse. The scatter and candlestick enters, `BarChart` grow/stagger, pie/ring/radar enters, tooltip springs, and live scrolling do **not** check it.
 
 When the app must honor `prefers-reduced-motion`, gate it yourself:
 
