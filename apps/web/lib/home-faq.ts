@@ -43,7 +43,7 @@ export const homeFaq: HomeFaqItem[] = [
     id: "react-native",
     question: "Does Bklit UI support React Native and Expo?",
     answer:
-      "Yes. [React Native charts](/docs/react-native) use the same composable API as the web charts, drawn with React Native Skia and animated on the UI thread with Reanimated. Line and area charts are ready today, work in Expo Go, and more chart types are on the way.",
+      "Yes. [React Native charts](/docs/react-native) use the same composable API as the web charts, drawn with React Native Skia and animated on the UI thread with Reanimated. Line, area, bar, candlestick, composed, scatter, live line, gauge, heatmap, radar, radial and ring charts are available today, and they work in Expo Go.",
   },
   {
     id: "vs-other-libraries",

@@ -75,7 +75,7 @@ const sharedBklitRows = {
   install: "shadcn CLI copies the source into your project",
   styling: "Tailwind CSS and CSS variables, light and dark mode",
   animation: "Built in with Motion: draw-in, morphs, springy tooltips",
-  native: "Yes: line and area charts for Expo (beta)",
+  native: "Yes: 12 chart types for Expo (beta)",
   studio: "Yes: design visually in Studio, then copy the code",
 };
 
