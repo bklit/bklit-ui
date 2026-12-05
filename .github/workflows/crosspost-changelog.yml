@@ -1,0 +1,87 @@
+# Cross-post new changelog entries to dev.to and Hashnode, with the canonical
+# URL set to bklit.com. See apps/web/scripts/crosspost-changelog.mjs.
+#
+# Secrets (a platform is skipped when its secrets are missing):
+#   DEVTO_API_KEY, HASHNODE_TOKEN, HASHNODE_PUBLICATION_ID
+name: Cross-post changelog
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "apps/web/content/changelog/*.mdx"
+  workflow_dispatch:
+    inputs:
+      slugs:
+        description: "Entry slugs to post, space-separated (e.g. 2026-11-14-particle-line)"
+        required: true
+      dry_run:
+        description: "Print the payloads without publishing"
+        type: boolean
+        default: true
+
+concurrency:
+  group: crosspost-changelog
+  cancel-in-progress: false
+
+jobs:
+  crosspost:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Find entries to post
+        id: entries
+        env:
+          INPUT_SLUGS: ${{ github.event.inputs.slugs }}
+          BEFORE: ${{ github.event.before }}
+        run: |
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+            slugs="$INPUT_SLUGS"
+          else
+            # Only entries added in this push, so edits never re-post.
+            slugs=$(git diff --name-only --diff-filter=A "$BEFORE" "$GITHUB_SHA" \
+              -- 'apps/web/content/changelog/*.mdx' | xargs -r -n1 basename | sed 's/\.mdx$//' | tr '\n' ' ')
+          fi
+          echo "slugs=$slugs" >> "$GITHUB_OUTPUT"
+          echo "Entries: ${slugs:-none}"
+
+      # The copies link to the canonical post and its OG image, so wait for
+      # the production deploy to serve them first.
+      - name: Wait for the posts to be live
+        if: steps.entries.outputs.slugs != ''
+        env:
+          SLUGS: ${{ steps.entries.outputs.slugs }}
+        run: |
+          for slug in $SLUGS; do
+            url="https://bklit.com/changelog/$slug"
+            for attempt in $(seq 1 60); do
+              if curl -fsS -o /dev/null "$url"; then
+                echo "Live: $url"
+                continue 2
+              fi
+              sleep 15
+            done
+            echo "::error::$url never went live"
+            exit 1
+          done
+
+      - name: Cross-post
+        if: steps.entries.outputs.slugs != ''
+        working-directory: apps/web
+        env:
+          DEVTO_API_KEY: ${{ secrets.DEVTO_API_KEY }}
+          HASHNODE_TOKEN: ${{ secrets.HASHNODE_TOKEN }}
+          HASHNODE_PUBLICATION_ID: ${{ secrets.HASHNODE_PUBLICATION_ID }}
+          SLUGS: ${{ steps.entries.outputs.slugs }}
+          DRY_RUN: ${{ github.event_name == 'workflow_dispatch' && github.event.inputs.dry_run == 'true' && '--dry-run' || '' }}
+        run: node scripts/crosspost-changelog.mjs $SLUGS $DRY_RUN
