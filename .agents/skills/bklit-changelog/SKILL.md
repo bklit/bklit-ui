@@ -23,7 +23,7 @@ Write a release note for **bklitui.com/changelog**: one markdown article plus on
 | SEO (metadata, JSON-LD) | `apps/web/lib/changelog-seo.ts` |
 | Open Graph cards | `apps/web/lib/changelog-og.tsx` → `/api/og/changelog/<slug>` |
 
-The route slug is the file name without `.mdx`. Every entry gets its own permalink, sitemap entry, RSS item, `BlogPosting` JSON-LD and a dark Open Graph card (the cover recoloured light on the dark surface) automatically; nothing else needs registering. The feed shows 20 summary cards per page (cover, date, title, description, tags, "Read more") with Newer / Older links; the full article lives only on its own page, which ends with previous / next post previews.
+The route slug is the file name without `.mdx`. Every entry gets its own permalink, sitemap entry, RSS item, `BlogPosting` JSON-LD and a dark Open Graph card (the cover recoloured light on the dark surface) automatically; nothing else needs registering. The feed shows 20 summary cards per page (cover, date, title, description, tags, "Read more") with Newer / Older links; the full article lives only on its own page, which ends with previous / next post previews. When a new entry lands on `main`, `.github/workflows/crosspost-changelog.yml` republishes it to dev.to and Hashnode with the canonical URL set to bklit.com (cover art is dropped there and the OG card is used as the cover), so write the body to stand on its own.
 
 ## Workflow
 
