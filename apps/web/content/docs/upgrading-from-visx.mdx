@@ -1,6 +1,7 @@
 ---
 title: Upgrading from visx
 description: Move charts installed from the registry off visx and onto the d3-based version, with a one-shot AI prompt, manual steps, and a per-chart checklist.
+seoTitle: Migrate React Charts from visx
 ---
 
 Bklit charts no longer use visx. They now call d3 directly (`d3-shape`, `d3-scale`, `d3-geo`, `d3-sankey`), with small Bklit-owned files for the parts visx used to render. Props, markup, animations, and hover behaviour are unchanged. See the [changelog entry](/changelog/2026-10-31-built-on-d3) for what changed and why.

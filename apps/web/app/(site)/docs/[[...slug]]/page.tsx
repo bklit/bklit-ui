@@ -42,6 +42,7 @@ interface PageData {
   toc: TOCItemType[];
   full?: boolean;
   lastModified?: Date;
+  seoTitle?: string;
 }
 
 export default async function Page(props: {
@@ -160,19 +161,24 @@ export async function generateStaticParams() {
   return source.generateParams();
 }
 
-function docsTitle(slugs: string[], title: string): string {
+/**
+ * `<title>` for a docs page. Chart pages lead with the search phrase people
+ * type ("React Area Chart"); `seoTitle` frontmatter overrides everything.
+ */
+function docsTitle(slugs: string[], data: PageData): string {
+  if (data.seoTitle) {
+    return data.seoTitle;
+  }
+  const { title } = data;
   const [section, name] = slugs;
   if (section === "components") {
     if (!name) {
       return "React Chart Components";
     }
-    return isChartSlug(name) ? `${title} – React Chart Component` : title;
+    return isChartSlug(name) ? `React ${title} Component` : title;
   }
   if (section === "utility") {
-    return `${title} – Chart Utility`;
-  }
-  if (slugs.length === 0) {
-    return "Documentation";
+    return `${title} – React Chart Utility`;
   }
   return title;
 }
@@ -211,7 +217,7 @@ export async function generateMetadata(props: {
 
   const data = page.data as PageData;
   const slugs = params.slug ?? [];
-  const title = docsTitle(slugs, data.title);
+  const title = docsTitle(slugs, data);
   const description =
     data.description ?? `${data.title} — Bklit UI documentation.`;
 
