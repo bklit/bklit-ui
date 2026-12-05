@@ -426,9 +426,21 @@ export const TimeSeriesChartInner = memo(function TimeSeriesChartCore({
     return filterDataByXDomain(plotData, xDomain, xAccessor);
   }, [plotData, xDomain, xAccessor]);
 
-  const projectionConfigs = useMemo(
+  const extractedProjectionConfigs = useMemo(
     () => extractProjectionLineConfigs(children),
     [children]
+  );
+  // Keyed by a string signature so new `children` identities keep the same
+  // reference for `xScale` and the y-domain. Returns the extracted configs (not
+  // `JSON.parse`) so point dates stay `Date`s; Dates serialize to ISO strings,
+  // so equal configs give equal signatures.
+  const projectionConfigsSignature = useMemo(
+    () => JSON.stringify(extractedProjectionConfigs),
+    [extractedProjectionConfigs]
+  );
+  const projectionConfigs = useMemo(
+    () => extractedProjectionConfigs,
+    [projectionConfigsSignature]
   );
 
   // `<Band>` edges extend the y-domain and survive decimation, but are not
