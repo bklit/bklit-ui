@@ -10,6 +10,7 @@ import { ChartPreviewGate } from "@/components/charts/chart-preview-gate";
 import { isChartSlug } from "@/components/charts/chart-slugs";
 import type { EditableData } from "@/components/charts/editable-data";
 import { ComponentShowcase } from "@/components/docs/component-showcase";
+import { InlineMarkdown } from "@/components/inline-markdown";
 import {
   ShowcaseIconAction,
   ShowcaseReplayAction,
@@ -87,7 +88,6 @@ export function ChartExampleFrame({
   const showReplay =
     reducedMotion === true || coarsePointer || hovered || focused;
   const fullCode = data ? `${code}\n\n${data}` : code;
-  const TitleTag = hero ? "h2" : "h3";
 
   return (
     <div
@@ -106,16 +106,16 @@ export function ChartExampleFrame({
         id={anchorId}
       >
         <div className="flex min-w-0 flex-col gap-0.5">
-          <TitleTag
+          <h2
             className={cn(
               "m-0 font-semibold text-foreground tracking-tight",
               hero ? "text-base" : "text-sm"
             )}
           >
             {title}
-          </TitleTag>
+          </h2>
           <p className="m-0 text-pretty text-muted-foreground text-sm">
-            {description}
+            <InlineMarkdown source={description} />
           </p>
         </div>
         <div className="flex shrink-0 flex-wrap items-center gap-1.5">
@@ -189,7 +189,9 @@ export function ChartExampleFrame({
       </ChartPresentDialog>
 
       {footer ? (
-        <p className="m-0 text-muted-foreground text-xs">{footer}</p>
+        <p className="m-0 text-muted-foreground text-xs">
+          <InlineMarkdown source={footer} />
+        </p>
       ) : null}
     </div>
   );

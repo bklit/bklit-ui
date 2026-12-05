@@ -2,48 +2,14 @@
 
 import { Accordion } from "@base-ui/react/accordion";
 import { Icon } from "@bklitui/icons";
-import Link from "next/link";
-import { type HomeFaqItem, parseFaqAnswer } from "@/lib/home-faq";
+import { InlineMarkdown } from "@/components/inline-markdown";
+import type { HomeFaqItem } from "@/lib/home-faq";
 import { cn } from "@/lib/utils";
-
-const externalPattern = /^https?:\/\//;
 
 function FaqAnswer({ answer }: { answer: string }) {
   return (
     <p className="text-pretty text-muted-foreground leading-relaxed">
-      {parseFaqAnswer(answer).map((segment, index) => {
-        const key = `${segment.type}-${index}`;
-        if (segment.type === "code") {
-          return (
-            <code
-              className="rounded-md border border-border/64 bg-muted/64 px-1.5 py-0.5 font-mono text-[0.8125rem] text-foreground"
-              key={key}
-            >
-              {segment.value}
-            </code>
-          );
-        }
-        if (segment.type === "link") {
-          const className =
-            "font-medium text-foreground underline decoration-border underline-offset-4 transition-colors hover:decoration-foreground";
-          return externalPattern.test(segment.href) ? (
-            <a
-              className={className}
-              href={segment.href}
-              key={key}
-              rel="noreferrer"
-              target="_blank"
-            >
-              {segment.value}
-            </a>
-          ) : (
-            <Link className={className} href={segment.href} key={key}>
-              {segment.value}
-            </Link>
-          );
-        }
-        return <span key={key}>{segment.value}</span>;
-      })}
+      <InlineMarkdown codeClassName="px-1.5 py-0.5" source={answer} />
     </p>
   );
 }

@@ -221,6 +221,7 @@ import { SunburstDrillBreadcrumb } from "@/components/docs/sunburst-drill-breadc
 import { useWorldDataStandalone } from "@/components/docs/use-world-data";
 import { gapFill } from "@/components/recipes/definitions/gap-fill";
 import { yearOverYear } from "@/components/recipes/definitions/year-over-year";
+import { JsonLd } from "@/components/seo/json-ld";
 import {
   Select,
   SelectItem,
@@ -239,6 +240,7 @@ import {
   composedStackedData,
 } from "@/lib/composed-demo-data";
 import { getHeatmapDemoData } from "@/lib/heatmap-demo-data";
+import { inlineMarkdownText } from "@/lib/inline-markdown";
 import type { Recipe } from "@/lib/recipes/types";
 import {
   formatLoc,
@@ -249,6 +251,7 @@ import {
   prLocDataSnippet,
   prLocSeries,
 } from "@/lib/scatter-pr-demo-data";
+import { SITE_URL } from "@/lib/site-url";
 import { cn } from "@/lib/utils";
 import {
   weeklyVisitorsDashFromIndex,
@@ -9177,8 +9180,33 @@ export function ChartExamplesGrid({ chartSlug }: { chartSlug: string }) {
     })),
   ];
 
+  const pageUrl = `${SITE_URL}/charts/${chartSlug}`;
+  const examplesJsonLd = {
+    "@context": "https://schema.org",
+    "@type": "ItemList",
+    name: `React ${chartSlug.replace(/-/g, " ")} examples`,
+    numberOfItems: anchors.length,
+    itemListElement: [...(hero ? [hero] : []), ...examples].map(
+      (example, index) => ({
+        "@type": "ListItem",
+        position: index + 1,
+        item: {
+          "@type": "SoftwareSourceCode",
+          name: example.title,
+          description: inlineMarkdownText(example.description),
+          url: `${pageUrl}#${anchors[index]?.id ?? ""}`,
+          programmingLanguage: "TypeScript",
+          runtimePlatform: "React",
+          codeSampleType: "code snippet",
+          isPartOf: { "@id": pageUrl },
+        },
+      })
+    ),
+  };
+
   return (
     <section className="relative w-full">
+      <JsonLd data={examplesJsonLd} />
       <div
         className={cn(
           chartsPageContentClassName,

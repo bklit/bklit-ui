@@ -1,9 +1,12 @@
+import { inlineMarkdownText } from "@/lib/inline-markdown";
+
 /**
  * Homepage FAQ — rendered by `HomeFaqSection` and emitted as `FAQPage`
  * JSON-LD from the same strings, so the visible answers and the structured
  * data never drift.
  *
- * Answers support two inline forms: `[text](/href)` links and `` `code` ``.
+ * Answers use inline markdown (`lib/inline-markdown.ts`): `[text](/href)`
+ * links and `` `code` ``.
  */
 export interface HomeFaqItem {
   id: string;
@@ -40,7 +43,7 @@ export const homeFaq: HomeFaqItem[] = [
     id: "react-native",
     question: "Does Bklit UI support React Native and Expo?",
     answer:
-      "Yes. [React Native charts](/docs/react-native) use the same composable API as the web charts, drawn with React Native Skia and animated on the UI thread with Reanimated. Line and area charts are ready today, work in Expo Go, and more chart types are on the way.",
+      "Yes. [React Native charts](/docs/react-native) use the same composable API as the web charts, drawn with React Native Skia and animated on the UI thread with Reanimated. Line, area, bar, candlestick, composed, scatter, live line, gauge, heatmap, radar, radial and ring charts are available today, and they work in Expo Go.",
   },
   {
     id: "vs-other-libraries",
@@ -68,46 +71,6 @@ export const homeFaq: HomeFaqItem[] = [
   },
 ];
 
-const inlinePattern = /\[([^\]]+)\]\(([^)]+)\)|`([^`]+)`/g;
-
-export type FaqSegment =
-  | { type: "text"; value: string }
-  | { type: "link"; value: string; href: string }
-  | { type: "code"; value: string };
-
-/** Split an answer into text, link and code segments. */
-export function parseFaqAnswer(answer: string): FaqSegment[] {
-  const segments: FaqSegment[] = [];
-  let last = 0;
-  for (const match of answer.matchAll(inlinePattern)) {
-    const index = match.index ?? 0;
-    if (index > last) {
-      segments.push({ type: "text", value: answer.slice(last, index) });
-    }
-    if (match[3] === undefined) {
-      segments.push({
-        type: "link",
-        value: match[1] ?? "",
-        href: match[2] ?? "",
-      });
-    } else {
-      segments.push({ type: "code", value: match[3] });
-    }
-    last = index + match[0].length;
-  }
-  if (last < answer.length) {
-    segments.push({ type: "text", value: answer.slice(last) });
-  }
-  return segments;
-}
-
-/** Plain-text answer for structured data. */
-export function faqAnswerText(answer: string): string {
-  return parseFaqAnswer(answer)
-    .map((segment) => segment.value)
-    .join("");
-}
-
 export function homeFaqJsonLd() {
   return {
     "@context": "https://schema.org",
@@ -117,7 +80,7 @@ export function homeFaqJsonLd() {
       name: item.question,
       acceptedAnswer: {
         "@type": "Answer",
-        text: faqAnswerText(item.answer),
+        text: inlineMarkdownText(item.answer),
       },
     })),
   };
