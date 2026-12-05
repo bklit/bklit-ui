@@ -9,7 +9,7 @@ import { absoluteUrl, pageMetadata, SITE_NAME } from "@/lib/seo";
 import { SITE_URL } from "@/lib/site-url";
 
 export const CHANGELOG_DESCRIPTION =
-  "New charts, primitives, Studio features and fixes shipped to Bklit UI, newest first.";
+  "New React charts, React Native charts, Studio features and fixes shipped to Bklit UI, newest first.";
 
 const rssAlternate = {
   types: {

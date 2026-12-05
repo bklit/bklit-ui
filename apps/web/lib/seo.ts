@@ -11,10 +11,11 @@ import { SITE_URL } from "@/lib/site-url";
 
 export const SITE_NAME = BASE_SITE_NAME;
 
-export const SITE_TITLE = "Bklit UI - Charts & Data Visualization Components";
+export const SITE_TITLE =
+  "Bklit UI – React Charts for shadcn/ui & React Native";
 
 export const SITE_DESCRIPTION =
-  "Bklit UI is a component library built on top of shadcn/ui to help you build charts and data visualizations more easily.";
+  "Beautiful, open-source React chart components for shadcn/ui: area, bar, line, pie and 20+ more, built with d3. Plus React Native charts for Expo.";
 
 export const GITHUB_URL = "https://github.com/bklit/bklit-ui";
 

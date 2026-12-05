@@ -22,7 +22,7 @@ export function generateStaticParams() {
 }
 
 function chartTitle(slug: ChartSlug) {
-  return `${chartLabels[slug]} Examples`;
+  return `React ${chartLabels[slug]} Examples`;
 }
 
 function chartDescription(slug: ChartSlug) {
