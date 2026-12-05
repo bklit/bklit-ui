@@ -9,9 +9,9 @@ import { pageMetadata } from "@/lib/seo";
 import { cn } from "@/lib/utils";
 
 export const metadata: Metadata = pageMetadata({
-  title: "Chart Recipes",
+  title: "React Chart Recipes",
   description:
-    "Visual style recipes for Bklit UI charts — faded pattern backgrounds, squircle bars, custom hover indicators, event markers, forecasts, range bands, heatmap and donut looks — with code and copy-ready AI prompts.",
+    "Copy-ready style recipes for Bklit UI React charts: pattern backgrounds, squircle bars, custom hover indicators, forecasts and more, with code and AI prompts.",
   path: "/recipes",
 });
 
