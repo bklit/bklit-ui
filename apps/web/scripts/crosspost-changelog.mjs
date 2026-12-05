@@ -101,13 +101,36 @@ async function loadEntry(input) {
   };
 }
 
+/** Retries for HTTP 429: dev.to only allows a few new articles per window. */
+const MAX_RATE_LIMIT_RETRIES = 6;
+const DEFAULT_RETRY_SECONDS = 60;
+
+const sleep = (ms) =>
+  new Promise((resolve) => {
+    setTimeout(resolve, ms);
+  });
+
 async function request(url, init, label) {
-  const response = await fetch(url, init);
-  const text = await response.text();
-  if (!response.ok) {
-    throw new Error(`${label}: HTTP ${response.status} ${text.slice(0, 500)}`);
+  for (let attempt = 0; ; attempt++) {
+    const response = await fetch(url, init);
+    const text = await response.text();
+    if (response.status === 429 && attempt < MAX_RATE_LIMIT_RETRIES) {
+      const retryAfter = Number(response.headers.get("retry-after"));
+      const seconds =
+        Number.isFinite(retryAfter) && retryAfter > 0
+          ? retryAfter
+          : DEFAULT_RETRY_SECONDS * (attempt + 1);
+      console.log(`${label}: rate limited, retrying in ${seconds}s`);
+      await sleep(seconds * 1000);
+      continue;
+    }
+    if (!response.ok) {
+      throw new Error(
+        `${label}: HTTP ${response.status} ${text.slice(0, 500)}`
+      );
+    }
+    return text ? JSON.parse(text) : {};
   }
-  return text ? JSON.parse(text) : {};
 }
 
 async function postToDevto(entry) {
