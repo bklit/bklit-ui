@@ -128,3 +128,39 @@ export function weekdayData(seed: number): Row[] {
     visitors: Math.round(v + (seed === 0 ? 0 : rand() * 360)),
   }));
 }
+
+const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun"];
+
+/** Web bar-chart docs data: monthly revenue and profit. */
+export function monthlyData(seed: number): Record<string, unknown>[] {
+  const rand = noise(seed + 13);
+  const jitter = seed === 0 ? 0 : 1;
+  const revenue = [12_000, 15_500, 11_000, 18_500, 16_800, 21_200];
+  const profit = [4500, 5200, 3800, 7100, 5400, 8800];
+  return MONTHS.map((month, i) => ({
+    month,
+    revenue: Math.round((revenue[i] ?? 0) * (1 + jitter * rand() * 0.4)),
+    profit: Math.round((profit[i] ?? 0) * (1 + jitter * rand() * 0.6)),
+  }));
+}
+
+/** Daily visitors split by device, for stacked bars. */
+export function deviceData(days: number, seed: number): Row[] {
+  const rand = noise(seed + 17);
+  return dailyData(days, seed).map((d, i) => {
+    const v = d.visitors as number;
+    const mobileShare = 0.42 + 0.08 * Math.sin(i / 3) + rand() * 0.04;
+    const tabletShare = 0.1 + 0.03 * Math.cos(i / 2);
+    const mobile = Math.round(v * mobileShare);
+    const tablet = Math.round(v * tabletShare);
+    return { ...d, desktop: v - mobile - tablet, mobile, tablet };
+  });
+}
+
+/** P&L split into gain / loss keys so each bar takes its sign's colour. */
+export function pnlBarData(days: number, seed: number): Row[] {
+  return pnlData(days, seed).map((d) => {
+    const v = d.pnl as number;
+    return { ...d, gain: v >= 0 ? v : null, loss: v < 0 ? v : null };
+  });
+}

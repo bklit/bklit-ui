@@ -16,6 +16,7 @@ import { DocsTable } from "@/components/docs/docs-table";
 import { InstallationTabs } from "@/components/docs/installation-tabs";
 import { PackageManagerTabs } from "@/components/docs/package-manager-tabs";
 import { PageFooter } from "@/components/docs/page-footer";
+import { PlatformBadges } from "@/components/docs/platform-badges";
 import { ExpoPreview } from "@/components/docs/react-native/expo-preview";
 import { PlatformCompat } from "@/components/docs/react-native/platform-compat";
 import { SocialLinks } from "@/components/docs/social-links";
@@ -120,12 +121,13 @@ export default async function Page(props: {
                     {data.description}
                   </p>
                 )}
-                <div className="flex items-center gap-2 pt-3">
+                <div className="flex items-center justify-between gap-2 pt-3">
                   <CopyPageButton
                     content={rawContent}
                     title={data.title}
                     url={page.url}
                   />
+                  <PlatformBadges slugs={slugs} />
                 </div>
               </header>
               <div className="docs-prose prose prose-neutral dark:prose-invert max-w-none">

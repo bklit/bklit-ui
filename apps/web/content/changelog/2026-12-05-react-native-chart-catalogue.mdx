@@ -1,0 +1,28 @@
+---
+title: Every chart on React Native
+description: Ten more chart types for React Native and Expo, from bars and candles to radial dot bars.
+date: 2026-12-05
+image: /changelog/2026-12-05-react-native-chart-catalogue.svg
+imageAlt: A four by three grid of small marks — bars, candles, rings, a hexagon, scattered dots, a square grid, a notched arc, a wave and a ring of dots
+tags: [react-native, expo, bar-chart, candlestick-chart, composed-chart, scatter-chart, live-line-chart, gauge-chart, heatmap-chart, radar-chart, radial-chart, ring-chart, beta]
+---
+
+A month ago React Native got line and area charts. Today it gets ten more: bar, candlestick, composed, scatter, live line, gauge, heatmap, radar, radial and ring. They use the same components and props as the web, draw with Skia and animate on the UI thread, so a phone dashboard can use the same charts as your desktop one.
+
+## Built for fingers
+
+Every chart responds to touch. Drag across bars, candles or a heatmap to scrub, and the rest dim while the tooltip follows. Radial charts scrub as you drag around the circle, rings light up under your finger, and radar picks the nearest axis and series. Vertical drags still scroll the page, and `onActiveIndexChange` gives you a hook for haptics on all of them.
+
+## The recipes come too
+
+Bars group or stack with `stacked`, and negative values hang below zero. `showValue` puts labels inside bars that have room for them. Composed charts mix bars, lines and areas on one axis. Scatter plots spread into strip plots with `jitter`, using the same offsets as the web. Live lines scroll every frame with a pulsing value. The radial dot bar from the web gallery is here too, with ghost bins for the rest of the day and a "now" marker.
+
+## Numbers that roll
+
+Gauge, ring and radial centres now roll their digits like NumberFlow on the web instead of counting up. Dash patterns across grids, crosshairs and forecasts were checked against the web, and the few that didn't match are fixed.
+
+## Find what runs where
+
+Component pages now show React and React Native icons next to **Copy Markdown**, so you can see at a glance which charts ship to both. The React Native icon links to the guide.
+
+Update with `npx shadcn@latest add @bklit/native-charts`, and see the [React Native guide](/docs/react-native) for setup and the full component list.
