@@ -7,6 +7,7 @@ import { chartCssVars, useChart, useYScale } from "./chart-context";
 import { useChartLegendHover } from "./chart-legend-hover";
 import { transitionWithDelay } from "./motion-utils";
 import { computeSeriesBarWidth } from "./series-bar-layout";
+import { stackSegmentPosition } from "./y-domain-utils";
 
 export function computeSeriesBarLayout(input: {
   stacked: boolean;
@@ -51,16 +52,19 @@ export function computeSeriesBarLayout(input: {
 
   if (stacked && composedStackOffsets) {
     const offset = composedStackOffsets.get(rowIndex)?.get(dataKey) ?? 0;
-    const startY = yScale(offset) ?? yScale(0) ?? innerHeight;
-    const endY = yScale(offset + value) ?? yScale(0) ?? innerHeight;
-    let barHeight = Math.abs(endY - startY);
-    let valueY = Math.min(startY, endY);
-    if (value >= 0) {
-      valueY = endY - seriesIndex * stackGap;
-    }
-    if (!isLastSeries && stackGap > 0) {
-      barHeight = Math.max(0, barHeight - stackGap);
-    }
+    const zeroY = yScale(0) ?? innerHeight;
+    const startY = yScale(offset) ?? zeroY;
+    // Segment length (|end - start| on a linear scale), measured from zero.
+    const fullHeight = Math.abs(zeroY - (yScale(value) ?? zeroY));
+    const trim = !isLastSeries && stackGap > 0 ? stackGap : 0;
+    const barHeight = Math.max(0, fullHeight - trim);
+    // `seriesIndex` / `isLastSeries` are per stack side (see
+    // `stackSegmentPosition`). Positive segments shift up one gap per
+    // preceding positive segment; negative segments mirror that downward.
+    const valueY =
+      value >= 0
+        ? startY - fullHeight - seriesIndex * stackGap
+        : startY + fullHeight + seriesIndex * stackGap - barHeight;
     const barLeft = xCenter - barWidth / 2;
     const applyRounding = stackGap > 0 || isLastSeries;
     return {
@@ -68,7 +72,7 @@ export function computeSeriesBarLayout(input: {
       barHeight,
       effectiveRadius: applyRounding ? radius : 0,
       valueY,
-      originY: value >= 0 ? (yScale(0) ?? innerHeight) : startY,
+      originY: value >= 0 ? zeroY : valueY,
     };
   }
 
@@ -209,6 +213,9 @@ export function SeriesBar({
         }
 
         const xCenter = xScale(xAccessor(d)) ?? 0;
+        const stackPosition = stacked
+          ? stackSegmentPosition(d, barKeys, dataKey)
+          : undefined;
 
         const { barLeft, valueY, barHeight, effectiveRadius, originY } =
           computeSeriesBarLayout({
@@ -223,9 +230,9 @@ export function SeriesBar({
             barWidth,
             seriesCount: n,
             gap,
-            seriesIndex,
+            seriesIndex: stackPosition?.index ?? seriesIndex,
             stackGap,
-            isLastSeries,
+            isLastSeries: stackPosition?.isLast ?? isLastSeries,
             radius,
           });
 
@@ -238,12 +245,12 @@ export function SeriesBar({
             <SeriesBarRect
               barHeight={barHeight}
               barWidth={barWidth}
+              baselineY={originY}
               calculatedStaggerDelay={calculatedStaggerDelay}
               enterTransition={enterTransition}
               fadedOpacity={fadedOpacity}
               fill={fill}
               index={i}
-              baselineY={originY}
               isFaded={isFaded}
               key={`${dataKey}-${categoryLabel}-${revealEpoch}`}
               radius={effectiveRadius}

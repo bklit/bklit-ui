@@ -325,7 +325,7 @@ export const TimeSeriesChartInner = memo(function TimeSeriesChartCore({
             sourceData,
             barKeys,
             dataKeys.filter((key) => !barKeys.includes(key)),
-            composedStacked
+            composedStacked ?? false
           );
         }
       }

@@ -55,6 +55,7 @@ import {
   collectBarValueExtents,
   computeDivergingStackOffsets,
   resolveBarValueDomain,
+  stackSegmentPosition,
 } from "./y-domain-utils";
 
 /** Skeleton bars to show when `status="loading"` and `data` is empty. */
@@ -420,26 +421,17 @@ const ChartCore = memo(function ChartCore({
 
         if (stacked) {
           // Stacked horizontal: all bars same y, x at cumulative end
-          lines.forEach((line, idx) => {
+          for (const line of lines) {
             const value = d[line.dataKey];
             if (typeof value === "number") {
               const offset =
                 stackOffsets?.get(clampedIndex)?.get(line.dataKey) ?? 0;
               const axisScale =
                 yScales[normalizeYAxisId(line.yAxisId)] ?? valueScale;
-              const startX = axisScale(offset) ?? 0;
-              let endX = axisScale(offset + value) ?? 0;
-              if (stackGap > 0) {
-                if (value >= 0 && idx < lines.length - 1) {
-                  endX -= stackGap;
-                } else if (value < 0 && idx < lines.length - 1) {
-                  endX += stackGap;
-                }
-              }
-              xPositions[line.dataKey] = endX;
+              xPositions[line.dataKey] = axisScale(offset + value) ?? 0;
               yPositions[line.dataKey] = barPos + bandWidth / 2;
             }
-          });
+          }
         } else {
           // Grouped horizontal: each bar at its own y position
           lines.forEach((line, idx) => {
@@ -457,25 +449,23 @@ const ChartCore = memo(function ChartCore({
         }
       } else if (stacked) {
         // Vertical stacked bars
-        lines.forEach((line, idx) => {
+        const lineKeys = lines.map((line) => line.dataKey);
+        for (const line of lines) {
           const value = d[line.dataKey];
           if (typeof value === "number") {
             const offset =
               stackOffsets?.get(clampedIndex)?.get(line.dataKey) ?? 0;
             const axisScale =
               yScales[normalizeYAxisId(line.yAxisId)] ?? primaryYScale;
-            const startY = axisScale(offset) ?? 0;
-            let endY = axisScale(offset + value) ?? 0;
-            if (stackGap > 0) {
-              if (value >= 0) {
-                endY -= idx * stackGap;
-              } else if (idx < lines.length - 1) {
-                endY -= stackGap;
-              }
-            }
-            yPositions[line.dataKey] = endY;
+            // Outer end of the segment, shifted by the same per-side stack
+            // gap as `<Bar>` (up for positive, down for negative).
+            const { index } = stackSegmentPosition(d, lineKeys, line.dataKey);
+            const gapShift = index * stackGap;
+            const endY = axisScale(offset + value) ?? 0;
+            yPositions[line.dataKey] =
+              value >= 0 ? endY - gapShift : endY + gapShift;
           }
-        });
+        }
       } else {
         // Vertical grouped bars
         const seriesCount = lines.length;

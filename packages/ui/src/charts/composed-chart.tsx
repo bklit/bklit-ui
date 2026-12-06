@@ -331,13 +331,6 @@ export function extractComposedSeries(children: ReactNode): ComposedSeries {
   return series;
 }
 
-function computeStackOffsets(
-  data: Record<string, unknown>[],
-  barDataKeys: string[]
-): Map<number, Map<string, number>> {
-  return computeDivergingStackOffsets(data, barDataKeys);
-}
-
 export function ComposedChart({
   data: dataProp,
   xDataKey = "date",
@@ -399,7 +392,7 @@ export function ComposedChart({
   const composedStackOffsets = useMemo(
     () =>
       stacked && barDataKeys.length > 0
-        ? computeStackOffsets(data, barDataKeys)
+        ? computeDivergingStackOffsets(data, barDataKeys)
         : undefined,
     [data, barDataKeys, stacked]
   );

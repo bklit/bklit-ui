@@ -139,7 +139,9 @@ export function computeDivergingStackOffsets(
   const offsets = new Map<number, Map<string, number>>();
   for (let i = 0; i < data.length; i++) {
     const row = data[i];
-    if (!row) continue;
+    if (!row) {
+      continue;
+    }
     const pointOffsets = new Map<string, number>();
     let positiveTotal = 0;
     let negativeTotal = 0;
@@ -160,6 +162,38 @@ export function computeDivergingStackOffsets(
     offsets.set(i, pointOffsets);
   }
   return offsets;
+}
+
+/**
+ * Position of `dataKey`'s segment within its own side of a diverging stack:
+ * `index` counts the preceding keys on the same side (negative numbers vs.
+ * everything else) and `isLast` is true when no later key shares that side.
+ * Stack gaps use these so a mixed-sign stack spaces each side evenly. For
+ * an all-positive stack they equal the series index / last-series flag.
+ */
+export function stackSegmentPosition(
+  row: Record<string, unknown>,
+  dataKeys: string[],
+  dataKey: string
+): { index: number; isLast: boolean } {
+  const isNegative = (value: unknown) => typeof value === "number" && value < 0;
+  const negative = isNegative(row[dataKey]);
+  let index = 0;
+  let seen = false;
+  for (const key of dataKeys) {
+    if (key === dataKey) {
+      seen = true;
+      continue;
+    }
+    if (isNegative(row[key]) !== negative) {
+      continue;
+    }
+    if (seen) {
+      return { index, isLast: false };
+    }
+    index++;
+  }
+  return { index, isLast: true };
 }
 
 /**
