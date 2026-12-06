@@ -71,17 +71,21 @@ If your dates live under another key, pass it with `xDataKey`.
 | `ResponsiveContainer` | — | Remove it. Set `aspectRatio` on the chart, or give the parent a size |
 | `LineChart`, `AreaChart` | `LineChart`, `AreaChart` | Same `data` prop |
 | `BarChart` | `BarChart` | Category key via `xDataKey` (default `"name"`) |
-| `BarChart layout="vertical"` | `BarChart orientation="horizontal"` | |
+| `BarChart layout="vertical"` | `BarChart orientation="horizontal"` | Reference props keep their roles: `x1`/`x2` are categories and `y1`/`y2` are values, so swap Recharts' `x` and `y` |
 | `ComposedChart` | `ComposedChart` | Use `SeriesBar` for bars on a time axis |
 | `Line dataKey stroke` | `Line dataKey stroke` | No `dot={false}` needed: dots only show on hover |
 | `Area dataKey fill` | `Area dataKey fill` | Gradient fill by default; tune with `fillOpacity` |
 | `Bar dataKey fill radius` | `Bar dataKey fill lineCap` | `lineCap="round"` or a radius in pixels |
 | `Bar stackId` | `BarChart stacked` | Stacking is set on the chart |
 | `CartesianGrid` | `Grid` | `horizontal` / `vertical` props |
-| `XAxis`, `YAxis` | `XAxis`, `YAxis` | In bar charts: `BarXAxis`, `BarYAxis` |
+| `XAxis`, `YAxis` | `XAxis`, `YAxis` | In bar charts: `BarXAxis`, `BarYAxis`. On horizontal bars, `BarYAxis` holds the categories and `BarXAxis` the values |
 | `Tooltip` | `ChartTooltip` | Format values with `rows`, or replace it with `content` |
 | `Legend` | `Legend` | Rendered next to the chart. See [Legend](/docs/utility/legend) |
-| `ReferenceArea` | `ReferenceArea` | See [Reference Area](/docs/utility/reference-area) |
+| `ReferenceArea` | `ReferenceArea` | On bar charts `x1`/`x2` take category labels. See [Reference Area](/docs/utility/reference-area) |
+| `ReferenceLine x={date}` | `ChartMarkers` or `Deadline` | An event with a label → [Markers](/docs/utility/markers); a plain vertical line → [Deadline](/docs/utility/deadline) with `fillType="none"` |
+| `ReferenceLine y={value}` | `Grid highlightRowValues` | A line at a value. See [Grid](/docs/utility/grid), or draw your own with [useChart](/docs/utility/use-chart) |
+| `ReferenceLine x="Mar"` on a bar chart | `ReferenceArea x1="Mar" x2="Mar"` | Shades that bar. Dates on date categories work with `ChartMarkers` and `Deadline` too |
+| `ReferenceDot` | `ChartMarkers` | Pins an icon to a date. See [Markers](/docs/utility/markers) |
 | `Brush` | `ChartBrush` | See [Brush](/docs/utility/brush) |
 | `PieChart`, `Pie`, `Cell` | `PieChart`, `PieSlice` | One `PieSlice` per data item; `innerRadius` on `PieChart` makes a donut |
 | `ScatterChart`, `RadarChart`, `FunnelChart`, `Sankey` | `ScatterChart`, `RadarChart`, `FunnelChart`, `SankeyChart` | See each chart's docs page |

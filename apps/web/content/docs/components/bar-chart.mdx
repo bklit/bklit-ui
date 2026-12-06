@@ -13,6 +13,10 @@ import {
 import { BarChartLoadingDemo } from "@/components/docs/bar-chart-loading-demo";
 import { BarChartProfitLossDemo } from "@/components/docs/bar-chart-profit-loss-demo";
 import { BarLollipopDemo, BarLollipopProfitLossDemo } from "@/components/docs/bar-lollipop-demo";
+import {
+  BarReferenceHorizontalDemo,
+  BarReferenceVerticalDemo,
+} from "@/components/docs/bar-overlays-demo";
 import { DateHighlightsBarDemo } from "@/components/docs/date-highlights-demo";
 import { Icon } from "@bklitui/icons";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
@@ -305,13 +309,16 @@ See the **Lollipop** and **Lollipop Profit & Loss** examples on the [bar chart g
 
 ### BarXAxis
 
-Displays categorical labels along the x-axis (for vertical bar charts).
+Displays the bottom axis. On vertical bars it shows the category labels. On horizontal bars (`orientation="horizontal"`) the categories move to `BarYAxis`, and `BarXAxis` shows the value scale instead.
 
 | Prop              | Type      | Default | Description                          |
 | ----------------- | --------- | ------- | ------------------------------------ |
 | `tickerHalfWidth` | `number`  | `50`    | Width of ticker for fade calculation |
 | `showAllLabels`   | `boolean` | `false` | Show all labels (may crowd)          |
 | `maxLabels`       | `number \| ResponsiveChartLabelCount` | `12` | Maximum labels to show. Pass `{ base, sm, md, lg, xl }` to vary it by chart width (640 / 768 / 1024 / 1280 px) |
+| `numTicks`        | `number`  | `5`     | Horizontal bars only: approximate number of value ticks |
+| `formatValue`     | `(value: number) => string` | — | Horizontal bars only: tick label formatter |
+| `formatLargeNumbers` | `boolean` | `true` | Horizontal bars only: show `1000` as `1k` (ignored when `formatValue` is set) |
 
 ### BarYAxis
 
@@ -375,6 +382,40 @@ With daily rows whose x value is a `Date` (or a `"YYYY-MM-DD"` string), [`Weeken
 </BarChart>`}
 >
   <DateHighlightsBarDemo />
+</ComponentShowcase>
+
+### Reference lines and areas
+
+[`Grid`](/docs/utility/grid) `highlightRowValues`, [`ReferenceArea`](/docs/utility/reference-area) and [`ChartMarkers`](/docs/utility/markers) work on bar charts. Their props keep the same roles in both orientations: `x1` / `x2` are **categories** and `y1` / `y2` / `highlightRowValues` are **values**. On horizontal bars, a value line is drawn vertically and `y1` / `y2` make a vertical strip.
+
+<ComponentShowcase
+  code={`<BarChart data={data} orientation="horizontal" xDataKey="browser" margin={{ left: 80 }}>
+  <Grid horizontal={false} vertical fadeVertical highlightRowValues={[200]} />
+  <ReferenceArea y1={150} y2={190} strokeStyle="dashed" showMarkers />
+  <Bar dataKey="users" lineCap={4} />
+  <BarYAxis />
+  <BarXAxis />
+  <ChartTooltip showCrosshair={false} />
+</BarChart>`}
+>
+  <BarReferenceHorizontalDemo />
+</ComponentShowcase>
+
+`x1` and `x2` take a category label (`x1="Feb" x2="Apr"`) and cover whole bars. When the categories are dates, they also take a `Date`, and `ChartMarkers` centres each badge on the bar for that day. Markers skip plain categories and horizontal bars.
+
+<ComponentShowcase
+  code={`<BarChart data={data} xDataKey="day">
+  <Grid horizontal />
+  <ReferenceArea x1="2026-03-05" x2="2026-03-07" strokeStyle="dashed" />
+  <Bar dataKey="signups" lineCap={4} />
+  <ChartMarkers items={markers} />
+  <BarXAxis maxLabels={4} />
+  <ChartTooltip>
+    <ReleaseMarkerContent />
+  </ChartTooltip>
+</BarChart>`}
+>
+  <BarReferenceVerticalDemo />
 </ComponentShowcase>
 
 ### BarDepthBack

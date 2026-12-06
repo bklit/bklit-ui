@@ -19,7 +19,7 @@ import {
 
 ## Usage
 
-`ChartMarkers` pins an icon badge above the plot at each marker's `date`, with a dashed guide line down through the chart. Place it as a child of a time-series chart (`LineChart`, `AreaChart`, `ComposedChart`). Markers render after the interaction overlay, so they stay hoverable and clickable on top of the crosshair.
+`ChartMarkers` pins an icon badge above the plot at each marker's `date`, with a dashed guide line down through the chart. Place it as a child of a time-series chart (`LineChart`, `AreaChart`, `ComposedChart`), or of a vertical `BarChart` whose categories are dates, where each badge centres on the bar for that day (see [reference lines and areas on the bar chart](/docs/components/bar-chart#reference-lines-and-areas)). Markers render after the interaction overlay, so they stay hoverable and clickable on top of the crosshair.
 
 ```tsx
 import {

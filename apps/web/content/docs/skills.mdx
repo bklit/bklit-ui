@@ -150,6 +150,8 @@ The glossary covers chart types, anatomy, scales and axes, marks, stacking, colo
 
 A crosswalk maps the terms used by Recharts, Nivo, TanStack React Charts, TanStack Charts (`@tanstack/charts`) and d3 to Bklit. You can ask for a chart in the words you already know — "a Bklit bar chart with Nivo's `groupMode="stacked"` and `enableLabel`" — and the agent translates them to `BarChart stacked` and `Bar showValue` before it builds. It also flags false friends, where the same word means different things. For example, Recharts `layout="vertical"` means horizontal bars, a d3 scale's `range` is pixels rather than a value band, and Recharts `barGap` is pixels while Bklit's is a fraction.
 
+For Recharts there is a full phrasebook: every Recharts component, prop and gallery example ("the Waterfall example", `connectNulls`, a `ReferenceLine` on horizontal bars) mapped to Bklit, marked direct, workaround or missing. It also covers the one rule that trips people up: Recharts names overlay props by screen axis, Bklit by role, so on horizontal bars a Recharts `ReferenceLine x={100}` becomes `Grid highlightRowValues={[100]}`.
+
 ## Learn more
 
 - [Installation](/docs/installation) — Set up the `@bklit` registry in your project
