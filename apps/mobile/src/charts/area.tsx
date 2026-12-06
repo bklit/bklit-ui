@@ -21,7 +21,7 @@ import { ChartCard, DemoPage, useChartHaptics } from "../demo/ui";
 
 const usd = (v: number) => `$${v.toLocaleString("en-US")}`;
 
-export default function AreaPage() {
+export function AreaPage() {
   return (
     <DemoPage
       subtitle="Patterns, bands and forecasts. Two fingers select a range on the first chart."

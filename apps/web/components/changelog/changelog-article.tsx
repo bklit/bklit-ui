@@ -1,7 +1,7 @@
 import defaultMdxComponents from "fumadocs-ui/mdx";
-import Link from "next/link";
 import type { ComponentProps } from "react";
 import { ChangelogImage } from "@/components/changelog/changelog-image";
+import { ChangelogTags } from "@/components/changelog/changelog-summary";
 import { DocsTable } from "@/components/docs/docs-table";
 import type { ChangelogEntry } from "@/lib/changelog";
 import { formatChangelogDate } from "@/lib/changelog-format";
@@ -21,39 +21,28 @@ function ArticleImage(props: ComponentProps<typeof MdxImage>) {
   return <MdxImage {...props} />;
 }
 
-// Plain headings: many entries share one page, so anchor ids would collide.
-function ArticleH2(props: ComponentProps<"h2">) {
-  return <h2 {...props} />;
-}
-
-function ArticleH3(props: ComponentProps<"h3">) {
-  return <h3 {...props} />;
-}
-
-export function ChangelogArticle({
-  entry,
-  headingAs: Heading = "h2",
-}: {
-  entry: ChangelogEntry;
-  /** `h1` for the entry a permalink opens on. */
-  headingAs?: "h1" | "h2";
-}) {
+/** A full changelog post, rendered on its own page (`/changelog/[slug]`). */
+export function ChangelogArticle({ entry }: { entry: ChangelogEntry }) {
   const MDX = entry.body;
 
   return (
-    <article className="flex flex-col gap-6">
-      <header className="flex flex-col gap-2">
-        <Link
-          className="w-fit text-muted-foreground text-sm tabular-nums transition-colors hover:text-foreground"
-          href={entry.url}
+    <article className="flex flex-col gap-8">
+      <header className="flex flex-col gap-3">
+        <time
+          className="text-muted-foreground text-sm tabular-nums"
+          dateTime={entry.date}
         >
-          <time dateTime={entry.date}>{formatChangelogDate(entry.date)}</time>
-        </Link>
-        <Heading className="text-balance font-heading font-semibold text-2xl text-foreground lg:text-3xl">
-          <Link className="hover:underline-offset-4" href={entry.url}>
-            {entry.title}
-          </Link>
-        </Heading>
+          {formatChangelogDate(entry.date)}
+        </time>
+        <h1 className="text-balance font-bold font-heading text-3xl text-foreground lg:text-4xl">
+          {entry.title}
+        </h1>
+        {entry.description ? (
+          <p className="text-pretty text-lg text-muted-foreground leading-relaxed">
+            {entry.description}
+          </p>
+        ) : null}
+        <ChangelogTags tags={entry.tags} />
       </header>
       {entry.image ? (
         <ChangelogImage alt={entry.imageAlt ?? ""} src={entry.image} />
@@ -62,8 +51,6 @@ export function ChangelogArticle({
         <MDX
           components={{
             ...defaultMdxComponents,
-            h2: ArticleH2,
-            h3: ArticleH3,
             img: ArticleImage,
             table: DocsTable,
             ChangelogImage,

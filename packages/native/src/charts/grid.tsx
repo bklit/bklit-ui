@@ -21,12 +21,12 @@ export interface GridProps {
   fadeHorizontal?: boolean;
   /** Emphasised rows, e.g. `[0]` for a profit/loss zero line. */
   highlightRowValues?: number[];
-  /** Default: theme foreground. */
+  /** Default: theme foregroundMuted (web). */
   highlightRowStroke?: string;
-  /** Default: 0.35 (web P&L examples). */
+  /** Default: 1 (web). The web P&L examples pass 0.35. */
   highlightRowStrokeOpacity?: number;
   highlightRowStrokeWidth?: number;
-  /** Default: [4, 4]. `null` for solid. */
+  /** Default: solid (web "0"), e.g. `[4, 4]` for dashed. */
   highlightRowStrokeDasharray?: [number, number] | null;
 }
 
@@ -41,9 +41,9 @@ export function Grid({
   fadeHorizontal = true,
   highlightRowValues,
   highlightRowStroke,
-  highlightRowStrokeOpacity = 0.35,
+  highlightRowStrokeOpacity = 1,
   highlightRowStrokeWidth = 1,
-  highlightRowStrokeDasharray = [4, 4],
+  highlightRowStrokeDasharray = null,
 }: GridProps) {
   const { width, height, margin, xScale, yScale, theme } = useChart();
   const color = stroke ?? theme.grid;
@@ -84,7 +84,7 @@ export function Grid({
     }
     return p.build();
   }, [highlightRowValues, yScale, left, right]);
-  const highlightColor = highlightRowStroke ?? theme.foreground;
+  const highlightColor = highlightRowStroke ?? theme.foregroundMuted;
 
   const dash = strokeDasharray ? (
     <DashPathEffect intervals={strokeDasharray} />

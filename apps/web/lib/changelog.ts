@@ -97,3 +97,18 @@ export function getChangelogPageForSlug(slug: string): number {
 export function changelogPageHref(page: number): string {
   return page <= 1 ? "/changelog" : `/changelog/page/${page}`;
 }
+
+/**
+ * Adjacent posts for an entry's footer: `previous` is the older post,
+ * `next` the newer one.
+ */
+export function getChangelogNeighbours(slug: string): {
+  previous?: ChangelogEntry;
+  next?: ChangelogEntry;
+} {
+  const index = entries.findIndex((entry) => entry.slug === slug);
+  if (index === -1) {
+    return {};
+  }
+  return { previous: entries[index + 1], next: entries[index - 1] };
+}
