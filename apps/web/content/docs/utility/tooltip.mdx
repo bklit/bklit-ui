@@ -86,7 +86,7 @@ interface TooltipRow {
 The tooltip has several visual components:
 
 1. **Crosshair** - Vertical line that follows the cursor (add [`ChartCrosshair`](#horizontal-crosshair) for a horizontal line and y-axis value pill)
-2. **Dots** - A solid dot with a soft halo in the series color on each data point at the hovered position
+2. **Dots** - A solid dot with a soft halo in the series color on each data point at the hovered position. A series with no value at that point (a `null` gap) gets no dot and no row
 3. **Tooltip Box** - Popover-style panel: a header row with the date / category, a full-width separator, then rows (color dot, muted label, right-aligned value)
 4. **Date Pill** - Date label on the x-axis under the crosshair (see [Date pill](#date-pill))
 

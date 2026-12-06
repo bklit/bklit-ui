@@ -216,6 +216,12 @@ import {
   ProjectionAreaDemo,
   ProjectionLineDemo,
 } from "@/components/docs/projection-line-demo";
+import {
+  AreaGapsDemo,
+  LineGapsDemo,
+  PercentAreaDemo,
+  StackedAreaDemo,
+} from "@/components/docs/stacked-area-demo";
 import { sunburstDemoData } from "@/components/docs/sunburst-chart-demo-data";
 import { SunburstDrillBreadcrumb } from "@/components/docs/sunburst-drill-breadcrumb";
 import { useWorldDataStandalone } from "@/components/docs/use-world-data";
@@ -531,6 +537,21 @@ const barProfitLossData = [
   { month: "Jul", profit: 3800 },
   { month: "Aug", profit: 6200 },
 ];
+
+const channelDataSnippet = `const chartData = [
+  { date: new Date("2026-11-01"), organic: 300, paid: 270, referral: 132 },
+  { date: new Date("2026-11-02"), organic: 336, paid: 265, referral: 140 },
+  { date: new Date("2026-11-03"), organic: 370, paid: 251, referral: 135 },
+  // ...one row per day
+];`;
+
+const gapDataSnippet = `const chartData = [
+  { date: new Date("2026-11-06"), visitors: 619, signups: 214 },
+  { date: new Date("2026-11-07"), visitors: null, signups: 202 }, // missing
+  { date: new Date("2026-11-08"), visitors: null, signups: 190 }, // missing
+  { date: new Date("2026-11-09"), visitors: 557, signups: 179 },
+  // ...
+];`;
 
 const barProfitLossDataSnippet = `const chartData = [
   { month: "Jan", profit: 4200 },
@@ -1789,6 +1810,51 @@ const projectionPath = buildProjectionPath({
           <ChartTooltip />
         </AreaExampleChart>
       ),
+    },
+    {
+      title: "Area Chart - Stacked",
+      description:
+        "Three channels stacked bottom-up; the tooltip keeps each channel's own value",
+      code: `<AreaChart data={chartData} stacked>
+  <Grid horizontal />
+  <Area dataKey="organic" fill="var(--chart-1)" fillOpacity={0.55} gradientToOpacity={0.35} />
+  <Area dataKey="paid" fill="var(--chart-2)" fillOpacity={0.55} gradientToOpacity={0.35} />
+  <Area dataKey="referral" fill="var(--chart-3)" fillOpacity={0.55} gradientToOpacity={0.35} />
+  <YAxis />
+  <XAxis />
+  <ChartTooltip />
+</AreaChart>`,
+      data: channelDataSnippet,
+      footer:
+        "Areas stack in child order (first child at the bottom). Negative values stack down from zero. See [Stacked areas](/docs/components/area-chart#stacked-areas).",
+      render: () => <StackedAreaDemo />,
+    },
+    {
+      title: "Area Chart - Percent",
+      description: "Stacked areas normalised so every day fills 0–100%",
+      code: `<AreaChart data={chartData} stacked stackOffset="expand">
+  <Grid horizontal />
+  <Area dataKey="organic" fill="var(--chart-1)" fillOpacity={0.55} gradientToOpacity={0.35} />
+  <Area dataKey="paid" fill="var(--chart-2)" fillOpacity={0.55} gradientToOpacity={0.35} />
+  <Area dataKey="referral" fill="var(--chart-3)" fillOpacity={0.55} gradientToOpacity={0.35} />
+  <YAxis formatValue={(v) => \`\${Math.round(v * 100)}%\`} />
+  <XAxis />
+  <ChartTooltip />
+</AreaChart>`,
+      data: channelDataSnippet,
+      render: () => <PercentAreaDemo />,
+    },
+    {
+      title: "Area Chart - Gaps",
+      description: "Missing days leave a gap instead of being joined",
+      code: `<AreaChart data={chartData}>
+  <Grid horizontal />
+  <Area dataKey="visitors" connectNulls={false} fill="var(--chart-1)" />
+  <XAxis />
+  <ChartTooltip />
+</AreaChart>`,
+      data: gapDataSnippet,
+      render: () => <AreaGapsDemo />,
     },
     {
       title: "Area Chart - Step",
@@ -3584,6 +3650,22 @@ const autoProjectionPath = buildProjectionPath({
       footer:
         "See the [Projection Line utility](/docs/utility/projection-line). Projections and brush zoom are not supported together.",
       render: () => <ProjectionLineDemo />,
+    },
+    {
+      title: "Line Chart - Gaps and Dashes",
+      description:
+        "connectNulls={false} breaks the line at missing days; strokeDasharray dashes a whole series",
+      code: `<LineChart data={chartData}>
+  <Grid horizontal />
+  <Line dataKey="visitors" connectNulls={false} fadeEdges={false} stroke="var(--chart-1)" />
+  <Line dataKey="signups" strokeDasharray="5 5" fadeEdges={false} stroke="var(--chart-2)" />
+  <XAxis />
+  <ChartTooltip />
+</LineChart>`,
+      data: gapDataSnippet,
+      footer:
+        "Series with no value at the hovered day get no tooltip row or dot. See [Gaps and dashed lines](/docs/components/line-chart#gaps-and-dashed-lines).",
+      render: () => <LineGapsDemo />,
     },
     {
       title: "Line Chart - Linear",
