@@ -84,6 +84,50 @@ describe("computeReferenceAreaRect", () => {
   });
 });
 
+describe("computeReferenceAreaRect on bar charts (band)", () => {
+  // Six 50px category slots; "start" is the slot's leading edge, "end" its trailing edge.
+  const labels = ["Jan", "Feb", "Mar", "Apr", "May", "Jun"];
+  const band = (axis: "x" | "y") => ({
+    axis,
+    resolveCategory: (value: Date | number | string, edge: "start" | "end") => {
+      const index = labels.indexOf(String(value));
+      if (index < 0) {
+        return null;
+      }
+      return edge === "start" ? index * 50 : (index + 1) * 50;
+    },
+  });
+
+  it("covers whole category slots on vertical bars", () => {
+    const rect = computeReferenceAreaRect(
+      baseOptions({ band: band("x"), x1: "Feb", x2: "Apr", y1: 100, y2: 50 })
+    );
+    assert.deepEqual(rect, { x: 50, y: 100, width: 150, height: 50 });
+  });
+
+  it("transposes on horizontal bars: values run along x, categories along y", () => {
+    const valueScale = (value: number) => value * 2;
+    const rect = computeReferenceAreaRect(
+      baseOptions({
+        band: band("y"),
+        yScale: valueScale,
+        x1: "Feb",
+        x2: "Mar",
+        y1: 90,
+        y2: 110,
+      })
+    );
+    assert.deepEqual(rect, { x: 180, y: 50, width: 40, height: 100 });
+  });
+
+  it("returns null when a category bound matches no row", () => {
+    const rect = computeReferenceAreaRect(
+      baseOptions({ band: band("x"), x1: "Nope", y1: 100, y2: 50 })
+    );
+    assert.equal(rect, null);
+  });
+});
+
 describe("resolveReferenceDataRange", () => {
   it("returns inclusive bounds between y1 and y2", () => {
     assert.deepEqual(resolveReferenceDataRange(160, 220, [0, 300]), [160, 220]);
