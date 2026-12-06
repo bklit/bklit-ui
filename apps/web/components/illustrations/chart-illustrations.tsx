@@ -126,6 +126,80 @@ function LineIllustration() {
   );
 }
 
+const PARTICLE_LINE =
+  "M0 42C16 42 22 22 38 24C54 26 58 40 74 30C90 20 102 10 120 12";
+
+/** Particles ahead of the reveal head, thinning out: [x, y, r, opacity]. */
+const PARTICLES = [
+  [70.2, 31.8, 1.1, 0.8],
+  [72.6, 29.6, 1.3, 0.74],
+  [74.2, 31.4, 0.8, 0.7],
+  [76.4, 27.6, 1.2, 0.64],
+  [79.6, 25.4, 0.9, 0.58],
+  [82.4, 27.8, 1.1, 0.52],
+  [85.2, 21.6, 1.3, 0.46],
+  [88.6, 25.2, 0.8, 0.4],
+  [91.8, 17.2, 1.1, 0.32],
+  [95.4, 21.4, 0.9, 0.24],
+  [99.6, 13.8, 1, 0.18],
+] as const;
+
+function ParticleLineIllustration() {
+  return (
+    <ThumbCard>
+      <ThumbPanel className="flex flex-col gap-4">
+        <div className="flex items-center gap-2">
+          <Dot accent />
+          <Text className="w-10" />
+        </div>
+        <ThumbSvg viewBox="0 0 120 56">
+          <defs>
+            <linearGradient
+              id="bk-ill-particle-fade"
+              x1="0"
+              x2="1"
+              y1="0"
+              y2="0"
+            >
+              <stop offset="0" stopColor="white" stopOpacity={1} />
+              <stop offset="0.5" stopColor="white" stopOpacity={1} />
+              <stop offset="0.56" stopColor="white" stopOpacity={0} />
+            </linearGradient>
+            <mask id="bk-ill-particle-mask">
+              <rect fill="url(#bk-ill-particle-fade)" height="56" width="120" />
+            </mask>
+          </defs>
+          {/* The path still to come, then the revealed line behind the head. */}
+          <path
+            d={PARTICLE_LINE}
+            stroke="currentColor"
+            strokeDasharray="2 3"
+            strokeLinecap="round"
+            strokeOpacity={0.16}
+            strokeWidth={1.5}
+          />
+          <path
+            className="text-primary"
+            d={PARTICLE_LINE}
+            mask="url(#bk-ill-particle-mask)"
+            stroke="currentColor"
+            strokeLinecap="round"
+            strokeOpacity={0.88}
+            strokeWidth={1.5}
+          />
+          <g className="text-primary" fill="currentColor">
+            <circle cx="66.6" cy="33.2" fillOpacity={0.16} r="6" />
+            <circle cx="66.6" cy="33.2" r="2.25" />
+            {PARTICLES.map(([cx, cy, r, opacity]) => (
+              <circle cx={cx} cy={cy} fillOpacity={opacity} key={cx} r={r} />
+            ))}
+          </g>
+        </ThumbSvg>
+      </ThumbPanel>
+    </ThumbCard>
+  );
+}
+
 const BAR_HEIGHTS = [42, 64, 50, 86, 58, 74, 36] as const;
 
 function BarIllustration() {
@@ -1074,6 +1148,7 @@ export const chartIllustrations: Record<string, () => ReactNode> = {
   "heatmap-chart": HeatmapIllustration,
   "line-chart": LineIllustration,
   "live-line-chart": LiveLineIllustration,
+  "particle-line": ParticleLineIllustration,
   "pie-chart": PieIllustration,
   "profit-loss-line": ProfitLossIllustration,
   "radar-chart": RadarIllustration,
