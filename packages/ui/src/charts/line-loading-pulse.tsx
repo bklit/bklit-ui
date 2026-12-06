@@ -1,6 +1,12 @@
 "use client";
 
-import { animate, m, useMotionValue, useTransform } from "motion/react";
+import {
+  animate,
+  m,
+  useMotionValue,
+  useReducedMotion,
+  useTransform,
+} from "motion/react";
 import { useEffect, useId } from "react";
 import { chartCssVars, useChartStable } from "./chart-context";
 import type { ChartPhase } from "./chart-phase";
@@ -49,6 +55,7 @@ function useGrowExitClip(
   innerWidth: number,
   mode: LineLoadingPulseMode,
   loopEpoch: number,
+  reducedMotion: boolean,
   onComplete?: () => void
 ) {
   const progress = useMotionValue(0);
@@ -86,6 +93,17 @@ function useGrowExitClip(
         onComplete?.();
       }
     };
+
+    // Nothing moves, but completion must still fire or the phase machine
+    // stalls. Loop cycles keep their timing for cycle-complete listeners.
+    if (reducedMotion) {
+      const delayMs = mode === "loop" ? LINE_LOADING_PULSE_CYCLE_S * 1000 : 0;
+      const timer = window.setTimeout(finish, delayMs);
+      return () => {
+        cancelled = true;
+        window.clearTimeout(timer);
+      };
+    }
 
     const runShrink = (from: number) => {
       const shrinkDuration = halfCycleS * ((1 - from) / 0.5);
@@ -145,7 +163,7 @@ function useGrowExitClip(
         controls?.stop();
       };
     }
-  }, [innerWidth, loopEpoch, mode, onComplete, progress]);
+  }, [innerWidth, loopEpoch, mode, onComplete, progress, reducedMotion]);
 
   return { clipX, clipWidth };
 }
@@ -165,10 +183,12 @@ export function LineLoadingPulseStroke({
   const gradientId = `line-loading-gradient-${reactId}`;
   const fadeStops = fadeGradientStops(resolveFadeSides(true));
   const clipHeight = innerHeight + CLIP_PADDING * 2;
+  const reducedMotion = useReducedMotion() === true;
   const { clipX, clipWidth } = useGrowExitClip(
     innerWidth,
     mode,
     loopEpoch,
+    reducedMotion,
     onCycleComplete
   );
 
@@ -179,13 +199,15 @@ export function LineLoadingPulseStroke({
   return (
     <>
       <defs>
-        <clipPath id={clipPathId}>
-          <m.rect
-            height={clipHeight}
-            style={{ width: clipWidth, x: clipX }}
-            y={-CLIP_PADDING}
-          />
-        </clipPath>
+        {reducedMotion ? null : (
+          <clipPath id={clipPathId}>
+            <m.rect
+              height={clipHeight}
+              style={{ width: clipWidth, x: clipX }}
+              y={-CLIP_PADDING}
+            />
+          </clipPath>
+        )}
         <linearGradient
           id={gradientId}
           {...viewportFadeGradientAttrs(innerWidth)}
@@ -201,7 +223,7 @@ export function LineLoadingPulseStroke({
         </linearGradient>
       </defs>
       <path
-        clipPath={`url(#${clipPathId})`}
+        clipPath={reducedMotion ? undefined : `url(#${clipPathId})`}
         d={pathD}
         fill="none"
         opacity={strokeOpacity}
