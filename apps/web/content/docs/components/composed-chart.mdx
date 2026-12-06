@@ -45,6 +45,8 @@ Every time-series primitive composes. Each one registers with the shared y-domai
 
 The chart also takes the `LineChart` lifecycle props: `status` / `loadingLabel` for loading states, `xDomain` / `xDomainSlotCount` for brush zoom, and `yDomainTween`.
 
+The enter reveal respects `prefers-reduced-motion`: lines, areas, bars and candles start at rest instead of animating in.
+
 - **`aspectRatio`** — wide charts (e.g. `4 / 1`) work for full-width heroes; in **narrow cards** use **`3 / 2`** or **`2 / 1`** so the plot stays tall enough to read.
 - **`barSize`**, **`maxBarSize`**, **`barGap`** — parent-level layout for `SeriesBar` groups (similar to Recharts `ComposedChart` props). Use **`barGap={0}`** and a higher **`maxBarSize`** for dense daily data so columns read like the [90 days of data](/docs/components/bar-chart#90-days-of-data) bar example.
 - **`stacked`** / **`stackGap`** — stack `SeriesBar` segments in child order at each x (other series are not stacked). The bars' axis fits the stack totals, even with a second y-axis.

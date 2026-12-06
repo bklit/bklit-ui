@@ -101,7 +101,7 @@ The root component that provides context to all children. It shares the same pro
 | `data` | `Record<string, unknown>[]` | required | Array of data points |
 | `xDataKey` | `string` | `"date"` | Key in data for x-axis values |
 | `margin` | `Partial<Margin>` | `{ top: 40, right: 40, bottom: 40, left: 40 }` | Chart margins |
-| `animationDuration` | `number` | `1100` | Clip-reveal duration in ms (`cubic-bezier(0.85, 0, 0.15, 1)`) |
+| `animationDuration` | `number` | `1100` | Clip-reveal duration in ms (`cubic-bezier(0.85, 0, 0.15, 1)`). Treated as `0` under `prefers-reduced-motion`, so the chart starts at rest |
 | `status` | `"loading" \| "ready"` | `"ready"` | Loading ↔ ready choreography on one chart instance |
 | `loadingLabel` | `string` | — | Centered shimmer label while `status="loading"` (`""` hides it) |
 | `yDomainTween` | `boolean` | `true` | Animate y-domain when status or target domain changes |
