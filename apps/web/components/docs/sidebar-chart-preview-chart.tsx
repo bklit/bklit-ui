@@ -11,6 +11,7 @@ import {
   type FeaturedChartExample,
   getChartPageExamples,
 } from "@/components/charts/chart-examples";
+import { GanttMiniPreview } from "@/components/charts/gantt/gantt-examples";
 import { RadialDotBarExample } from "@/components/charts/radial/dot-bar-example";
 import { SidebarChartPreviewLoader } from "@/components/docs/sidebar-chart-preview-loader";
 import { freezeMotionCss } from "@/components/og/chart-og-fit";
@@ -51,6 +52,12 @@ const previewOverrides: Record<string, FeaturedChartExample> = {
     title: "Radial Chart - Dot Bars",
     previewLayout: "compact",
     render: () => <RadialDotBarExample animate={false} legend={false} />,
+  },
+  // The gallery hero carries a toolbar and legend: the card shows the plot.
+  "gantt-chart": {
+    title: "Gantt Chart",
+    previewLayout: "wide",
+    render: () => <GanttMiniPreview />,
   },
 };
 

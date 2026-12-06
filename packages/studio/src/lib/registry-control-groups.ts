@@ -1,3 +1,4 @@
+import { CHOROPLETH_ZOOM_EASE_OPTIONS } from "./choropleth-studio-options";
 import { brushPatternDetailControls } from "./pattern-control-groups";
 import {
   barCollapsibleGroup,
@@ -522,6 +523,7 @@ export const deadlineControlGroups: StudioControlGroup[] = [
 ];
 
 const bandBollinger = { key: "bandMode", equals: "bollinger" } as const;
+const bandGap = { key: "bandMode", equals: "gap" } as const;
 /** Per-series bands take each series' color, so the color pickers hide. */
 const bandFirstSeries = { key: "bandSeries", equals: "first" } as const;
 
@@ -535,11 +537,13 @@ export const bandControlGroups: StudioControlGroup[] = [
       options: [
         { value: "range", label: "Range (upper / lower)" },
         { value: "bollinger", label: "Bollinger bands" },
+        { value: "gap", label: "Gap (series 1 vs 2)" },
       ],
     },
     {
       type: "select",
       key: "bandSeries",
+      visibleWhen: { key: "bandMode", not: "gap" },
       label: "Series",
       options: [
         { value: "first", label: "First series" },
@@ -627,6 +631,18 @@ export const bandControlGroups: StudioControlGroup[] = [
       step: 0.05,
       color: "var(--chart-1)",
       visibleWhen: { key: "bandFillType", equals: "gradient" },
+    },
+    {
+      type: "boolean",
+      key: "bandNegativeFillEnabled",
+      label: "Negative fill",
+      visibleWhen: bandGap,
+    },
+    {
+      type: "color",
+      key: "bandNegativeFill",
+      label: "Negative color",
+      visibleWhen: [bandGap, { key: "bandNegativeFillEnabled", truthy: true }],
     },
     {
       type: "pattern",
@@ -995,6 +1011,69 @@ export const projectionControlGroup = controlGroup("Projection", [
     key: "projectionShowEndpoints",
     label: "End point",
   },
+  {
+    type: "boolean",
+    key: "projectionShowEndLabel",
+    label: "End label",
+  },
+  {
+    type: "select",
+    key: "projectionAreaFill",
+    label: "Area",
+    options: [
+      { value: "none", label: "None" },
+      { value: "solid", label: "Solid" },
+      { value: "gradient", label: "Gradient" },
+      { value: "pattern", label: "Pattern" },
+    ],
+  },
+  {
+    type: "number",
+    key: "projectionAreaOpacity",
+    label: "Area opacity",
+    min: 0,
+    max: 1,
+    step: 0.01,
+    visibleWhen: { key: "projectionAreaFill", not: "none" },
+  },
+  {
+    type: "number",
+    key: "projectionAreaFadeBottom",
+    label: "Area fade",
+    min: 0,
+    max: 100,
+    step: 1,
+    visibleWhen: { key: "projectionAreaFill", not: "none" },
+  },
+  {
+    type: "number",
+    key: "projectionAreaPatternTint",
+    label: "Pattern tint",
+    min: 0,
+    max: 1,
+    step: 0.01,
+    visibleWhen: { key: "projectionAreaFill", equals: "pattern" },
+  },
+  {
+    type: "boolean",
+    key: "projectionShowTarget",
+    label: "Goal",
+  },
+  {
+    type: "number",
+    key: "projectionTarget",
+    label: "Goal (0 = auto)",
+    min: 0,
+    max: 10_000,
+    step: 1,
+    input: "number",
+    visibleWhen: { key: "projectionShowTarget", truthy: true },
+  },
+  {
+    type: "boolean",
+    key: "projectionShowGuides",
+    label: "Guides",
+  },
 ]);
 
 export function lineChartDataGroup(): StudioControlGroup {
@@ -1063,6 +1142,28 @@ export const xAxisControlGroups: StudioControlGroup[] = [
         { value: "data", label: "Data points" },
         { value: "domain", label: "Even spacing" },
       ],
+    },
+  ]),
+  controlGroup("Hover", [
+    {
+      type: "select",
+      key: "xAxisHoverEffect",
+      label: "Label effect",
+      options: [
+        { value: "auto", label: "Auto (fade under pill)" },
+        { value: "fade", label: "Fade" },
+        { value: "highlight", label: "Highlight" },
+        { value: "none", label: "None" },
+      ],
+    },
+    {
+      type: "number",
+      key: "xAxisHighlightRadius",
+      label: "Highlight radius",
+      min: 0,
+      max: 240,
+      step: 4,
+      visibleWhen: { key: "xAxisHoverEffect", equals: ["auto", "highlight"] },
     },
   ]),
 ];
@@ -1236,6 +1337,32 @@ export const barChartTooltipControlGroups: StudioControlGroup[] = [
   barCollapsibleGroup("Tooltip", [
     { type: "boolean", key: "showTooltipDatePill", label: "Date pill" },
     {
+      type: "select",
+      key: "tooltipDatePillAnimation",
+      label: "Pill animation",
+      options: [
+        { value: "roll", label: "Roll" },
+        { value: "static", label: "Static" },
+      ],
+      visibleWhen: { key: "showTooltipDatePill", truthy: true },
+    },
+    {
+      type: "select",
+      key: "tooltipDatePillVariant",
+      label: "Pill surface",
+      options: [
+        { value: "solid", label: "Solid" },
+        { value: "glass", label: "Liquid glass" },
+      ],
+      visibleWhen: { key: "showTooltipDatePill", truthy: true },
+    },
+    {
+      type: "boolean",
+      key: "tooltipDatePillVelocity",
+      label: "Velocity swell",
+      visibleWhen: { key: "showTooltipDatePill", truthy: true },
+    },
+    {
       type: "boolean",
       key: "tooltipMatchCrosshair",
       label: "Match crosshair",
@@ -1257,6 +1384,32 @@ export const barChartTooltipControlGroups: StudioControlGroup[] = [
 export const standardChartTooltipControlGroups: StudioControlGroup[] = [
   controlGroup("Tooltip", [
     { type: "boolean", key: "showTooltipDatePill", label: "Date pill" },
+    {
+      type: "select",
+      key: "tooltipDatePillAnimation",
+      label: "Pill animation",
+      options: [
+        { value: "roll", label: "Roll" },
+        { value: "static", label: "Static" },
+      ],
+      visibleWhen: { key: "showTooltipDatePill", truthy: true },
+    },
+    {
+      type: "select",
+      key: "tooltipDatePillVariant",
+      label: "Pill surface",
+      options: [
+        { value: "solid", label: "Solid" },
+        { value: "glass", label: "Liquid glass" },
+      ],
+      visibleWhen: { key: "showTooltipDatePill", truthy: true },
+    },
+    {
+      type: "boolean",
+      key: "tooltipDatePillVelocity",
+      label: "Velocity swell",
+      visibleWhen: { key: "showTooltipDatePill", truthy: true },
+    },
     {
       type: "boolean",
       key: "tooltipMatchCrosshair",
@@ -1585,6 +1738,32 @@ export const barChartControlGroups: StudioControlGroup[] = [
         step: 0.05,
         visibleWhen: { key: "barVariant", equals: ["shape", "squares"] },
       },
+      {
+        type: "number",
+        key: "barLollipopRadius",
+        label: "Dot radius",
+        min: 2,
+        max: 12,
+        visibleWhen: { key: "barVariant", equals: ["lollipop"] },
+      },
+      {
+        type: "boolean",
+        key: "barLollipopDashed",
+        label: "Dashed stems",
+        visibleWhen: { key: "barVariant", equals: ["lollipop"] },
+      },
+      {
+        type: "boolean",
+        key: "barLollipopHighlight",
+        label: "Hover pill",
+        visibleWhen: { key: "barVariant", equals: ["lollipop"] },
+      },
+      {
+        type: "boolean",
+        key: "barLollipopBaseline",
+        label: "Zero line",
+        visibleWhen: { key: "barVariant", equals: ["lollipop"] },
+      },
     ],
     true
   ),
@@ -1703,6 +1882,42 @@ export const composedChartControlGroups: StudioControlGroup[] = [
 export const pieChartControlGroups: StudioControlGroup[] = [
   controlGroup("Chart", [
     {
+      type: "select",
+      key: "pieStyle",
+      label: "Style",
+      options: [
+        { value: "slices", label: "Slices" },
+        { value: "ticks", label: "Ticks" },
+      ],
+    },
+    {
+      type: "number",
+      key: "pieTickCount",
+      label: "Ticks",
+      min: 24,
+      max: 180,
+      visibleWhen: { key: "pieStyle", equals: "ticks" },
+    },
+    {
+      type: "number",
+      key: "pieTickWidth",
+      label: "Tick width",
+      min: 1,
+      max: 8,
+      step: 0.5,
+      visibleWhen: { key: "pieStyle", equals: "ticks" },
+    },
+    {
+      type: "select",
+      key: "pieTickHoverEffect",
+      label: "Hover",
+      options: [
+        { value: "slice", label: "Slice" },
+        { value: "tick", label: "Tick" },
+      ],
+      visibleWhen: { key: "pieStyle", equals: "ticks" },
+    },
+    {
       type: "number",
       key: "pieSize",
       label: "Scale",
@@ -1731,6 +1946,7 @@ export const pieChartControlGroups: StudioControlGroup[] = [
       label: "Corner",
       min: 0,
       max: 12,
+      visibleWhen: { key: "pieStyle", equals: "slices" },
     },
     {
       type: "number",
@@ -1755,11 +1971,25 @@ export const pieChartControlGroups: StudioControlGroup[] = [
       max: 720,
       variant: "pieEnd",
     },
-    { type: "pieHoverEffect", key: "pieHoverEffect", label: "Hover effect" },
+    {
+      type: "pieHoverEffect",
+      key: "pieHoverEffect",
+      label: "Hover effect",
+      visibleWhen: { key: "pieStyle", equals: "slices" },
+    },
   ]),
 ];
 
 export const pieCenterControlGroup = controlGroup("Center", [
+  {
+    type: "select",
+    key: "pieCenterValueDisplay",
+    label: "Value",
+    options: [
+      { value: "value", label: "Value" },
+      { value: "percent", label: "Percent" },
+    ],
+  },
   { type: "text", key: "pieCenterLabel", label: "Label" },
   { type: "text", key: "pieCenterPrefix", label: "Prefix" },
   { type: "text", key: "pieCenterSuffix", label: "Suffix" },
@@ -2265,16 +2495,281 @@ export const liveLineChartControlGroups: StudioControlGroup[] = [
 export const choroplethChartControlGroups: StudioControlGroup[] = [
   designGroup([
     { type: "boolean", key: "choroplethAnalytics", label: "Visitor analytics" },
+    {
+      type: "select",
+      key: "choroplethRender",
+      label: "Render as",
+      options: [
+        { value: "fill", label: "Filled regions" },
+        { value: "dots", label: "Dot grid" },
+      ],
+    },
     { type: "graticuleToggle", key: "showGraticule", label: "Graticule" },
+    { type: "boolean", key: "choroplethShowMarkers", label: "Markers" },
+    { type: "boolean", key: "choroplethBackground", label: "Background" },
     {
       type: "pattern",
       key: "choroplethBgPattern",
       label: "Background",
+      visibleWhen: { key: "choroplethRender", equals: "fill" },
     },
     {
       type: "pattern",
       key: "choroplethFgPattern",
       label: "Foreground",
+      visibleWhen: { key: "choroplethRender", equals: "fill" },
+    },
+  ]),
+  controlGroup("Click to zoom", [
+    { type: "boolean", key: "choroplethClickZoom", label: "Enabled" },
+    {
+      type: "number",
+      key: "choroplethZoomDuration",
+      label: "Duration",
+      min: 150,
+      max: 2000,
+      step: 10,
+      unit: "ms",
+      visibleWhen: { key: "choroplethClickZoom", truthy: true },
+    },
+    {
+      type: "select",
+      key: "choroplethZoomEase",
+      label: "Easing",
+      options: CHOROPLETH_ZOOM_EASE_OPTIONS,
+      visibleWhen: { key: "choroplethClickZoom", truthy: true },
+    },
+    {
+      type: "number",
+      key: "choroplethFocusMaxZoom",
+      label: "Max zoom",
+      min: 1.5,
+      max: 12,
+      step: 0.5,
+      unit: "×",
+      visibleWhen: { key: "choroplethClickZoom", truthy: true },
+    },
+    {
+      type: "boolean",
+      key: "choroplethHideContextOnFocus",
+      label: "Hide ocean dots, graticule & background",
+      visibleWhen: { key: "choroplethClickZoom", truthy: true },
+    },
+  ]),
+  controlGroup("Camera · zoomed out", [
+    {
+      type: "select",
+      key: "choroplethOverviewView",
+      label: "View from",
+      options: [
+        { value: "flat", label: "Flat" },
+        { value: "west", label: "West" },
+        { value: "east", label: "East" },
+        { value: "pointer", label: "Follow pointer" },
+      ],
+    },
+    {
+      type: "number",
+      key: "choroplethOverviewYaw",
+      label: "Yaw",
+      min: 0,
+      max: 45,
+      step: 1,
+      unit: "°",
+      visibleWhen: { key: "choroplethOverviewView", not: "flat" },
+    },
+    {
+      type: "number",
+      key: "choroplethOverviewTilt",
+      label: "Tilt",
+      min: 0,
+      max: 60,
+      step: 1,
+      unit: "°",
+    },
+  ]),
+  controlGroup("Camera · zoomed in", [
+    {
+      type: "select",
+      key: "choroplethFocusView",
+      label: "View from",
+      options: [
+        { value: "auto", label: "Auto (side of region)" },
+        { value: "flat", label: "Flat" },
+        { value: "west", label: "West" },
+        { value: "east", label: "East" },
+      ],
+    },
+    {
+      type: "number",
+      key: "choroplethFocusYaw",
+      label: "Yaw",
+      min: 0,
+      max: 45,
+      step: 1,
+      unit: "°",
+      visibleWhen: { key: "choroplethFocusView", not: "flat" },
+    },
+    {
+      type: "number",
+      key: "choroplethFocusTilt",
+      label: "Tilt",
+      min: 0,
+      max: 60,
+      step: 1,
+      unit: "°",
+    },
+    {
+      type: "number",
+      key: "choroplethDepth",
+      label: "Perspective",
+      min: 400,
+      max: 4000,
+      step: 50,
+      unit: "px",
+    },
+    {
+      type: "number",
+      key: "choroplethEdgeFade",
+      label: "Edge fade",
+      min: 0,
+      max: 45,
+      step: 1,
+      unit: "%",
+    },
+  ]),
+];
+
+export const choroplethDotGridControlGroups: StudioControlGroup[] = [
+  controlGroup("Grid", [
+    {
+      type: "number",
+      key: "choroplethDotGap",
+      label: "Grid size",
+      min: 3,
+      max: 20,
+      step: 0.5,
+      unit: "px",
+    },
+    {
+      type: "number",
+      key: "choroplethDotSize",
+      label: "Dot size",
+      min: 0.1,
+      max: 1,
+      step: 0.05,
+    },
+    {
+      type: "number",
+      key: "choroplethDotZoomSize",
+      label: "Zoomed dot size",
+      min: 0.1,
+      max: 1,
+      step: 0.05,
+    },
+    {
+      type: "select",
+      key: "choroplethDotLattice",
+      label: "Lattice",
+      options: [
+        { value: "hex", label: "Hex" },
+        { value: "square", label: "Square" },
+      ],
+    },
+  ]),
+  controlGroup("Ocean", [
+    { type: "boolean", key: "choroplethDotOcean", label: "Ocean dots" },
+    {
+      type: "opacity",
+      key: "choroplethDotOceanOpacity",
+      label: "Opacity",
+      min: 0,
+      max: 1,
+      step: 0.05,
+      color: "var(--chart-scale-01)",
+      visibleWhen: { key: "choroplethDotOcean", truthy: true },
+    },
+  ]),
+  controlGroup("Edges", [
+    {
+      type: "number",
+      key: "choroplethDotEdgeFade",
+      label: "Edge fade",
+      min: 0,
+      max: 45,
+      step: 1,
+      unit: "%",
+    },
+  ]),
+  controlGroup("Hover", [
+    {
+      type: "opacity",
+      key: "choroplethFeatureFadedOpacity",
+      label: "Faded",
+      min: 0,
+      max: 1,
+      step: 0.05,
+      color: "var(--chart-3)",
+    },
+  ]),
+];
+
+export const choroplethMarkerControlGroups: StudioControlGroup[] = [
+  controlGroup("Locations", [
+    { type: "text", key: "choroplethMarkers", label: "Label lat,lon; …" },
+  ]),
+  controlGroup("Style", [
+    { type: "markerShape", key: "choroplethMarkerShape", label: "Shape" },
+    {
+      type: "number",
+      key: "choroplethMarkerSize",
+      label: "Size",
+      min: 4,
+      max: 28,
+      step: 1,
+      unit: "px",
+    },
+    { type: "color", key: "choroplethMarkerColor", label: "Color" },
+    { type: "boolean", key: "choroplethMarkerLabels", label: "Show labels" },
+  ]),
+  controlGroup("Stroke", [
+    { type: "boolean", key: "choroplethMarkerStroke", label: "Stroke" },
+    {
+      type: "color",
+      key: "choroplethMarkerStrokeColor",
+      label: "Color",
+      visibleWhen: { key: "choroplethMarkerStroke", truthy: true },
+    },
+    {
+      type: "number",
+      key: "choroplethMarkerStrokeWidth",
+      label: "Width",
+      min: 0.5,
+      max: 4,
+      step: 0.25,
+      unit: "px",
+      visibleWhen: { key: "choroplethMarkerStroke", truthy: true },
+    },
+  ]),
+  controlGroup("Effects", [
+    {
+      type: "select",
+      key: "choroplethMarkerPulse",
+      label: "Pulse",
+      options: [
+        { value: "none", label: "None" },
+        { value: "hover", label: "On hover" },
+        { value: "always", label: "Always" },
+      ],
+    },
+    {
+      type: "number",
+      key: "choroplethMarkerGlow",
+      label: "Glow",
+      min: 0,
+      max: 16,
+      step: 1,
+      unit: "px",
     },
   ]),
 ];

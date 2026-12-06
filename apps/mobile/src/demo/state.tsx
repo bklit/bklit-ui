@@ -26,8 +26,7 @@ interface DemoState {
 const DemoContext = createContext<DemoState | null>(null);
 
 /**
- * Demo controls shared by both tabs and the bottom accessory. Lives above
- * `NativeTabs` because iOS renders the accessory twice (regular + inline).
+ * Demo controls shared by every chart page and the bottom toolbar.
  */
 export function DemoProvider({ children }: { children: ReactNode }) {
   const [range, setRange] = useState<RangeOption>("4W");

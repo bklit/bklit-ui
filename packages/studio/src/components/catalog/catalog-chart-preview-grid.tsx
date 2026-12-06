@@ -66,6 +66,11 @@ const CATALOG_CHART_LAYOUT: Partial<
   "choropleth-chart": { tileHeight: 280, frameH: 280 },
   "radial-chart": { tileHeight: 340, frameH: 340 },
   "funnel-chart": { tileHeight: 320, frameH: 320 },
+  "gantt-chart": {
+    tileHeight: 320,
+    frameH: 320,
+    overrides: { ganttRowHeight: 32, ganttBarHeight: 16 },
+  },
   "gauge-chart": { tileHeight: 280, frameH: 280 },
   "heatmap-chart": {
     tileHeight: 300,

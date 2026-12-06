@@ -46,6 +46,7 @@ import {
   getProjectionCount,
   getProjectionCurve,
   getProjectionDashArray,
+  getProjectionDecorationProps,
   getProjectionEndMarkerStroke,
   getProjectionShowEndpoints,
   getProjectionStroke,
@@ -168,18 +169,51 @@ function formatProjectionPathSnippet(
   return `const ${varName} = [\n${rows},\n];`;
 }
 
+function projectionCodegenSourceData(state: StudioUrlState) {
+  return generateStudioTrendingData({
+    direction: state.lineDataTrend,
+    seriesCount: clampStudioSeriesCount(state.dataSeries),
+    pointCount: state.dataPoints,
+    xAxis: "date",
+  });
+}
+
+/** Non-default area / goal / label props for a `<ProjectionLine>` snippet. */
+function projectionDecorationCodegenProps(
+  state: StudioUrlState,
+  index: number,
+  sourceData: Record<string, unknown>[]
+): string[] {
+  const path = buildStudioProjectionPath(state, index, sourceData);
+  const decoration = getProjectionDecorationProps(state, index, path);
+  const props: string[] = [];
+  if (decoration.areaFill !== "none") {
+    props.push(`areaFill="${decoration.areaFill}"`);
+    props.push(`areaOpacity={${decoration.areaOpacity}}`);
+    props.push(`areaFadeBottom={${decoration.areaFadeBottom}}`);
+  }
+  if (decoration.areaPatternTint) {
+    props.push(`areaPatternTint={${decoration.areaPatternTint}}`);
+  }
+  if (decoration.target != null) {
+    props.push(`target={${decoration.target}}`);
+  }
+  if (decoration.showGuides) {
+    props.push("showGuides");
+  }
+  if (decoration.showEndLabel) {
+    props.push("showEndLabel");
+  }
+  return props;
+}
+
 export function projectionCodegenDataSnippets(state: StudioUrlState): string {
   const count = getProjectionCount(state);
   if (count === 0) {
     return "";
   }
 
-  const sourceData = generateStudioTrendingData({
-    direction: state.lineDataTrend,
-    seriesCount: clampStudioSeriesCount(state.dataSeries),
-    pointCount: state.dataPoints,
-    xAxis: "date",
-  });
+  const sourceData = projectionCodegenSourceData(state);
 
   const snippets: string[] = [];
   for (let index = 0; index < count; index += 1) {
@@ -199,6 +233,7 @@ function projectionCodegenBlock(state: StudioUrlState): string {
     return "";
   }
 
+  const sourceData = projectionCodegenSourceData(state);
   const blocks: string[] = [];
   for (let index = 0; index < count; index += 1) {
     if (!isStudioComponentVisible(state, `line.projection.${index}`)) {
@@ -223,6 +258,7 @@ function projectionCodegenBlock(state: StudioUrlState): string {
         `gradientEnd="${getProjectionStrokeGradientEnd(state, index)}"`
       );
     }
+    props.push(...projectionDecorationCodegenProps(state, index, sourceData));
     blocks.push(`\n  <ProjectionLine ${props.join(" ")} />`);
     if (getProjectionShowEndpoints(state, index)) {
       blocks.push(
@@ -242,6 +278,12 @@ export function xAxisPropsCodegen(state: StudioUrlState): string {
   }
   if (state.xAxisTickMode !== "data") {
     props.push(`tickMode="${state.xAxisTickMode}"`);
+  }
+  if (state.xAxisHoverEffect !== "auto") {
+    props.push(`hoverEffect="${state.xAxisHoverEffect}"`);
+  }
+  if (state.xAxisHighlightRadius !== 80) {
+    props.push(`highlightRadius={${state.xAxisHighlightRadius}}`);
   }
   return props.length > 0 ? ` ${props.join(" ")}` : "";
 }
@@ -970,8 +1012,12 @@ function barReadyCodegen(
       ? ""
       : `\n  ${patternCodegenBlock(state.pattern, { scale: getSeriesPipeValue(state, "patternScale", 0) })}`;
 
+  const isLollipop = state.barVariant === "lollipop" && !horizontal && !stacked;
   const bars = keys
     .map((key, idx) => {
+      if (isLollipop) {
+        return `\n  <BarLollipop dataKey="${key}" fill="${SERIES_COLOR_BY_INDEX[idx]}" groupGap={${state.groupGap}}${barLollipopPropsCodegen(state)} />`;
+      }
       const fill = idx === 0 ? primaryFill : SERIES_COLOR_BY_INDEX[idx];
       return `\n  <Bar dataKey="${key}" lineCap="${state.barLineCap}" fill="${fill}" fadedOpacity={${state.barFadedOpacity}} groupGap={${state.groupGap}}${stacked ? " stackGap={3}" : ""}${barValueLabelCodegen(state)} />`;
     })
@@ -996,14 +1042,24 @@ function barReadyCodegen(
   const trendLineImport = trendLineBlock ? ", TrendLine" : "";
 
   return {
-    code: `import { BarChart, Bar, BarXAxis, ChartTooltip${gridImport}${backgroundImport}${referenceAreaImport}${trendLineImport}${state.pattern === "none" ? "" : ", PatternPreset"} } from "@bklitui/ui/charts";
+    code: `import { BarChart, ${isLollipop ? "BarLollipop" : "Bar"}, BarXAxis, ChartTooltip${gridImport}${backgroundImport}${referenceAreaImport}${trendLineImport}${state.pattern === "none" ? "" : ", PatternPreset"} } from "@bklitui/ui/charts";
 
 <BarChart ${chartProps}>${backgroundBlock}${gridBlock}${referenceAreaBlock}${patternBlock}${bars}${trendLineBlock}
   <BarXAxis${barXAxisPropsCodegen(state)} />
-  <ChartTooltip${state.barShowCrosshair ? " showCrosshair" : ""} />
+  <ChartTooltip${state.barShowCrosshair ? " showCrosshair" : ""}${isLollipop ? " showDots={false}" : ""} />
 </BarChart>`,
     data: dataSnippet,
   };
+}
+
+/** Non-default `<BarLollipop>` props from Studio state. */
+function barLollipopPropsCodegen(state: StudioUrlState): string {
+  return [
+    state.barLollipopRadius === 6 ? "" : ` radius={${state.barLollipopRadius}}`,
+    state.barLollipopDashed ? "" : ' stemDasharray=""',
+    state.barLollipopHighlight ? "" : " showHighlight={false}",
+    state.barLollipopBaseline ? "" : " showBaseline={false}",
+  ].join("");
 }
 
 /** One composed series as JSX, matching `renderComposedSeries` in the registry. */

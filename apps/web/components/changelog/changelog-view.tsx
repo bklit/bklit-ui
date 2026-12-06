@@ -1,5 +1,5 @@
-import { ChangelogArticle } from "@/components/changelog/changelog-article";
 import { ChangelogFeed } from "@/components/changelog/changelog-feed";
+import { ChangelogSummary } from "@/components/changelog/changelog-summary";
 import {
   CHANGELOG_PAGE_SIZE,
   changelogPageHref,
@@ -9,27 +9,17 @@ import {
 } from "@/lib/changelog";
 
 /**
- * Server wrapper: renders one page of entries (all in the HTML, for crawlers)
- * plus a lightweight index of every entry for search.
+ * Server wrapper: renders one page of post summaries (all in the HTML, for
+ * crawlers) plus a lightweight index of every entry for search. Each summary
+ * links to the full post at `/changelog/[slug]`.
  */
-export function ChangelogView({
-  page,
-  initialSlug,
-}: {
-  page: number;
-  initialSlug?: string;
-}) {
+export function ChangelogView({ page }: { page: number }) {
   const pageCount = getChangelogPageCount();
   const items = getChangelogPage(page).map((entry) => ({
     slug: entry.slug,
     url: entry.url,
     date: entry.date,
-    article: (
-      <ChangelogArticle
-        entry={entry}
-        headingAs={entry.slug === initialSlug ? "h1" : "h2"}
-      />
-    ),
+    summary: <ChangelogSummary entry={entry} />,
   }));
   const searchIndex = getChangelogEntries().map((entry) => ({
     slug: entry.slug,
@@ -43,10 +33,6 @@ export function ChangelogView({
   return (
     <main className="flex flex-1 flex-col">
       <ChangelogFeed
-        baseUrl={
-          initialSlug ? `/changelog/${initialSlug}` : changelogPageHref(page)
-        }
-        initialSlug={initialSlug}
         items={items}
         pagination={{
           offset: (page - 1) * CHANGELOG_PAGE_SIZE,

@@ -18,7 +18,35 @@ export interface ChartSeries {
   strokeWidth: number;
   /** Colour tooltip dot/row by the value's sign (profit / loss). */
   signColors?: { positive: string; negative: string };
+  /** Set by `<Bar>`: the series is laid out as bars by `<BarChart>`. */
+  bar?: boolean;
 }
+
+/** One bar in px, before the reveal animation. */
+export interface BarRect {
+  x: number;
+  y: number;
+  width: number;
+  height: number;
+  value: number | null;
+  /** Round the corners (false for inner stacked segments). */
+  round: boolean;
+}
+
+/** Bar geometry computed by `<BarChart>`, keyed by series `dataKey`. */
+export interface BarLayout {
+  /** Width of one category band (all series in a group). */
+  bandwidth: number;
+  /** Zero line in px. */
+  baseline: number;
+  stacked: boolean;
+  rects: Record<string, BarRect[]>;
+  /** Tooltip dots: x offset from the band centre, y at the value end. */
+  dots: Record<string, { xOffset: number; ys: number[] }>;
+}
+
+/** Per-series pixel offsets of each datum's point (jittered scatter). */
+export type PointOffsets = Record<string, { dx: number[]; dy: number[] }>;
 
 /**
  * How a chart child feeds the shell: tooltip series and the values the
@@ -60,6 +88,12 @@ export interface ChartContextValue {
   series: ChartSeries[];
   /** Pixel x of each datum, in data order. */
   xs: number[];
+  /** Category labels on a band axis (`<BarChart>`); null on time series. */
+  categories: string[] | null;
+  /** Bar geometry inside `<BarChart>`; null elsewhere. */
+  bars: BarLayout | null;
+  /** Jittered point offsets (`<ScatterChart jitter>`); absent elsewhere. */
+  pointOffsets?: PointOffsets | null;
   theme: ChartTheme;
   fonts: ChartFonts;
   springs: ChartSprings;
@@ -110,10 +144,22 @@ export function useChart(): ChartContextValue {
   const ctx = useContext(ChartContext);
   if (!ctx) {
     throw new Error(
-      "Chart components must be rendered inside <LineChart> or <AreaChart>."
+      "Chart components must be rendered inside <LineChart>, <AreaChart> or <BarChart>."
     );
   }
   return ctx;
+}
+
+/**
+ * One label per datum: the category on a band axis, else the formatted date.
+ */
+export function xLabels(
+  ctx: Pick<ChartContextValue, "data" | "xDataKey" | "categories">,
+  formatDate: (date: Date) => string
+): string[] {
+  return (
+    ctx.categories ?? ctx.data.map((d) => formatDate(getDate(d, ctx.xDataKey)))
+  );
 }
 
 export function getDate(datum: Record<string, unknown>, key: string): Date {

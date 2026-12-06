@@ -59,6 +59,25 @@ function recipePresentChartSize(category: Recipe["category"]): number {
 
 const PANEL_HEIGHT_CLASS = "h-[380px] md:h-[460px]";
 
+/** Timelines (Gantt) need room: a header bar plus rows and two axes. */
+function recipePanelLayout(category: Recipe["category"]) {
+  // Timelines (Gantt) run edge to edge under their own muted header, and the
+  // preview hugs the chart's height (rows decide it, not the panel).
+  return category === "timelines"
+    ? {
+        height: "h-[440px]",
+        previewHeight: "min-h-[200px] items-stretch",
+        width: "max-w-none",
+        padding: "p-0",
+      }
+    : {
+        height: PANEL_HEIGHT_CLASS,
+        previewHeight: PANEL_HEIGHT_CLASS,
+        width: "max-w-3xl",
+        padding: "px-3 py-8 sm:px-8 md:px-12",
+      };
+}
+
 /**
  * Mount each recipe chart just before it scrolls in, so a page of recipes
  * doesn't initialise every chart at load and entrances play on screen.
@@ -216,6 +235,7 @@ export function RecipeViewer({ recipe }: { recipe: Recipe }) {
   const [previewKey, setPreviewKey] = useState(0);
   const [presentOpen, setPresentOpen] = useState(false);
   const multiChart = recipe.charts.length > 1;
+  const panel = recipePanelLayout(recipe.category);
   const effectiveScope: RecipePromptScope = multiChart ? scope : "chart";
   // Stays mounted once seen: recipe previews are static after their entrance,
   // so unmounting off-screen would only replay the animation on scroll-back.
@@ -359,25 +379,26 @@ export function RecipeViewer({ recipe }: { recipe: Recipe }) {
             {view === "preview" ? (
               <div
                 className={cn(
-                  "studio-preview-canvas flex items-center justify-center overflow-hidden rounded-[calc(var(--radius-xl)-1px)] px-3 py-8 sm:px-8 md:px-12",
-                  PANEL_HEIGHT_CLASS
+                  "studio-preview-canvas flex items-center justify-center overflow-hidden rounded-[calc(var(--radius-xl)-1px)]",
+                  panel.padding,
+                  panel.previewHeight
                 )}
               >
                 {previewInView ? (
                   <div
-                    className="w-full max-w-3xl"
+                    className={cn("w-full", panel.width)}
                     key={`${chart.id}-${previewKey}`}
                   >
                     <Preview />
                   </div>
                 ) : (
-                  <div aria-hidden className="w-full max-w-3xl" />
+                  <div aria-hidden className={cn("w-full", panel.width)} />
                 )}
               </div>
             ) : null}
 
             {view === "code" ? (
-              <div className={cn("flex min-h-0 flex-col", PANEL_HEIGHT_CLASS)}>
+              <div className={cn("flex min-h-0 flex-col", panel.height)}>
                 <div
                   className={cn(
                     CODE_PANEL_HEADER_CLASS,
@@ -396,7 +417,7 @@ export function RecipeViewer({ recipe }: { recipe: Recipe }) {
             ) : null}
 
             {view === "prompt" ? (
-              <div className={cn("flex min-h-0 flex-col", PANEL_HEIGHT_CLASS)}>
+              <div className={cn("flex min-h-0 flex-col", panel.height)}>
                 <div
                   className={cn(
                     CODE_PANEL_HEADER_CLASS,

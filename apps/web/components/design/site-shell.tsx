@@ -1,11 +1,12 @@
 import type { ReactNode } from "react";
+import { SiteFooter } from "@/components/design/site-footer";
 import { ScrollToTopOnNavigate } from "@/components/docs/scroll-to-top-on-navigate";
 import { SiteHeader } from "@/components/docs/site-header";
 import { StarPrompt } from "@/components/star-prompt";
 import { siteHeaderNavLinks } from "@/lib/site-nav-links";
 
 /**
- * Site frame: fixed header + content column. Used by the `(site)` layout and
+ * Site frame: fixed header + content column + footer. Used by the `(site)` layout and
  * by the root `not-found.tsx`, which renders outside `(site)` (it handles
  * unmatched URLs and `notFound()` from any route) but should keep the header.
  *
@@ -23,6 +24,7 @@ export function SiteShell({ children }: { children: ReactNode }) {
       <div className="flex flex-1 flex-col pt-(--site-header-height)">
         {children}
       </div>
+      <SiteFooter />
       <StarPrompt />
     </div>
   );

@@ -59,4 +59,10 @@ export const showcaseProjects: ShowcaseProject[] = [
     image: "/img/showcase/calcom.png",
     imageAlt: "Cal.com booking insights dashboard",
   },
+  {
+    title: "Community Studios",
+    url: "https://www.communitystudios.xyz/",
+    image: "/img/showcase/community-studios.png",
+    imageAlt: "CEEJAY Discord CRM server growth dashboard",
+  },
 ];

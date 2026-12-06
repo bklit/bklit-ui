@@ -9,9 +9,9 @@ import { pageMetadata } from "@/lib/seo";
 import { cn } from "@/lib/utils";
 
 export const metadata: Metadata = pageMetadata({
-  title: "Showcase",
+  title: "React Chart Showcase",
   description:
-    "Real dashboards and data experiences built with Bklit UI — curated from the community.",
+    "Real dashboards and data experiences built with Bklit UI React charts, curated from the community.",
   path: "/showcase",
 });
 
