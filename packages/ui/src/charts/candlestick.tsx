@@ -1,10 +1,12 @@
 "use client";
 
+import { bisector } from "d3-array";
 import type { Transition } from "motion/react";
 import { m } from "motion/react";
 import { memo, useMemo } from "react";
 import { useChart, useYScale } from "./chart-context";
 import { useChartLegendHover } from "./chart-legend-hover";
+import { ohlcBucketStartTimes } from "./decimate-time-series";
 import { transitionWithDelay } from "./motion-utils";
 
 const DEFAULT_POSITIVE = "url(#candlestick-positive)";
@@ -76,15 +78,23 @@ function computeGeometries(
   negativeFill: string,
   bodyPatternPositive: string | undefined,
   bodyPatternNegative: string | undefined,
-  insideStrokeWidth: number
+  insideStrokeWidth: number,
+  bucketStartTimes?: readonly number[]
 ): CandleGeometry[] {
-  return renderData.map((d) => {
+  return renderData.map((d, index) => {
     const date = xAccessor(d);
     const open = d.open as number;
     const high = d.high as number;
     const low = d.low as number;
     const close = d.close as number;
-    const centerX = xScale(date) ?? 0;
+    const endX = xScale(date) ?? 0;
+    // Decimated candles carry their bucket's last time; centre them on the
+    // span from the bucket's first row to its last instead.
+    const bucketStart = bucketStartTimes?.[index];
+    const centerX =
+      bucketStart === undefined
+        ? endX
+        : ((xScale(new Date(bucketStart)) ?? endX) + endX) / 2;
     const yHigh = yScale(high) ?? 0;
     const yLow = yScale(low) ?? 0;
     const yOpen = yScale(open) ?? 0;
@@ -119,23 +129,25 @@ function computeGeometries(
   });
 }
 
+const CANDLE_FADE_STYLE = { transition: "opacity 0.15s ease-in-out" };
+
 function geometryDimOpacity(
   geometry: CandleGeometry,
   fadedOpacity: number,
-  legendHoveredIndex: number | null,
-  hoveredTime: number | null
+  legendHoveredIndex: number | null
 ): number {
-  if (legendHoveredIndex !== null) {
-    const dimFromLegend =
-      (legendHoveredIndex === 0 && !geometry.isPositive) ||
-      (legendHoveredIndex === 1 && geometry.isPositive);
-    return dimFromLegend ? fadedOpacity : 1;
+  if (legendHoveredIndex === null) {
+    return 1;
   }
-  if (hoveredTime !== null && geometry.time !== hoveredTime) {
-    return fadedOpacity;
-  }
-  return 1;
+  const dimFromLegend =
+    (legendHoveredIndex === 0 && !geometry.isPositive) ||
+    (legendHoveredIndex === 1 && geometry.isPositive);
+  return dimFromLegend ? fadedOpacity : 1;
 }
+
+const renderIndexForTime = bisector<CandleGeometry, number>(
+  (geometry) => geometry.time
+).left;
 
 const CandlestickBody = memo(function CandlestickBody({
   geometry,
@@ -208,12 +220,10 @@ const CandlestickBodies = memo(function CandlestickBodies({
   geometries,
   fadedOpacity,
   legendHoveredIndex,
-  hoveredTime,
 }: {
   geometries: CandleGeometry[];
   fadedOpacity: number;
   legendHoveredIndex: number | null;
-  hoveredTime: number | null;
 }) {
   return (
     <>
@@ -223,10 +233,9 @@ const CandlestickBodies = memo(function CandlestickBodies({
           opacity={geometryDimOpacity(
             geometry,
             fadedOpacity,
-            legendHoveredIndex,
-            hoveredTime
+            legendHoveredIndex
           )}
-          style={{ transition: "opacity 0.15s ease-in-out" }}
+          style={CANDLE_FADE_STYLE}
         >
           <CandlestickBody geometry={geometry} />
         </g>
@@ -319,6 +328,7 @@ export function Candlestick({
 }: CandlestickProps) {
   const {
     data,
+    renderData,
     xScale,
     xAccessor,
     animationDuration,
@@ -339,12 +349,15 @@ export function Candlestick({
   const hoveredCandleIndex =
     chartHoveredCandleIndex ?? tooltipData?.index ?? null;
   const ratio = Math.min(Math.max(widthRatio, 0.05), 1);
+  const candleData = inCandlestickChart ? renderData : data;
+  const slotsPerCandle =
+    candleData.length > 0 ? Math.max(1, data.length / candleData.length) : 1;
   const candleWidth = Math.max(
     1,
     Math.min(
       bandWidth ?? columnWidth * ratio,
       columnWidth || Number.POSITIVE_INFINITY
-    )
+    ) * slotsPerCandle
   );
   const resolvedPositiveFill =
     !inCandlestickChart && positiveFill === DEFAULT_POSITIVE
@@ -355,10 +368,21 @@ export function Candlestick({
       ? SOLID_NEGATIVE
       : negativeFill;
 
+  const bucketStartTimes = useMemo(
+    () =>
+      candleData === data
+        ? undefined
+        : ohlcBucketStartTimes(
+            data.map((d) => xAccessor(d).getTime()),
+            candleData.map((d) => xAccessor(d).getTime())
+          ),
+    [candleData, data, xAccessor]
+  );
+
   const geometries = useMemo(
     () =>
       computeGeometries(
-        data,
+        candleData,
         xScale,
         yScale,
         xAccessor,
@@ -367,10 +391,12 @@ export function Candlestick({
         resolvedNegativeFill,
         bodyPatternPositive,
         bodyPatternNegative,
-        insideStrokeWidth
+        insideStrokeWidth,
+        bucketStartTimes
       ),
     [
-      data,
+      candleData,
+      bucketStartTimes,
       xScale,
       yScale,
       xAccessor,
@@ -383,49 +409,17 @@ export function Candlestick({
     ]
   );
 
-  const hoveredTime = useMemo(() => {
-    if (hoveredCandleIndex == null) {
-      return null;
-    }
-    const point = data[hoveredCandleIndex];
-    return point ? xAccessor(point).getTime() : null;
-  }, [hoveredCandleIndex, data, xAccessor]);
-
   const highlightGeometry = useMemo(() => {
-    if (hoveredCandleIndex == null) {
+    if (hoveredCandleIndex == null || geometries.length === 0) {
       return null;
     }
     const point = data[hoveredCandleIndex];
     if (!point) {
       return null;
     }
-    return (
-      computeGeometries(
-        [point],
-        xScale,
-        yScale,
-        xAccessor,
-        candleWidth,
-        resolvedPositiveFill,
-        resolvedNegativeFill,
-        bodyPatternPositive,
-        bodyPatternNegative,
-        insideStrokeWidth
-      )[0] ?? null
-    );
-  }, [
-    hoveredCandleIndex,
-    data,
-    xScale,
-    yScale,
-    xAccessor,
-    candleWidth,
-    resolvedPositiveFill,
-    resolvedNegativeFill,
-    bodyPatternPositive,
-    bodyPatternNegative,
-    insideStrokeWidth,
-  ]);
+    const index = renderIndexForTime(geometries, xAccessor(point).getTime());
+    return geometries[index] ?? null;
+  }, [hoveredCandleIndex, data, geometries, xAccessor]);
 
   const defaultEnter: Transition = {
     type: "spring",
@@ -434,7 +428,7 @@ export function Candlestick({
   };
   const enter = enterTransition ?? defaultEnter;
   const staggerDelayMs =
-    data.length > 0 ? (animationDuration * 0.6) / data.length : 0;
+    geometries.length > 0 ? (animationDuration * 0.6) / geometries.length : 0;
 
   if (animate && !isLoaded) {
     return (
@@ -454,12 +448,20 @@ export function Candlestick({
 
   return (
     <g className="chart-candlesticks">
-      <CandlestickBodies
-        fadedOpacity={fadedOpacity}
-        geometries={geometries}
-        hoveredTime={showHoverFade ? hoveredTime : null}
-        legendHoveredIndex={legendHoveredIndex}
-      />
+      <g
+        opacity={
+          showHoverFade && highlightGeometry && legendHoveredIndex === null
+            ? fadedOpacity
+            : 1
+        }
+        style={CANDLE_FADE_STYLE}
+      >
+        <CandlestickBodies
+          fadedOpacity={fadedOpacity}
+          geometries={geometries}
+          legendHoveredIndex={legendHoveredIndex}
+        />
+      </g>
       {highlightGeometry ? (
         <g>
           <CandlestickBody geometry={highlightGeometry} />
