@@ -9,6 +9,15 @@ import { codeThemes } from "./lib/code-theme";
 
 export const docs = defineDocs({
   dir: "content/docs",
+  docs: {
+    schema: frontmatterSchema.extend({
+      /**
+       * `<title>` / Open Graph title when it should differ from the on-page
+       * heading, e.g. `Install React Charts` for the "Installation" page.
+       */
+      seoTitle: z.string().optional(),
+    }),
+  },
 });
 
 /**

@@ -16,6 +16,7 @@ import { DocsTable } from "@/components/docs/docs-table";
 import { InstallationTabs } from "@/components/docs/installation-tabs";
 import { PackageManagerTabs } from "@/components/docs/package-manager-tabs";
 import { PageFooter } from "@/components/docs/page-footer";
+import { PlatformBadges } from "@/components/docs/platform-badges";
 import { ExpoPreview } from "@/components/docs/react-native/expo-preview";
 import { PlatformCompat } from "@/components/docs/react-native/platform-compat";
 import { SocialLinks } from "@/components/docs/social-links";
@@ -42,6 +43,7 @@ interface PageData {
   toc: TOCItemType[];
   full?: boolean;
   lastModified?: Date;
+  seoTitle?: string;
 }
 
 export default async function Page(props: {
@@ -119,12 +121,13 @@ export default async function Page(props: {
                     {data.description}
                   </p>
                 )}
-                <div className="flex items-center gap-2 pt-3">
+                <div className="flex items-center justify-between gap-2 pt-3">
                   <CopyPageButton
                     content={rawContent}
                     title={data.title}
                     url={page.url}
                   />
+                  <PlatformBadges slugs={slugs} />
                 </div>
               </header>
               <div className="docs-prose prose prose-neutral dark:prose-invert max-w-none">
@@ -160,19 +163,24 @@ export async function generateStaticParams() {
   return source.generateParams();
 }
 
-function docsTitle(slugs: string[], title: string): string {
+/**
+ * `<title>` for a docs page. Chart pages lead with the search phrase people
+ * type ("React Area Chart"); `seoTitle` frontmatter overrides everything.
+ */
+function docsTitle(slugs: string[], data: PageData): string {
+  if (data.seoTitle) {
+    return data.seoTitle;
+  }
+  const { title } = data;
   const [section, name] = slugs;
   if (section === "components") {
     if (!name) {
       return "React Chart Components";
     }
-    return isChartSlug(name) ? `${title} – React Chart Component` : title;
+    return isChartSlug(name) ? `React ${title} Component` : title;
   }
   if (section === "utility") {
-    return `${title} – Chart Utility`;
-  }
-  if (slugs.length === 0) {
-    return "Documentation";
+    return `${title} – React Chart Utility`;
   }
   return title;
 }
@@ -211,7 +219,7 @@ export async function generateMetadata(props: {
 
   const data = page.data as PageData;
   const slugs = params.slug ?? [];
-  const title = docsTitle(slugs, data.title);
+  const title = docsTitle(slugs, data);
   const description =
     data.description ?? `${data.title} — Bklit UI documentation.`;
 

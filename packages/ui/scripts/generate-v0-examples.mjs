@@ -67,6 +67,7 @@ export { Grid } from "./grid";
 export { XAxis } from "./x-axis";
 export { ChartTooltip } from "./tooltip";`,
   "funnel-chart": `export { FunnelChart } from "./funnel-chart";`,
+  "gantt-chart": `export * from "./gantt";`,
   "sankey-chart": `export { SankeyChart, SankeyLink, SankeyNode, SankeyTooltip } from "./sankey";`,
   "sunburst-chart": `export { buildArcs } from "./sunburst";
 export { SunburstBreadcrumb, useSunburstBreadcrumbItems } from "./sunburst-breadcrumb";
@@ -379,6 +380,43 @@ const data = [
   { label: "Paid", value: 840 },
 ];`,
     body: `<FunnelChart data={funnelData} aspectRatio="2 / 1" />`,
+  },
+  "gantt-chart": {
+    registryDependencies: ["@bklit/gantt-chart"],
+    dependencies: ["motion"],
+    importFrom:
+      "GanttAxis, GanttBars, GanttChart, GanttDependencies, GanttGrid, GanttLabels, GanttToday, GanttTooltip, GanttWeekends",
+    data: `const day = (offset: number) => {
+  const d = new Date();
+  d.setHours(0, 0, 0, 0);
+  d.setDate(d.getDate() + offset);
+  return d;
+};
+
+const config = {
+  design: { label: "Design", color: "var(--chart-2)" },
+  build: { label: "Build", color: "var(--chart-1)" },
+  launch: { label: "Launch", gradient: { from: "var(--chart-4)", to: "var(--chart-5)" } },
+};
+
+const tasks = [
+  { id: "research", name: "Research", segments: [{ kind: "design", start: day(-4), end: day(2) }], progress: 1 },
+  { id: "design", name: "Design", segments: [{ kind: "design", start: day(2), end: day(8) }], progress: 0.4, dependencies: ["research"] },
+  { id: "api", name: "API", segments: [{ kind: "build", start: day(5), end: day(15) }], progress: 0.1, dependencies: [{ id: "research", type: "SS" }] },
+  { id: "frontend", name: "Frontend", segments: [{ kind: "build", start: day(15), end: day(22) }], progress: 0, dependencies: ["design", "api"] },
+  { id: "launch", name: "Launch", segments: [{ kind: "launch", start: day(22), end: day(24) }], progress: 0, dependencies: ["frontend"] },
+];`,
+    body: `<GanttChart barHeight={22} config={config} data={tasks} rowHeight={46}>
+  <GanttLabels title="Task" width={160} />
+  <GanttAxis position="top" />
+  <GanttToday />
+  <GanttWeekends />
+  <GanttGrid fadeVertical strokeDasharray="3 3" />
+  <GanttDependencies strokeDasharray="4 4" />
+  <GanttBars radius={11} startLabel={false} track={false} />
+  <GanttAxis position="bottom" />
+  <GanttTooltip />
+</GanttChart>`,
   },
   "sankey-chart": {
     registryDependencies: ["@bklit/sankey-chart"],

@@ -91,6 +91,12 @@ const path = buildProjectionPath({ sourceData: data, seriesKey: "value", mode: "
 </LineChart>
 ```
 
+Shade the forecast with `areaFill="solid" | "gradient" | "pattern"` (default `"none"`; tune with `areaColor`, `areaOpacity`, `areaFadeBottom`, `areaPattern`, `areaPatternTint`). `target={v}` draws a dashed goal line and rings the point where the forecast crosses it (`showTargetMarker` default true, `targetStroke`, `targetDasharray`). `showGuides` drops dashed verticals from the hand-off and the crossing, and `showEndLabel` (+ `formatEndLabel`) prints the end value:
+
+```tsx
+<ProjectionLine data={path} areaFill="gradient" target={230} showGuides />
+```
+
 For a dashed tail on **existing** data (incomplete period) use `Line` `dashFromIndex` instead. Projection and brush zoom are not supported together.
 
 ## Band — `@bklit/band` (ships with `@bklit/line-chart`)
@@ -99,6 +105,7 @@ Shaded range between two per-row keys (min/max, confidence interval, Bollinger) 
 
 - **Range area chart:** a `Band` with no `Line` — the y-axis fits the band.
 - **Range area + line combo:** one `Band` per series with the same `fill` as its `Line` (`strokeWidth={0}` to drop the edges); add matching `Legend` items yourself.
+- **Gap fill (actual vs projected, this year vs last year):** `upperKey` = headline series, `lowerKey` = comparison series, `strokeWidth={0}` (the two `Line`s are the edges). Add `negativeFill="var(--chart-negative, var(--color-red-500))"` to colour the stretches where the headline drops below the comparison — the colour flips exactly where the lines cross and reuses `fillType` / `pattern` / opacities. Match the band `curve` to the lines.
 
 ```tsx
 <LineChart data={data}> {/* rows: { date, value, valueUpper, valueLower } */}
@@ -109,7 +116,7 @@ Shaded range between two per-row keys (min/max, confidence interval, Bollinger) 
 </LineChart>
 ```
 
-Props: `fill` (default `var(--chart-line-primary)`), `fillType` (`"solid" | "gradient" | "pattern"`), `fillOpacity` (0.15), `gradientToOpacity`, `pattern`, `stroke`, `strokeWidth`, `strokeDasharray`, `strokeOpacity`, `upperStroke` / `lowerStroke` (override object or `false` to hide), `fadeEdges` (`true | "left" | "right" | { top, right, bottom, left }`), `fadeSize`, `curve`, `yAxisId`, `label` (tooltip row label, default `"lowerKey – upperKey"`), `showInTooltip` (default `true`).
+Props: `fill` (default `var(--chart-line-primary)`), `negativeFill` (fill where `upperKey` < `lowerKey`; default one fill), `fillType` (`"solid" | "gradient" | "pattern"`), `fillOpacity` (0.15), `gradientToOpacity`, `pattern`, `stroke`, `strokeWidth`, `strokeDasharray`, `strokeOpacity`, `upperStroke` / `lowerStroke` (override object or `false` to hide), `fadeEdges` (`true | "left" | "right" | { top, right, bottom, left }`), `fadeSize`, `curve`, `yAxisId`, `label` (tooltip row label, default `"lowerKey – upperKey"`), `showInTooltip` (default `true`).
 
 Bollinger: `withBollingerBands(data, { dataKey: "price", period: 20, multiplier: 2 })` (from `@/components/charts/bollinger`) adds `priceUpper` / `priceLower` / `priceSma` (`null` during warm-up; pass `minPeriods: 1` to start at the first row with a partial window). Draw the SMA as a zero-height `<Band upperKey="priceSma" lowerKey="priceSma" fillOpacity={0} strokeDasharray="4,4" lowerStroke={false} />` — `Line` does not skip `null`s.
 
@@ -163,9 +170,32 @@ Textured plot fill instead of (or with) `Grid`: `<Background pattern="diagonal-u
 
 `<Grid horizontal />` (also `vertical`, `numTicksRows`, `strokeDasharray`). Highlight a baseline with `highlightRowValues={[0]}`. `shimmer` animates it while loading.
 
-## Brush — not in the registry
+## Brush — `@bklit/brush`
 
-`ChartBrush` / `ChartBrushLayout` (time-range zoom strip, docs: https://bklit.com/docs/utility/brush) are **not** shipped by any `@bklit/*` item, including `area-chart` and `line-chart`. Don't invent `@bklit/brush` or import `ChartBrush` from `components/charts`. Tell the user it isn't installable yet; the charts do accept `xDomain` / `xDomainSlotCount` / `tweenYDomainOnXDomainChange`, so a custom range control can drive zoom.
+Time-range zoom for `AreaChart` / `LineChart`: a mini chart strip with a draggable selection and handles. `npx shadcn@latest add @bklit/brush`, then import `ChartBrush` from `@/components/charts/chart-brush` and `ChartBrushLayout` from `@/components/charts/chart-brush-layout`. Docs: https://bklit.com/docs/utility/brush.
+
+`ChartBrushLayout` wraps the main chart (a render function receiving the layout) and renders `brushStrip` below it. Put `ChartBrush` inside the strip's own simplified chart, and pass the layout's `xDomain` / `xDomainSlotCount` to the main chart:
+
+```tsx
+<ChartBrushLayout data={data} enabled height={72}
+  brushStrip={(layout) => (
+    <AreaChart data={data} animationDuration={0} style={{ aspectRatio: "unset", height: "100%" }}>
+      <Area dataKey="value" fillOpacity={0.15} animate={false} showHighlight={false} />
+      <ChartBrush initialSelection={layout.brushSelection ?? undefined} onSelectionChange={layout.onBrushSelectionChange} />
+    </AreaChart>
+  )}>
+  {(layout) => (
+    <AreaChart data={data} xDomain={layout.xDomain} xDomainSlotCount={layout.xDomainSlotCount} tweenYDomainOnXDomainChange yDomainTween>
+      <Grid horizontal />
+      <Area dataKey="value" />
+      <XAxis />
+      <ChartTooltip />
+    </AreaChart>
+  )}
+</ChartBrushLayout>
+```
+
+The selection border uses `--chart-brush-border`. Brush zoom and `ProjectionLine` are not supported together.
 
 ## Profit / loss, bar depth, stat flow
 

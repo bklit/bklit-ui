@@ -5,6 +5,7 @@ export const validChartSlugs = [
   "choropleth-chart",
   "composed-chart",
   "funnel-chart",
+  "gantt-chart",
   "gauge-chart",
   "heatmap-chart",
   "line-chart",

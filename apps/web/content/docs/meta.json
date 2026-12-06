@@ -6,6 +6,8 @@
     "react-native",
     "skills",
     "upgrading-from-visx",
+    "migrating-from-recharts",
+    "migrating-from-chartjs",
     "[llms.txt](/llms.txt)",
     "---Components---",
     "...components",
