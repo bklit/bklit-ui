@@ -63,6 +63,7 @@ import {
   extractProjectionLineConfigs,
   mergeProjectionXDomainMax,
   mergeProjectionYDomain,
+  type ProjectionLineConfig,
 } from "./projection-config";
 import {
   extractReferenceAreaConfigs,
@@ -404,9 +405,32 @@ export const TimeSeriesChartInner = memo(function TimeSeriesChartCore({
     return filterDataByXDomain(plotData, xDomain, xAccessor);
   }, [plotData, xDomain, xAccessor]);
 
-  const projectionConfigs = useMemo(
-    () => extractProjectionLineConfigs(children),
+  // Keyed by a string signature (same pattern as `bandConfigs` below) so new
+  // `children` identities keep the same reference for `xScale` and the
+  // y-domain. Dates serialize to ISO strings, so revive them after parsing
+  // (`null` from an invalid date or a NaN value maps back to NaN).
+  const projectionConfigsSignature = useMemo(
+    () => JSON.stringify(extractProjectionLineConfigs(children)),
     [children]
+  );
+  const projectionConfigs = useMemo(
+    () =>
+      (
+        JSON.parse(projectionConfigsSignature) as Array<
+          Omit<ProjectionLineConfig, "data"> & {
+            data: Array<{ date: string | null; value: number | null }>;
+          }
+        >
+      ).map(
+        (config): ProjectionLineConfig => ({
+          ...config,
+          data: config.data.map((point) => ({
+            date: new Date(point.date ?? Number.NaN),
+            value: point.value ?? Number.NaN,
+          })),
+        })
+      ),
+    [projectionConfigsSignature]
   );
 
   // `<Band>` edges extend the y-domain and survive decimation, but are not
