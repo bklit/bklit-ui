@@ -144,9 +144,9 @@ function partitionBarChartLayers(children: ReactNode): BarChartLayers {
       hasPendingLazy = true;
     }
 
-    if (isGradientDefComponent(child)) {
+    if (isGradientDefComponent(resolvedChild)) {
       defs.push(child);
-    } else if (isPatternDefComponent(child)) {
+    } else if (isPatternDefComponent(resolvedChild)) {
       preOverlay.push(child);
     } else if (isPostOverlayComponent(resolvedChild)) {
       postOverlay.push(child);
