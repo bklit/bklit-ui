@@ -325,7 +325,7 @@ Ring tracks use `--border`.
 - Hexagon / honeycomb / wave **`Background` presets** — only the 29 presets above (plus `none`). Compose manually.
 - Glow / neon on `Area` or `Bar` — glow exists on `Line` (`glow`), `PieSlice`, `Ring`, `RadarArea` (`showGlow`), `Gauge` and `ChoroplethMarker` (`glow`).
 - `stroke="url(#gradient)"` on `Line` while `fadeEdges` is on — set `fadeEdges={false}`, or use `strokeGradient`, which composes with the fade.
-- True stacked areas — `Area` has no stack prop; the gallery "Stacked" example overlaps translucent areas.
+- Several area stack groups, or stacking areas inside `ComposedChart` — `AreaChart stacked` stacks every `Area` on an axis (child order); `stackOffset="expand"` is the only offset besides the default.
 - Per-bar colours on plain `Bar` — use `BarSquares colorKey`, `BarDepthBack colorAccessor`, or separate series.
 - `BarSquares` / `BarColumnTrack` / `BarLollipop` in horizontal or stacked bar charts — they render nothing.
 - Value labels on `Line`, `Scatter` or `SeriesBar` — no prop; use the tooltip or a custom SVG layer reading `useChart()`. (`Bar` and `Area` have `showValue`; see "Value labels".)

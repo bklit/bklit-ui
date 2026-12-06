@@ -3,6 +3,7 @@ import { clampStudioSeriesCount } from "@/lib/demo-data";
 import {
   COMPOSED_SERIES_TYPES,
   type ComposedSeriesType,
+  LINE_STROKE_DASH_IDS,
   type StudioUrlState,
 } from "@/lib/studio-parsers";
 import {
@@ -214,6 +215,12 @@ const SERIES_PIPE_FIELDS = {
     values: ["round", "butt"],
   },
   ringShowGlow: { pipeKey: "seriesRingGlowFlags", kind: "boolean" },
+  connectNulls: { pipeKey: "seriesConnectNullsFlags", kind: "boolean" },
+  lineStrokeDash: {
+    pipeKey: "seriesLineStrokeDashes",
+    kind: "string",
+    values: LINE_STROKE_DASH_IDS,
+  },
 } as const satisfies Partial<Record<keyof StudioUrlState, SeriesPipeField>>;
 
 export type SeriesPipeBaseKey = keyof typeof SERIES_PIPE_FIELDS;

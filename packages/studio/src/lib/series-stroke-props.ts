@@ -1,5 +1,5 @@
 import type { SeriesPointMarkerStyle } from "@bklitui/ui/charts";
-import type { StudioUrlState } from "./studio-parsers";
+import { LINE_STROKE_DASH_ARRAYS, type StudioUrlState } from "./studio-parsers";
 import {
   getSeriesDashArray,
   getSeriesDashFromIndex,
@@ -7,6 +7,7 @@ import {
   getSeriesMarkerRadius,
   getSeriesMarkerRingGap,
   getSeriesMarkerRingWidth,
+  getSeriesPipeValue,
   getSeriesShowMarkers,
 } from "./studio-series-line-props";
 
@@ -40,6 +41,7 @@ export interface SeriesStrokeProps {
   markers?: SeriesPointMarkerStyle;
   dashFromIndex?: number;
   dashArray?: string;
+  connectNulls?: boolean;
 }
 
 export function seriesStrokePropsFromState(
@@ -61,7 +63,29 @@ export function seriesStrokePropsFromState(
       ? { showMarkers: true, markers }
       : {}),
     ...(dashFromIndex == null ? {} : { dashFromIndex, dashArray }),
+    ...(getSeriesPipeValue(state, "connectNulls", seriesIndex)
+      ? {}
+      : { connectNulls: false }),
   };
+}
+
+/** `Line strokeDasharray` for the series' whole-line dash preset. */
+export function seriesStrokeDasharrayFromState(
+  state: StudioUrlState,
+  seriesIndex = 0
+): string | undefined {
+  return LINE_STROKE_DASH_ARRAYS[
+    getSeriesPipeValue(state, "lineStrokeDash", seriesIndex)
+  ];
+}
+
+/** ` strokeDasharray="…"` codegen attr (empty for a solid line). */
+export function seriesStrokeDasharrayCodegen(
+  state: StudioUrlState,
+  seriesIndex = 0
+): string {
+  const dash = seriesStrokeDasharrayFromState(state, seriesIndex);
+  return dash ? ` strokeDasharray="${dash}"` : "";
 }
 
 export function seriesStrokePropsCodegen(
@@ -95,6 +119,10 @@ export function seriesStrokePropsCodegen(
     if (dashArrayDiffers(state, seriesIndex)) {
       parts.push(`dashArray="${getSeriesDashArray(state, seriesIndex)}"`);
     }
+  }
+
+  if (!getSeriesPipeValue(state, "connectNulls", seriesIndex)) {
+    parts.push("connectNulls={false}");
   }
 
   return parts.length > 0 ? ` ${parts.join(" ")}` : "";

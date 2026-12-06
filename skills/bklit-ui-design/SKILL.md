@@ -98,8 +98,8 @@ squares, tokens only, dark mode verified, unique pattern ids.
 ### 7. Be honest about gaps
 
 If the request needs something Bklit lacks (see "Not supported" in the
-vocabulary — e.g. hexagon `Background` preset, glow on areas or bars, stacked
-areas, value labels on lines), say so plainly, then offer the nearest supported
+vocabulary — e.g. hexagon `Background` preset, glow on areas or bars,
+value labels on lines), say so plainly, then offer the nearest supported
 look or a small custom composition (recipe 15 shows the pattern). Never invent
 props such as `pattern="hexagons"` or `Bar glow`.
 

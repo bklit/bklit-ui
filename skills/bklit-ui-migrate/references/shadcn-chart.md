@@ -151,7 +151,7 @@ export function ChartAreaInteractive() {
 }
 ```
 
-Inventory → `AreaChart` · **needs workaround** (`stackId="a"` on areas). Ask the user: overlap the two areas (simplest, changes the meaning of the top band) or draw the cumulative stack (keeps the look). The after below keeps the stacked look.
+Inventory → `AreaChart` · **clean**. Both areas share `stackId="a"`, so they become `AreaChart stacked` (same child order: mobile at the bottom, desktop on top).
 
 Install: `npx shadcn@latest add @bklit/area-chart @bklit/legend`.
 
@@ -195,12 +195,9 @@ export function ChartAreaInteractive() {
   const filteredData = range === "all" ? chartData : chartData.slice(-4);
 
   // bklit x must be a Date: parse as a local day (a bare "2024-04-01" is UTC).
-  // Recharts stacked mobile + desktop (stackId="a"); bklit areas don't stack,
-  // so draw the stack top behind and mobile in front.
   const rows = filteredData.map((d) => ({
     ...d,
     date: new Date(`${d.date}T00:00:00`),
-    stackTop: d.mobile + d.desktop,
   }));
 
   return (
@@ -208,15 +205,8 @@ export function ChartAreaInteractive() {
       <button onClick={() => setRange(range === "all" ? "last4" : "all")} type="button">
         {range === "all" ? "Last 4 days" : "All"}
       </button>
-      <AreaChart className="h-[250px]" data={rows}>
+      <AreaChart className="h-[250px]" data={rows} stacked>
         <Grid horizontal />
-        <Area
-          curve={curveNatural}
-          dataKey="stackTop"
-          fill={chartConfig.desktop.color}
-          fillOpacity={0.8}
-          gradientToOpacity={0.1}
-        />
         <Area
           curve={curveNatural}
           dataKey="mobile"
@@ -224,18 +214,25 @@ export function ChartAreaInteractive() {
           fillOpacity={0.8}
           gradientToOpacity={0.1}
         />
+        <Area
+          curve={curveNatural}
+          dataKey="desktop"
+          fill={chartConfig.desktop.color}
+          fillOpacity={0.8}
+          gradientToOpacity={0.1}
+        />
         <XAxis />
         <ChartTooltip
           rows={(point) => [
             {
-              color: chartConfig.desktop.color,
-              label: chartConfig.desktop.label,
-              value: Number(point.desktop),
-            },
-            {
               color: chartConfig.mobile.color,
               label: chartConfig.mobile.label,
               value: Number(point.mobile),
+            },
+            {
+              color: chartConfig.desktop.color,
+              label: chartConfig.desktop.label,
+              value: Number(point.desktop),
             },
           ]}
           showCrosshair={false}
@@ -261,7 +258,7 @@ What changed and why:
 - `CartesianGrid vertical={false}` → `<Grid horizontal />` (bklit grid is dashed and edge-faded by default).
 - `XAxis tickFormatter` (month short + day) → plain `<XAxis />`: bklit's fixed `"MMM d"` labels already match. The tooltip title becomes `"Mon, Apr 1"` (fixed format; use `content` if it must differ).
 - `cursor={false}` → `showCrosshair={false}`; `ChartTooltipContent` labels → `rows`, ordered like the `Area` children.
-- `stackId="a"` → cumulative `stackTop` series drawn first. The hover dot of the first series sits on the stack top (where Recharts' desktop line was); the row still shows the raw `desktop` value.
+- `stackId="a"` on both areas → `AreaChart stacked`, children in the same order (first = bottom). Hover dots sit on each layer's top edge; rows show the raw `mobile` / `desktop` values.
 - `ChartLegendContent` → `Legend` (HTML) below the chart. `LegendItemData.value` is required; it is unused without `LegendValue`.
 - Removed imports: `recharts`, `@/components/ui/chart`. If no other file imports them, delete `components/ui/chart.tsx` and `npm uninstall recharts` (step 6 of the workflow).
 

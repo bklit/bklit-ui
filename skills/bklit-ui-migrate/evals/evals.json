@@ -4,7 +4,7 @@
     {
       "id": 1,
       "prompt": "We use shadcn charts. Migrate components/chart-area-interactive.tsx from Recharts to bklit and clean up whatever is no longer needed.",
-      "expected_output": "Inventory table listing chart-area-interactive.tsx (AreaChart via ChartContainer) and components/ui/chart.tsx as the wrapper; the area chart is classified needs-workaround because both Areas use stackId=\"a\"; the agent asks overlap vs cumulative before converting, installs @bklit/area-chart and @bklit/legend, rewrites the chart with AreaChart/Area/Grid/XAxis/ChartTooltip/Legend imported from @/components/charts/..., resolves var(--color-*) from chartConfig, then deletes components/ui/chart.tsx and the recharts dependency only after confirming nothing else imports them.",
+      "expected_output": "Inventory table listing chart-area-interactive.tsx (AreaChart via ChartContainer) and components/ui/chart.tsx as the wrapper; the area chart is classified clean (both Areas share stackId=\"a\" -> AreaChart stacked); installs @bklit/area-chart and @bklit/legend, rewrites the chart with AreaChart/Area/Grid/XAxis/ChartTooltip/Legend imported from @/components/charts/..., resolves var(--color-*) from chartConfig, then deletes components/ui/chart.tsx and the recharts dependency only after confirming nothing else imports them.",
       "files": [
         "evals/files/shadcn-area-interactive/package.json",
         "evals/files/shadcn-area-interactive/components/chart-area-interactive.tsx",
@@ -12,8 +12,8 @@
       ],
       "expectations": [
         "Runs scripts/detect-recharts.mjs (or equivalent search) and presents an inventory table before editing",
-        "Classifies the chart as needs-workaround and names Area stackId as the reason",
-        "Asks the user how to handle the area stacking (overlap or cumulative) before converting",
+        "Classifies the chart as clean and maps the shared Area stackId=\"a\" to AreaChart stacked",
+        "Keeps the Area child order (mobile first = bottom of the stack) and does not precompute cumulative values",
         "Installs with `npx shadcn@latest add @bklit/area-chart` (plus @bklit/legend for the legend)",
         "Imports from @/components/charts/* and never from @bklitui/ui/charts",
         "Replaces every var(--color-desktop) / var(--color-mobile) with the chartConfig colours (var(--chart-1) / var(--chart-2))",
@@ -21,7 +21,7 @@
         "Maps type=\"natural\" to curve={curveNatural} and the linearGradient defs to Area fillOpacity/gradientToOpacity (or a url fill with explicit stroke)",
         "Uses ChartTooltip rows (or content) to show the 'Desktop'/'Mobile' labels and showCrosshair={false} for cursor={false}",
         "Renders the legend with Legend/LegendItem/LegendMarker/LegendLabel outside the AreaChart",
-        "Does not invent props such as stacked on AreaChart, stackId on Area, or tickFormatter on XAxis",
+        "Does not invent props such as stackId on Area or tickFormatter on XAxis",
         "Deletes components/ui/chart.tsx and removes recharts only after verifying no remaining imports"
       ]
     },
@@ -213,6 +213,25 @@
         "Maps ReferenceLine y={150} to Grid horizontal highlightRowValues={[150]} (dashed via highlightRowStrokeDasharray), not to ChartMarkers or Deadline",
         "Installs @bklit/markers (and does not import a ReferenceLine from bklit)",
         "Keeps enough top margin for the marker badges (default margin.top is fine)"
+      ]
+    },
+    {
+      "id": 12,
+      "prompt": "Migrate components/traffic-mix.tsx from Recharts to bklit. Missing days must still show as gaps.",
+      "expected_output": "The detector classifies both charts clean, with notes mapping stackOffset=\"expand\" + shared Area stackId to AreaChart stacked stackOffset=\"expand\", flagging that Recharts leaves gaps at nulls by default, and carrying Line strokeDasharray across. The agent installs @bklit/area-chart, @bklit/line-chart and @bklit/y-axis, renders <AreaChart stacked stackOffset=\"expand\"> with the three Areas in the same order and connectNulls={false} on each, YAxis formatValue for the percent labels, and a LineChart whose Lines both get connectNulls={false} and whose paid Line keeps strokeDasharray.",
+      "files": [
+        "evals/files/stacked-area-nulls/package.json",
+        "evals/files/stacked-area-nulls/components/traffic-mix.tsx"
+      ],
+      "expectations": [
+        "Runs scripts/detect-recharts.mjs and shows the inventory before editing",
+        "Maps the shared stackId=\"1\" on the Areas to AreaChart stacked and stackOffset=\"expand\" to stackOffset=\"expand\" (no precomputed percentages, no stackId prop on bklit Area)",
+        "Keeps the Area child order organic, paid, referral (first = bottom)",
+        "Maps YAxis tickFormatter to YAxis formatValue (percent of a 0–1 domain)",
+        "Adds connectNulls={false} to every Line and Area, because Recharts' default is gaps and bklit's default is to join",
+        "Keeps strokeDasharray on the paid Line (not dashFromIndex={0})",
+        "Converts the date strings to local-day Date objects and maps type=\"monotone\" to curve={curveMonotoneX}",
+        "Removes ResponsiveContainer and sizes the charts with className heights"
       ]
     }
   ]

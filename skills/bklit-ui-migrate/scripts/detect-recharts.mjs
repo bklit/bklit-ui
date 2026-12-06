@@ -490,10 +490,17 @@ function classifyChart(root, inner) {
     );
   }
   if (rootAttrs.stackOffset) {
-    raise(
-      WORKAROUND,
-      `stackOffset=${unquote(rootAttrs.stackOffset)}: pre-normalise data (e.g. to percentages) before rendering`
-    );
+    const offset = unquote(rootAttrs.stackOffset);
+    if (offset === "expand" && root.component === "AreaChart") {
+      notes.push(
+        'stackOffset="expand" -> AreaChart stacked stackOffset="expand" (0–1; format YAxis with formatValue)'
+      );
+    } else if (offset !== "none") {
+      raise(
+        WORKAROUND,
+        `stackOffset=${offset}: bklit only has stackOffset="expand" on AreaChart — pre-normalise data (e.g. to percentages) before rendering`
+      );
+    }
   }
 
   // X axis shape
@@ -575,12 +582,49 @@ function classifyChart(root, inner) {
       "series `name` -> ChartTooltip rows() labels / Legend items (default tooltip label is the dataKey)"
     );
   }
-  const areaStack = byName("Area").filter((t) => t.attrs.stackId);
+  const areas = byName("Area");
+  const areaStack = areas.filter((t) => t.attrs.stackId);
   if (areaStack.length > 0) {
-    raise(
-      WORKAROUND,
-      "Area stackId: bklit areas do not stack — overlap them or pre-compute cumulative values"
+    const areaStackIds = new Set(
+      areaStack.map((t) => unquote(t.attrs.stackId))
     );
+    if (root.component !== "AreaChart") {
+      raise(
+        WORKAROUND,
+        `Area stackId in ${root.component}: only AreaChart stacks areas — switch to AreaChart or overlap them`
+      );
+    } else if (areaStackIds.size > 1) {
+      raise(
+        WORKAROUND,
+        `${areaStackIds.size} different Area stackIds: AreaChart stacked has one stack per y-axis (no named stack groups)`
+      );
+    } else if (areaStack.length < areas.length) {
+      raise(
+        WORKAROUND,
+        "some Areas have no stackId: AreaChart stacked stacks every Area (no unstacked overlay areas)"
+      );
+    } else {
+      notes.push("Area stackId -> AreaChart stacked");
+    }
+  }
+  const nullableSeries = [...byName("Line"), ...areas];
+  // Bare `connectNulls` parses as "true"; `connectNulls={false}` keeps gaps.
+  const connects = (t) =>
+    t.attrs.connectNulls === "true" || t.attrs.connectNulls === "{true}";
+  if (nullableSeries.length > 0) {
+    if (nullableSeries.some((t) => !connects(t))) {
+      notes.push(
+        "Line/Area without connectNulls: Recharts leaves gaps at null values, bklit joins by default -> add connectNulls={false} if the data can contain nulls"
+      );
+    }
+    if (nullableSeries.some(connects)) {
+      notes.push(
+        "connectNulls -> drop it (bklit joins across nulls by default)"
+      );
+    }
+  }
+  if (byName("Line").some((t) => t.attrs.strokeDasharray)) {
+    notes.push("Line strokeDasharray -> same prop (whole line dashed)");
   }
   const barStackIds = new Set(
     byName("Bar")

@@ -61,12 +61,13 @@ On ordinary charts the two agree. On horizontal bars they don't. Recharts
 | Recharts | Term | Bklit | Status |
 |---|---|---|---|
 | `Line dot` / `dot={false}` | Point marker | `showMarkers` (off by default) + `markers` style | Direct |
-| `Line strokeDasharray` | Dashed line | `Line dashFromIndex={0}` (+ `dashArray`). `strokeDasharray` on `Line` is ignored | Workaround |
-| `Line connectNulls` | Gap handling | Nulls are always joined; no gap mode | Workaround (gaps can't be shown) |
+| `Line strokeDasharray` | Dashed line | `Line strokeDasharray` (whole line). Dashed tail only: `dashFromIndex={n}` (+ `dashArray`) | Direct |
+| `Line connectNulls` / `Area connectNulls` | Gap handling | `connectNulls` on `Line` / `Area`. Defaults differ: Recharts `false` (gaps), Bklit `true` (join), so a Recharts chart without the prop needs `connectNulls={false}` | Direct (mind the default) |
 | `Line type="monotone"` etc. | Curve / interpolation | `curve={curveMonotoneX}` from `d3-shape` | Direct |
 | `Area dataKey={[low, high]}` | Range band | `Band lowerKey upperKey` | Direct |
-| `Area stackId` | Stacked area | — | None. Nearest: overlapping translucent `Area`s |
-| `stackOffset="expand"` | Percent stacking | — | None |
+| `Area stackId` | Stacked area | `AreaChart stacked` (one stack per y-axis, child order, negatives stack down). Several stack groups on one axis or stacking in `ComposedChart`: none | Direct |
+| `stackOffset="expand"` | Percent stacking | `AreaChart stacked stackOffset="expand"` (0–1; `YAxis formatValue` for %). Bars: convert rows to percentages | Direct (areas) / Workaround (bars) |
+| `stackOffset="wiggle"` / `"silhouette"` | Streamgraph | — | None |
 | `Bar stackId` | Stacked bar | `BarChart stacked` (one stack group; negatives stack below zero) | Direct |
 | `Bar minPointSize` | Minimum bar height | `Bar minBarHeight` | Direct |
 | `Bar radius` | Rounded bars | `Bar lineCap` (`"round"`, `"butt"` or px) | Direct |
@@ -140,13 +141,14 @@ People often point at a gallery example. Map the name:
 | Example | Bklit |
 |---|---|
 | Simple / Tiny / Multi-series Line | `LineChart`; Tiny → `LineSparkline` |
-| Dashed Line Chart | `Line dashFromIndex={0}` |
+| Dashed Line Chart | `Line strokeDasharray` |
 | Biaxial Line / Bar Chart | `yAxisId` + right `YAxis` |
 | Line Chart With Reference Lines | `Grid highlightRowValues`, `ChartMarkers`, `Deadline` |
-| Line Chart Connect Nulls | Always connected; no gap mode |
+| Line Chart Connect Nulls | `connectNulls` (default) vs `connectNulls={false}` for gaps |
 | Synchronized charts | None (`syncId`) |
 | Highlight And Zoom | `ChartBrush` |
-| Stacked / Percent Area | None |
+| Stacked / Percent Area | `AreaChart stacked` / `stackOffset="expand"` |
+| Area Chart Connect Nulls | `Area connectNulls={false}` for gaps |
 | Ranged Area / Banded Chart | `Band` |
 | Area Chart Fill By Value | `ProfitLossLine` |
 | Stacked Bar / Stacked By Sign | `BarChart stacked` |

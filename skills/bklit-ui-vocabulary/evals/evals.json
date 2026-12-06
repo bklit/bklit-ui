@@ -28,13 +28,13 @@
     {
       "id": 3,
       "prompt": "I'm coming from Recharts. I use <ResponsiveContainer>, stackId on my <Area>s, and layout=\"vertical\" on a BarChart. What are the Bklit equivalents?",
-      "expected_output": "Responsive container: built in, no wrapper. Stacked area: no Bklit equivalent (overlapping translucent Areas or cumulative values). layout=\"vertical\" is a false friend: it means horizontal bars, so BarChart orientation=\"horizontal\" + BarYAxis.",
+      "expected_output": "Responsive container: built in, no wrapper. Stacked area: AreaChart stacked on the root (no per-series stackId; Areas stack in child order). layout=\"vertical\" is a false friend: it means horizontal bars, so BarChart orientation=\"horizontal\" + BarYAxis.",
       "files": [],
       "expectations": [
         "Says Bklit charts size to their parent automatically, so no ResponsiveContainer wrapper is needed",
-        "States plainly that stacked areas have no Bklit equivalent and offers the nearest option",
+        "Maps stackId on the Areas to `AreaChart stacked` (a root prop; Areas stack in child order)",
         "Flags Recharts layout=\"vertical\" as meaning horizontal bars and maps it to `orientation=\"horizontal\"`",
-        "Does not invent a `stackId` or `stacked` prop on `Area`"
+        "Does not invent a `stackId` or `stacked` prop on `Area` itself"
       ]
     },
     {
@@ -88,12 +88,26 @@
     {
       "id": 8,
       "prompt": "Can I do the Recharts Waterfall example and connectNulls={false} in Bklit?",
-      "expected_output": "Says plainly that Bklit has no floating/range bars, so the Waterfall example has no equivalent, and that Bklit always joins nulls so gaps can't be shown; offers the nearest options without inventing props.",
+      "expected_output": "Says plainly that Bklit has no floating/range bars, so the Waterfall example has no equivalent, and that connectNulls={false} maps directly to Line connectNulls={false} (Bklit's default is to join, Recharts' default is gaps); offers the nearest option for the waterfall without inventing props.",
       "files": [],
       "expectations": [
         "States that Waterfall (floating / range bars) has no Bklit equivalent",
-        "States that nulls are always joined, so connectNulls={false} gaps can't be reproduced",
-        "Does not invent props such as baseKey or connectNulls on Bklit components",
+        "Maps connectNulls={false} to Line connectNulls={false} and notes that Bklit joins by default while Recharts leaves gaps",
+        "Does not invent props such as baseKey on Bklit components",
+        "Answer is short and term-first"
+      ]
+    },
+    {
+      "id": 9,
+      "prompt": "I have a Recharts PercentAreaChart: three <Area stackId=\"1\"> and stackOffset=\"expand\", plus a dashed <Line strokeDasharray=\"5 5\" />. What are those in Bklit?",
+      "expected_output": "Names the terms first (percent / normalized stacked area, dashed line), then maps stackId on every Area to AreaChart stacked and stackOffset=\"expand\" to stackOffset=\"expand\" on the same root (0–1 domain, YAxis formatValue for percent labels), and strokeDasharray to Line strokeDasharray. Notes that Bklit has no per-series stackId, so the Areas stack in child order.",
+      "files": [],
+      "expectations": [
+        "Leads with the terms (normalized / percent stacked area, dashed line)",
+        "Maps Area stackId to AreaChart stacked and stackOffset=\"expand\" to AreaChart stackOffset=\"expand\"",
+        "Mentions formatting the 0–1 axis with YAxis formatValue",
+        "Maps Line strokeDasharray to Line strokeDasharray (not dashFromIndex={0})",
+        "Does not invent a stackId prop on Bklit Area",
         "Answer is short and term-first"
       ]
     }

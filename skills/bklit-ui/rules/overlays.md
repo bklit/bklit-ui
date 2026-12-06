@@ -99,7 +99,7 @@ Shade the forecast with `areaFill="solid" | "gradient" | "pattern"` (default `"n
 <ProjectionLine data={path} areaFill="gradient" target={230} showGuides />
 ```
 
-For a dashed tail on **existing** data (incomplete period) use `Line` `dashFromIndex` instead. Projection and brush zoom are not supported together.
+For a dashed tail on **existing** data (incomplete period) use `Line` `dashFromIndex` instead (`Line strokeDasharray` dashes the whole line). Projection and brush zoom are not supported together.
 
 ## Band — `@bklit/band` (ships with `@bklit/line-chart`)
 

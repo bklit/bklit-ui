@@ -12,6 +12,13 @@ export {
   AreaChartLoading,
   type AreaChartLoadingProps,
 } from "./area-chart-loading";
+export {
+  type AreaStackKeys,
+  type AreaStackOffset,
+  type AreaStackSeries,
+  areaStackKeys,
+  stackAreaData,
+} from "./area-stack";
 // Shared chart elements
 export {
   Background,
