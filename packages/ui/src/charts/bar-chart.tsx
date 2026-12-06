@@ -54,7 +54,9 @@ import {
 } from "./y-axis-scales";
 import {
   collectBarValueExtents,
+  computeDivergingStackOffsets,
   resolveBarValueDomain,
+  stackSegmentPosition,
 } from "./y-domain-utils";
 
 /** Skeleton bars to show when `status="loading"` and `data` is empty. */
@@ -365,29 +367,16 @@ const ChartCore = memo(function ChartCore({
   const primaryYScale = getPrimaryYScale(yScales, valueScale);
 
   // Compute stack offsets for stacked bars
-  const stackOffsets = useMemo(() => {
-    if (!stacked) {
-      return undefined;
-    }
-    const offsets = new Map<number, Map<string, number>>();
-    for (let i = 0; i < data.length; i++) {
-      const d = data[i];
-      if (!d) {
-        continue;
-      }
-      const pointOffsets = new Map<string, number>();
-      let cumulative = 0;
-      for (const line of lines) {
-        pointOffsets.set(line.dataKey, cumulative);
-        const value = d[line.dataKey];
-        if (typeof value === "number") {
-          cumulative += value;
-        }
-      }
-      offsets.set(i, pointOffsets);
-    }
-    return offsets;
-  }, [data, lines, stacked]);
+  const stackOffsets = useMemo(
+    () =>
+      stacked
+        ? computeDivergingStackOffsets(
+            data,
+            lines.map((line) => line.dataKey)
+          )
+        : undefined,
+    [data, lines, stacked]
+  );
 
   // Column width for tooltip indicator
   const columnWidth = useMemo(() => {
@@ -488,14 +477,14 @@ const ChartCore = memo(function ChartCore({
 
         if (stacked) {
           // Stacked horizontal: all bars same y, x at cumulative end
-          let cumulative = 0;
           for (const line of lines) {
             const value = d[line.dataKey];
             if (typeof value === "number") {
-              cumulative += value;
+              const offset =
+                stackOffsets?.get(clampedIndex)?.get(line.dataKey) ?? 0;
               const axisScale =
                 yScales[normalizeYAxisId(line.yAxisId)] ?? valueScale;
-              xPositions[line.dataKey] = axisScale(cumulative) ?? 0;
+              xPositions[line.dataKey] = axisScale(offset + value) ?? 0;
               yPositions[line.dataKey] = barPos + bandWidth / 2;
             }
           }
@@ -516,17 +505,21 @@ const ChartCore = memo(function ChartCore({
         }
       } else if (stacked) {
         // Vertical stacked bars
-        let cumulative = 0;
-        let seriesIdx = 0;
+        const lineKeys = lines.map((line) => line.dataKey);
         for (const line of lines) {
           const value = d[line.dataKey];
           if (typeof value === "number") {
-            cumulative += value;
+            const offset =
+              stackOffsets?.get(clampedIndex)?.get(line.dataKey) ?? 0;
             const axisScale =
               yScales[normalizeYAxisId(line.yAxisId)] ?? primaryYScale;
-            const gapOffset = seriesIdx * stackGap;
-            yPositions[line.dataKey] = (axisScale(cumulative) ?? 0) - gapOffset;
-            seriesIdx++;
+            // Outer end of the segment, shifted by the same per-side stack
+            // gap as `<Bar>` (up for positive, down for negative).
+            const { index } = stackSegmentPosition(d, lineKeys, line.dataKey);
+            const gapShift = index * stackGap;
+            const endY = axisScale(offset + value) ?? 0;
+            yPositions[line.dataKey] =
+              value >= 0 ? endY - gapShift : endY + gapShift;
           }
         }
       } else {
@@ -604,6 +597,7 @@ const ChartCore = memo(function ChartCore({
       primaryYScale,
       squareSnap,
       innerHeight,
+      stackOffsets,
     ]
   );
 

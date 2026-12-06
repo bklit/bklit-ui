@@ -19,6 +19,7 @@ import {
 import { valueLabelFmt } from "./chart-formatters";
 import { useChartLegendHover } from "./chart-legend-hover";
 import { transitionWithDelay } from "./motion-utils";
+import { stackSegmentPosition } from "./y-domain-utils";
 
 type ScaleBand<Domain extends { toString(): string }> = D3ScaleBand<Domain>;
 
@@ -368,6 +369,8 @@ const BarInner = memo(function BarInner({
   const isLegendDimmed =
     legendHoveredIndex !== null && legendHoveredIndex !== seriesIndex;
 
+  const lineKeys = useMemo(() => lines.map((l) => l.dataKey), [lines]);
+
   const seriesCount = lines.length;
   const isLastSeries = seriesIndex === seriesCount - 1;
 
@@ -438,16 +441,22 @@ const BarInner = memo(function BarInner({
 
         if (stacked && stackOffsets) {
           const offset = stackOffsets.get(i)?.get(dataKey) ?? 0;
-          x = scale(offset) ?? 0;
-          // Segment spans [offset, offset + value]; `valuePos` is the
-          // position of `value` alone, so it is not this segment's end.
-          barW = (scale(offset + value) ?? 0) - x;
-          // Apply stack gap for horizontal: shift right and reduce width
-          const gapOffset = seriesIndex * stackGap;
-          x += gapOffset;
-          if (!isLastSeries && stackGap > 0) {
-            barW = Math.max(0, barW - stackGap);
-          }
+          const startX = scale(offset) ?? zeroX;
+          const endX = scale(offset + value) ?? zeroX;
+          const { index: stackIndex, isLast } = stackSegmentPosition(
+            d,
+            lineKeys,
+            dataKey
+          );
+          const trim = !isLast && stackGap > 0 ? stackGap : 0;
+          barW = Math.max(0, Math.abs(endX - startX) - trim);
+          // Positive segments shift right by one gap per preceding positive
+          // segment and lose `stackGap` at the far end (unchanged from the
+          // positive-only layout); negative segments mirror that leftward.
+          x =
+            value >= 0
+              ? startX + stackIndex * stackGap
+              : startX - stackIndex * stackGap - barW;
         } else {
           // Grow from the zero line in either direction (zeroX is 0 for
           // non-negative data).
@@ -467,14 +476,25 @@ const BarInner = memo(function BarInner({
 
         if (stacked && stackOffsets) {
           const offset = stackOffsets.get(i)?.get(dataKey) ?? 0;
-          const offsetY = scale(offset) ?? innerHeight;
-          // Apply stack gap: shift up and reduce height
-          const gapOffset = seriesIndex * stackGap;
-          y = offsetY - barHeight - gapOffset;
-          // Reduce height slightly for non-last bars to create visual gap
-          if (!isLastSeries && stackGap > 0) {
-            barHeight = Math.max(0, barHeight - stackGap);
-          }
+          const offsetY = scale(offset) ?? zeroY;
+          const { index: stackIndex, isLast } = stackSegmentPosition(
+            d,
+            lineKeys,
+            dataKey
+          );
+          const trim = !isLast && stackGap > 0 ? stackGap : 0;
+          // Segment length (equal to the offset-to-end span on a linear
+          // scale), measured from zero so positive-only stacks keep the
+          // exact numbers of the old layout.
+          const fullHeight = Math.abs(zeroY - valuePos);
+          barHeight = Math.max(0, fullHeight - trim);
+          // Positive segments shift up by one gap per preceding positive
+          // segment and lose `stackGap` at the base (unchanged from the
+          // positive-only layout); negative segments mirror that downward.
+          y =
+            value >= 0
+              ? offsetY - fullHeight - stackIndex * stackGap
+              : offsetY + fullHeight + stackIndex * stackGap - barHeight;
         } else {
           y = Math.min(valuePos, zeroY);
         }
@@ -552,7 +572,14 @@ const BarInner = memo(function BarInner({
 
       let growOrigin = zeroY;
       if (isHorizontal) {
-        growOrigin = stacked ? x : zeroX;
+        if (stacked) {
+          // Grow from the segment's inner edge (towards zero).
+          growOrigin = value < 0 ? x + barW : x;
+        } else {
+          growOrigin = zeroX;
+        }
+      } else if (stacked && value < 0) {
+        growOrigin = y;
       }
 
       result.push({
@@ -586,6 +613,7 @@ const BarInner = memo(function BarInner({
     innerWidth,
     isHorizontal,
     isLastSeries,
+    lineKeys,
     minBarHeight,
     perspective,
     seriesCount,
