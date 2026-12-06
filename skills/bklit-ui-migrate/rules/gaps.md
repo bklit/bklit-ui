@@ -84,33 +84,25 @@ export function HeightWeight() {
 
 Recharts `<Scatter data={…}>` per-series arrays must be merged into the root `data` (one row per x with one key per series). Bubble size (`ZAxis`) is not supported → keep Recharts. If the user needs a real numeric axis with ticks, keep Recharts.
 
-## Area stacking (`stackId` on `Area`) and percent stacking (`stackOffset="expand"`) — needs-workaround
+## Area stacking beyond one stack per axis — needs-workaround
+
+Plain area stacking maps directly: every `<Area stackId="a">` → `AreaChart stacked`, and `stackOffset="expand"` → `stackOffset="expand"` (see `prop-map.md`). What is still missing:
+
+- **Several stack groups** (`stackId="a"` + `stackId="b"` on the same axis). `stacked` stacks **every** `Area` on an axis in child order. Areas on different `yAxisId`s stack separately, which covers two groups only when they also use two axes.
+- **Stacking inside `ComposedChart`**. Only `AreaChart` has `stacked`; `ComposedChart stacked` stacks `SeriesBar`s, not `Area`s.
+- **`stackOffset="wiggle"` / `"silhouette"`** (streamgraph). Only `"none"` and `"expand"`.
+- **Mixed stacked and unstacked areas** in one chart (an `Area` without `stackId` next to stacked ones).
 
 Incorrect:
 
 ```tsx
-<AreaChart data={rows} stacked>              {/* AreaChart has no `stacked` */}
-<Area dataKey="mobile" stackId="a" />          {/* no stackId on Area */}
-```
-
-Correct — ask the user which they prefer:
-
-1. **Overlap** (simplest): drop `stackId`; each area sits on the baseline. Changes how the top series reads.
-2. **Cumulative**: precompute running totals in stacking order and draw the topmost total first, so lower bands paint over it. Keep the raw values for the tooltip:
-
-```tsx
-const rows = data.map((d) => ({ ...d, stackTop: d.mobile + d.desktop }));
-<AreaChart data={rows}>
-  <Area dataKey="stackTop" fill="var(--chart-1)" />
-  <Area dataKey="mobile" fill="var(--chart-2)" />
-  <ChartTooltip rows={(p) => [
-    { color: "var(--chart-1)", label: "Desktop", value: Number(p.desktop) },
-    { color: "var(--chart-2)", label: "Mobile", value: Number(p.mobile) },
-  ]} />
+<AreaChart data={rows} stacked>
+  <Area dataKey="a" stackId="1" />
+  <Area dataKey="b" stackId="2" />   {/* stackId is not a bklit prop — both stack together */}
 </AreaChart>
 ```
 
-For `stackOffset="expand"` also divide each running total by the row total × 100 first. Bars stack natively (`BarChart stacked`).
+Correct: ask the user. Either stack everything (one group), put each group on its own `yAxisId`, split into two charts, or keep Recharts. For an unstacked overlay line on top of a stack, precompute it and draw it with `ComposedChart` + `Line` in a second chart, or keep Recharts.
 
 ## Multiple bar stack groups — needs-workaround
 
@@ -233,9 +225,20 @@ ValueLine.__isPostOverlay = true;
 
 `ReferenceArea` itself maps cleanly (`x1`, `x2`, `y1`, `y2`).
 
-## Null values / `connectNulls` — needs-workaround
+## Null values / `connectNulls` — mind the default
 
-`null` rows are skipped: the line (and its marker) disappears at that row and the curve joins the neighbours, so bklit always behaves like `connectNulls` and can't show a gap (checked in the browser, Dec 2026). With the default `curveNatural` the join can overshoot; use `curveMonotoneX` to keep it inside the neighbours. Keep Recharts if gaps must be visible.
+`Line` and `Area` take `connectNulls` (the same prop name), but the **defaults differ**: Recharts defaults to `false` (a gap at every `null`), bklit defaults to `true` (the curve joins across it).
+
+Incorrect: dropping the prop on a Recharts chart that never set it. The gaps disappear and the curve joins across missing data.
+
+Correct:
+
+| Recharts | bklit |
+|----------|-------|
+| no `connectNulls` (gaps) | `connectNulls={false}` on every `Line` / `Area` whose data has `null`s |
+| `connectNulls` / `connectNulls={true}` | drop the prop (default) |
+
+Missing values are `null`, `undefined` or `NaN`. The tooltip leaves out the row and dot of a series with no value at the hovered point. On a stacked `AreaChart` a missing value counts as 0 for the series stacked above it. When joining, the default `curveNatural` can overshoot; `curveMonotoneX` keeps the join between the neighbours.
 
 ## `layout="vertical"` on Line / Area / Composed — keep-recharts
 

@@ -112,7 +112,7 @@ Bklit: `BarLollipop` inside `BarChart` (vertical, non-stacked only). Negative va
 User: "In Recharts I'd use `stackId` on my `<Area>`s. What's the Bklit version?"
 ```
 **Stacked area** — Areas piled on top of each other so the top edge shows the running total.
-Bklit: **No Bklit equivalent.** `Area` has no stack prop. Nearest: overlapping translucent `Area`s, or precompute cumulative values per row.
+Bklit: `AreaChart stacked` (every `Area` stacks in child order, first = bottom). For a percent stack add `stackOffset="expand"`. There is no per-series `stackId`, so several stack groups on one axis are not supported.
 ```
 
 **Example 4: Recharts words on a bar chart**
@@ -200,7 +200,9 @@ Close alternate:
 - **Monotone curve** — Smooth, but never overshoots above or below the data. Bklit: `curve={curveMonotoneX}`.
 - **Point marker** — A dot drawn at every data point on a line or area. Also called a vertex marker or bead. Bklit: `showMarkers` (+ `markers={{ radius, ringGap, … }}`).
 - **Terminal marker** — One dot or ring at the last point of a line, marking "now". Bklit: `LineSeriesTerminalMarker`.
+- **Dashed line** — A whole line drawn dashed, often for a target or a secondary series. Bklit: `Line strokeDasharray="5 5"`.
 - **Dashed tail** — The last part of a line drawn dashed to show an incomplete period. Bklit: `Line dashFromIndex={n}` (+ `dashArray`).
+- **Gap (missing data)** — A break in a line or area where a value is missing, instead of joining across it. Bklit: `Line` / `Area` `connectNulls={false}` (default `true` joins). Recharts defaults to gaps.
 - **Edge fade** — A line, gridline or texture fading to transparent at the chart's sides. Bklit: `Line fadeEdges` (on by default), `Area fadeEdges`, `Grid fadeHorizontal`, `Background fadeHorizontal` / `fadeVertical`.
 - **Gradient fill** — An area fill that fades from the line color toward transparent at the bottom. Bklit: `Area` default (`gradientToOpacity`, `gradientSpan`).
 - **Stroke gradient** — A line whose color ramps from left to right. Bklit: `Line strokeGradient={[…colors]}`.
@@ -212,9 +214,9 @@ Close alternate:
 
 ### Series layout: stacking and comparing
 
-- **Stacking** — Placing series on top of each other so values add up. Bklit: bars only, `BarChart stacked`.
-- **Stack offset** — How a stack's baseline is chosen: from zero, normalized to 100%, or centered. Bklit: **No Bklit equivalent.** Precompute the values (for example, percentages per row).
-- **Normalized (100%) stack** — Stacked bars scaled so every bar is the same height and shows share. Also called expand. Bklit: **No built-in.** Convert rows to percentages, then `BarChart stacked`.
+- **Stacking** — Placing series on top of each other so values add up. Bklit: `BarChart stacked`, `AreaChart stacked`, `ComposedChart stacked` (`SeriesBar` only).
+- **Stack offset** — How a stack's baseline is chosen: from zero, normalized to 100%, or centered. Bklit: `AreaChart stackOffset="none" | "expand"`. Centered (wiggle) offsets and bar offsets: precompute the values.
+- **Normalized (100%) stack** — A stack scaled so every column is the same height and shows share. Also called expand or a percent stack. Bklit: areas → `AreaChart stacked stackOffset="expand"` (0–1, format with `YAxis formatValue`); bars → convert rows to percentages, then `BarChart stacked`.
 - **Diverging** — Positive values go up (or right) and negative values go down from a shared zero. Bklit: `Bar` and `BarLollipop` draw negatives below zero; `ProfitLossLine` colors by sign.
 - **Small multiples** — The same small chart repeated per category in a grid. Also called faceting or a trellis. Bklit: render several charts in a CSS grid; sparklines are built for this.
 
@@ -279,7 +281,7 @@ Close alternate:
 When a request names one of these, say plainly that Bklit has no component for
 it, and offer the nearest option listed.
 
-- **Stacked area / streamgraph** — Areas piled into a running total, or centered and flowing. Bklit: **No Bklit equivalent.** Nearest: overlapping translucent `Area`s, or stacked bars.
+- **Streamgraph** — Stacked areas centered on a wiggling baseline so they flow. Bklit: **No Bklit equivalent.** Nearest: `AreaChart stacked` (zero baseline).
 - **Bubble chart** — A scatter where dot size encodes a third value. Bklit: **No Bklit equivalent.** `Scatter radius` is fixed per series.
 - **Box plot** — Median, quartiles, whiskers and outliers per group. Bklit: **No Bklit equivalent.** Nearest: `Band` for a range.
 - **Waterfall chart** — Floating bars that show step-by-step gains and losses up to a total. Bklit: **No Bklit equivalent.**

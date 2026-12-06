@@ -39,7 +39,7 @@ Docs for each chart: `https://bklit.com/docs/components/<slug>`.
 
 ## Ground rules
 
-1. **Never invent props.** If a Recharts prop has no row in `prop-map.md`, it is a gap — read `rules/gaps.md`. bklit has no `tickFormatter` on `XAxis`, no `domain` on `YAxis`, no `stackId`, no `layout`, no `connectNulls`, no `syncId`.
+1. **Never invent props.** If a Recharts prop has no row in `prop-map.md`, it is a gap — read `rules/gaps.md`. bklit has no `tickFormatter` on `XAxis`, no `domain` on `YAxis`, no `stackId` (stacking is a root `stacked` on `BarChart` / `AreaChart`), no `layout`, no `syncId`. `connectNulls` exists on `Line` / `Area` but defaults to `true` (Recharts: `false`).
 2. **Line / Area / Composed / Scatter are time-series charts.** x values must be `Date`s (or ISO strings / epoch ms). Categorical x → `BarChart` or a workaround.
    **Tiny charts are sparklines.** One series, no axes / grid / legend, rendered small → `LineSparkline` / `AreaSparkline` / `BarSparkline` from `@bklit/sparkline` (x is row order, so no dates needed). Do not rebuild them with `LineChart` + hidden chrome.
 3. **Preserve data, colours and labels.** Same series, same colours (resolved from `ChartConfig`), same human labels in tooltip and legend.
@@ -62,7 +62,7 @@ The script is a heuristic (it cannot see data values or axes built in helper fun
 
 | File | Recharts / shadcn components | Chart type | bklit target | Class |
 |---|---|---|---|---|
-| `components/chart-area-interactive.tsx:51` | AreaChart, Area, CartesianGrid, XAxis, ChartContainer, ChartTooltip(Content), ChartLegend(Content) | Area (stacked) | `AreaChart` | needs workaround |
+| `components/chart-area-interactive.tsx:51` | AreaChart, Area, CartesianGrid, XAxis, ChartContainer, ChartTooltip(Content), ChartLegend(Content) | Area (stacked) | `AreaChart stacked` | clean |
 | `components/storage-treemap.tsx:25` | Treemap, Tooltip, ResponsiveContainer | Treemap | — | keep Recharts |
 
 Also check `components.json`: confirm the `@bklit` registry (`"registries": { "@bklit": "https://ui.bklit.com/r/{name}.json" }`) and note `aliases.components` — it decides the import prefix (default `@/components` → files land in `components/charts/`).
@@ -72,12 +72,12 @@ Also check `components.json`: confirm the `@bklit` registry (`"registries": { "@
 For every chart, state one of:
 
 - **Clean** — every component and prop maps (see `component-map.md`, `prop-map.md`). Data may still need a reshape (pie, radar, radial, ring).
-- **Needs workaround** — convertible with a compromise. Typical: categorical or numeric x on a time-series chart, `Area stackId`, multiple bar stack groups, fixed `YAxis domain`, negative scatter values, x `tickFormatter`/angled ticks, `LabelList` on lines/scatter (bars and areas have `showValue`), `syncId`, `Brush` (→ `@bklit/brush`; time x only, needs restructuring into `ChartBrushLayout`), `ReferenceLine`/`ReferenceDot`, null gaps, nested pies.
+- **Needs workaround** — convertible with a compromise. Typical: categorical or numeric x on a time-series chart, multiple bar or area stack groups (or `Area stackId` outside `AreaChart`), fixed `YAxis domain`, negative scatter values, x `tickFormatter`/angled ticks, `LabelList` on lines/scatter (bars and areas have `showValue`), `syncId`, `Brush` (→ `@bklit/brush`; time x only, needs restructuring into `ChartBrushLayout`), `ReferenceLine`/`ReferenceDot`, nested pies.
 - **Keep on Recharts** — `Treemap`, `ErrorBar`, `Customized`, custom `shape`/node renderers, `ZAxis` bubbles, `layout="vertical"` on non-bar charts.
 - **Keep on TanStack Charts** (`keep-tanstack`) — definitions using marks bklit has no mapping for (`dot`, `cell`, `rect`, `text`, `ruleY`, `hexagon`, `facet`, …). Full `lineY` / `areaY` / `barY` charts are needs-workaround (high-level mapping only); sparkline definitions are clean. See `tanstack-charts.md`.
 - **Sparklines** — a `Tooltip` (or TanStack `tooltip`) on a tiny chart is needs-workaround: sparklines have none, so the value moves next to the chart via `useSparklineHover`.
 
-Give the reason for each non-clean chart (quote the prop) and the proposed workaround from `rules/gaps.md`. **Ask the user** which workaround charts to convert and how (e.g. overlap vs cumulative areas). Convert clean charts without further questions unless the user asked to review each.
+Give the reason for each non-clean chart (quote the prop) and the proposed workaround from `rules/gaps.md`. **Ask the user** which workaround charts to convert and how (e.g. one stack vs two charts for two area stack groups). Convert clean charts without further questions unless the user asked to review each.
 
 ## Step 3 — Install the bklit items
 
@@ -113,7 +113,8 @@ For each chart:
 2. **Map components and props** with `component-map.md` and `prop-map.md`. Highlights that are easy to get wrong:
    - `ResponsiveContainer` → delete; size with `aspectRatio` (default `"2 / 1"`) or `className="h-[300px]"`.
    - `layout="vertical"` → `BarChart orientation="horizontal"` (inverted naming) + `BarYAxis`.
-   - All bars share one `stackId` → root `stacked`.
+   - All bars share one `stackId` → root `stacked`. All areas share one `stackId` → `AreaChart stacked` (`stackOffset="expand"` carries over for percent stacks).
+   - `null` values with no `connectNulls` prop → `connectNulls={false}` on each `Line` / `Area` (Recharts shows gaps by default, bklit joins). `strokeDasharray` on `Line` carries over.
    - `type="monotone"` → `curve={curveMonotoneX}` from `d3-shape`. Recharts' default curve is linear; bklit `Line` defaults to `curveNatural`, `Area` to `curveMonotoneX`.
    - `dot` → `showMarkers`/`markers`; `activeDot` → `ChartTooltip showDots`/`dotSize`.
    - `isAnimationActive={false}` → `animate={false}` on the series (root `animationDuration`, default 1100 ms).

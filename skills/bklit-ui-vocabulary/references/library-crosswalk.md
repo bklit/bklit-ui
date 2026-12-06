@@ -25,7 +25,7 @@ so prefer the user's installed version if it disagrees.
 |---|---|---|---|---|---|---|
 | Line | `LineChart` + `Line` | `Line` | `elementType: 'line'` | `lineY` | `d3.line()` | `LineChart` + `Line` |
 | Area | `AreaChart` + `Area` | `Line enableArea` | `elementType: 'area'` | `areaY` | `d3.area()` | `AreaChart` + `Area` |
-| Stacked area | `Area stackId` | `Line enableArea` + `yScale.stacked` | `stacked: true` | `areaY` + `stack()` | `d3.stack()` + `area()` | — |
+| Stacked area | `Area stackId` | `Line enableArea` + `yScale.stacked` | `stacked: true` | `areaY` + `stack()` | `d3.stack()` + `area()` | `AreaChart stacked` |
 | Streamgraph | `stackOffset="wiggle"` | `Stream` | `stackOffset` (d3 fn) | `stack({ offset: 'wiggle' })` | `stackOffsetWiggle` | — |
 | Bar / column | `BarChart` + `Bar` | `Bar` | `elementType: 'bar'` | `barY` | `scaleBand` + `<rect>` | `BarChart` + `Bar` |
 | Grouped bar | several `Bar`, no `stackId` | `groupMode="grouped"` | several bar series | `barY` with `z` | nested `scaleBand` | several `Bar` (default) |
@@ -90,7 +90,9 @@ so prefer the user's installed version if it disagrees.
 | Band padding | `barCategoryGap`, `barGap` | `padding`, `innerPadding` | `innerBandPadding`… | band `padding` + `inset` | `paddingInner` / `paddingOuter` | `barGap` (fraction), `groupGap` (px) |
 | Baseline | `Area baseValue` | `areaBaselineValue` | — | `areaY` `y1` | `area.y0()` | fixed 0 |
 | Curve | `type="monotone"` | `curve="monotoneX"` | `curve` | `curve` | `curveMonotoneX`… | `curve={curveMonotoneX}` |
-| Stack offset | `stackOffset` | `offsetType` | `stackOffset` | `offset` | `stackOffset*` | — |
+| Missing values | `connectNulls` (default gaps) | — | — | — | `line.defined()` | `connectNulls` (default joins; `false` = gaps) |
+| Dashed line | `strokeDasharray` | — | — | — | `stroke-dasharray` attr | `Line strokeDasharray` |
+| Stack offset | `stackOffset` | `offsetType` | `stackOffset` | `offset` | `stackOffset*` | `AreaChart stackOffset="expand"` (only `"none"` / `"expand"`) |
 | Stack order | `reverseStackOrder` | `order` | `getSeriesOrder` | `order` | `stackOrder*` | child order |
 | Dual axis | `yAxisId` | — | several `secondaryAxes` | — | two scales | `yAxisId` + `YAxis orientation="right"` (`ComposedChart`) |
 
