@@ -32,6 +32,12 @@ describe("generateStudioPrompt", () => {
     assert.ok(prompt.includes(generateStudioCode("line-chart", state).code));
   });
 
+  it("installs the Gantt chart from the registry", () => {
+    const prompt = generateStudioPrompt(studioChartDefaultState("gantt-chart"));
+    assert.ok(prompt.includes("npx shadcn@latest add @bklit/gantt-chart"));
+    assert.ok(!prompt.includes("not on the shadcn CLI yet"));
+  });
+
   it("installs profit/loss mode from its own registry item", () => {
     const prompt = generateStudioPrompt(
       studioChartDefaultState("profit-loss-line")

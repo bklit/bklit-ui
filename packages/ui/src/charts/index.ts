@@ -13,7 +13,12 @@ export {
   type AreaChartLoadingProps,
 } from "./area-chart-loading";
 // Shared chart elements
-export { Background, type BackgroundProps } from "./background";
+export {
+  Background,
+  BackgroundPatternLayer,
+  type BackgroundPatternLayerProps,
+  type BackgroundProps,
+} from "./background";
 export {
   Band,
   type BandFadeEdges,
@@ -49,6 +54,7 @@ export {
   type BarPulseProps,
   useBarDepthEntries,
 } from "./bar-depth";
+export { BarLollipop, type BarLollipopProps } from "./bar-lollipop";
 export {
   BarColumnTrack,
   type BarColumnTrackProps,
@@ -124,6 +130,10 @@ export {
   useChartStable,
   useYScale,
 } from "./chart-context";
+export {
+  ChartCrosshair,
+  type ChartCrosshairProps,
+} from "./chart-crosshair";
 // Legacy legend component (backward compatibility)
 export {
   ChartLegend,
@@ -165,23 +175,40 @@ export {
 } from "./chart-stat-flow";
 // Choropleth chart components
 export {
+  ChoroplethBackground,
+  type ChoroplethBackgroundProps,
+  type ChoroplethCameraApi,
   ChoroplethChart,
   type ChoroplethChartProps,
   type ChoroplethContextValue,
+  ChoroplethDotGrid,
+  type ChoroplethDotGridProps,
+  type ChoroplethDotLattice,
   type ChoroplethFeature,
   ChoroplethFeatureComponent,
   type ChoroplethFeatureProperties,
   type ChoroplethFeatureProps,
+  type ChoroplethFocusView,
   ChoroplethGraticule,
   type ChoroplethGraticuleProps,
+  ChoroplethMarker,
+  type ChoroplethMarkerProps,
+  type ChoroplethMarkerPulse,
+  type ChoroplethMarkerShape,
+  type ChoroplethMarkerTooltipData,
+  type ChoroplethOverviewView,
+  type ChoroplethPerspective,
   ChoroplethProvider,
   ChoroplethTooltip,
   type ChoroplethTooltipData,
   type ChoroplethTooltipProps,
+  type ChoroplethViewSide,
+  type ChoroplethZoomTransition,
   choroplethCssVars,
   defaultChoroplethColors,
   type TransformMatrix,
   useChoropleth,
+  useChoroplethCamera,
   useChoroplethZoom,
 } from "./choropleth";
 // Composed time-series (line + area + SeriesBar on shared time scale)
@@ -214,6 +241,139 @@ export {
   type FunnelGradientStop,
   type FunnelStage,
 } from "./funnel-chart";
+export {
+  GanttAxis,
+  type GanttAxisHoverEffect,
+  type GanttAxisProps,
+} from "./gantt/gantt-axis";
+export {
+  GanttBars,
+  type GanttBarsProps,
+  ganttSegmentProgress,
+} from "./gantt/gantt-bars";
+// Gantt
+export {
+  GANTT_FOOTER_HEIGHT,
+  GANTT_HEADER_HEIGHT,
+  GANTT_VIEWPORT_TRANSITION,
+  GANTT_ZOOM_TRANSITION,
+  GanttChart,
+  type GanttChartProps,
+  type GanttSlot,
+} from "./gantt/gantt-chart";
+export { type GanttConnection, ganttNearStart } from "./gantt/gantt-connect";
+export {
+  type GanttContextValue,
+  type GanttDaySegment,
+  type GanttHover,
+  type GanttRowLayout,
+  type GanttRowWindow,
+  type GanttSelection,
+  ganttSameSelection,
+  ganttStaggerIndex,
+  useGantt,
+  useGanttHover,
+} from "./gantt/gantt-context";
+export {
+  GanttDeadline,
+  type GanttDeadlineProps,
+} from "./gantt/gantt-deadline";
+export {
+  GanttDependencies,
+  type GanttDependenciesProps,
+} from "./gantt/gantt-dependencies";
+export {
+  GANTT_DEFAULT_COLOR,
+  type GanttConfig,
+  type GanttGradient,
+  type GanttKindConfig,
+  type GanttLegendItem,
+  GanttLegendMarker,
+  GanttSwatch,
+  type GanttSwatchProps,
+  ganttFillStyle,
+  ganttKind,
+  ganttKindColor,
+  ganttLegendItems,
+} from "./gantt/gantt-fill";
+export { GanttGrid, type GanttGridProps } from "./gantt/gantt-grid";
+export { GanttHeader } from "./gantt/gantt-header";
+export {
+  GanttLabel,
+  GanttLabelDescription,
+  GanttLabels,
+  type GanttLabelsProps,
+} from "./gantt/gantt-labels";
+export {
+  type GanttLinkCorner,
+  type GanttLinkCurve,
+  type GanttLinkEnds,
+  type GanttPoint,
+  ganttBumpPath,
+  ganttElbowPath,
+  ganttEndDirection,
+  ganttLinkGeometry,
+  ganttLinkMidpoint,
+  ganttLinkPath,
+  ganttLinkPoints,
+  ganttMarkerPath,
+  ganttTrimEnd,
+} from "./gantt/gantt-links";
+export {
+  type GanttPanBounds,
+  ganttHorizon,
+  ganttPanBounds,
+  ganttPinchFactor,
+  ganttPinchView,
+} from "./gantt/gantt-pan";
+export {
+  type GanttDependency,
+  type GanttDependencyType,
+  type GanttKeys,
+  type GanttRow,
+  type GanttSegment,
+  type GanttSegmentInput,
+  normalizeGanttRows,
+} from "./gantt/gantt-rows";
+export {
+  GanttScaleToggle,
+  type GanttScaleToggleProps,
+} from "./gantt/gantt-scale-toggle";
+export {
+  GANTT_SCALE_NAMES,
+  GANTT_SCALES,
+  GANTT_TIER_DAYS,
+  GANTT_TIER_FADE,
+  GANTT_TIER_MIN_PX,
+  type GanttRevealUnit,
+  type GanttScaleConfig,
+  type GanttScaleName,
+  type GanttTier,
+  type GanttViewport,
+  ganttAddDays,
+  ganttDayOffset,
+  ganttRevealStart,
+  ganttScaleViewport,
+  ganttStartOfDay,
+  ganttTierOpacity,
+  ganttTierTicks,
+} from "./gantt/gantt-scales";
+export { GanttToday, type GanttTodayProps } from "./gantt/gantt-today";
+export {
+  GanttTooltip,
+  type GanttTooltipContext,
+  type GanttTooltipProps,
+} from "./gantt/gantt-tooltip";
+export {
+  type GanttRange,
+  ganttZoomAnchor,
+  ganttZoomRange,
+} from "./gantt/gantt-viewport";
+export {
+  GanttWeekends,
+  type GanttWeekendsProps,
+  ganttWeekendRuns,
+} from "./gantt/gantt-weekends";
 // Gauge chart
 export {
   Gauge,
@@ -422,6 +582,13 @@ export {
   type MarkerTooltipContentProps,
   useActiveMarkers,
 } from "./markers";
+export {
+  PARTICLE_LINE_GOLD,
+  ParticleLine,
+  type ParticleLineEffect,
+  type ParticleLineHighlight,
+  type ParticleLineProps,
+} from "./particle-line";
 export { PatternArea, type PatternAreaProps } from "./pattern-area";
 export {
   isCirclePattern,
@@ -468,6 +635,12 @@ export {
   type PieSliceHoverEffect,
   type PieSliceProps,
 } from "./pie-slice";
+export {
+  DEFAULT_PIE_TICKS_SWEEP_TRANSITION,
+  PieTicks,
+  type PieTicksHoverEffect,
+  type PieTicksProps,
+} from "./pie-ticks";
 // Profit/loss line (sign-colored segments on LineChart)
 export {
   PROFIT_LOSS_LEGEND_ITEMS,
@@ -498,6 +671,7 @@ export {
   type ProjectionLineConfig,
 } from "./projection-config";
 export {
+  type ProjectionAreaFill,
   ProjectionLine,
   type ProjectionLineProps,
   type ProjectionStrokeStyle,
@@ -771,9 +945,15 @@ export { SunburstSegment, type SunburstSegmentProps } from "./sunburst-segment";
 // Tooltip components
 export {
   ChartTooltip,
+  type ChartTooltipDatePillRenderProps,
   type ChartTooltipProps,
+  DATE_TICKER_GLASS_CLASS,
+  DATE_TICKER_PILL_CLASS,
+  type DatePillVelocityConfig,
   DateTicker,
+  type DateTickerAnimation,
   type DateTickerProps,
+  type DateTickerVariant,
   type IndicatorWidth,
   TooltipBox,
   type TooltipBoxProps,
@@ -817,7 +997,7 @@ export {
   type WeekendsFillType,
   type WeekendsProps,
 } from "./weekends";
-export { XAxis, type XAxisProps } from "./x-axis";
+export { XAxis, type XAxisHoverEffect, type XAxisProps } from "./x-axis";
 export { YAxis, type YAxisProps } from "./y-axis";
 export {
   DEFAULT_Y_AXIS_ID,

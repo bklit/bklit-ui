@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { DesignHeroCanvas } from "@/components/design/design-hero-canvas";
-import { HomeFooter } from "@/components/design/home-footer";
+import { HomeFaqSection } from "@/components/design/home-faq-section";
 import { HomeHeroSection } from "@/components/design/home-hero-section";
 import { HomeShowcaseSection } from "@/components/design/home-showcase-section";
 import { HomeSponsorsSection } from "@/components/design/home-sponsors-section";
@@ -48,7 +48,9 @@ const homeJsonLd = [
     url: SITE_URL,
     codeRepository: GITHUB_URL,
     programmingLanguage: ["TypeScript", "React"],
-    runtimePlatform: "React",
+    runtimePlatform: ["React", "React Native"],
+    keywords:
+      "React charts, React chart library, React Native charts, shadcn/ui charts, data visualization",
     license: "https://opensource.org/licenses/MIT",
     isAccessibleForFree: true,
     image: absoluteUrl("/opengraph-image.png"),
@@ -75,7 +77,7 @@ export default function HomePage() {
       <HomeShowcaseSection rows={[2, 4]} />
       <HomeTestimonialsSection />
       <HomeSponsorsSection />
-      <HomeFooter />
+      <HomeFaqSection />
     </main>
   );
 }

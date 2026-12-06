@@ -37,7 +37,7 @@
   /* Chart palette "Primary" — keep in sync with lib/chart-palettes.ts */
   --chart-1: var(--color-indigo-500);
   --chart-2: var(--color-yellow-400);
-  --chart-3: var(--color-fuchsia-500);
+  --chart-3: oklch(0.459 0.156 302.679);
   /* Tailwind v4.2 mist-500 (not in the installed Tailwind theme yet) */
   --chart-4: oklch(0.56 0.021 213.5);
   --chart-5: var(--color-black);
@@ -71,6 +71,9 @@
   --chart-tooltip-foreground: var(--popover-foreground);
   --chart-tooltip-muted: var(--muted-foreground);
   --chart-indicator-color: oklch(0.21 0.006 285);
+  /* Gantt dependency links: resting, and the selected bar's (flowing, destructive red) */
+  --chart-link: oklch(0.55 0.01 260);
+  --chart-link-active: var(--chart-negative);
   --chart-indicator-secondary-color: oklch(0.913 0 0);
   --chart-marker-background: oklch(0.833 0 260);
   --chart-marker-border: oklch(0.85 0.01 260);
@@ -180,7 +183,7 @@
   --ring: var(--color-neutral-500);
   --chart-1: var(--color-indigo-500);
   --chart-2: var(--color-yellow-400);
-  --chart-3: var(--color-fuchsia-500);
+  --chart-3: oklch(0.459 0.156 302.679);
   --chart-4: oklch(0.56 0.021 213.5);
   --chart-5: var(--color-white);
   --chart-positive: var(--color-emerald-400);
@@ -211,6 +214,8 @@
   --chart-grid: oklch(0.6 0.0124 243.77 / 0.25);
   --chart-brush-border: var(--chart-grid);
   --chart-indicator-color: oklch(1 0 0);
+  --chart-link: oklch(0.72 0.01 260);
+  --chart-link-active: var(--chart-negative);
   --chart-indicator-secondary-color: oklch(0.145 0 0);
   --chart-marker-background: oklch(0.25 0.01 260);
   --chart-marker-border: oklch(0.4 0.01 260);

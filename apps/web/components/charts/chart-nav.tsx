@@ -15,6 +15,7 @@ const chartTypes = [
   { label: "Choropleth Chart", slug: "choropleth-chart" },
   { label: "Composed Chart", slug: "composed-chart" },
   { label: "Funnel Chart", slug: "funnel-chart" },
+  { label: "Gantt Chart", slug: "gantt-chart" },
   { label: "Gauge", slug: "gauge-chart" },
   { label: "Heatmap Chart", slug: "heatmap-chart" },
   { label: "Line Chart", slug: "line-chart" },

@@ -5,6 +5,7 @@ import {
   Bar,
   BarChart,
   BarColumnTrack,
+  BarLollipop,
   BarSquares,
   BarXAxis,
   BarYAxis,
@@ -22,6 +23,7 @@ import { AreaStudioPreview } from "@/components/charts/area-studio-preview";
 import { CandlestickStudioPreview } from "@/components/charts/candlestick-studio-preview";
 import { ChoroplethStudioPreview } from "@/components/charts/choropleth-studio";
 import { FunnelStudioPreview } from "@/components/charts/funnel-studio-preview";
+import { GanttStudioPreview } from "@/components/charts/gantt-studio-preview";
 import { GaugeStudioPreview } from "@/components/charts/gauge-studio-preview";
 import { HeatmapStudioPreview } from "@/components/charts/heatmap-studio-preview";
 import { LineChartStudioStandardPreview } from "@/components/charts/line-chart-studio-standard-preview";
@@ -50,12 +52,18 @@ import { StudioReferenceAreaLayer } from "@/components/charts/studio-reference-a
 import { StudioTrendLineLayer } from "@/components/charts/studio-trend-line-layer";
 import { SunburstStudioPreview } from "@/components/charts/sunburst-studio-preview";
 import { fadeEdgesPropValue } from "@/components/controls/fade-edges-picker";
-import { isBarShapeVariant } from "./bar-shape-variant";
+import { isBarLollipopVariant, isBarShapeVariant } from "./bar-shape-variant";
 import {
   getStudioCssRevealPropsForPreview,
   motionSliceFromState,
   studioPreviewChartKey,
 } from "./chart-animation";
+import {
+  choroplethBackgroundCodegen,
+  choroplethChartPropsCodegen,
+  choroplethDotGridCodegen,
+  choroplethMarkersCodegen,
+} from "./choropleth-codegen";
 import {
   areaChartDataSnippet,
   barCodegen,
@@ -87,6 +95,11 @@ import {
   SCATTER_JITTER_SERIES,
   STUDIO_SERIES_KEYS,
 } from "./demo-data";
+import {
+  ganttChartControlGroups,
+  ganttCodegen,
+  resolveGanttComponents,
+} from "./gantt-studio";
 import { isProfitLossLineMode } from "./line-chart-mode";
 import { getLineSeriesYAxisId } from "./line-series-y-axis";
 import { motionEnterPropsCodegen } from "./motion-codegen";
@@ -400,6 +413,8 @@ const barConfig: StudioChartConfig = {
     const seriesCount = clampStudioSeriesCount(state.dataSeries);
     // barSeriesMode "single" is treated as grouped when dataSeries > 1.
     const stacked = seriesCount > 1 && state.barSeriesMode === "stacked";
+    const isLollipopVariant =
+      isBarLollipopVariant(state) && !horizontal && !isLoading && !stacked;
     const lineCap = state.barLineCap;
     const seriesFillAt = (idx: number) =>
       ctx.patternFillAt(idx) ?? `var(--chart-${(idx % 5) + 1})`;
@@ -437,7 +452,23 @@ const barConfig: StudioChartConfig = {
 
     let barSeriesLayers: ReactNode = null;
     if (!isLoading) {
-      if (isShapeVariant && !stacked) {
+      if (isLollipopVariant) {
+        barSeriesLayers = seriesKeys.map((key, idx) =>
+          seriesVisible(idx) ? (
+            <BarLollipop
+              dataKey={key}
+              fill={seriesStrokeAt(idx)}
+              groupGap={state.groupGap}
+              key={key}
+              radius={state.barLollipopRadius}
+              showBaseline={state.barLollipopBaseline}
+              showHighlight={state.barLollipopHighlight}
+              stemDasharray={state.barLollipopDashed ? "4,4" : ""}
+              yAxisId={getLineSeriesYAxisId(state, idx)}
+            />
+          ) : null
+        );
+      } else if (isShapeVariant && !stacked) {
         barSeriesLayers = seriesKeys.map((key, idx) =>
           seriesVisible(idx) ? (
             <BarSquares
@@ -576,6 +607,8 @@ const barConfig: StudioChartConfig = {
                 <ChartTooltip
                   {...chartTooltipPropsFromState(state, {
                     showCrosshair: state.barShowCrosshair,
+                    // The lollipop dot already marks the hovered value.
+                    ...(isLollipopVariant ? { showDots: false } : {}),
                   })}
                 />
               </StudioVisibleLayer>
@@ -769,12 +802,15 @@ const pieConfig: StudioChartConfig = {
           : `\n  ${patternCodegenBlock(preset, { id: `pie-pattern-${i}`, color: `var(--chart-${(i % 5) + 1})` })}`
       )
       .join("");
-    const slices = slicePatterns
-      .map(
-        (preset, i) =>
-          `\n  <PieSlice index={${i}}${preset === "none" ? "" : ` fill="url(#pie-pattern-${i})"`} hoverEffect="${state.pieHoverEffect}" />`
-      )
-      .join("");
+    const ticks = state.pieStyle === "ticks";
+    const slices = ticks
+      ? `\n  <PieTicks count={${state.pieTickCount}} strokeWidth={${state.pieTickWidth}}${state.pieTickHoverEffect === "tick" ? ' hoverEffect="tick"' : ""} />`
+      : slicePatterns
+          .map(
+            (preset, i) =>
+              `\n  <PieSlice index={${i}}${preset === "none" ? "" : ` fill="url(#pie-pattern-${i})"`} hoverEffect="${state.pieHoverEffect}" />`
+          )
+          .join("");
 
     const motionProps = motionEnterPropsCodegen(
       motionSliceFromState(state),
@@ -782,9 +818,9 @@ const pieConfig: StudioChartConfig = {
     );
 
     return {
-      code: `<PieChart data={pieData} size={${state.pieSize}}${state.innerRadius ? ` innerRadius={${state.innerRadius}}` : ""} padAngle={${state.padAngle}} cornerRadius={${state.pieCornerRadius}} hoverOffset={${state.pieHoverOffset}}${angleProps}
-  ${motionProps}>${patternDefs}${slices}
-  ${state.innerRadius > 0 ? `<PieCenter defaultLabel="${state.pieCenterLabel}"${state.pieCenterPrefix ? ` prefix="${state.pieCenterPrefix}"` : ""}${state.pieCenterSuffix ? ` suffix="${state.pieCenterSuffix}"` : ""} />` : ""}
+      code: `<PieChart data={pieData} size={${state.pieSize}}${state.innerRadius ? ` innerRadius={${state.innerRadius}}` : ""} padAngle={${state.padAngle}}${ticks ? "" : ` cornerRadius={${state.pieCornerRadius}}`} hoverOffset={${state.pieHoverOffset}}${angleProps}
+  ${motionProps}>${ticks ? "" : patternDefs}${slices}
+  ${state.innerRadius > 0 ? `<PieCenter defaultLabel="${state.pieCenterLabel}"${state.pieCenterPrefix ? ` prefix="${state.pieCenterPrefix}"` : ""}${state.pieCenterSuffix ? ` suffix="${state.pieCenterSuffix}"` : ""}${state.pieCenterValueDisplay === "percent" ? ' valueDisplay="percent"' : ""} />` : ""}
 </PieChart>`,
       data: `const pieData = ${JSON.stringify(pieData, null, 2)};`,
     };
@@ -941,15 +977,23 @@ const choroplethConfig: StudioChartConfig = {
       state.choroplethFgPattern === "none"
         ? ""
         : `\n  <ChoroplethFeatureComponent${featureProps} getFeaturePattern={(feat) => \`choro-p-${regionExpr}\`} patterns={<>${["americas", "europe", "asia", "africa", "oceania"].map((region, i) => patternCodegenBlock(state.choroplethFgPattern, { id: `choro-p-${region}`, color: `var(--chart-${i + 1})`, strokeWidth: 2 })).join("")}</>} />`;
+    const colorProp = state.choroplethAnalytics
+      ? " getFeatureColor={getVisitorColor}"
+      : ` fill="${getSeriesColorOverride(state, 0) || "var(--chart-3)"}"`;
+    const dots = state.choroplethRender === "dots";
     const solid =
-      state.choroplethAnalytics ||
-      (state.choroplethBgPattern === "none" &&
-        state.choroplethFgPattern === "none")
-        ? `\n  <ChoroplethFeatureComponent${featureProps}${state.choroplethAnalytics ? " getFeatureColor={getVisitorColor}" : ` fill="${getSeriesColorOverride(state, 0) || "var(--chart-3)"}"`} />`
+      !dots &&
+      (state.choroplethAnalytics ||
+        (state.choroplethBgPattern === "none" &&
+          state.choroplethFgPattern === "none"))
+        ? `\n  <ChoroplethFeatureComponent${featureProps}${colorProp} />`
         : "";
+    const regions = dots
+      ? choroplethDotGridCodegen(state, colorProp)
+      : `${bg}${solid}${fg}`;
 
     return {
-      code: `<ChoroplethChart data={geojson} aspectRatio="16 / 9" animationDuration={${state.animationDuration}}>${state.showGraticule ? `\n  <ChoroplethGraticule${graticuleProps} />` : ""}${bg}${solid}${fg}
+      code: `<ChoroplethChart data={geojson} aspectRatio="16 / 9" animationDuration={${state.animationDuration}}${choroplethChartPropsCodegen(state)}>${choroplethBackgroundCodegen(state)}${state.showGraticule ? `\n  <ChoroplethGraticule${graticuleProps}${state.choroplethHideContextOnFocus ? "" : " hideOnFocus={false}"} />` : ""}${regions}${choroplethMarkersCodegen(state)}
   <ChoroplethTooltip${state.choroplethAnalytics ? ' getFeatureValue={getVisitorValue} valueLabel="Visitors"' : ""} />
 </ChoroplethChart>`,
       data: choroplethDataSnippet(),
@@ -966,6 +1010,20 @@ const sankeyConfig: StudioChartConfig = {
   resolveComponents: resolveSankeyComponents,
   render: (state, ctx) => <SankeyStudioPreview ctx={ctx} state={state} />,
   generateCode: (state) => sankeyCodegen(state),
+};
+
+const ganttConfig: StudioChartConfig = {
+  slug: "gantt-chart",
+  label: chartLabels["gantt-chart"],
+  scrambleData: false,
+  controls: [],
+  controlGroups: ganttChartControlGroups,
+  resolveComponents: resolveGanttComponents,
+  render: (state, ctx) => <GanttStudioPreview ctx={ctx} state={state} />,
+  generateCode: (state) =>
+    ganttCodegen(state, (layer) =>
+      isStudioComponentVisible(state, `gantt.${layer}`)
+    ),
 };
 
 const heatmapConfig: StudioChartConfig = {
@@ -1006,6 +1064,7 @@ export const studioRegistry: Record<ChartSlug, StudioChartConfig> = {
   "radial-chart": radialConfig,
   "candlestick-chart": candlestickConfig,
   "funnel-chart": funnelConfig,
+  "gantt-chart": ganttConfig,
   "sunburst-chart": sunburstConfig,
   "live-line-chart": liveLineConfig,
   "choropleth-chart": choroplethConfig,

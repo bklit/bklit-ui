@@ -1,14 +1,28 @@
 import type { Recipe, RecipeCategory } from "@/lib/recipes/types";
 import {
+  choroplethPointerPinMap,
+  choroplethTiltedDotMap,
+  choroplethVisitorMap,
+} from "./choropleth-recipes";
+import {
   contextBars,
   forecastHandoff,
   priceVolume,
   signalNoise,
 } from "./composed-recipes";
 import { customIndicators } from "./custom-indicators";
+import { axisSpotlight, glassDatePill } from "./date-pill-recipes";
 import { diamondMarkers } from "./diamond-markers";
 import { dotMatrix } from "./dot-matrix";
 import { eventMarkers } from "./event-markers";
+import {
+  ganttGradientRoadmap,
+  ganttLargeTimeline,
+  ganttPatternedSchedule,
+  ganttProjectPlan,
+  ganttSubscriptionTimeline,
+} from "./gantt-recipes";
+import { gapFill } from "./gap-fill";
 import {
   gaugeConicKpi,
   gaugeDashboardDial,
@@ -21,8 +35,11 @@ import { gradientGlow } from "./gradient-glow";
 import { hatchedBackdrop } from "./hatched-backdrop";
 import { heatmapDotCalendar, heatmapWorkweek } from "./heatmaps";
 import { kpiSparklines } from "./kpi-sparklines";
+import { lollipopPnl } from "./lollipop-pnl";
 import { monochrome } from "./monochrome";
-import { linkedLegend, patternedSlices } from "./pie-recipes";
+import { particleReveal } from "./particle-reveal";
+import { linkedLegend, patternedSlices, tickRing } from "./pie-recipes";
+import { projectionArea } from "./projection-area";
 import { projectionLine } from "./projection-line";
 import { quietSparkline } from "./quiet-sparkline";
 import {
@@ -36,6 +53,7 @@ import { squircleBars } from "./squircle-bars";
 import { trendLine } from "./trend-line";
 import { valueLabels } from "./value-labels";
 import { weekendStripes } from "./weekend-stripes";
+import { yearOverYear } from "./year-over-year";
 
 /** Every recipe on /recipes, in display order. Add new recipes here. */
 export const recipes: Recipe[] = [
@@ -45,17 +63,24 @@ export const recipes: Recipe[] = [
   skySunset,
   skyAurora,
   gradientGlow,
+  particleReveal,
   monochrome,
   squircleBars,
+  lollipopPnl,
   quietSparkline,
   customIndicators,
   eventMarkers,
   diamondMarkers,
   valueLabels,
+  glassDatePill,
+  axisSpotlight,
   kpiSparklines,
   projectionLine,
+  projectionArea,
   trendLine,
   rangeBand,
+  gapFill,
+  yearOverYear,
   forecastHandoff,
   priceVolume,
   signalNoise,
@@ -64,6 +89,7 @@ export const recipes: Recipe[] = [
   heatmapWorkweek,
   patternedSlices,
   linkedLegend,
+  tickRing,
   activityClockCard,
   storageUsageCard,
   seasonalTemperatureCard,
@@ -73,6 +99,14 @@ export const recipes: Recipe[] = [
   gaugeFanDuty,
   gaugeUptimeDots,
   gaugeLiveLoad,
+  choroplethVisitorMap,
+  choroplethTiltedDotMap,
+  choroplethPointerPinMap,
+  ganttProjectPlan,
+  ganttSubscriptionTimeline,
+  ganttGradientRoadmap,
+  ganttPatternedSchedule,
+  ganttLargeTimeline,
 ];
 
 /** Gallery sections, in display order. */
@@ -133,5 +167,17 @@ export const recipeCategories: {
     title: "Gauges",
     description:
       "Dials built on Gauge — rulers, needles, zones, sectors, progress rings and dots.",
+  },
+  {
+    id: "maps",
+    title: "Maps",
+    description:
+      "Choropleth maps — dot grids, markers and a 3D camera that flies to what you click.",
+  },
+  {
+    id: "timelines",
+    title: "Timelines",
+    description:
+      "Gantt charts — subscription phases, gradient roadmaps and patterned schedules.",
   },
 ];

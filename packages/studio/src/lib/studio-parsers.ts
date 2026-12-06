@@ -9,6 +9,11 @@ import {
   parseAsStringLiteral,
 } from "nuqs/server";
 import { validChartSlugs } from "@/chart-slugs";
+import {
+  CHOROPLETH_ZOOM_EASE_IDS,
+  type ChoroplethZoomEaseId,
+  DEFAULT_CHOROPLETH_MARKERS,
+} from "./choropleth-studio-options";
 import type { ColorPresetId } from "./color-presets";
 import { COLOR_PRESET_IDS } from "./color-presets";
 import type { CurveId } from "./curves";
@@ -151,9 +156,20 @@ export const studioSearchParams = {
   ),
   /** Bar charts hide the tooltip crosshair line by default. */
   barShowCrosshair: parseAsBoolean.withDefault(false),
-  barVariant: parseAsStringLiteral(["classic", "shape", "squares"]).withDefault(
-    "classic"
-  ),
+  barVariant: parseAsStringLiteral([
+    "classic",
+    "shape",
+    "squares",
+    "lollipop",
+  ]).withDefault("classic"),
+  /** Lollipop variant: dot radius in px. */
+  barLollipopRadius: parseAsInteger.withDefault(6),
+  /** Lollipop variant: dashed (true) or solid stems. */
+  barLollipopDashed: parseAsBoolean.withDefault(true),
+  /** Lollipop variant: rounded pill behind the hovered column. */
+  barLollipopHighlight: parseAsBoolean.withDefault(true),
+  /** Lollipop variant: solid zero line. */
+  barLollipopBaseline: parseAsBoolean.withDefault(true),
   barSquareGap: parseAsInteger.withDefault(3),
   barSquareRadius: parseAsFloat.withDefault(0.25),
   /** @deprecated Ignored — gradient lives in Fill popover */
@@ -462,7 +478,9 @@ export const studioSearchParams = {
   tooltipDotHaloScale: parseAsFloat.withDefault(2.6),
   tooltipDotHaloOpacity: parseAsFloat.withDefault(0.3),
   bandEnabled: parseAsBoolean.withDefault(false),
-  bandMode: parseAsStringLiteral(["range", "bollinger"]).withDefault("range"),
+  bandMode: parseAsStringLiteral(["range", "bollinger", "gap"]).withDefault(
+    "range"
+  ),
   bandSpread: parseAsFloat.withDefault(0.15),
   bandPeriod: parseAsInteger.withDefault(5),
   bandMultiplier: parseAsFloat.withDefault(2),
@@ -499,6 +517,11 @@ export const studioSearchParams = {
   bandFadeSize: parseAsFloat.withDefault(0.15),
   bandSeries: parseAsStringLiteral(["first", "all"]).withDefault("first"),
   bandShowInTooltip: parseAsBoolean.withDefault(true),
+  /** `<Band negativeFill>` — colour where upper drops below lower (gap mode). */
+  bandNegativeFillEnabled: parseAsBoolean.withDefault(true),
+  bandNegativeFill: parseAsString.withDefault(
+    "var(--chart-negative, var(--color-red-500))"
+  ),
   weekendsDays: parseAsStringLiteral(["sat-sun", "fri-sat", "sun"]).withDefault(
     "sat-sun"
   ),
@@ -506,7 +529,7 @@ export const studioSearchParams = {
     "pattern"
   ),
   weekendsColor: parseAsString.withDefault("var(--chart-foreground-muted)"),
-  weekendsOpacity: parseAsFloat.withDefault(0.45),
+  weekendsOpacity: parseAsFloat.withDefault(0.22),
   weekendsPatternScale: parseAsFloat.withDefault(1.5),
   weekendsAlign: parseAsStringLiteral([
     "auto",
@@ -522,7 +545,7 @@ export const studioSearchParams = {
     "none",
   ]).withDefault("pattern"),
   deadlineColor: parseAsString.withDefault("var(--chart-negative)"),
-  deadlineOpacity: parseAsFloat.withDefault(0.6),
+  deadlineOpacity: parseAsFloat.withDefault(0.3),
   deadlinePatternScale: parseAsFloat.withDefault(1.5),
   deadlineFade: parseAsBoolean.withDefault(true),
   deadlineFadeLength: parseAsFloat.withDefault(0.5),
@@ -533,6 +556,15 @@ export const studioSearchParams = {
   ),
   deadlineLabel: parseAsString.withDefault("Due"),
   showTooltipDatePill: parseAsBoolean.withDefault(true),
+  tooltipDatePillAnimation: parseAsStringLiteral([
+    "roll",
+    "static",
+  ] as const).withDefault("roll"),
+  tooltipDatePillVariant: parseAsStringLiteral([
+    "solid",
+    "glass",
+  ] as const).withDefault("solid"),
+  tooltipDatePillVelocity: parseAsBoolean.withDefault(false),
   showCrosshair: parseAsBoolean.withDefault(true),
   crosshairFollowsValue: parseAsBoolean.withDefault(true),
   crosshairColor: parseAsString.withDefault("var(--chart-crosshair)"),
@@ -631,6 +663,27 @@ export const studioSearchParams = {
     "endpoints",
   ]).withDefault("stepped"),
   projectionPathDensities: parseAsString.withDefault(""),
+  projectionAreaFill: parseAsStringLiteral([
+    "none",
+    "solid",
+    "gradient",
+    "pattern",
+  ] as const).withDefault("none"),
+  projectionAreaOpacity: parseAsFloat.withDefault(0.3),
+  projectionAreaFadeBottom: parseAsInteger.withDefault(100),
+  projectionAreaPatternTint: parseAsFloat.withDefault(0.12),
+  projectionShowTarget: parseAsBoolean.withDefault(false),
+  projectionTarget: parseAsFloat.withDefault(0),
+  projectionShowGuides: parseAsBoolean.withDefault(false),
+  projectionShowEndLabel: parseAsBoolean.withDefault(false),
+  projectionAreaFills: parseAsString.withDefault(""),
+  projectionAreaOpacities: parseAsString.withDefault(""),
+  projectionAreaFadeBottoms: parseAsString.withDefault(""),
+  projectionAreaPatternTints: parseAsString.withDefault(""),
+  projectionShowTargetFlags: parseAsString.withDefault(""),
+  projectionTargets: parseAsString.withDefault(""),
+  projectionShowGuidesFlags: parseAsString.withDefault(""),
+  projectionShowEndLabelFlags: parseAsString.withDefault(""),
   progressBarHeight: parseAsInteger.withDefault(24),
   progressBarTrackFill: parseAsString.withDefault("var(--chart-1)"),
   notchWidthPercent: parseAsInteger.withDefault(80),
@@ -751,6 +804,13 @@ export const studioSearchParams = {
   xAxisTickMode: parseAsStringLiteral(["data", "domain"] as const).withDefault(
     "data"
   ),
+  xAxisHoverEffect: parseAsStringLiteral([
+    "auto",
+    "fade",
+    "highlight",
+    "none",
+  ] as const).withDefault("auto"),
+  xAxisHighlightRadius: parseAsInteger.withDefault(80),
   barXAxisShowAllLabels: parseAsBoolean.withDefault(false),
   barXAxisMaxLabels: parseAsInteger.withDefault(12),
   barYAxisShowAllLabels: parseAsBoolean.withDefault(true),
@@ -759,6 +819,76 @@ export const studioSearchParams = {
   choroplethFeatureStrokeWidth: parseAsFloat.withDefault(0.5),
   choroplethFeatureFadedOpacity: parseAsFloat.withDefault(0.4),
   choroplethGraticuleStrokeWidth: parseAsFloat.withDefault(0.5),
+  choroplethRender: parseAsStringLiteral(["fill", "dots"]).withDefault("fill"),
+  choroplethDotGap: parseAsFloat.withDefault(7),
+  choroplethDotSize: parseAsFloat.withDefault(0.7),
+  choroplethDotLattice: parseAsStringLiteral(["hex", "square"]).withDefault(
+    "hex"
+  ),
+  choroplethDotOcean: parseAsBoolean.withDefault(true),
+  choroplethDotOceanOpacity: parseAsFloat.withDefault(0.55),
+  choroplethDotEdgeFade: parseAsFloat.withDefault(12),
+  choroplethClickZoom: parseAsBoolean.withDefault(true),
+  choroplethZoomDuration: parseAsFloat.withDefault(700),
+  choroplethZoomEase: parseAsStringLiteral(
+    CHOROPLETH_ZOOM_EASE_IDS
+  ).withDefault("inOutQuint"),
+  choroplethFocusMaxZoom: parseAsFloat.withDefault(6),
+  choroplethOverviewView: parseAsStringLiteral([
+    "flat",
+    "west",
+    "east",
+    "pointer",
+  ]).withDefault("flat"),
+  choroplethOverviewYaw: parseAsFloat.withDefault(18),
+  choroplethOverviewTilt: parseAsFloat.withDefault(0),
+  choroplethFocusView: parseAsStringLiteral([
+    "auto",
+    "flat",
+    "west",
+    "east",
+  ]).withDefault("auto"),
+  choroplethFocusYaw: parseAsFloat.withDefault(18),
+  choroplethFocusTilt: parseAsFloat.withDefault(24),
+  choroplethDepth: parseAsFloat.withDefault(1600),
+  choroplethShowMarkers: parseAsBoolean.withDefault(true),
+  choroplethMarkers: parseAsString.withDefault(DEFAULT_CHOROPLETH_MARKERS),
+  choroplethMarkerShape: parseAsStringLiteral([
+    "circle",
+    "triangle",
+    "square",
+    "diamond",
+    "pin",
+  ]).withDefault("circle"),
+  choroplethMarkerPulse: parseAsStringLiteral([
+    "none",
+    "hover",
+    "always",
+  ]).withDefault("hover"),
+  choroplethMarkerSize: parseAsFloat.withDefault(9),
+  choroplethMarkerColor: parseAsString.withDefault("var(--foreground)"),
+  choroplethMarkerGlow: parseAsFloat.withDefault(6),
+  choroplethMarkerLabels: parseAsBoolean.withDefault(false),
+  choroplethBackground: parseAsBoolean.withDefault(false),
+  choroplethHideContextOnFocus: parseAsBoolean.withDefault(true),
+  choroplethDotZoomSize: parseAsFloat.withDefault(0.9),
+  choroplethMarkerStroke: parseAsBoolean.withDefault(false),
+  choroplethMarkerStrokeColor: parseAsString.withDefault("var(--background)"),
+  choroplethMarkerStrokeWidth: parseAsFloat.withDefault(1.5),
+  choroplethEdgeFade: parseAsFloat.withDefault(0),
+  pieStyle: parseAsStringLiteral(["slices", "ticks"] as const).withDefault(
+    "slices"
+  ),
+  pieTickCount: parseAsInteger.withDefault(96),
+  pieTickWidth: parseAsFloat.withDefault(2.5),
+  pieTickHoverEffect: parseAsStringLiteral([
+    "slice",
+    "tick",
+  ] as const).withDefault("slice"),
+  pieCenterValueDisplay: parseAsStringLiteral([
+    "value",
+    "percent",
+  ] as const).withDefault("value"),
   funnelLabelLayout: parseAsStringLiteral([
     "spread",
     "grouped",
@@ -785,6 +915,66 @@ export const studioSearchParams = {
   seriesFadeBottoms: parseAsString.withDefault(""),
   patternScale: parseAsFloat.withDefault(1),
   seriesPatternScales: parseAsString.withDefault(""),
+  ganttScale: parseAsStringLiteral(["week", "month"]).withDefault("month"),
+  ganttTrack: parseAsBoolean.withDefault(true),
+  ganttRowHeight: parseAsInteger.withDefault(44),
+  ganttData: parseAsStringLiteral([
+    "project",
+    "subscriptions",
+    "roadmap",
+  ]).withDefault("project"),
+  ganttRevealed: parseAsBoolean.withDefault(false),
+  ganttBarHeight: parseAsInteger.withDefault(22),
+  ganttPannable: parseAsBoolean.withDefault(true),
+  ganttSelectable: parseAsBoolean.withDefault(true),
+  ganttBodyHeight: parseAsInteger.withDefault(0),
+  ganttLabelWidth: parseAsInteger.withDefault(200),
+  ganttLabelTitle: parseAsString.withDefault(""),
+  ganttAxisHover: parseAsStringLiteral([
+    "auto",
+    "fade",
+    "highlight",
+    "none",
+  ]).withDefault("auto"),
+  ganttTodayLabel: parseAsString.withDefault("Today"),
+  ganttTodayShowDate: parseAsBoolean.withDefault(true),
+  ganttGridTiers: parseAsStringLiteral([
+    "all",
+    "month-week",
+    "month",
+  ]).withDefault("all"),
+  ganttGridHorizontal: parseAsBoolean.withDefault(false),
+  ganttGridFade: parseAsStringLiteral([
+    "none",
+    "top",
+    "bottom",
+    "both",
+  ]).withDefault("both"),
+  ganttGridDashed: parseAsBoolean.withDefault(true),
+  ganttDepCurve: parseAsStringLiteral(["step", "bump"]).withDefault("step"),
+  ganttDepCorner: parseAsStringLiteral(["round", "bevel", "miter"]).withDefault(
+    "round"
+  ),
+  ganttDepCornerRadius: parseAsFloat.withDefault(6),
+  ganttDepDashed: parseAsBoolean.withDefault(true),
+  ganttDepArrow: parseAsBoolean.withDefault(true),
+  ganttDepStartDot: parseAsBoolean.withDefault(false),
+  ganttDepStrokeWidth: parseAsFloat.withDefault(1.5),
+  ganttDepOpacity: parseAsFloat.withDefault(0.5),
+  ganttDepFlow: parseAsBoolean.withDefault(true),
+  ganttDepConnect: parseAsBoolean.withDefault(true),
+  ganttDepDisconnect: parseAsBoolean.withDefault(true),
+  ganttTrackPadding: parseAsFloat.withDefault(4),
+  ganttRadius: parseAsFloat.withDefault(11),
+  ganttGap: parseAsFloat.withDefault(3),
+  ganttDimOnHover: parseAsBoolean.withDefault(true),
+  ganttStartLabel: parseAsBoolean.withDefault(false),
+  ganttShowProgress: parseAsBoolean.withDefault(true),
+  ganttProgressOpacity: parseAsFloat.withDefault(0.35),
+  ganttTooltipCrosshair: parseAsBoolean.withDefault(true),
+  ganttTooltipPill: parseAsBoolean.withDefault(true),
+  ganttTooltipBubble: parseAsBoolean.withDefault(true),
+  ganttTooltipAnimate: parseAsBoolean.withDefault(true),
 };
 
 export interface StudioUrlState {
@@ -863,7 +1053,11 @@ export interface StudioUrlState {
   barLineCap: "round" | "butt";
   barOrientation: "vertical" | "horizontal";
   barShowCrosshair: boolean;
-  barVariant: "classic" | "shape" | "squares";
+  barVariant: "classic" | "shape" | "squares" | "lollipop";
+  barLollipopRadius: number;
+  barLollipopDashed: boolean;
+  barLollipopHighlight: boolean;
+  barLollipopBaseline: boolean;
   barSquareGap: number;
   barSquareRadius: number;
   /** @deprecated Ignored — gradient lives in Fill popover */
@@ -1085,7 +1279,7 @@ export interface StudioUrlState {
   tooltipDotHaloScale: number;
   tooltipDotHaloOpacity: number;
   bandEnabled: boolean;
-  bandMode: "range" | "bollinger";
+  bandMode: "range" | "bollinger" | "gap";
   bandSpread: number;
   bandPeriod: number;
   bandMultiplier: number;
@@ -1116,6 +1310,8 @@ export interface StudioUrlState {
   /** `"first"`: one band on series 0. `"all"`: one band per series, in its color. */
   bandSeries: "first" | "all";
   bandShowInTooltip: boolean;
+  bandNegativeFillEnabled: boolean;
+  bandNegativeFill: string;
   weekendsDays: "sat-sun" | "fri-sat" | "sun";
   weekendsFillType: "pattern" | "solid";
   weekendsColor: string;
@@ -1134,6 +1330,12 @@ export interface StudioUrlState {
   deadlineStrokeStyle: "solid" | "dashed";
   deadlineLabel: string;
   showTooltipDatePill: boolean;
+  /** `<ChartTooltip datePillAnimation>` */
+  tooltipDatePillAnimation: "roll" | "static";
+  /** `<ChartTooltip datePillVariant>` */
+  tooltipDatePillVariant: "solid" | "glass";
+  /** `<ChartTooltip datePillVelocity>` */
+  tooltipDatePillVelocity: boolean;
   showCrosshair: boolean;
   crosshairFollowsValue: boolean;
   crosshairColor: string;
@@ -1201,6 +1403,23 @@ export interface StudioUrlState {
   projectionShowEndpointsFlags: string;
   projectionPathDensity: "stepped" | "endpoints";
   projectionPathDensities: string;
+  projectionAreaFill: "none" | "solid" | "gradient" | "pattern";
+  projectionAreaOpacity: number;
+  projectionAreaFadeBottom: number;
+  projectionAreaPatternTint: number;
+  projectionShowTarget: boolean;
+  /** Goal value; `0` places it 60% of the way along the projection. */
+  projectionTarget: number;
+  projectionShowGuides: boolean;
+  projectionShowEndLabel: boolean;
+  projectionAreaFills: string;
+  projectionAreaOpacities: string;
+  projectionAreaFadeBottoms: string;
+  projectionAreaPatternTints: string;
+  projectionShowTargetFlags: string;
+  projectionTargets: string;
+  projectionShowGuidesFlags: string;
+  projectionShowEndLabelFlags: string;
   progressBarHeight: number;
   progressBarTrackFill: string;
   notchWidthPercent: number;
@@ -1280,6 +1499,10 @@ export interface StudioUrlState {
   /** `<XAxis numTicks>` for time-series cartesian charts. */
   xAxisNumTicks: number;
   xAxisTickMode: "data" | "domain";
+  /** `<XAxis hoverEffect>` */
+  xAxisHoverEffect: "auto" | "fade" | "highlight" | "none";
+  /** `<XAxis highlightRadius>` */
+  xAxisHighlightRadius: number;
   barXAxisShowAllLabels: boolean;
   barXAxisMaxLabels: number;
   barYAxisShowAllLabels: boolean;
@@ -1288,6 +1511,44 @@ export interface StudioUrlState {
   choroplethFeatureStrokeWidth: number;
   choroplethFeatureFadedOpacity: number;
   choroplethGraticuleStrokeWidth: number;
+  choroplethRender: "fill" | "dots";
+  choroplethDotGap: number;
+  choroplethDotSize: number;
+  choroplethDotLattice: "hex" | "square";
+  choroplethDotOcean: boolean;
+  choroplethDotOceanOpacity: number;
+  choroplethDotEdgeFade: number;
+  choroplethClickZoom: boolean;
+  choroplethZoomDuration: number;
+  choroplethZoomEase: ChoroplethZoomEaseId;
+  choroplethFocusMaxZoom: number;
+  choroplethOverviewView: "flat" | "west" | "east" | "pointer";
+  choroplethOverviewYaw: number;
+  choroplethOverviewTilt: number;
+  choroplethFocusView: "auto" | "flat" | "west" | "east";
+  choroplethFocusYaw: number;
+  choroplethFocusTilt: number;
+  choroplethDepth: number;
+  choroplethShowMarkers: boolean;
+  choroplethMarkers: string;
+  choroplethMarkerShape: "circle" | "triangle" | "square" | "diamond" | "pin";
+  choroplethMarkerPulse: "none" | "hover" | "always";
+  choroplethMarkerSize: number;
+  choroplethMarkerColor: string;
+  choroplethMarkerGlow: number;
+  choroplethMarkerLabels: boolean;
+  choroplethBackground: boolean;
+  choroplethHideContextOnFocus: boolean;
+  choroplethDotZoomSize: number;
+  choroplethMarkerStroke: boolean;
+  choroplethMarkerStrokeColor: string;
+  choroplethMarkerStrokeWidth: number;
+  choroplethEdgeFade: number;
+  pieStyle: "slices" | "ticks";
+  pieTickCount: number;
+  pieTickWidth: number;
+  pieTickHoverEffect: "slice" | "tick";
+  pieCenterValueDisplay: "value" | "percent";
   funnelLabelLayout: "spread" | "grouped";
   funnelLabelAlign: "center" | "start" | "end";
   /** `auto` omits `labelOrientation` (component picks by funnel orientation). */
@@ -1312,6 +1573,86 @@ export interface StudioUrlState {
   patternScale: number;
   /** Pipe-encoded per-series `patternScale` overrides. */
   seriesPatternScales: string;
+  /** Gantt zoom preset. */
+  ganttScale: "week" | "month";
+  /** Gantt bar tracks. */
+  ganttTrack: boolean;
+  /** Gantt row height (px). */
+  ganttRowHeight: number;
+  /** Gantt demo dataset. */
+  ganttData: "project" | "subscriptions" | "roadmap";
+  /** Gantt Today reveal (previous week / month shown). */
+  ganttRevealed: boolean;
+  /** Gantt bar height (px). */
+  ganttBarHeight: number;
+  /** Gantt trackpad / drag panning + pinch zoom. */
+  ganttPannable: boolean;
+  /** Gantt click-to-select bars. */
+  ganttSelectable: boolean;
+  /** Gantt rows area max height (px); 0 = no limit. */
+  ganttBodyHeight: number;
+  /** Gantt label column width (px). */
+  ganttLabelWidth: number;
+  /** Gantt label column heading (empty = dataset default). */
+  ganttLabelTitle: string;
+  /** Gantt bottom axis hover effect. */
+  ganttAxisHover: "auto" | "fade" | "highlight" | "none";
+  /** Gantt Today chip label. */
+  ganttTodayLabel: string;
+  /** Gantt Today chip shows the date. */
+  ganttTodayShowDate: boolean;
+  /** Gantt grid tiers. */
+  ganttGridTiers: "all" | "month-week" | "month";
+  /** Gantt grid row dividers. */
+  ganttGridHorizontal: boolean;
+  /** Gantt grid vertical fade. */
+  ganttGridFade: "none" | "top" | "bottom" | "both";
+  /** Gantt grid dashed lines. */
+  ganttGridDashed: boolean;
+  /** Gantt link routing. */
+  ganttDepCurve: "step" | "bump";
+  /** Gantt step link corners. */
+  ganttDepCorner: "round" | "bevel" | "miter";
+  /** Gantt link corner radius (px). */
+  ganttDepCornerRadius: number;
+  /** Gantt dashed links. */
+  ganttDepDashed: boolean;
+  /** Gantt link arrowheads. */
+  ganttDepArrow: boolean;
+  /** Gantt link start dot. */
+  ganttDepStartDot: boolean;
+  /** Gantt link width. */
+  ganttDepStrokeWidth: number;
+  /** Gantt resting link opacity. */
+  ganttDepOpacity: number;
+  /** Gantt selected dashed links flow. */
+  ganttDepFlow: boolean;
+  /** Gantt drag-to-connect handles. */
+  ganttDepConnect: boolean;
+  /** Gantt remove-link buttons. */
+  ganttDepDisconnect: boolean;
+  /** Gantt track padding (px). */
+  ganttTrackPadding: number;
+  /** Gantt bar corner radius (px). */
+  ganttRadius: number;
+  /** Gantt gap between segments (px). */
+  ganttGap: number;
+  /** Gantt dim other rows on hover. */
+  ganttDimOnHover: boolean;
+  /** Gantt start-date label left of bars. */
+  ganttStartLabel: boolean;
+  /** Gantt progress fills. */
+  ganttShowProgress: boolean;
+  /** Gantt not-yet-done opacity. */
+  ganttProgressOpacity: number;
+  /** Gantt tooltip crosshair. */
+  ganttTooltipCrosshair: boolean;
+  /** Gantt tooltip date pill. */
+  ganttTooltipPill: boolean;
+  /** Gantt tooltip bubble. */
+  ganttTooltipBubble: boolean;
+  /** Gantt tooltip easing. */
+  ganttTooltipAnimate: boolean;
 }
 
 /** Full default state for chart switches (nuqs used `null` to clear keys; in-memory state needs real defaults). */
@@ -1400,6 +1741,10 @@ export function defaultStudioState(
     barOrientation: "vertical",
     barShowCrosshair: false,
     barVariant: "classic",
+    barLollipopRadius: 6,
+    barLollipopDashed: true,
+    barLollipopHighlight: true,
+    barLollipopBaseline: true,
     barSquareGap: 3,
     barSquareRadius: 0.25,
     barSquareFillMode: "solid",
@@ -1652,16 +1997,18 @@ export function defaultStudioState(
     bandFadeSize: 0.15,
     bandSeries: "first",
     bandShowInTooltip: true,
+    bandNegativeFillEnabled: true,
+    bandNegativeFill: "var(--chart-negative, var(--color-red-500))",
     weekendsDays: "sat-sun",
     weekendsFillType: "pattern",
     weekendsColor: "var(--chart-foreground-muted)",
-    weekendsOpacity: 0.45,
+    weekendsOpacity: 0.22,
     weekendsPatternScale: 1.5,
     weekendsAlign: "auto",
     deadlinePosition: 0.65,
     deadlineFillType: "pattern",
     deadlineColor: "var(--chart-negative)",
-    deadlineOpacity: 0.6,
+    deadlineOpacity: 0.3,
     deadlinePatternScale: 1.5,
     deadlineFade: true,
     deadlineFadeLength: 0.5,
@@ -1670,6 +2017,9 @@ export function defaultStudioState(
     deadlineStrokeStyle: "solid",
     deadlineLabel: "Due",
     showTooltipDatePill: true,
+    tooltipDatePillAnimation: "roll",
+    tooltipDatePillVariant: "solid",
+    tooltipDatePillVelocity: false,
     showCrosshair: true,
     crosshairFollowsValue: true,
     crosshairColor: "var(--chart-crosshair)",
@@ -1737,6 +2087,22 @@ export function defaultStudioState(
     projectionShowEndpointsFlags: "",
     projectionPathDensity: "stepped",
     projectionPathDensities: "",
+    projectionAreaFill: "none",
+    projectionAreaOpacity: 0.3,
+    projectionAreaFadeBottom: 100,
+    projectionAreaPatternTint: 0.12,
+    projectionShowTarget: false,
+    projectionTarget: 0,
+    projectionShowGuides: false,
+    projectionShowEndLabel: false,
+    projectionAreaFills: "",
+    projectionAreaOpacities: "",
+    projectionAreaFadeBottoms: "",
+    projectionAreaPatternTints: "",
+    projectionShowTargetFlags: "",
+    projectionTargets: "",
+    projectionShowGuidesFlags: "",
+    projectionShowEndLabelFlags: "",
     progressBarHeight: 24,
     progressBarTrackFill: "var(--chart-1)",
     notchWidthPercent: 80,
@@ -1812,6 +2178,8 @@ export function defaultStudioState(
     sankeyLinkUseGradient: true,
     xAxisNumTicks: 5,
     xAxisTickMode: "data",
+    xAxisHoverEffect: "auto",
+    xAxisHighlightRadius: 80,
     barXAxisShowAllLabels: false,
     barXAxisMaxLabels: 12,
     barYAxisShowAllLabels: true,
@@ -1820,6 +2188,44 @@ export function defaultStudioState(
     choroplethFeatureStrokeWidth: 0.5,
     choroplethFeatureFadedOpacity: 0.4,
     choroplethGraticuleStrokeWidth: 0.5,
+    choroplethRender: "fill",
+    choroplethDotGap: 7,
+    choroplethDotSize: 0.7,
+    choroplethDotLattice: "hex",
+    choroplethDotOcean: true,
+    choroplethDotOceanOpacity: 0.55,
+    choroplethDotEdgeFade: 12,
+    choroplethClickZoom: true,
+    choroplethZoomDuration: 700,
+    choroplethZoomEase: "inOutQuint",
+    choroplethFocusMaxZoom: 6,
+    choroplethOverviewView: "flat",
+    choroplethOverviewYaw: 18,
+    choroplethOverviewTilt: 0,
+    choroplethFocusView: "auto",
+    choroplethFocusYaw: 18,
+    choroplethFocusTilt: 24,
+    choroplethDepth: 1600,
+    choroplethShowMarkers: true,
+    choroplethMarkers: DEFAULT_CHOROPLETH_MARKERS,
+    choroplethMarkerShape: "circle",
+    choroplethMarkerPulse: "hover",
+    choroplethMarkerSize: 9,
+    choroplethMarkerColor: "var(--foreground)",
+    choroplethMarkerGlow: 6,
+    choroplethMarkerLabels: false,
+    choroplethBackground: false,
+    choroplethHideContextOnFocus: true,
+    choroplethDotZoomSize: 0.9,
+    choroplethMarkerStroke: false,
+    choroplethMarkerStrokeColor: "var(--background)",
+    choroplethMarkerStrokeWidth: 1.5,
+    choroplethEdgeFade: 0,
+    pieStyle: "slices",
+    pieTickCount: 96,
+    pieTickWidth: 2.5,
+    pieTickHoverEffect: "slice",
+    pieCenterValueDisplay: "value",
     funnelLabelLayout: "spread",
     funnelLabelAlign: "center",
     funnelLabelOrientation: "auto",
@@ -1835,6 +2241,46 @@ export function defaultStudioState(
     seriesFadeBottoms: "",
     patternScale: 1,
     seriesPatternScales: "",
+    ganttScale: "month",
+    ganttTrack: true,
+    ganttRowHeight: 44,
+    ganttData: "project",
+    ganttRevealed: false,
+    ganttBarHeight: 22,
+    ganttPannable: true,
+    ganttSelectable: true,
+    ganttBodyHeight: 0,
+    ganttLabelWidth: 200,
+    ganttLabelTitle: "",
+    ganttAxisHover: "auto",
+    ganttTodayLabel: "Today",
+    ganttTodayShowDate: true,
+    ganttGridTiers: "all",
+    ganttGridHorizontal: false,
+    ganttGridFade: "both",
+    ganttGridDashed: true,
+    ganttDepCurve: "step",
+    ganttDepCorner: "round",
+    ganttDepCornerRadius: 6,
+    ganttDepDashed: true,
+    ganttDepArrow: true,
+    ganttDepStartDot: false,
+    ganttDepStrokeWidth: 1.5,
+    ganttDepOpacity: 0.5,
+    ganttDepFlow: true,
+    ganttDepConnect: true,
+    ganttDepDisconnect: true,
+    ganttTrackPadding: 4,
+    ganttRadius: 11,
+    ganttGap: 3,
+    ganttDimOnHover: true,
+    ganttStartLabel: false,
+    ganttShowProgress: true,
+    ganttProgressOpacity: 0.35,
+    ganttTooltipCrosshair: true,
+    ganttTooltipPill: true,
+    ganttTooltipBubble: true,
+    ganttTooltipAnimate: true,
     ...overrides,
   };
 }
