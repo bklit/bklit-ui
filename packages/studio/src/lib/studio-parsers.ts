@@ -31,6 +31,25 @@ import {
 import type { ChartSlug } from "./types";
 
 /** How a series renders inside the Studio composed chart. */
+
+/** Whole-line dash presets (`Line strokeDasharray`). */
+export const LINE_STROKE_DASH_IDS = [
+  "solid",
+  "dashed",
+  "dotted",
+  "dashDot",
+] as const;
+export type LineStrokeDashId = (typeof LINE_STROKE_DASH_IDS)[number];
+export const LINE_STROKE_DASH_ARRAYS: Record<
+  LineStrokeDashId,
+  string | undefined
+> = {
+  solid: undefined,
+  dashed: "5 5",
+  dotted: "1 5",
+  dashDot: "12 4 2 4",
+};
+
 export const COMPOSED_SERIES_TYPES = [
   "bar",
   "line",
@@ -92,6 +111,16 @@ export const studioSearchParams = {
   areaValueLabelMinCount: parseAsInteger.withDefault(2),
   areaValueLabelMaxCount: parseAsInteger.withDefault(5),
   areaFadeValueLabels: parseAsBoolean.withDefault(false),
+  areaStacked: parseAsBoolean.withDefault(false),
+  areaStackOffset: parseAsStringLiteral([
+    "none",
+    "expand",
+  ] as const).withDefault("none"),
+  connectNulls: parseAsBoolean.withDefault(true),
+  seriesConnectNullsFlags: parseAsString.withDefault(""),
+  lineStrokeDash:
+    parseAsStringLiteral(LINE_STROKE_DASH_IDS).withDefault("solid"),
+  seriesLineStrokeDashes: parseAsString.withDefault(""),
   fillOpacity: parseAsFloat.withDefault(0.3),
   strokeWidth: parseAsFloat.withDefault(2),
   pattern: parseAsPatternPreset.withDefault("none"),
@@ -1014,6 +1043,16 @@ export interface StudioUrlState {
   areaValueLabelMinCount: number;
   areaValueLabelMaxCount: number;
   areaFadeValueLabels: boolean;
+  /** `AreaChart stacked`. */
+  areaStacked: boolean;
+  /** `AreaChart stackOffset` (only with `areaStacked`). */
+  areaStackOffset: "none" | "expand";
+  /** `Line` / `Area` `connectNulls` (chart-level default; per-series pipe below). */
+  connectNulls: boolean;
+  seriesConnectNullsFlags: string;
+  /** Whole-line dash preset → `Line strokeDasharray`. */
+  lineStrokeDash: LineStrokeDashId;
+  seriesLineStrokeDashes: string;
   fillOpacity: number;
   strokeWidth: number;
   pattern: PatternPresetId;
@@ -1701,6 +1740,12 @@ export function defaultStudioState(
     areaValueLabelMinCount: 2,
     areaValueLabelMaxCount: 5,
     areaFadeValueLabels: false,
+    areaStacked: false,
+    areaStackOffset: "none",
+    connectNulls: true,
+    seriesConnectNullsFlags: "",
+    lineStrokeDash: "solid",
+    seriesLineStrokeDashes: "",
     fillOpacity: 0.3,
     strokeWidth: 2,
     pattern: "none",

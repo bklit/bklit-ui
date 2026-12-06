@@ -32,7 +32,10 @@ import {
   motionTransitionCodegen,
 } from "./motion-codegen";
 import { patternCodegenBlock } from "./patterns";
-import { seriesStrokePropsCodegen } from "./series-stroke-props";
+import {
+  seriesStrokeDasharrayCodegen,
+  seriesStrokePropsCodegen,
+} from "./series-stroke-props";
 import {
   bandCodegenParts,
   bandDataCodegenImport,
@@ -685,7 +688,7 @@ function lineSeriesCodegen(state: StudioUrlState, keys: string[]): string {
         idx === 0 ? "" : ` stroke="${SERIES_COLOR_BY_INDEX[idx]}"`;
       const seriesProps = seriesStrokePropsCodegen(state, idx);
       const curveName = curveImportName(getSeriesCurve(state, idx));
-      return `\n  <Line dataKey="${key}"${strokeAttr} curve={${curveName}} strokeWidth={${getSeriesStrokeWidth(state, idx)}} ${fadeEdgesCodegen(getSeriesFadeEdges(state, idx))} showHighlight={${getSeriesShowHighlight(state, idx)}}${seriesProps} />`;
+      return `\n  <Line dataKey="${key}"${strokeAttr} curve={${curveName}} strokeWidth={${getSeriesStrokeWidth(state, idx)}} ${fadeEdgesCodegen(getSeriesFadeEdges(state, idx))} showHighlight={${getSeriesShowHighlight(state, idx)}}${seriesStrokeDasharrayCodegen(state, idx)}${seriesProps} />`;
     })
     .join("");
 }
@@ -753,6 +756,24 @@ function areaEdgeFadeCodegen(
 /** Edge + bottom fade attrs for an area series fill (solid or pattern). */
 function areaFadeCodegen(state: StudioUrlState, seriesIndex: number): string {
   return `${areaEdgeFadeCodegen(state, seriesIndex)} fadeBottom={${getSeriesPipeValue(state, "fadeBottom", seriesIndex)}}`;
+}
+
+/** `AreaChart stacked` / `stackOffset` props and the percent y-axis for expand. */
+function areaStackCodegen(
+  chartType: "AreaChart" | "LineChart",
+  state: StudioUrlState
+): { chartProps: string; yAxisBlock: string } {
+  if (chartType !== "AreaChart" || !state.areaStacked) {
+    return { chartProps: "", yAxisBlock: "" };
+  }
+  if (state.areaStackOffset !== "expand") {
+    return { chartProps: " stacked", yAxisBlock: "" };
+  }
+  return {
+    chartProps: ' stacked stackOffset="expand"',
+    yAxisBlock:
+      '\n  <YAxis formatValue={(value) => Math.round(value * 100) + "%"} />',
+  };
 }
 
 export function cartesianCodegen(
@@ -836,11 +857,15 @@ export function cartesianCodegen(
 
   const projectionBlock =
     chartType === "LineChart" ? projectionCodegenBlock(state) : "";
+  const stack = areaStackCodegen(chartType, state);
+  if (stack.yAxisBlock) {
+    chartImports.push("YAxis");
+  }
 
   return `import { ${chartImports.join(", ")} } from "@bklitui/ui/charts";
 ${curveImports}
 
-<${chartType} data={${band.dataVar}}${anim}>${backgroundBlock}${gridBlock}${referenceAreaBlock}${dateHighlights.block}${band.block}${child}${trendLineBlock}${projectionBlock}
+<${chartType} data={${band.dataVar}}${stack.chartProps}${anim}>${backgroundBlock}${gridBlock}${referenceAreaBlock}${dateHighlights.block}${band.block}${child}${trendLineBlock}${projectionBlock}${stack.yAxisBlock}
   <XAxis${xAxisPropsCodegen(state)} />
   <ChartTooltip />
 </${chartType}>`;

@@ -72,6 +72,15 @@ export function studioAreaFadeProps(
   };
 }
 
+/** Percent stacks (`stackOffset="expand"`) span 0–1 — label the axis as %. */
+function isAreaPercentStack(state: StudioUrlState) {
+  return state.areaStacked && state.areaStackOffset === "expand";
+}
+
+function formatStackPercent(value: number) {
+  return `${Math.round(value * 100)}%`;
+}
+
 function renderBrushStripAreas(
   state: StudioUrlState,
   ctx: StudioRenderContext,
@@ -283,6 +292,8 @@ export function AreaStudioPreview({
               loadingLabel={studioLoadingLabel(state, "area.loading-label")}
               margin={margin}
               onPhaseChange={ctx.reportOgPhase}
+              stacked={state.areaStacked}
+              stackOffset={state.areaStackOffset}
               status={state.areaChartState}
               style={{ aspectRatio: "unset", height: "100%" }}
               tweenYDomainOnXDomainChange={brushVisible}
@@ -316,7 +327,13 @@ export function AreaStudioPreview({
               )}
               {isLoading ? null : (
                 <>
-                  <StudioChartYAxisLayers chartPrefix="area" state={state} />
+                  <StudioChartYAxisLayers
+                    chartPrefix="area"
+                    formatValue={
+                      isAreaPercentStack(state) ? formatStackPercent : undefined
+                    }
+                    state={state}
+                  />
                   <StudioVisibleLayer componentId="area.xaxis" state={state}>
                     <XAxis {...xAxisPropsFromState(state)} />
                   </StudioVisibleLayer>
