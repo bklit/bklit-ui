@@ -97,7 +97,8 @@ npx shadcn@latest add @bklit/line-chart @bklit/bar-chart @bklit/y-axis @bklit/le
 | any visible value `YAxis` | `y-axis` (not bundled with line/area/bar) |
 | `Legend` | `legend` |
 | `ReferenceArea` | `reference-area` |
-| `ReferenceDot` / event markers | `markers` |
+| `ReferenceLine x={date}` with a label / `ReferenceDot` / event markers | `markers` |
+| `ReferenceLine x={date}` as a plain line | `deadline` |
 
 shadcn adds bklit's CSS variables (`--chart-line-primary`, `--chart-grid`, `--chart-crosshair`, tooltip colours, …) to the global stylesheet but **does not overwrite existing variables**, so the user's `--chart-1 … --chart-5` stay as they are. Confirm the files landed where `aliases.components` says before writing imports.
 

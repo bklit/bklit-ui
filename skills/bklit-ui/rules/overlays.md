@@ -25,7 +25,7 @@ const [hoveredIndex, setHoveredIndex] = useState<number | null>(null);
 
 ## Markers — `@bklit/markers`
 
-Event callouts on a time axis. `ChartMarkers` is a **sibling** of `ChartTooltip`, not a child of it; the hover content for markers goes **inside** `ChartTooltip`.
+Event callouts on a time axis — or on a vertical `BarChart` whose categories are dates (each badge centres on the bar for that day; plain categories and horizontal bars show no markers). `ChartMarkers` is a **sibling** of `ChartTooltip`, not a child of it; the hover content for markers goes **inside** `ChartTooltip`.
 
 ### Incorrect
 
@@ -75,6 +75,8 @@ Horizontal band between two Y values (target range, threshold). Renders behind s
 ```
 
 Omit `y1`/`y2` to extend to the plot edge. Also: `x1`/`x2`, `fill`, `fillOpacity`, `pattern`, `axisLabelColor` (tints Y ticks inside the band), `yAxisId`. Works in line, area, bar, scatter, candlestick, composed, and live charts.
+
+On `BarChart`, `x1`/`x2` take a category label (`x1="Feb" x2="Apr"`) or a date on date categories and cover whole bars; `y1`/`y2` stay values. The roles hold on `orientation="horizontal"` too — `y1`/`y2` become a vertical strip and `x1`/`x2` a band of rows.
 
 ## Projection line — `@bklit/projection-line`
 
@@ -164,11 +166,11 @@ Textured plot fill instead of (or with) `Grid`: `<Background pattern="diagonal-u
 
 ## Axes — `@bklit/x-axis`, `@bklit/y-axis`
 
-`XAxis` comes with line/area/scatter/composed/candlestick. `YAxis` must be added separately for line/area/scatter (`npx shadcn@latest add @bklit/y-axis`); `ComposedChart` and `CandlestickChart` already depend on it. Dual scales: give series `yAxisId` and render one `YAxis` per id. Bar charts use `BarXAxis` / `BarYAxis`.
+`XAxis` comes with line/area/scatter/composed/candlestick. `YAxis` must be added separately for line/area/scatter (`npx shadcn@latest add @bklit/y-axis`); `ComposedChart` and `CandlestickChart` already depend on it. Dual scales: give series `yAxisId` and render one `YAxis` per id. Bar charts use `BarXAxis` / `BarYAxis`. On `orientation="horizontal"`, `BarYAxis` lists the categories and `BarXAxis` becomes the value axis (`numTicks`, `formatValue`, `formatLargeNumbers`); `YAxis` renders nothing there.
 
 ## Grid — `@bklit/grid`
 
-`<Grid horizontal />` (also `vertical`, `numTicksRows`, `strokeDasharray`). Highlight a baseline with `highlightRowValues={[0]}`. `shimmer` animates it while loading.
+`<Grid horizontal />` (also `vertical`, `numTicksRows`, `strokeDasharray`). Highlight a baseline with `highlightRowValues={[0]}` (on horizontal bars it draws a vertical line at that value, even with `horizontal={false}`). `shimmer` animates it while loading.
 
 ## Brush — `@bklit/brush`
 

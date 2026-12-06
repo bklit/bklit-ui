@@ -6,13 +6,13 @@ Defaults quoted are bklit source defaults. "—" means no equivalent: see `rules
 
 | Recharts | bklit | Notes |
 |---|---|---|
-| `data` | `data` | Same row objects. Bar/Line/Area/Scatter series read `row[dataKey]` as a number. Non-numbers plot as 0 — there is no gap / `connectNulls` support. |
+| `data` | `data` | Same row objects. Bar/Line/Area/Scatter series read `row[dataKey]` as a number. `null` rows are skipped and the line joins the neighbours (always `connectNulls`; no gaps). |
 | `XAxis dataKey` | root `xDataKey` | Line/Area/Composed/Scatter default `"date"`; Bar default `"name"`. |
 | x values (time charts) | `Date`, ISO string or epoch ms | The shell does `value instanceof Date ? value : new Date(value)`. `"2024-04-01"` parses as **UTC midnight** → shows as Mar 31 west of UTC. Use `new Date(\`${d}T00:00:00\`)` for local days. Rows must be sorted by x (hover uses a bisector). |
 | `width` / `height` | — | Roots fill their parent's width. Height comes from `aspectRatio` (default `"2 / 1"`) or from `className="h-[250px]"` (explicit width + height override aspect-ratio). `PieChart`, `RadarChart`, `RingChart` take `size` (px) or are `aspect-square w-full`. |
 | `ResponsiveContainer` | — | Delete it; keep a sized wrapper if the old one set `height`. |
 | `margin` | `margin` (`Partial<{top,right,bottom,left}>`) | Default **40** on every side (axis labels render in the margin). Copying a Recharts `margin={{ left: 0 }}` can clip `YAxis` labels. `RadarChart margin` is a single number (60). |
-| `layout="vertical"` (BarChart) | `orientation="horizontal"` | Inverted naming. Categories go on `BarYAxis`; widen `margin.left` (~80) for labels. |
+| `layout="vertical"` (BarChart) | `orientation="horizontal"` | Inverted naming. Categories go on `BarYAxis`; widen `margin.left` (~80) for labels. The Recharts value axis (`XAxis type="number"`) maps to `BarXAxis` (`numTicks`, `formatValue`, `formatLargeNumbers`); `YAxis` renders nothing on horizontal bars. Overlay props keep their roles: `x1`/`x2` = categories, `y1`/`y2`/`highlightRowValues` = values (see `rules/gaps.md`). |
 | `layout="vertical"` (other charts) | — | Keep Recharts. |
 | `stackOffset` | — | Pre-normalise data. |
 | `syncId` | — | No cross-chart hover sync. |
@@ -54,7 +54,7 @@ Defaults quoted are bklit source defaults. "—" means no equivalent: see `rules
 | `unit` | format inside `rows` / `YAxis formatValue` | |
 | `yAxisId` | `yAxisId` (Line, Area, Bar, Scatter) | Default `"left"`; pair with `YAxis yAxisId`. |
 | `hide` | render conditionally | |
-| `connectNulls` | — | Non-numbers plot at 0: filter or interpolate rows. |
+| `connectNulls` | — (always on) | `null` rows are skipped and the curve joins across them; gaps can't be shown. |
 | `label`, `LabelList` | `Bar showValue` / `Area showValue` | Bars: inside the bar (`valueLabelPosition`, `valueLabelFormatter`, `valueLabelOrientation`). Areas: thinned point labels. Line / scatter: gap. |
 | `shape` (custom renderer) | — | Gap → keep Recharts. |
 | `data` on `<Scatter>` / `<Line>` | merge into root `data` | bklit series only take `dataKey`. |
@@ -68,7 +68,7 @@ Defaults quoted are bklit source defaults. "—" means no equivalent: see `rules
 | `CartesianGrid` solid lines | `strokeDasharray="0"` | bklit default `"4,4"`. `"3 3"` → `"3,3"`. |
 | `CartesianGrid stroke` | `stroke` (default `var(--chart-grid)`) | Grid rows fade at the edges (`fadeHorizontal`, default true); set `false` for parity. |
 | `XAxis tickCount` / `interval` | `XAxis numTicks` (5) / `BarXAxis maxLabels` (12) | |
-| `XAxis tickFormatter` | — | Time labels are fixed `"MMM d"` (`en-US`); `BarXAxis` prints the category string — reshape the data (e.g. `"January"` → `"Jan"`) instead. |
+| `XAxis tickFormatter` | `XAxis labels={rows.map(fmt)}` (time charts) / `ScatterChart formatXLabel` | Strings aligned with the data rows. `BarXAxis` prints the category string — reshape the data (e.g. `"January"` → `"Jan"`). |
 | `XAxis hide` / `YAxis hide` | omit the axis | bklit renders no axis unless you add one. |
 | `XAxis angle` | — | |
 | `XAxis type="number"` | — (time charts) | Workaround in `rules/gaps.md`. |

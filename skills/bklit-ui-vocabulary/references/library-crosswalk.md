@@ -2,6 +2,9 @@
 
 Use this when the user knows a concept by another library's name. Find the
 row, then answer with the glossary term and the Bklit column.
+For Recharts specifically — every component, prop and gallery example, with
+whether the Bklit mapping is direct, a workaround or missing — see
+[recharts-phrasebook.md](./recharts-phrasebook.md).
 
 Columns:
 - **Recharts**: Recharts 3.
@@ -75,7 +78,7 @@ so prefer the user's installed version if it disagrees.
 | Legend | `Legend` | `legends` | — | `colorLegend` | — | `Legend` |
 | Tooltip | `Tooltip` | `tooltip`, `sliceTooltip` | `tooltip` | `tooltip` | — | `ChartTooltip` |
 | Crosshair / cursor | `Tooltip cursor` | `enableCrosshair` | `primaryCursor` | `crosshair()` | — | `ChartTooltip showCrosshair`, `ChartCrosshair` |
-| Reference line | `ReferenceLine` | `markers` | — | `ruleY` / `ruleX` | `<line>` | `Grid highlightRowValues`, `ProjectionLine target`, `Deadline` |
+| Reference line | `ReferenceLine` | `markers` | — | `ruleY` / `ruleX` | `<line>` | `Grid highlightRowValues` (value), `ChartMarkers` (labelled event on a date), `Deadline fillType="none"` (date line), `ProjectionLine target` (goal) |
 | Reference area | `ReferenceArea` | — | — | `rect` | `<rect>` | `ReferenceArea` |
 | Annotation | `ReferenceDot`, `Label` | `annotations` | — | `text`, `arrow` | d3-annotation | `ChartMarkers` |
 | Data label | `label`, `LabelList` | `enableLabel`, `enableArcLabels` | — | `text` | `<text>` | `Bar showValue`, `Area showValue` |
