@@ -2,6 +2,8 @@
 
 import { useCallback, useMemo } from "react";
 import { chartCssVars, useChart, useChartHover } from "../chart-context";
+import { detectDateKey, toValidDate } from "../date-ranges";
+import { slotIndexForDay, useCategorySlots } from "../use-category-slots";
 import { type ChartMarker, MarkerGroup } from "./marker-group";
 
 export interface ChartMarkersProps {
@@ -21,6 +23,22 @@ export interface MarkerTooltipContentProps {
 }
 
 const MAX_TOOLTIP_MARKERS = 2;
+
+/**
+ * Date of a hovered data row. Time-series rows carry `date`; bar rows only
+ * have a category, so fall back to the first date-like field.
+ */
+function pointDate(point: Record<string, unknown>): Date | null {
+  if (point.date != null) {
+    return toValidDate(point.date);
+  }
+  const key = detectDateKey(point);
+  return key ? toValidDate(point[key]) : null;
+}
+
+function pointDayKey(point: Record<string, unknown>): string | null {
+  return pointDate(point)?.toDateString() ?? null;
+}
 
 export function MarkerTooltipContent({ markers }: MarkerTooltipContentProps) {
   if (markers.length === 0) {
@@ -104,6 +122,23 @@ export function ChartMarkers({
     setTooltipData,
     animationDuration,
   } = useChart();
+  // Bar charts have a band scale: place each marker at the centre of the bar
+  // whose date matches. Horizontal bars have no date axis along x, and plain
+  // (non-date) categories match nothing, so those markers are skipped.
+  const slots = useCategorySlots();
+  const markerXForDate = useCallback(
+    (date: Date): number | null => {
+      if (!slots) {
+        return xScale(date) ?? 0;
+      }
+      if (slots.axis !== "x") {
+        return null;
+      }
+      const index = slotIndexForDay(slots, date);
+      return index < 0 ? null : slots.slotStart(index) + slots.step / 2;
+    },
+    [slots, xScale]
+  );
 
   // Hide the crosshair when hovering markers (matching original behavior)
   const handleMarkerHover = useCallback(
@@ -132,13 +167,8 @@ export function ChartMarkers({
     if (!tooltipData) {
       return [];
     }
-    const point = tooltipData.point;
-    const date =
-      point.date instanceof Date
-        ? point.date
-        : new Date(point.date as string | number);
-    const dateKey = date.toDateString();
-    return markersByDate.get(dateKey) || [];
+    const dayKey = pointDayKey(tooltipData.point);
+    return (dayKey && markersByDate.get(dayKey)) || [];
   }, [tooltipData, markersByDate]);
 
   // Y position for markers (above chart area)
@@ -154,16 +184,12 @@ export function ChartMarkers({
             return null;
           }
 
-          const markerX = xScale(markerDate) ?? 0;
+          const markerX = markerXForDate(markerDate);
+          if (markerX == null) {
+            return null;
+          }
           const isActive = tooltipData
-            ? (() => {
-                const point = tooltipData.point;
-                const date =
-                  point.date instanceof Date
-                    ? point.date
-                    : new Date(point.date as string | number);
-                return date.toDateString() === dateKey;
-              })()
+            ? pointDayKey(tooltipData.point) === dateKey
             : undefined;
 
           const markerDelay = animate
@@ -202,13 +228,8 @@ export function useActiveMarkers(items: ChartMarker[]) {
     if (!tooltipData) {
       return [];
     }
-    const point = tooltipData.point;
-    const date =
-      point.date instanceof Date
-        ? point.date
-        : new Date(point.date as string | number);
-    const dateKey = date.toDateString();
-    return items.filter((m) => m.date.toDateString() === dateKey);
+    const dayKey = pointDayKey(tooltipData.point);
+    return dayKey ? items.filter((m) => m.date.toDateString() === dayKey) : [];
   }, [tooltipData, items]);
 }
 

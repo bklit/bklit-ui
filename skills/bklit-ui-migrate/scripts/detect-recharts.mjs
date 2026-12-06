@@ -449,7 +449,10 @@ function classifyChart(root, inner) {
     if (RANK[to] > RANK[level]) {
       level = to;
     }
-    reasons.push(`${to}: ${why}`);
+    const reason = `${to}: ${why}`;
+    if (!reasons.includes(reason)) {
+      reasons.push(reason);
+    }
   };
   const byName = (name) => inner.filter((t) => t.component === name);
   const has = (name) => byName(name).length > 0;
@@ -637,10 +640,6 @@ function classifyChart(root, inner) {
       WORKAROUND,
       "Brush -> @bklit/brush (ChartBrush + ChartBrushLayout); time x only, restructure into ChartBrushLayout with a mini chart",
     ],
-    ReferenceLine: [
-      WORKAROUND,
-      "ReferenceLine -> Grid highlightRowValues (horizontal y) or a thin ReferenceArea",
-    ],
     ReferenceDot: [
       WORKAROUND,
       "ReferenceDot -> ChartMarkers (date-anchored icon markers, not an (x, y) dot)",
@@ -665,9 +664,59 @@ function classifyChart(root, inner) {
   }
   if (has("ReferenceArea")) {
     slugs.add("reference-area");
+    if (root.component === "BarChart" && layout === "vertical") {
+      notes.push(
+        "ReferenceArea on horizontal bars: swap axes — Recharts x1/x2 (values) -> y1/y2, y1/y2 (categories) -> x1/x2"
+      );
+    }
   }
   if (has("ReferenceDot")) {
     slugs.add("markers");
+  }
+  for (const line of byName("ReferenceLine")) {
+    const { x, y, label, segment } = line.attrs;
+    if (root.component === "BarChart" && layout === "vertical") {
+      raise(
+        WORKAROUND,
+        x === undefined
+          ? 'ReferenceLine y (category) on horizontal bars -> ReferenceArea x1="<cat>" x2="<cat>" (bklit x = category, y = value)'
+          : "ReferenceLine x (value) on horizontal bars -> Grid highlightRowValues={[v]} (drawn vertically)"
+      );
+    } else if (segment) {
+      raise(
+        WORKAROUND,
+        "ReferenceLine segment -> custom useChartStable layer (see rules/gaps.md)"
+      );
+    } else if (x !== undefined) {
+      if (root.component === "BarChart") {
+        slugs.add("reference-area");
+        raise(
+          WORKAROUND,
+          'ReferenceLine x on BarChart -> ReferenceArea x1="<cat>" x2="<cat>" (shades the bar), ChartMarkers / Deadline fillType="none" on date categories'
+        );
+      } else if (label) {
+        slugs.add("markers");
+        raise(
+          WORKAROUND,
+          'ReferenceLine x + label -> ChartMarkers { date, icon, title } (https://bklit.com/docs/utility/markers); or Deadline fillType="none" label for a plain line'
+        );
+      } else {
+        slugs.add("deadline");
+        raise(
+          WORKAROUND,
+          'ReferenceLine x -> Deadline date fillType="none" (pass color; default is red)'
+        );
+      }
+    } else if (y === undefined) {
+      raise(WORKAROUND, "ReferenceLine -> see rules/gaps.md");
+    } else {
+      raise(
+        WORKAROUND,
+        label
+          ? "ReferenceLine y + label -> custom useChartStable layer (Grid highlightRowValues has no label)"
+          : "ReferenceLine y -> Grid horizontal highlightRowValues={[v]}"
+      );
+    }
   }
   if (has("Legend")) {
     slugs.add("legend");

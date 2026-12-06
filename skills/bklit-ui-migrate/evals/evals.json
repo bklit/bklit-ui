@@ -195,6 +195,25 @@
         "Keeps the surrounding card, label and latest value unchanged",
         "Removes @tanstack/charts from package.json only after confirming no other imports remain"
       ]
+    },
+    {
+      "id": 11,
+      "prompt": "Migrate components/signups-chart.tsx from Recharts to bklit. Keep the launch and pricing annotations and the 150 baseline.",
+      "expected_output": "The detector flags the chart needs-workaround with ReferenceLine x + label mapped to ChartMarkers and ReferenceLine y mapped to Grid highlightRowValues, and lists the markers slug. The agent installs @bklit/line-chart, @bklit/y-axis and @bklit/markers, converts the date strings to Dates, renders <ChartMarkers items={[{ date, icon, title: \"v2.0 launch\" }, { date, icon, title: \"Pricing change\" }]} /> as a sibling of ChartTooltip with useActiveMarkers + MarkerTooltipContent inside ChartTooltip, and draws the baseline with <Grid horizontal highlightRowValues={[150]} highlightRowStrokeDasharray=\"4,4\" />.",
+      "files": [
+        "evals/files/reference-lines/package.json",
+        "evals/files/reference-lines/components/signups-chart.tsx"
+      ],
+      "expectations": [
+        "Runs scripts/detect-recharts.mjs and shows the inventory before editing",
+        "Classifies the chart as needs-workaround and names ReferenceLine as the reason",
+        "Maps the two labelled ReferenceLine x lines to ChartMarkers items with date, icon and title (the label text), per https://bklit.com/docs/utility/markers",
+        "Converts the ReferenceLine x strings to Date objects matching the data's calendar days",
+        "Places ChartMarkers as a sibling of ChartTooltip and shows marker titles in the tooltip via useActiveMarkers + MarkerTooltipContent",
+        "Maps ReferenceLine y={150} to Grid horizontal highlightRowValues={[150]} (dashed via highlightRowStrokeDasharray), not to ChartMarkers or Deadline",
+        "Installs @bklit/markers (and does not import a ReferenceLine from bklit)",
+        "Keeps enough top margin for the marker badges (default margin.top is fine)"
+      ]
     }
   ]
 }

@@ -13,7 +13,9 @@ description: >
   to build a Bklit chart, is phrased in another library's vocabulary: Nivo
   (`groupMode`, `enableSlices`, `useMesh`, `offsetType`, `ResponsiveLine`,
   `layers`), Recharts (`stackId`, `ResponsiveContainer`, `layout="vertical"`,
-  `barCategoryGap`, `LabelList`), TanStack Charts (`elementType`,
+  `barCategoryGap`, `LabelList`, `ReferenceLine`, `ReferenceArea`,
+  `connectNulls`, `syncId`, or a Recharts example name like "Waterfall"),
+  TanStack Charts (`elementType`,
   `primaryAxis`, `lineY`, `barY`) or d3 (`d3.stack`, `scaleBand`, `curveStep`,
   `d3.arc`). Translate those terms to Bklit components and props first, then
   hand off to bklit-ui to build and bklit-ui-design to style.
@@ -52,7 +54,14 @@ alternates, each with a one-line note on how it differs.
    TanStack Charts or d3 term (`ResponsiveContainer`, `stackId`, `groupMode`,
    `useMesh`, `elementType`, `d3.stack`, `scaleBand`…), look it up in
    [references/library-crosswalk.md](./references/library-crosswalk.md).
-   Check its **False friends** list before answering. The same word often
+   For **Recharts** — a component, a prop, a Recharts example name, or a
+   sentence that mixes them ("a `ReferenceLine` on my horizontal bars") — use
+   [references/recharts-phrasebook.md](./references/recharts-phrasebook.md)
+   first: it lists every Recharts API with its Bklit mapping and whether that
+   is direct, a workaround or missing. Its axis rule matters on horizontal
+   bars: Recharts names props by screen axis, Bklit by role (`x1`/`x2` =
+   categories, `y1`/`y2` = values). Check the crosswalk's **False friends**
+   list before answering. The same word often
    means different things across libraries (`range`, `layout`, `barGap`,
    `markers`, `Cell`, `padding`).
 5. **Disambiguate close terms.** When two terms compete, contrast them so the
@@ -106,7 +115,14 @@ User: "In Recharts I'd use `stackId` on my `<Area>`s. What's the Bklit version?"
 Bklit: **No Bklit equivalent.** `Area` has no stack prop. Nearest: overlapping translucent `Area`s, or precompute cumulative values per row.
 ```
 
-**Example 4: two terms compete**
+**Example 4: Recharts words on a bar chart**
+User: "I have a Recharts `<BarChart layout="vertical">` with `<ReferenceLine x={100} />` and `<XAxis type="number" />`. What's that in Bklit?"
+```
+**Horizontal bar chart** with a **reference line** — Recharts `layout="vertical"` is Bklit `BarChart orientation="horizontal"`.
+Bklit: `ReferenceLine x={100}` → `Grid highlightRowValues={[100]}` (Bklit names props by role, so a value stays a value and is drawn vertically here); `XAxis type="number"` → `BarXAxis` (the value axis on horizontal bars); category `YAxis` → `BarYAxis`.
+```
+
+**Example 5: two terms compete**
 User: "The shaded strip that shows the normal range."
 ```
 **Reference area** — A shaded rectangle at fixed values that marks a goal range or a time window.
@@ -124,7 +140,7 @@ Close alternate:
 - **Area chart** — A line with the space down to the baseline filled; trend plus magnitude. Bklit: `AreaChart` + `Area`.
 - **Step chart** — A line that moves in flat stairs rather than slopes, for values that change in jumps (prices, plan tiers). Bklit: `curve={curveStep}` on `Line`/`Area` (from `d3-shape`).
 - **Bar chart** — One rectangle per category whose length is the value. Also called a column chart when vertical. Bklit: `BarChart` + `Bar`.
-- **Horizontal bar chart** — Bars grow left to right, with categories down the y axis; good for long labels and rankings. Bklit: `BarChart orientation="horizontal"` + `BarYAxis`.
+- **Horizontal bar chart** — Bars grow left to right, with categories down the y axis; good for long labels and rankings. Bklit: `BarChart orientation="horizontal"` + `BarYAxis` (categories) + `BarXAxis` (values).
 - **Grouped bar chart** — Several series' bars side by side within each category. Also called clustered bars. Bklit: several `<Bar dataKey>` children (the default); `Bar groupGap` sets the gap.
 - **Stacked bar chart** — Series bars piled into one bar per category, so the top shows the total. Bklit: `BarChart stacked` (+ `stackGap`).
 - **Histogram** — Touching bars over value bins that show how often values occur. Bklit: pre-bin the data, then `BarChart barGap={0}` + `Bar lineCap="butt"`.
@@ -156,7 +172,7 @@ Close alternate:
 
 - **Plot area** — The inner rectangle where the data is drawn, inside the margins. Bklit: `innerWidth` / `innerHeight` from `useChart()`.
 - **Margin** — Space around the plot area that holds axes and labels. Bklit: `margin` on the chart root (40px each side by default).
-- **Axis** — The ruler along an edge that shows what positions mean. Bklit: `XAxis`, `YAxis` (bar charts use `BarXAxis` / `BarYAxis`).
+- **Axis** — The ruler along an edge that shows what positions mean. Bklit: `XAxis`, `YAxis` (bar charts use `BarXAxis` / `BarYAxis`; on horizontal bars `BarYAxis` holds the categories and `BarXAxis` is the value axis).
 - **Tick** — A mark at a value along an axis. Its text is the **tick label**. Bklit: `numTicks` on `XAxis` / `YAxis`; `YAxis formatValue` formats labels.
 - **Gridlines** — Faint lines across the plot at tick positions, to help the eye read values. Bklit: `Grid` (`horizontal` on, `vertical` opt-in, dashed by default).
 - **Baseline / zero line** — The line bars and areas grow from, usually 0. Bklit: emphasized with `Grid highlightRowValues={[0]}`.
@@ -213,8 +229,8 @@ Close alternate:
 
 ### Reference and annotation
 
-- **Reference line** — A straight line at a fixed value, such as a target, average or zero. Bklit: `Grid highlightRowValues={[v]}` for a value line; `ProjectionLine target` for a goal on a forecast; `Deadline fillType="none"` for a vertical date line.
-- **Reference area** — A shaded rectangle at fixed values that marks a goal range or a time window. Bklit: `ReferenceArea y1 y2` (value range) or `x1 x2` (time window).
+- **Reference line** — A straight line at a fixed value, such as a target, average or zero. Bklit: `Grid highlightRowValues={[v]}` for a value line; `ProjectionLine target` for a goal on a forecast; `Deadline fillType="none"` for a vertical date line; `ChartMarkers` when the date line marks a named event (Recharts `ReferenceLine x label`). All of these work on bar charts too; on horizontal bars a value line is drawn vertically.
+- **Reference area** — A shaded rectangle at fixed values that marks a goal range or a time window. Bklit: `ReferenceArea y1 y2` (value range) or `x1 x2` (time window; on bar charts a category range such as `x1="Feb" x2="Apr"`). On horizontal bars the roles hold, so `y1 y2` is a vertical strip.
 - **Range band** — A shaded band whose top and bottom vary at each point, such as min/max or a confidence interval. Also called an error band. Bklit: `Band upperKey lowerKey` (before the `Line`).
 - **Difference area** — Shading between two lines, colored by which one is ahead. Also called a gap fill. Bklit: `Band upperKey lowerKey negativeFill`.
 - **Bollinger bands** — A moving average with bands a set number of standard deviations above and below. Bklit: `withBollingerBands(data, { dataKey })` + `Band`.

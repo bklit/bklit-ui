@@ -71,6 +71,31 @@
         "Maps `enableLabel` to `Bar showValue`",
         "Does not add a responsive wrapper component and does not copy Nivo prop names onto Bklit components"
       ]
+    },
+    {
+      "id": 7,
+      "prompt": "In Recharts I have <BarChart layout=\"vertical\"> with <ReferenceLine x={100} /> and <ReferenceArea y1=\"Feb\" y2=\"Apr\" />. How do I say that in Bklit?",
+      "expected_output": "Translates layout=\"vertical\" to BarChart orientation=\"horizontal\", ReferenceLine x={100} to Grid highlightRowValues={[100]} (a value, drawn vertically), and ReferenceArea y1/y2 categories to ReferenceArea x1=\"Feb\" x2=\"Apr\", explaining that Bklit names props by role rather than screen axis.",
+      "files": [],
+      "expectations": [
+        "Maps layout=\"vertical\" to orientation=\"horizontal\" and notes the inverted naming",
+        "Maps the value ReferenceLine x={100} to Grid highlightRowValues={[100]}, not to ChartMarkers or Deadline",
+        "Swaps the ReferenceArea axes: Recharts y1/y2 categories become Bklit x1=\"Feb\" x2=\"Apr\"",
+        "Explains the role rule (x = category, y = value) in one sentence",
+        "Does not invent a Bklit ReferenceLine component"
+      ]
+    },
+    {
+      "id": 8,
+      "prompt": "Can I do the Recharts Waterfall example and connectNulls={false} in Bklit?",
+      "expected_output": "Says plainly that Bklit has no floating/range bars, so the Waterfall example has no equivalent, and that Bklit always joins nulls so gaps can't be shown; offers the nearest options without inventing props.",
+      "files": [],
+      "expectations": [
+        "States that Waterfall (floating / range bars) has no Bklit equivalent",
+        "States that nulls are always joined, so connectNulls={false} gaps can't be reproduced",
+        "Does not invent props such as baseKey or connectNulls on Bklit components",
+        "Answer is short and term-first"
+      ]
     }
   ]
 }

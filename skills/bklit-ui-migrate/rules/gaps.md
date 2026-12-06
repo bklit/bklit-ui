@@ -31,7 +31,7 @@ const rows = data.map((d, i) => ({ ...d, date: new Date(2024, i, 1) }));
 
 ## Numeric x (`XAxis type="number"`) — needs-workaround
 
-The x scale is a time scale over `new Date(value)`. Numbers are treated as epoch ms, so **positions stay proportional** but `XAxis` labels, the date pill and the tooltip title render as dates.
+The x scale is a time scale over `new Date(value)`. Numbers are treated as epoch ms, so **positions stay proportional** but `XAxis` labels, the date pill and the tooltip title render as dates. On `ScatterChart`, `formatXLabel={(d) => String(d.getTime())}` turns the axis labels back into the numbers (checked in the browser); the tooltip still needs the pattern below.
 
 Incorrect:
 
@@ -181,18 +181,61 @@ Recharts `startIndex` / `endIndex` have no direct prop; start with the full rang
 
 Incorrect: `<ReferenceLine y={0} />` imported from bklit (no such export).
 
-Correct:
+Pick the replacement by axis and by what the line means. Docs: [Markers](https://bklit.com/docs/utility/markers), [Deadline](https://bklit.com/docs/utility/deadline), [Grid](https://bklit.com/docs/utility/grid).
 
-- Horizontal line at `y = v` → `<Grid horizontal highlightRowValues={[v]} />` — a solid full-width line at any `v` (style with `highlightRowStroke`, `highlightRowStrokeDasharray`, …; requires `horizontal`, so add `strokeOpacity={0}` if the chart had no grid). No label: put the label in the heading or legend. For a band, `<ReferenceArea y1={a} y2={b} />` (`@bklit/reference-area`).
-- Vertical line at a date → `<Deadline date={d} fillType="none" label="…" />` (`@bklit/deadline`; drop `fillType` to also shade the time after it), or `ChartMarkers` (`@bklit/markers`) with `{ date, icon, title }` for an icon pin.
-- Goal line that a forecast should reach → `ProjectionLine target={v}` (rings the crossing point; `showGuides` adds dashed verticals).
-- `ReferenceDot` → `ChartMarkers` at that date (an icon marker with a guide line, not a dot at `(x, y)`).
+| Recharts | Bklit | Slug |
+|---|---|---|
+| `ReferenceLine x={date} label="Launch"` (an **event** on the time axis) | `ChartMarkers items={[{ date, icon, title: "Launch" }]}` — icon badge above the plot, dashed guide line, title in the tooltip via `useActiveMarkers` + `MarkerTooltipContent` | `markers` |
+| `ReferenceLine x={date}` as a **plain line** (optionally with a text label) | `Deadline date={d} fillType="none" label="…" color="…"` — keeps the label as text beside the line; `strokeDasharray`, `strokeWidth`, `strokeOpacity` (default 0.5) map across. Pass `color` (default is red `--chart-negative`). Also works on `BarChart` with date categories (`dateKey`) | `deadline` |
+| `ReferenceLine` / `ReferenceArea` on a `BarChart` | See **On `BarChart`** below — bklit keeps `x` = category and `y` = value in both orientations | `markers`, `reference-area` |
+| `ReferenceLine y={v}` (no label) | `Grid horizontal highlightRowValues={[v]}` — style with `highlightRowStroke`, `highlightRowStrokeDasharray`, `highlightRowStrokeWidth`; add `strokeOpacity={0}` if the chart had no grid | `grid` |
+| `ReferenceLine y={v}` used as a **goal** a forecast should reach | `ProjectionLine target={v}` (rings the crossing; `showGuides` adds dashed verticals) | `projection-line` |
+| `ReferenceLine y={v} label="Target"`, `segment`, or custom `label` content | A small custom layer with `useChart` (below) | — |
+| `ReferenceDot x y` | `ChartMarkers` at that date — an icon badge with a guide line, **not** a dot at `(x, y)`; or a custom `useChart` layer for a true dot | `markers` |
+
+Choosing between markers and a line for `x`: if the original has a `label` naming an event (release, incident, campaign) or several lines on different dates, use `ChartMarkers` — that is what the Markers page is for. If it marks a boundary (today, cut-off, due date), use `Deadline fillType="none"`. `ChartMarkers` requires `icon`; ask the user or default to a small glyph/emoji. Markers sit above the plot, so keep `margin.top` ≥ `size / 2 + 8`.
+
+Custom layer (the Markers docs' "Simple custom marker" pattern). `useChartStable()` (or `useChart()` if you need hover state) gives `xScale`, `yScale`, `innerWidth`, `innerHeight`; set `__isPostOverlay = true` so content in the margin isn't clipped, and keep `pointerEvents: "none"`:
+
+```tsx
+import { chartCssVars, useChartStable } from "@/components/charts/chart-context";
+
+function ValueLine({ value, label }: { value: number; label?: string }) {
+  const { yScale, innerWidth } = useChartStable();
+  const y = yScale(value) ?? 0;
+  return (
+    <g style={{ pointerEvents: "none" }}>
+      <line x1={0} x2={innerWidth} y1={y} y2={y} stroke={chartCssVars.foregroundMuted} strokeDasharray="4,4" />
+      {label ? (
+        <text x={innerWidth} y={y - 4} textAnchor="end" fontSize={11} fill={chartCssVars.foregroundMuted}>
+          {label}
+        </text>
+      ) : null}
+    </g>
+  );
+}
+ValueLine.__isPostOverlay = true;
+```
+
+**On `BarChart`.** Bklit names the props by role, not by screen axis: `x1`/`x2` are always **categories** (labels like `"Feb"`, or dates on date categories) and `y1`/`y2`/`highlightRowValues` are always **values**. So nothing gets swapped when the bars turn horizontal. Recharts names the screen axis instead, so with `layout="vertical"` (horizontal bars) its `x` props are values and its `y` props are categories, and you swap them when you map:
+
+| Recharts | Vertical bars (`BarChart`) | Horizontal bars (`layout="vertical"` → `orientation="horizontal"`) |
+|---|---|---|
+| Value line | `ReferenceLine y={v}` → `Grid highlightRowValues={[v]}` | `ReferenceLine x={v}` → `Grid highlightRowValues={[v]}` (drawn vertically; works with `horizontal={false} vertical`) |
+| Value band | `ReferenceArea y1 y2` → `ReferenceArea y1 y2` | `ReferenceArea x1 x2` → `ReferenceArea y1 y2` |
+| Category range | `ReferenceArea x1="Feb" x2="Apr"` → `ReferenceArea x1="Feb" x2="Apr"` (covers whole bars) | `ReferenceArea y1="Feb" y2="Apr"` → `ReferenceArea x1="Feb" x2="Apr"` |
+| One category | `ReferenceLine x="Mar"` → `ReferenceArea x1="Mar" x2="Mar"` (shades that bar's slot), or a custom layer for a thin line at `barScale("Mar") + bandWidth / 2` | `ReferenceLine y="Mar"` → `ReferenceArea x1="Mar" x2="Mar"` |
+| Event on a date category | `ReferenceLine x="2024-01-03" label` → `ChartMarkers` (centred on that bar; needs date categories) | — (markers are skipped on horizontal bars) |
+| Date boundary | `Deadline date fillType="none"` (date categories; sits on the slot's leading edge) | — |
+| Value axis | `YAxis` | `XAxis type="number"` → `BarXAxis` (`numTicks`, `formatValue`); `YAxis` renders nothing here |
+
+`ChartMarkers` and `Deadline` match date categories by calendar day and skip plain categories (`"Jan"`). Markers need `margin.top` room just as on time charts.
 
 `ReferenceArea` itself maps cleanly (`x1`, `x2`, `y1`, `y2`).
 
 ## Null values / `connectNulls` — needs-workaround
 
-Non-numeric values plot at 0 (a spike to the baseline). Filter those rows, interpolate, or keep Recharts if gaps must be visible.
+`null` rows are skipped: the line (and its marker) disappears at that row and the curve joins the neighbours, so bklit always behaves like `connectNulls` and can't show a gap (checked in the browser, Dec 2026). With the default `curveNatural` the join can overshoot; use `curveMonotoneX` to keep it inside the neighbours. Keep Recharts if gaps must be visible.
 
 ## `layout="vertical"` on Line / Area / Composed — keep-recharts
 

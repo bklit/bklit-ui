@@ -59,9 +59,12 @@ Docs: `https://bklit.com/docs/components/<slug>`.
 | `Tooltip` (pie / ring) | `PieCenter` / `RingCenter` | included | `@/components/charts/pie-center`, `@/components/charts/ring-center` | Hovered slice shows in the centre. |
 | `Tooltip` (sankey) | `SankeyTooltip` | included | `@/components/charts/sankey` | |
 | `Legend` | `Legend` + `LegendItem` + `LegendMarker` + `LegendLabel` (+ `LegendValue`) | `@bklit/legend` | `@/components/charts/legend` | HTML, rendered **outside** the chart root. Exported as `LegendItem` here (the monorepo alias `LegendItemComponent` does not exist in the registry file). |
-| `ReferenceArea` | `ReferenceArea` | `@bklit/reference-area` | `@/components/charts/reference-area` | `x1`, `x2` (`Date \| number`), `y1`, `y2`, `fill`, `fillOpacity`, `stroke`, `strokeStyle`. |
+| `ReferenceArea` | `ReferenceArea` | `@bklit/reference-area` | `@/components/charts/reference-area` | `x1`, `x2` (`Date \| number`; on `BarChart` also a category label like `"Feb"` — covers whole bars), `y1`, `y2` (values), `fill`, `fillOpacity`, `stroke`, `strokeStyle`. On horizontal bars swap Recharts' axes: its `x1/x2` values → `y1/y2`. |
 | `Area dataKey={[lo, hi]}` (range / BandedChart) | `Band` | `@bklit/line-chart` | `@/components/charts/band` | Split the range into two keys: `upperKey`, `lowerKey`. Inside `LineChart`, before the `Line` (no `Line` needed for a standalone range area). Tooltip shows `low – high` under `label`; `showInTooltip={false}` to hide. |
-| `ReferenceLine y={v}` | `Grid highlightRowValues={[v]}` | — | grid | Or a thin `ReferenceArea y1 y2`. |
+| `ReferenceLine x={date}` (event, with `label`) | `ChartMarkers` | `@bklit/markers` | `@/components/charts/markers` | `{ date, icon, title: label }`; see https://bklit.com/docs/utility/markers and `rules/gaps.md`. Also on `BarChart` with date categories (centred on the bar). |
+| `ReferenceLine x="Mar"` (category, `BarChart`) | `ReferenceArea x1="Mar" x2="Mar"` | `@bklit/reference-area` | `@/components/charts/reference-area` | Shades that bar's slot; a thin line needs a custom layer. |
+| `ReferenceLine x={date}` (plain line / boundary) | `Deadline fillType="none"` | `@bklit/deadline` | `@/components/charts/deadline` | `label`, `color`, `stroke`, `strokeDasharray`, `strokeWidth` carry over. |
+| `ReferenceLine y={v}` | `Grid highlightRowValues={[v]}` | — | grid | No label. With a label → custom `useChartStable` layer (`rules/gaps.md`); goal line → `ProjectionLine target`. |
 | `ReferenceDot` | `ChartMarkers` (approximation) | `@bklit/markers` | `@/components/charts/markers` | Date-anchored icon markers `{ date, icon, title }`, not an (x, y) dot. |
 | `Brush` | `ChartBrush` + `ChartBrushLayout` | `@bklit/brush` | `@/components/charts/chart-brush`, `@/components/charts/chart-brush-layout` | Time-series area / line only. Wraps the chart instead of nesting inside it; see `rules/gaps.md`. |
 | `defs > linearGradient` | `Area` built-in gradient, or a gradient child + `fill="url(#id)"` | — | — | See `prop-map.md`. |
@@ -82,7 +85,7 @@ Full walkthrough: `shadcn-chart.md`.
 
 ## Registry slugs this skill installs
 
-`line-chart`, `area-chart`, `bar-chart`, `sparkline`, `composed-chart`, `scatter-chart`, `pie-chart`, `radar-chart`, `ring-chart`, `gauge-chart`, `funnel-chart`, `sankey-chart`, `sunburst-chart`, `y-axis`, `legend`, `reference-area`, `markers`.
+`line-chart`, `area-chart`, `bar-chart`, `sparkline`, `composed-chart`, `scatter-chart`, `pie-chart`, `radar-chart`, `ring-chart`, `gauge-chart`, `funnel-chart`, `sankey-chart`, `sunburst-chart`, `y-axis`, `legend`, `reference-area`, `markers`, `deadline`.
 
 `sparkline` is self-contained: it installs `sparkline.tsx` + `sparkline-geometry.ts` (exports `LineSparkline`, `AreaSparkline`, `BarSparkline`, `useSparklineHover`) and only pulls internal plumbing (`chart-context`, `chart-animation`, `utils`) plus `d3-shape` — no grid, axes or tooltip.
 

@@ -463,6 +463,16 @@
           "path": "src/charts/reference-area-registration-context.tsx",
           "type": "registry:component",
           "target": "components/charts/reference-area-registration-context.tsx"
+        },
+        {
+          "path": "src/charts/date-ranges.ts",
+          "type": "registry:component",
+          "target": "components/charts/date-ranges.ts"
+        },
+        {
+          "path": "src/charts/use-category-slots.ts",
+          "type": "registry:component",
+          "target": "components/charts/use-category-slots.ts"
         }
       ]
     },
@@ -1034,6 +1044,16 @@
           "path": "src/charts/markers/index.ts",
           "type": "registry:component",
           "target": "components/charts/markers/index.ts"
+        },
+        {
+          "path": "src/charts/date-ranges.ts",
+          "type": "registry:component",
+          "target": "components/charts/date-ranges.ts"
+        },
+        {
+          "path": "src/charts/use-category-slots.ts",
+          "type": "registry:component",
+          "target": "components/charts/use-category-slots.ts"
         }
       ],
       "dependencies": [

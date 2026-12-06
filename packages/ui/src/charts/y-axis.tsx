@@ -123,10 +123,15 @@ function resolveTickLabelColor(
 }
 
 export function YAxis(props: YAxisProps) {
-  const { containerRef } = useChartStable();
+  const { containerRef, orientation, barScale } = useChartStable();
 
   const container = useChartPortalContainer(containerRef);
   if (!container) {
+    return null;
+  }
+  // Horizontal bar charts put the value scale along x; its axis is
+  // `BarXAxis`, and the left edge already holds the `BarYAxis` categories.
+  if (orientation === "horizontal" && barScale) {
     return null;
   }
 
