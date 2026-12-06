@@ -9,7 +9,7 @@ import { pageMetadata } from "@/lib/seo";
 import { cn } from "@/lib/utils";
 
 export const metadata: Metadata = pageMetadata({
-  title: "Chart Blocks",
+  title: "React Chart Blocks",
   description:
     "Ready-to-go React chart blocks for dashboards and analytics — stat cards with area, line, and choropleth charts. Install with the shadcn CLI or open in v0.",
   path: "/blocks",

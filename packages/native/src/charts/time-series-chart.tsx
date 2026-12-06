@@ -1,6 +1,11 @@
 import { Canvas, matchFont } from "@shopify/react-native-skia";
 import { extent, max, min } from "d3-array";
-import { scaleLinear, scaleTime } from "d3-scale";
+import {
+  type ScaleLinear,
+  type ScaleTime,
+  scaleLinear,
+  scaleTime,
+} from "d3-scale";
 import {
   Children,
   isValidElement,
@@ -33,6 +38,7 @@ import {
 } from "react-native-reanimated";
 import { scheduleOnRN } from "react-native-worklets";
 import {
+  type BarLayout,
   ChartContext,
   type ChartContextValue,
   type ChartFonts,
@@ -41,6 +47,7 @@ import {
   getDate,
   type Margin,
   nearestIndex,
+  type PointOffsets,
 } from "./chart-context";
 import {
   CHART_EASING,
@@ -93,7 +100,7 @@ const fontFamily = Platform.select({
   default: "sans-serif",
 });
 
-interface ChartLayoutInputs {
+export interface ChartLayoutInputs {
   series: ChartSeries[];
   yValues: number[];
   xValues: Date[];
@@ -132,50 +139,111 @@ function collectInputs(
   return out;
 }
 
-function useScales({
-  data,
-  xDataKey,
-  inputs,
-  xDomain,
-  margin,
-  width,
-  height,
-}: {
+/** What a chart's layout function receives. */
+export interface ChartLayoutArgs {
   data: Record<string, unknown>[];
   xDataKey: string;
   inputs: ChartLayoutInputs;
-  xDomain?: [Date, Date];
   margin: Margin;
   width: number;
   height: number;
-}) {
-  const xScale = useMemo(() => {
-    const dates = [...data.map((d) => getDate(d, xDataKey)), ...inputs.xValues];
-    const [min = new Date(), maxDate = new Date()] = xDomain ?? extent(dates);
-    return scaleTime()
-      .domain([min, maxDate])
-      .range([margin.left, Math.max(margin.left, width - margin.right)]);
-  }, [data, xDataKey, inputs, xDomain, margin, width]);
-
-  const yScale = useMemo(() => {
-    const values = inputs.yValues;
-    const lo = Math.min(0, min(values) ?? 0);
-    const hi = Math.max(0, max(values) ?? 1);
-    return scaleLinear()
-      .domain([lo, hi === lo ? lo + 1 : hi])
-      .nice()
-      .range([Math.max(margin.top, height - margin.bottom), margin.top]);
-  }, [inputs, margin, height]);
-
-  const xs = useMemo(
-    () => data.map((d) => xScale(getDate(d, xDataKey))),
-    [data, xScale, xDataKey]
-  );
-
-  return { xScale, yScale, xs };
 }
 
-export function TimeSeriesChart({
+/** Scales and per-datum x positions a chart type computes from its size. */
+export interface ChartLayout {
+  xScale: ScaleTime<number, number>;
+  yScale: ScaleLinear<number, number>;
+  xs: number[];
+  categories: string[] | null;
+  bars: BarLayout | null;
+  /**
+   * Per-series pixel offsets of each point (jittered scatter). Tooltip dots
+   * follow them; omit for points that sit on their datum.
+   */
+  pointOffsets?: PointOffsets | null;
+  /**
+   * Every drawn point (flat arrays): when set, touch picks the nearest point
+   * in 2D instead of the nearest x.
+   */
+  hitPoints?: HitPoints | null;
+}
+
+export interface HitPoints {
+  x: number[];
+  y: number[];
+  index: number[];
+}
+
+export function timeSeriesLayout(
+  { data, xDataKey, inputs, margin, width, height }: ChartLayoutArgs,
+  xDomain?: [Date, Date]
+): ChartLayout {
+  const dates = [...data.map((d) => getDate(d, xDataKey)), ...inputs.xValues];
+  const [minDate = new Date(), maxDate = new Date()] = xDomain ?? extent(dates);
+  const xScale = scaleTime()
+    .domain([minDate, maxDate])
+    .range([margin.left, Math.max(margin.left, width - margin.right)]);
+
+  const values = inputs.yValues;
+  const lo = Math.min(0, min(values) ?? 0);
+  const hi = Math.max(0, max(values) ?? 1);
+  const yScale = scaleLinear()
+    .domain([lo, hi === lo ? lo + 1 : hi])
+    .nice()
+    .range([Math.max(margin.top, height - margin.bottom), margin.top]);
+
+  const xs = data.map((d) => xScale(getDate(d, xDataKey)));
+  return { xScale, yScale, xs, categories: null, bars: null };
+}
+
+export function TimeSeriesChart({ xDomain, ...props }: TimeSeriesChartProps) {
+  const computeLayout = useCallback(
+    (args: ChartLayoutArgs) => timeSeriesLayout(args, xDomain),
+    [xDomain]
+  );
+  return <ChartShell {...props} computeLayout={computeLayout} />;
+}
+
+export type ChartShellProps = Omit<TimeSeriesChartProps, "xDomain"> & {
+  /** Must be stable (useCallback): recomputed when it or the size changes. */
+  computeLayout: (args: ChartLayoutArgs) => ChartLayout;
+};
+
+/**
+ * Size, theme, shared values, scrub / select gestures and the Skia canvas,
+ * shared by every chart type. The chart type supplies its scales.
+ */
+/** Nearest point in 2D when the layout gives hit points, else nearest x. */
+function pickIndex(
+  xs: number[],
+  hits: HitPoints | null,
+  x: number,
+  y: number | undefined
+): number {
+  "worklet";
+  return hits && hits.index.length > 0 && y !== undefined
+    ? nearestPoint(hits, x, y)
+    : nearestIndex(xs, x);
+}
+
+/** Datum index of the point closest to (x, y). */
+function nearestPoint(hits: HitPoints, x: number, y: number): number {
+  "worklet";
+  let best = 0;
+  let bestD = Number.POSITIVE_INFINITY;
+  for (let k = 0; k < hits.index.length; k++) {
+    const dx = (hits.x[k] ?? 0) - x;
+    const dy = (hits.y[k] ?? 0) - y;
+    const d = dx * dx + dy * dy;
+    if (d < bestD) {
+      bestD = d;
+      best = hits.index[k] ?? 0;
+    }
+  }
+  return best;
+}
+
+export function ChartShell({
   data,
   xDataKey = "date",
   margin: marginProp,
@@ -184,12 +252,12 @@ export function TimeSeriesChart({
   animationDuration = 1100,
   theme: themeOverride,
   springs: springsOverride,
-  xDomain,
+  computeLayout,
   onActiveIndexChange,
   onSelectionChange,
   style,
   children,
-}: TimeSeriesChartProps) {
+}: ChartShellProps) {
   const scheme = useColorScheme();
   const reducedMotion = useReducedMotion();
   const [width, setWidth] = useState(0);
@@ -233,15 +301,11 @@ export function TimeSeriesChart({
   );
   const series = inputs.series;
 
-  const { xScale, yScale, xs } = useScales({
-    data,
-    xDataKey,
-    inputs,
-    xDomain,
-    margin,
-    width,
-    height,
-  });
+  const { xScale, yScale, xs, categories, bars, pointOffsets, hitPoints } =
+    useMemo(
+      () => computeLayout({ data, xDataKey, inputs, margin, width, height }),
+      [computeLayout, data, xDataKey, inputs, margin, width, height]
+    );
 
   const revealProgress = useSharedValue(reducedMotion ? 1 : 0);
   const activeIndex = useSharedValue(0);
@@ -268,6 +332,10 @@ export function TimeSeriesChart({
   const xsShared = useSharedValue(xs);
   const plotRight = useSharedValue(width - margin.right);
   const plotLeft = useSharedValue(margin.left);
+  const hitShared = useSharedValue<HitPoints | null>(hitPoints ?? null);
+  useEffect(() => {
+    hitShared.value = hitPoints ?? null;
+  }, [hitPoints, hitShared]);
   useEffect(() => {
     xsShared.value = xs;
     plotRight.value = width - margin.right;
@@ -301,14 +369,14 @@ export function TimeSeriesChart({
   const boxSpring = springs.tooltipBox;
   const highlightSpring = springs.highlight;
 
-  const moveTo = (x: number, jump: boolean) => {
+  const moveTo = (x: number, jump: boolean, y?: number) => {
     "worklet";
     const arr = xsShared.value;
     const n = arr.length;
     if (n === 0) {
       return;
     }
-    const i = nearestIndex(arr, x);
+    const i = pickIndex(arr, hitShared.value, x, y);
     const changed = i !== activeIndex.value;
     if (!(jump || changed)) {
       return;
@@ -382,14 +450,14 @@ export function TimeSeriesChart({
       "worklet";
       selectionOpacity.value = withTiming(0, { duration: ms(SEGMENT_FADE_MS) });
       const hidden = tooltipOpacity.value === 0;
-      moveTo(e.x, hidden);
+      moveTo(e.x, hidden, e.y);
       if (hidden) {
         show();
       }
     },
     onUpdate: (e) => {
       "worklet";
-      moveTo(e.x, false);
+      moveTo(e.x, false, e.y);
     },
     onFinalize: () => {
       "worklet";
@@ -456,6 +524,9 @@ export function TimeSeriesChart({
     yScale,
     series,
     xs,
+    categories,
+    bars,
+    pointOffsets: pointOffsets ?? null,
     theme,
     fonts,
     springs,

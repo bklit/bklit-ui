@@ -22,17 +22,34 @@ export function generateStaticParams() {
 }
 
 function chartTitle(slug: ChartSlug) {
-  return `${chartLabels[slug]} Examples`;
+  return `React ${chartLabels[slug]} Examples`;
+}
+
+const DESCRIPTION_MAX = 155;
+const TRAILING_WORD_RE = /[\s,;:—–-]+(?:and|or|with|for|plus)?$/;
+
+/** Trim at a word boundary so Google shows the whole description. */
+function clampDescription(text: string): string {
+  if (text.length <= DESCRIPTION_MAX) {
+    return text;
+  }
+  const cut = text.slice(0, DESCRIPTION_MAX - 1);
+  const trimmed = cut
+    .slice(0, cut.lastIndexOf(" "))
+    .replace(TRAILING_WORD_RE, "");
+  return `${trimmed.replace(TRAILING_WORD_RE, "")}…`;
 }
 
 function chartDescription(slug: ChartSlug) {
   const label = chartLabels[slug];
   const docsDescription = source.getPage(["components", slug])?.data
     .description;
-  const lead = `Copy-paste ${label} examples for React, built with Bklit UI and shadcn/ui.`;
-  return docsDescription
-    ? `${lead} ${docsDescription.replace(TRAILING_PERIOD_RE, "")}.`
-    : lead;
+  const lead = `Copy-paste React ${label.toLowerCase()} examples for shadcn/ui.`;
+  return clampDescription(
+    docsDescription
+      ? `${lead} ${docsDescription.replace(TRAILING_PERIOD_RE, "")}.`
+      : lead
+  );
 }
 
 export async function generateMetadata({
@@ -64,6 +81,7 @@ export default async function ChartPage({ params }: ChartPageProps) {
       <JsonLd
         data={breadcrumbJsonLd([
           { name: "Home", path: "/" },
+          { name: "React Chart Examples", path: "/charts" },
           { name: chartTitle(chart), path: `/charts/${chart}` },
         ])}
       />
