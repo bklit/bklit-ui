@@ -139,7 +139,7 @@ export function XAxis({
   );
 }
 
-function AxisLabel({
+export function AxisLabel({
   text,
   center,
   canvasWidth,
@@ -208,5 +208,75 @@ function AxisLabel({
 
   return (
     <Text color={color} font={font} opacity={opacity} text={text} x={x} y={y} />
+  );
+}
+
+export interface BarXAxisProps {
+  /** Labels to aim for. Default: every category, thinned when crowded. */
+  numTicks?: number;
+  formatLabel?: (category: string, index: number) => string;
+  color?: string;
+}
+
+/** Category labels centred under each bar group (`<BarChart>`). */
+export function BarXAxis({ numTicks, formatLabel, color }: BarXAxisProps) {
+  const {
+    categories,
+    width,
+    height,
+    margin,
+    xs,
+    bars,
+    theme,
+    fonts,
+    crosshairX,
+    tooltipOpacity,
+    tickerWidth,
+  } = useChart();
+
+  const ticks = useMemo<Tick[]>(() => {
+    const labels = (categories ?? []).map((c, i) =>
+      formatLabel ? formatLabel(c, i) : c
+    );
+    // Labels need ~their width plus a gap; thin out when bands are narrower.
+    const widest = Math.max(
+      0,
+      ...labels.map((l) => fonts.axis.getTextWidth(l))
+    );
+    const step = xs.length > 1 ? (xs[1] ?? 0) - (xs[0] ?? 0) : width;
+    const fit = Math.max(2, Math.floor((labels.length * step) / (widest + 12)));
+    const target = numTicks ?? Math.min(labels.length, fit);
+    const indices = selectEvenlySpacedIndices(labels.length, target, {
+      labels,
+      resolveXPx: (i) => xs[i] ?? i,
+    });
+    return indices.map((i) => ({
+      key: i,
+      label: labels[i] ?? "",
+      x: xs[i] ?? 0,
+    }));
+  }, [categories, formatLabel, fonts.axis, xs, width, numTicks]);
+
+  if (!bars) {
+    return null;
+  }
+  const y = height - margin.bottom / 2 + 4;
+  return (
+    <>
+      {ticks.map((tick) => (
+        <AxisLabel
+          canvasWidth={width}
+          center={tick.x}
+          color={color ?? theme.label}
+          crosshairX={crosshairX}
+          font={fonts.axis}
+          key={tick.key}
+          text={tick.label}
+          tickerWidth={tickerWidth}
+          tooltipOpacity={tooltipOpacity}
+          y={y}
+        />
+      ))}
+    </>
   );
 }

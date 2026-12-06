@@ -8,7 +8,9 @@ export type ChartExamplePreviewLayout =
   | "funnel"
   | "wide"
   | "heatmap"
-  | "inline";
+  | "inline"
+  /** Edge-to-edge (Gantt): the chart draws its own header, no panel padding. */
+  | "flush";
 
 /** Override inline chart aspect on narrow viewports so demos aren't paper-thin. */
 const cartesianChartMobileAspectClassName =
@@ -50,6 +52,8 @@ export function getChartExamplePreviewFrameClassName(
       // Sankey / choropleth demos set their own aspect ratio, so the frame
       // hugs them (a fixed min-height left dead space under short charts).
       return "flex w-full flex-col justify-center";
+    case "flush":
+      return "flex w-full flex-col";
     case "inline":
       // Sparklines: short rows sized by their own content, so the frame hugs
       // them instead of reserving a chart-sized box.

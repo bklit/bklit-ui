@@ -25,7 +25,7 @@ export interface WeekendsProps {
   fillType?: WeekendsFillType;
   /** Band / stripe colour. Default: `var(--chart-foreground-muted)` */
   fill?: string;
-  /** Default: 0.45 for `pattern`, 0.08 for `solid`. */
+  /** Default: 0.22 for `pattern`, 0.04 for `solid`. */
   fillOpacity?: number;
   /** Pattern preset when `fillType` is `"pattern"`. Default: `"diagonal-up"` */
   pattern?: PatternPresetId;
@@ -235,7 +235,7 @@ export function Weekends({
     return null;
   }
 
-  const opacity = fillOpacity ?? (usesPattern ? 0.45 : 0.08);
+  const opacity = fillOpacity ?? (usesPattern ? 0.22 : 0.04);
   const rectFill = patternNode ? `url(#${patternId})` : fill;
   const visible = isReferenceAreaVisiblePhase(chartPhase);
   const fadeTransition =

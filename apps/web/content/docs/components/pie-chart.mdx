@@ -1,6 +1,6 @@
 ---
 title: Pie Chart
-description: A composable pie and donut chart with animated slices, hover interactions, patterns, gradients, and an interactive legend
+description: A composable React pie and donut chart with animated slices, hover interactions, patterns, gradients, and an interactive legend
 ---
 
 import { PieChart, PieSlice, PieCenter } from "@bklitui/ui/charts";
@@ -9,6 +9,8 @@ import { PieChartDemo, PieTicksDemo } from "@/components/docs/pie-chart-demo";
 <ComponentPreview registryName="pie-chart">
   <PieChartDemo />
 </ComponentPreview>
+
+Use the Bklit UI pie chart to show parts of a whole. Set `innerRadius` to turn it into a donut chart, put a label in the centre with `PieCenter`, and pair it with a `Legend`. Slices animate in and respond to hover. Install the React component with the shadcn/ui CLI.
 
 ## Installation
 
@@ -126,7 +128,7 @@ Two hover styles:
 
 ### Legend
 
-A composable legend component for pie charts and other visualizations. See the full [Legend documentation](/docs/components/legend) for all components and options.
+A composable legend component for pie charts and other visualizations. See the full [Legend documentation](/docs/utility/legend) for all components and options.
 
 ## Data Shape
 

@@ -173,6 +173,13 @@ import {
 } from "@/components/charts/editable-data";
 import { FeaturedChartHero } from "@/components/charts/featured-chart-hero";
 import {
+  ControlledGantt,
+  ProjectPlanGantt,
+  RoadmapGantt,
+  ScheduleGantt,
+  SubscriptionsGantt,
+} from "@/components/charts/gantt/gantt-examples";
+import {
   LINE_CHART_STUDIO_TRIO_DATA,
   LineChartStudioTrioDemo,
 } from "@/components/charts/line-chart-studio-trio-demo";
@@ -214,6 +221,7 @@ import { SunburstDrillBreadcrumb } from "@/components/docs/sunburst-drill-breadc
 import { useWorldDataStandalone } from "@/components/docs/use-world-data";
 import { gapFill } from "@/components/recipes/definitions/gap-fill";
 import { yearOverYear } from "@/components/recipes/definitions/year-over-year";
+import { JsonLd } from "@/components/seo/json-ld";
 import {
   Select,
   SelectItem,
@@ -232,6 +240,7 @@ import {
   composedStackedData,
 } from "@/lib/composed-demo-data";
 import { getHeatmapDemoData } from "@/lib/heatmap-demo-data";
+import { inlineMarkdownText } from "@/lib/inline-markdown";
 import type { Recipe } from "@/lib/recipes/types";
 import {
   formatLoc,
@@ -242,6 +251,7 @@ import {
   prLocDataSnippet,
   prLocSeries,
 } from "@/lib/scatter-pr-demo-data";
+import { SITE_URL } from "@/lib/site-url";
 import { cn } from "@/lib/utils";
 import {
   weeklyVisitorsDashFromIndex,
@@ -7639,6 +7649,199 @@ function SankeyHeroInner() {
   );
 }
 
+const ganttSubscriptionsCode = `const config = {
+  trial: { label: "Trialing", pattern: "diagonal-up" },
+  active: { label: "Active", color: "color-mix(in oklab, var(--chart-foreground) 38%, transparent)" },
+  upgrade: { label: "Upgraded", gradient: { from: "var(--chart-2)", to: "var(--chart-1)" } },
+  paused: { label: "Paused", color: "oklch(0.769 0.188 70.08 / 0.8)" },
+  pastDue: { label: "Past due", color: "oklch(0.637 0.237 25.331 / 0.8)" },
+  scheduled: { label: "Scheduled", stroke: "var(--chart-foreground)", strokeStyle: "dashed" },
+} satisfies GanttConfig;
+
+const [scale, setScale] = useState<GanttScaleName>("month");
+const [highlighted, setHighlighted] = useState<string | null>(null);
+const items = ganttLegendItems(config);
+
+<div className="flex flex-wrap items-center justify-between gap-3 pb-4">
+  <GanttScaleToggle value={scale} onValueChange={setScale} />
+  <Legend
+    className="flex-row"
+    items={items}
+    onHoverChange={(i) => setHighlighted(i === null ? null : items[i].kind)}
+  >
+    <LegendItem className="flex items-center gap-1.5">
+      <GanttLegendMarker config={config} />
+      <LegendLabel />
+    </LegendItem>
+  </Legend>
+</div>
+
+<GanttChart
+  data={subscriptions}
+  config={config}
+  scale={scale}
+  onScaleChange={setScale}
+  highlightedKind={highlighted}
+>
+  <GanttLabels title="Customer">
+    {(row) => (
+      <>
+        <GanttLabel>{row.name}</GanttLabel>
+        <GanttLabelDescription>{row.datum.plan} · {row.datum.price}/mo</GanttLabelDescription>
+      </>
+    )}
+  </GanttLabels>
+  <GanttAxis position="top" />
+  <GanttToday />
+  <GanttGrid />
+  <GanttBars
+    endLabel={({ datum }) => (datum.endsAt ? \`Ends \${format(datum.endsAt)}\` : null)}
+    notches={({ datum }) => renewalsOf(datum)}
+  />
+  <GanttAxis position="bottom" />
+  <GanttTooltip />
+</GanttChart>
+`;
+
+function makeGanttHero(): ChartExample {
+  return {
+    title: "Gantt Chart - Subscriptions",
+    description:
+      "Subscription phases per customer: patterned trials, gradient upgrades, Today chip that reveals last month, Week / Month zoom and a linked legend",
+    code: ganttSubscriptionsCode,
+    render: () => <SubscriptionsGantt />,
+  };
+}
+
+function makeGanttExamples(): ChartExample[] {
+  return [
+    {
+      title: "Gantt Chart - Dependencies & progress",
+      description:
+        "A project plan: finish → start step links with curved or angled corners, progress fills, weekend bands, a code-freeze deadline and a dashed grid that fades at the edges",
+      code: `const config = {
+  research: { label: "Research", color: "var(--chart-3)" },
+  design: { label: "Design", color: "var(--chart-2)" },
+  build: { label: "Build", color: "var(--chart-1)" },
+  qa: { label: "QA", color: "var(--chart-4)" },
+  launch: { label: "Launch", gradient: { from: "var(--chart-4)", to: "var(--chart-5)" } },
+} satisfies GanttConfig;
+
+// Each task: { id, name, start, end, progress: 0–1, dependencies: ["id" | { id, type: "SS" }] }
+
+<GanttChart data={tasks} config={config}>
+  <GanttLabels title="Task" width={200} />
+  <GanttAxis position="top" />
+  <GanttToday />
+  <GanttWeekends />
+  <GanttGrid fadeVertical strokeDasharray="3 3" />
+  <GanttDeadline date={freeze} fillType="gradient" label="Code freeze" />
+  <GanttDependencies curve="step" corner="round" strokeDasharray="4 4" />
+  <GanttBars radius={11} track={false} startLabel={false} />
+  <GanttAxis position="bottom" />
+  <GanttTooltip />
+</GanttChart>`,
+      render: () => <ProjectPlanGantt />,
+    },
+    {
+      title: "Gantt Chart - Gradient roadmap",
+      description:
+        "One gradient per phase, no tracks, rounded bars; opens with the previous month revealed",
+      code: `const config = {
+  design: { label: "Design", gradient: { from: "var(--chart-3)", to: "var(--chart-2)" } },
+  build: { label: "Build", gradient: { from: "var(--chart-1)", to: "var(--chart-2)" } },
+  launch: { label: "Launch", gradient: { from: "var(--chart-4)", to: "var(--chart-5)" } },
+} satisfies GanttConfig;
+
+const [scale, setScale] = useState<GanttScaleName>("month");
+
+<GanttScaleToggle className="mb-4" value={scale} onValueChange={setScale} />
+
+<GanttChart
+  data={projects}
+  config={config}
+  scale={scale}
+  onScaleChange={setScale}
+  defaultRevealed
+  rowHeight={48}
+  barHeight={22}
+>
+  <GanttLabels title="Project" width={200}>
+    {(row) => (
+      <>
+        <GanttLabel>{row.name}</GanttLabel>
+        <GanttLabelDescription>{row.datum.owner}</GanttLabelDescription>
+      </>
+    )}
+  </GanttLabels>
+  <GanttAxis position="top" />
+  <GanttToday />
+  <GanttGrid />
+  <GanttBars radius={11} track={false} startLabel={false} />
+  <GanttAxis position="bottom" />
+  <GanttTooltip />
+</GanttChart>
+`,
+      render: () => <RoadmapGantt />,
+    },
+    {
+      title: "Gantt Chart - Patterns & outlines",
+      description:
+        "Plot only, no label column: names sit inside the bars, tentative shifts are hatched with a dashed outline, and with the date pill off the axis highlights the hovered day",
+      code: `const config = {
+  confirmed: { label: "Confirmed", color: "var(--chart-1)" },
+  tentative: {
+    label: "Tentative",
+    pattern: "diagonal-down",
+    patternColor: "var(--chart-1)",
+    stroke: "color-mix(in oklab, var(--chart-1) 60%, transparent)",
+    strokeStyle: "dashed",
+  },
+  freeze: { label: "Code freeze", pattern: "dots", color: "var(--chart-5)" },
+} satisfies GanttConfig;
+
+<GanttChart data={schedule} config={config}>
+  <GanttGrid />
+  <GanttBars startLabel={false} segmentLabel={(_, row) => row.name} />
+  <GanttAxis position="bottom" />
+  {/* No date pill: the axis highlights the hovered day instead. */}
+  <GanttTooltip showDatePill={false} />
+</GanttChart>`,
+      render: () => <ScheduleGantt />,
+    },
+    {
+      title: "Gantt Chart - Controlled scale & reveal",
+      description:
+        "Toolbar outside the chart: scale and reveal are controlled state, and the in-chart Today chip stays in sync",
+      code: `const [scale, setScale] = useState<GanttScaleName>("week");
+const [revealed, setRevealed] = useState(false);
+
+<GanttScaleToggle value={scale} onValueChange={setScale} />
+<button onClick={() => setRevealed((r) => !r)}>
+  {revealed ? "Hide past" : "Show past"}
+</button>
+
+<GanttChart
+  data={subscriptions}
+  config={config}
+  scale={scale}
+  onScaleChange={setScale}
+  revealed={revealed}
+  onRevealedChange={setRevealed}
+>
+  <GanttLabels title="Customer" width={180} />
+  <GanttAxis position="top" />
+  <GanttToday />
+  <GanttGrid />
+  <GanttBars />
+  <GanttAxis position="bottom" />
+  <GanttTooltip />
+</GanttChart>`,
+      render: () => <ControlledGantt />,
+    },
+  ];
+}
+
 function makeSankeyHero(): ChartExample {
   return {
     title: "Sankey Chart - Interactive",
@@ -8825,6 +9028,11 @@ const chartExamplesRegistry: Record<string, RegistryEntry> = {
     hero: makeFunnelHero,
     previewLayout: "funnel",
   },
+  "gantt-chart": {
+    factory: makeGanttExamples,
+    hero: makeGanttHero,
+    previewLayout: "flush",
+  },
   "gauge-chart": {
     factory: makeGaugeExamples,
     hero: makeGaugeHero,
@@ -8972,8 +9180,33 @@ export function ChartExamplesGrid({ chartSlug }: { chartSlug: string }) {
     })),
   ];
 
+  const pageUrl = `${SITE_URL}/charts/${chartSlug}`;
+  const examplesJsonLd = {
+    "@context": "https://schema.org",
+    "@type": "ItemList",
+    name: `React ${chartSlug.replace(/-/g, " ")} examples`,
+    numberOfItems: anchors.length,
+    itemListElement: [...(hero ? [hero] : []), ...examples].map(
+      (example, index) => ({
+        "@type": "ListItem",
+        position: index + 1,
+        item: {
+          "@type": "SoftwareSourceCode",
+          name: example.title,
+          description: inlineMarkdownText(example.description),
+          url: `${pageUrl}#${anchors[index]?.id ?? ""}`,
+          programmingLanguage: "TypeScript",
+          runtimePlatform: "React",
+          codeSampleType: "code snippet",
+          isPartOf: { "@id": pageUrl },
+        },
+      })
+    ),
+  };
+
   return (
     <section className="relative w-full">
+      <JsonLd data={examplesJsonLd} />
       <div
         className={cn(
           chartsPageContentClassName,

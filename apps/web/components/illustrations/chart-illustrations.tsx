@@ -771,6 +771,73 @@ function FunnelIllustration() {
   );
 }
 
+/** [start, end] (0–120) of each Gantt row's bar, cascading. */
+const GANTT_BARS = [
+  [4, 30],
+  [30, 56],
+  [44, 92],
+  [92, 116],
+] as const;
+
+function GanttIllustration() {
+  return (
+    <ThumbCard>
+      <ThumbPanel className="flex flex-col gap-4">
+        <div className="flex justify-between gap-2">
+          {["a", "b", "c", "d"].map((k, i) => (
+            <div className="flex flex-1 flex-col gap-1" key={k}>
+              <Text
+                className="w-[60%]"
+                variant={i === 0 ? "main" : "secondary"}
+              />
+            </div>
+          ))}
+        </div>
+        <ThumbSvg viewBox="0 0 120 52">
+          {GANTT_BARS.map(([x0, x1], i) => (
+            <rect
+              fill="currentColor"
+              fillOpacity={0.35 - i * 0.05}
+              height={7}
+              key={`bar-${x0}`}
+              rx={3.5}
+              width={x1 - x0}
+              x={x0}
+              y={4 + i * 12}
+            />
+          ))}
+          {GANTT_BARS.slice(0, -1).map(([, x1], i) => {
+            const next = GANTT_BARS[i + 1] ?? [x1, x1];
+            const y0 = 7.5 + i * 12;
+            const y1 = y0 + 12;
+            const vx = Math.max(x1, next[0]) - 2;
+            return (
+              <path
+                d={`M${x1} ${y0}H${vx}V${y1}H${next[0]}`}
+                fill="none"
+                key={`link-${x1}`}
+                stroke="currentColor"
+                strokeDasharray="1.5 1.5"
+                strokeOpacity={0.45}
+                strokeWidth={0.75}
+              />
+            );
+          })}
+          <line
+            stroke="currentColor"
+            strokeOpacity={0.4}
+            strokeWidth={0.75}
+            x1={40}
+            x2={40}
+            y1={0}
+            y2={52}
+          />
+        </ThumbSvg>
+      </ThumbPanel>
+    </ThumbCard>
+  );
+}
+
 /** [y0, y1] of source and target nodes for each link. */
 const SANKEY_LINKS = [
   { from: [2, 12], to: [2, 12], opacity: 0.16 },
@@ -1002,6 +1069,7 @@ export const chartIllustrations: Record<string, () => ReactNode> = {
   "choropleth-chart": ChoroplethIllustration,
   "composed-chart": ComposedIllustration,
   "funnel-chart": FunnelIllustration,
+  "gantt-chart": GanttIllustration,
   "gauge-chart": GaugeIllustration,
   "heatmap-chart": HeatmapIllustration,
   "line-chart": LineIllustration,

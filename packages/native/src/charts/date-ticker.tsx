@@ -12,7 +12,7 @@ import {
   useSharedValue,
   withSpring,
 } from "react-native-reanimated";
-import { getDate, useChart } from "./chart-context";
+import { useChart, xLabels } from "./chart-context";
 
 export interface DateTickerProps {
   /** Must produce "<month> <day>" style labels; split on the first space. */
@@ -70,6 +70,7 @@ export function DateTicker({ formatLabel = defaultFormat }: DateTickerProps) {
   const {
     data,
     xDataKey,
+    categories,
     width,
     height,
     margin,
@@ -84,7 +85,7 @@ export function DateTicker({ formatLabel = defaultFormat }: DateTickerProps) {
   } = useChart();
 
   const { month, day } = useMemo(() => {
-    const labels = data.map((d) => formatLabel(getDate(d, xDataKey)));
+    const labels = xLabels({ data, xDataKey, categories }, formatLabel);
     const compact = labels.length > COMPACT_THRESHOLD;
     const split = labels.map((label) => {
       if (compact) {
@@ -105,7 +106,7 @@ export function DateTicker({ formatLabel = defaultFormat }: DateTickerProps) {
         fonts.ticker
       ),
     };
-  }, [data, xDataKey, formatLabel, fonts.ticker]);
+  }, [data, xDataKey, categories, formatLabel, fonts.ticker]);
 
   const monthY = useSharedValue(0);
   const dayY = useSharedValue(0);
