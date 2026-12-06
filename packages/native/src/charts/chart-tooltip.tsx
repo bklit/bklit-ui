@@ -23,10 +23,10 @@ import {
 } from "react-native-reanimated";
 import {
   type ChartSeries,
-  getDate,
   getValue,
   sampleY,
   useChart,
+  xLabels,
 } from "./chart-context";
 import { DateTicker } from "./date-ticker";
 import { type ChartMarker, markerIndex } from "./markers";
@@ -44,6 +44,7 @@ export type IndicatorFadeEdges = "both" | "top" | "bottom" | "none";
 export interface ChartTooltipProps {
   formatLabel?: (date: Date) => string;
   formatValue?: (value: number) => string;
+  /** Default: true, false on a `<BarChart>` (web hides it for bars). */
   showCrosshair?: boolean;
   showDots?: boolean;
   /** Rolling month/day pill on the x-axis. Default: true. */
@@ -102,7 +103,7 @@ const defaultValue = (value: number) => value.toLocaleString("en-US");
 export function ChartTooltip({
   formatLabel = defaultLabel,
   formatValue = defaultValue,
-  showCrosshair = true,
+  showCrosshair: showCrosshairProp,
   showDots = true,
   showDatePill = true,
   datePillFormat,
@@ -116,6 +117,9 @@ export function ChartTooltip({
   const {
     data,
     xDataKey,
+    categories,
+    bars,
+    pointOffsets,
     height,
     margin,
     xs,
@@ -134,9 +138,12 @@ export function ChartTooltip({
     dotEntrance,
   } = useChart();
 
+  // Category bar charts hide it; time charts with bars (composed) keep it.
+  // Hidden on bars and jittered scatter (nearest-point touch), like web.
+  const showCrosshair = showCrosshairProp ?? !(categories || pointOffsets);
   const titles = useMemo(
-    () => data.map((d) => formatLabel(getDate(d, xDataKey))),
-    [data, xDataKey, formatLabel]
+    () => xLabels({ data, xDataKey, categories }, formatLabel),
+    [data, xDataKey, categories, formatLabel]
   );
 
   const rows = useMemo(
@@ -150,7 +157,11 @@ export function ChartTooltip({
           values,
           valueWidths: values.map((v) => fonts.tooltipStrong.getTextWidth(v)),
           labelWidth: fonts.tooltip.getTextWidth(s.label),
-          ys: raw.map((v) => (v === null ? Number.NaN : yScale(v))),
+          // Bars: dot on each bar's value end, offset within its group.
+          xOffset: bars?.dots[s.dataKey]?.xOffset ?? 0,
+          ys:
+            bars?.dots[s.dataKey]?.ys ??
+            raw.map((v) => (v === null ? Number.NaN : yScale(v))),
           colors: raw.map((v) => {
             if (!sign) {
               return s.stroke;
@@ -159,7 +170,7 @@ export function ChartTooltip({
           }),
         };
       }),
-    [series, data, formatValue, fonts, yScale]
+    [series, data, formatValue, fonts, yScale, bars]
   );
 
   // Per data index: up to two markers, plus "+N more".
@@ -302,7 +313,9 @@ export function ChartTooltip({
               crosshairX={crosshairX}
               entrance={dotEntrance}
               key={r.series.dataKey}
+              offsets={pointOffsets?.[r.series.dataKey]}
               opacity={tooltipOpacity}
+              xOffset={r.xOffset}
               xs={xs}
               ys={r.ys}
             />
@@ -562,6 +575,8 @@ function Crosshair({
 function TooltipDot({
   xs,
   ys,
+  xOffset,
+  offsets,
   colors,
   activeIndex,
   crosshairX,
@@ -570,6 +585,9 @@ function TooltipDot({
 }: {
   xs: number[];
   ys: number[];
+  xOffset: number;
+  /** Jittered scatter: sit on the active point, offset per datum. */
+  offsets?: { dx: number[]; dy: number[] };
   colors: string[];
   activeIndex: SharedValue<number>;
   crosshairX: SharedValue<number>;
@@ -582,12 +600,24 @@ function TooltipDot({
   );
   // Rides the crosshair spring, following the line between points; hidden
   // where the series has no value.
-  const cy = useDerivedValue(() => sampleY(xs, ys, crosshairX.value));
+  const cy = useDerivedValue(() => {
+    if (offsets) {
+      const i = activeIndex.value;
+      return (ys[i] ?? Number.NaN) + (offsets.dy[i] ?? 0);
+    }
+    return sampleY(xs, ys, crosshairX.value);
+  });
   const visible = useDerivedValue(() =>
     Number.isFinite(cy.value) ? opacity.value : 0
   );
   const safeCy = useDerivedValue(() =>
     Number.isFinite(cy.value) ? cy.value : -100
+  );
+  const cx = useDerivedValue(
+    () =>
+      crosshairX.value +
+      xOffset +
+      (offsets ? (offsets.dx[activeIndex.value] ?? 0) : 0)
   );
   const color = useDerivedValue(() => colors[activeIndex.value] ?? "#000");
   const halo = useDerivedValue(() => halos[activeIndex.value] ?? "#0000");
@@ -598,8 +628,8 @@ function TooltipDot({
   );
   return (
     <Group opacity={visible}>
-      <Circle color={halo} cx={crosshairX} cy={safeCy} r={haloR} />
-      <Circle color={color} cx={crosshairX} cy={safeCy} r={r} />
+      <Circle color={halo} cx={cx} cy={safeCy} r={haloR} />
+      <Circle color={color} cx={cx} cy={safeCy} r={r} />
     </Group>
   );
 }

@@ -18,6 +18,7 @@ export const CHART_TYPE_ICONS: Record<ChartSlug, IconName> = {
   "radar-chart": "IconFormPentagon",
   "radial-chart": "IconClock",
   "funnel-chart": "IconDeepDive",
+  "gantt-chart": "IconLayoutAlignLeft",
   "candlestick-chart": "IconTradingViewCandles",
   "live-line-chart": "IconTrending4",
   "choropleth-chart": "IconGlobe",

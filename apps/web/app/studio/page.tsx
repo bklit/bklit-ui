@@ -25,6 +25,9 @@ export default async function StudioPage({
   return (
     <>
       <link as="image" href={ogImagePath} rel="prefetch" />
+      {/* The editor UI has no visible page title; this names the page for
+          search engines and screen readers. */}
+      <h1 className="sr-only">Bklit Studio: interactive React chart editor</h1>
       <StudioPageClient />
     </>
   );

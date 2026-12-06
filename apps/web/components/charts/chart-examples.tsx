@@ -13,6 +13,7 @@ import {
   BarDepthBack,
   BarDepthFront,
   BarDepthProvider,
+  BarLollipop,
   BarSquares,
   BarXAxis,
   BarYAxis,
@@ -20,14 +21,18 @@ import {
   buildHeatmapRowOpacity,
   Candlestick,
   CandlestickChart,
+  ChartCrosshair,
   type ChartMarker,
   ChartMarkers,
   type ChartStatFlowFormat,
   ChartTooltip,
+  ChoroplethBackground,
   ChoroplethChart,
+  ChoroplethDotGrid,
   type ChoroplethFeature,
   ChoroplethFeatureComponent,
   ChoroplethGraticule,
+  ChoroplethMarker,
   ChoroplethTooltip,
   ComposedChart,
   FunnelChart,
@@ -67,12 +72,14 @@ import {
   LiveYAxis,
   type MomentumColors,
   type OHLCDataPoint,
+  type ParticleLineEffect,
   PatternArea,
   PatternPreset,
   PieCenter,
   PieChart,
   type PieData,
   PieSlice,
+  PieTicks,
   ProfitLossLegend,
   ProfitLossLegendHoverProvider,
   ProfitLossLine,
@@ -166,6 +173,13 @@ import {
 } from "@/components/charts/editable-data";
 import { FeaturedChartHero } from "@/components/charts/featured-chart-hero";
 import {
+  ControlledGantt,
+  ProjectPlanGantt,
+  RoadmapGantt,
+  ScheduleGantt,
+  SubscriptionsGantt,
+} from "@/components/charts/gantt/gantt-examples";
+import {
   LINE_CHART_STUDIO_TRIO_DATA,
   LineChartStudioTrioDemo,
 } from "@/components/charts/line-chart-studio-trio-demo";
@@ -191,13 +205,23 @@ import {
   REFERENCE_AREA_DEMO,
 } from "@/components/docs/line-chart-demo-data";
 import {
+  ParticleLineDemo,
+  particleLineSnippet,
+} from "@/components/docs/particle-line-demo";
+import {
   PROFIT_LOSS_DATA_KEY,
   profitLossLineDocsData,
 } from "@/components/docs/profit-loss-line-docs-data";
-import { ProjectionLineDemo } from "@/components/docs/projection-line-demo";
+import {
+  ProjectionAreaDemo,
+  ProjectionLineDemo,
+} from "@/components/docs/projection-line-demo";
 import { sunburstDemoData } from "@/components/docs/sunburst-chart-demo-data";
 import { SunburstDrillBreadcrumb } from "@/components/docs/sunburst-drill-breadcrumb";
 import { useWorldDataStandalone } from "@/components/docs/use-world-data";
+import { gapFill } from "@/components/recipes/definitions/gap-fill";
+import { yearOverYear } from "@/components/recipes/definitions/year-over-year";
+import { JsonLd } from "@/components/seo/json-ld";
 import {
   Select,
   SelectItem,
@@ -214,9 +238,10 @@ import {
   composedPnlData,
   composedSignalsData,
   composedStackedData,
-  composedTriSeriesData,
 } from "@/lib/composed-demo-data";
 import { getHeatmapDemoData } from "@/lib/heatmap-demo-data";
+import { inlineMarkdownText } from "@/lib/inline-markdown";
+import type { Recipe } from "@/lib/recipes/types";
 import {
   formatLoc,
   formatPrMonth,
@@ -226,6 +251,7 @@ import {
   prLocDataSnippet,
   prLocSeries,
 } from "@/lib/scatter-pr-demo-data";
+import { SITE_URL } from "@/lib/site-url";
 import { cn } from "@/lib/utils";
 import {
   weeklyVisitorsDashFromIndex,
@@ -239,11 +265,6 @@ const COMPOSED_PATTERN_FUCHSIA = "#e879f9";
 const composedHeroSmoothCurve = curveCatmullRom.alpha(0.42);
 /** Smooth curve for every Line / Area / Band in the composed gallery. */
 const composedSmoothCurve = curveMonotoneX;
-
-/** tailwind lime-300, amber-300, red-500 — composed “accent” gallery demo */
-const COMPOSED_ACCENT_LIME = "#bef264";
-const COMPOSED_ACCENT_AMBER = "#fcd34d";
-const COMPOSED_ACCENT_RED = "#ef4444";
 
 // ---------------------------------------------------------------------------
 // Shared data
@@ -522,6 +543,15 @@ const barProfitLossDataSnippet = `const chartData = [
   { month: "Aug", profit: 6200 },
 ];`;
 
+const barLollipopPositiveColor = "var(--chart-positive)";
+const barLollipopNegativeColor = "var(--chart-negative)";
+
+/** Profit rows with a per-row dot color for `<BarLollipop colorKey>`. */
+const barLollipopProfitLossData = barProfitLossData.map((row) => ({
+  ...row,
+  color: row.profit >= 0 ? barLollipopPositiveColor : barLollipopNegativeColor,
+}));
+
 const barDailyData = Array.from({ length: 60 }, (_, i) => {
   const date = new Date(2024, 0, 1);
   date.setDate(date.getDate() + i);
@@ -737,10 +767,7 @@ interface ChartExampleCardProps {
   children: ReactNode;
 }
 
-function ChartExampleCard({
-  footer = "Trending up by 5.2% this month",
-  ...props
-}: ChartExampleCardProps) {
+function ChartExampleCard({ footer, ...props }: ChartExampleCardProps) {
   return <ChartExampleFrame footer={footer} {...props} />;
 }
 
@@ -1660,6 +1687,59 @@ function ProfitLossLineExampleWithState() {
 function makeAreaExamples(): ChartExample[] {
   return [
     {
+      title: "Area Chart - Projection Area",
+      description:
+        "History hands off to a hatched, fading forecast that crosses a dashed goal line",
+      code: `import {
+  buildProjectionPath,
+  LineSeriesTerminalMarker,
+  ProjectionLine,
+} from "@bklitui/ui/charts";
+
+const projectionPath = buildProjectionPath({
+  sourceData: chartData,
+  seriesKey: "value",
+  mode: "target",
+  pathDensity: "endpoints",
+  horizonPoints: 6,
+  endValue: 262,
+});
+
+<AreaChart data={chartData}>
+  <Grid horizontal />
+  <Area
+    dataKey="value"
+    fill="var(--chart-positive)"
+    fillOpacity={0.12}
+    fadeBottom={100}
+  />
+  <LineSeriesTerminalMarker
+    dataKey="value"
+    fill="var(--background)"
+    radius={4}
+    stroke="var(--chart-positive)"
+  />
+  <ProjectionLine
+    data={projectionPath}
+    stroke="oklch(0.83 0.14 85)"
+    strokeDasharray="none"
+    areaFill="pattern"
+    areaOpacity={0.35}
+    areaFadeBottom={100}
+    areaPatternTint={0.12}
+    target={230}
+    showGuides
+    showEndLabel
+    endMarkerFill="var(--background)"
+  />
+  <XAxis />
+  <ChartTooltip />
+</AreaChart>`,
+      footer:
+        'Swap `areaFill` for `"gradient"` or `"solid"`. See the [Projection Line utility](/docs/utility/projection-line#projection-area-and-goal).',
+      render: () => <ProjectionAreaDemo />,
+    },
+    {
       title: "Area Chart - Value Labels",
       description:
         "Dense 24-month, two-series area with shared, collision-aware value labels",
@@ -2322,6 +2402,50 @@ function makeBarExamples(): ChartExample[] {
       ),
     },
     {
+      title: "Bar Chart - Lollipop",
+      description:
+        "Dashed hairline stems with a dot at each value; hovering a month lights a soft column pill",
+      code: `<BarChart margin={{ top: 8, right: 8, bottom: 40, left: 8 }} data={chartData} xDataKey="month">
+  <Grid horizontal strokeDasharray="3,4" />
+  <BarLollipop dataKey="revenue" />
+  <BarXAxis />
+  <ChartTooltip showCrosshair={false} showDots={false} />
+</BarChart>`,
+      render: () => (
+        <BarExampleChart data={barRevenueData} xDataKey="month">
+          <Grid horizontal strokeDasharray="3,4" />
+          <BarLollipop dataKey="revenue" />
+          <BarXAxis />
+          <ChartTooltip showCrosshair={false} showDots={false} />
+        </BarExampleChart>
+      ),
+    },
+    {
+      title: "Bar Chart - Lollipop Profit & Loss",
+      description:
+        "Diverging lollipops from a solid zero line, dots colored per row with colorKey",
+      code: `const rows = chartData.map((row) => ({
+  ...row,
+  color: row.profit >= 0 ? "var(--chart-positive)" : "var(--chart-negative)",
+}));
+
+<BarChart margin={{ top: 8, right: 8, bottom: 40, left: 8 }} data={rows} xDataKey="month">
+  <Grid horizontal strokeDasharray="3,4" />
+  <BarLollipop colorKey="color" dataKey="profit" />
+  <BarXAxis />
+  <ChartTooltip showCrosshair={false} showDots={false} />
+</BarChart>`,
+      data: barProfitLossDataSnippet,
+      render: () => (
+        <BarExampleChart data={barLollipopProfitLossData} xDataKey="month">
+          <Grid horizontal strokeDasharray="3,4" />
+          <BarLollipop colorKey="color" dataKey="profit" />
+          <BarXAxis />
+          <ChartTooltip showCrosshair={false} showDots={false} />
+        </BarExampleChart>
+      ),
+    },
+    {
       title: "Bar Chart - Dense Data",
       description: "60 days of data with narrow gaps",
       code: `<BarChart margin={{ top: 8, right: 8, bottom: 40, left: 8 }} data={dailyData} xDataKey="day" barGap={0.1}>
@@ -2878,34 +3002,41 @@ const composedVolumeDomain: Record<string, YDomainOverride> = {
   right: ([min, max]) => [min - (max - min) * 0.45, max],
 };
 
+const crosshairUsdFormat = {
+  minimumFractionDigits: 2,
+  maximumFractionDigits: 2,
+};
+const crosshairIntegerFormat = { maximumFractionDigits: 0 };
+
 /** Composed variants that mix every time-series primitive (candles, scatter, P&L, bands). */
 function makeComposedMixedSeriesExamples(): ChartExample[] {
   return [
     {
-      title: "Composed Chart — Price + volume",
+      title: "Composed Chart — Price + volume crosshair",
       description:
-        "Candlesticks and a 5-day average on a floating right axis, volume bars on their own axis underneath",
+        "Candlesticks with a 5-day average over volume bars, and a finance-style crosshair: the price under the cursor pinned to the right axis",
       code: `const yDomains = {
   volume: ([, max]) => [0, max * 4], // bars in the bottom quarter
   right: ([min, max]) => [min - (max - min) * 0.45, max], // candles above them
 };
 
-<ComposedChart data={data} xDataKey="date" margin={{ top: 8, right: 56, bottom: 40, left: 8 }} aspectRatio="3 / 2" maxBarSize={10} yDomains={yDomains}>
+<ComposedChart data={data} xDataKey="date" margin={{ top: 8, right: 72, bottom: 40, left: 8 }} aspectRatio="3 / 2" maxBarSize={10} yDomains={yDomains}>
   <Grid horizontal />
   <SeriesBar dataKey="volume" fill="var(--chart-3)" fadedOpacity={0.4} yAxisId="volume" />
   <Candlestick yAxisId="right" widthRatio={0.55} />
   <Line curve={curveMonotoneX} dataKey="ma5" stroke="var(--chart-1)" strokeWidth={1.5} yAxisId="right" />
   <YAxis orientation="right" yAxisId="right" formatValue={(v) => \`$\${Math.round(v)}\`} />
-  <ChartTooltip />
+  <ChartCrosshair yAxisId="right" numberFlow prefix="$" format={{ minimumFractionDigits: 2, maximumFractionDigits: 2 }} />
+  <ChartTooltip showCrosshair={false} />
   <XAxis numTicks={6} />
 </ComposedChart>`,
       footer:
-        "Candlestick reads open / high / low / close from each row. Its axis floats around the wicks instead of starting at zero; `yDomains` stretches the volume axis so the bars stay in the bottom quarter, and lowers the price axis floor so the candles sit above them.",
+        "`ChartCrosshair` follows the cursor's y freely and snaps its vertical line to the hovered candle. The pill reads the value from the axis you pass in `yAxisId`, rolls digits with `numberFlow`, and the `YAxis` ticks it covers fade out — the same as the date pill on the x-axis. `yDomains` keeps the volume bars in the bottom quarter and the candles above them.",
       render: () => (
         <ComposedExampleChart
           aspectRatio="3 / 2"
           data={composedMarketCast}
-          margin={{ top: 8, right: 56, bottom: 40, left: 8 }}
+          margin={{ top: 8, right: 72, bottom: 40, left: 8 }}
           maxBarSize={10}
           xDataKey="date"
           yDomains={composedVolumeDomain}
@@ -2926,29 +3057,38 @@ function makeComposedMixedSeriesExamples(): ChartExample[] {
             yAxisId="right"
           />
           <YAxis formatValue={formatUsd} orientation="right" yAxisId="right" />
-          <ChartTooltip />
+          <ChartCrosshair
+            format={crosshairUsdFormat}
+            numberFlow
+            prefix="$"
+            yAxisId="right"
+          />
+          <ChartTooltip showCrosshair={false} />
           <XAxis numTicks={6} />
         </ComposedExampleChart>
       ),
     },
     {
-      title: "Composed Chart — Scatter + rolling average",
+      title: "Composed Chart — Scatter crosshair",
       description:
-        "Raw daily signups as points with a smoothed 7-day mean and a fitted trend",
-      code: `<ComposedChart data={data} xDataKey="date" aspectRatio="3 / 2">
+        "Raw daily signups with a 7-day mean and fitted trend, under a free-moving crosshair that reads the value on the left axis",
+      code: `<ComposedChart data={data} xDataKey="date" margin={{ top: 8, right: 8, bottom: 40, left: 48 }} aspectRatio="3 / 2">
   <Grid horizontal />
   <Scatter dataKey="signups" fill="var(--chart-2)" radius={4} />
   <Line dataKey="avg7" stroke="var(--chart-1)" curve={curveMonotoneX} />
   <TrendLine dataKey="signups" stroke="var(--chart-4)" strokeStyle="dashed" />
-  <ChartTooltip />
+  <YAxis />
+  <ChartCrosshair snap={false} numberFlow format={{ maximumFractionDigits: 0 }} />
+  <ChartTooltip showCrosshair={false} />
   <XAxis numTicks={6} />
 </ComposedChart>`,
       footer:
-        "Scatter registers like any other series, so hover dims the other points and the tooltip lists the raw value next to the average.",
+        "`snap={false}` lets the vertical line follow the cursor too, so both lines meet exactly under the pointer. Scatter registers like any other series, so the tooltip lists the raw value next to the average.",
       render: () => (
         <ComposedExampleChart
           aspectRatio="3 / 2"
           data={composedSignalsCast}
+          margin={chartMarginLeftYAxis}
           xDataKey="date"
         >
           <Grid horizontal />
@@ -2959,7 +3099,13 @@ function makeComposedMixedSeriesExamples(): ChartExample[] {
             stroke="var(--chart-4)"
             strokeStyle="dashed"
           />
-          <ChartTooltip />
+          <YAxis />
+          <ChartCrosshair
+            format={crosshairIntegerFormat}
+            numberFlow
+            snap={false}
+          />
+          <ChartTooltip showCrosshair={false} />
           <XAxis numTicks={6} />
         </ComposedExampleChart>
       ),
@@ -3052,9 +3198,11 @@ function makeComposedMixedSeriesExamples(): ChartExample[] {
       title: "Composed Chart — Stacked bars + area, two axes",
       description:
         "Stacked channel bars on the left (domain fits the stack totals) and revenue as an area on the right",
-      code: `<ComposedChart data={data} xDataKey="date" margin={{ top: 8, right: 56, bottom: 40, left: 56 }} aspectRatio="3 / 2" stacked barGap={0} maxBarSize={20}>
+      footer:
+        "`stackGap` separates the rounded segments. Bars are inset half a slot from each edge, so the first and last columns clear both y-axes.",
+      code: `<ComposedChart data={data} xDataKey="date" margin={{ top: 8, right: 56, bottom: 40, left: 56 }} aspectRatio="3 / 2" stacked stackGap={3} barGap={0} maxBarSize={20}>
   <Grid horizontal />
-  <SeriesBar dataKey="direct" fill="var(--chart-1)" />
+  <SeriesBar dataKey="direct" fill="var(--chart-1)" radius={4} />
   <SeriesBar dataKey="partner" fill="var(--chart-3)" radius={4} />
   <Area curve={curveMonotoneX} dataKey="revenue" fill="var(--chart-2)" fillOpacity={0.15} yAxisId="right" />
   <YAxis yAxisId="left" />
@@ -3070,10 +3218,11 @@ function makeComposedMixedSeriesExamples(): ChartExample[] {
           margin={chartMarginBiaxialYAxis}
           maxBarSize={20}
           stacked
+          stackGap={3}
           xDataKey="date"
         >
           <Grid horizontal />
-          <SeriesBar dataKey="direct" fill="var(--chart-1)" />
+          <SeriesBar dataKey="direct" fill="var(--chart-1)" radius={4} />
           <SeriesBar dataKey="partner" fill="var(--chart-3)" radius={4} />
           <Area
             curve={composedSmoothCurve}
@@ -3133,11 +3282,6 @@ function makeComposedMixedSeriesExamples(): ChartExample[] {
 
 function makeComposedExamples(): ChartExample[] {
   const dataCast = composedDemoData as unknown as Record<string, unknown>[];
-  const stackedCast = composedStackedData as unknown as Record<
-    string,
-    unknown
-  >[];
-  const triCast = composedTriSeriesData as unknown as Record<string, unknown>[];
 
   return [
     {
@@ -3163,120 +3307,6 @@ function makeComposedExamples(): ChartExample[] {
         >
           <Grid horizontal />
           <SeriesBar dataKey="units" fill="var(--chart-3)" radius={5} />
-          <Line
-            curve={composedSmoothCurve}
-            dataKey="revenue"
-            stroke="var(--chart-1)"
-          />
-          <ChartTooltip showCrosshair={false} />
-          <XAxis numTicks={8} />
-        </ComposedExampleChart>
-      ),
-    },
-    {
-      title: "Composed Chart — Lime / amber / red",
-      description:
-        "Fixed hex accents (tailwind lime-300, amber-300, red-500) with rounded bars",
-      code: `<ComposedChart margin={{ top: 8, right: 8, bottom: 40, left: 8 }} data={data} aspectRatio="3 / 2" barGap={0} maxBarSize={30} xDataKey="date">
-  <Grid horizontal />
-  <Area curve={curveMonotoneX} dataKey="runRate" fill="#ef4444" fillOpacity={0.22} stroke="#ef4444" strokeWidth={1.5} />
-  <SeriesBar dataKey="units" fill="#bef264" radius={6} stroke="#bef264" />
-  <Line curve={curveMonotoneX} dataKey="revenue" stroke="#fcd34d" strokeWidth={2.5} />
-  <ChartTooltip showCrosshair={false} />
-  <XAxis numTicks={8} />
-</ComposedChart>`,
-      render: () => (
-        <ComposedExampleChart
-          aspectRatio="3 / 2"
-          barGap={0}
-          data={dataCast}
-          maxBarSize={30}
-          xDataKey="date"
-        >
-          <Grid horizontal />
-          <Area
-            curve={composedSmoothCurve}
-            dataKey="runRate"
-            fill={COMPOSED_ACCENT_RED}
-            fillOpacity={0.22}
-            stroke={COMPOSED_ACCENT_RED}
-            strokeWidth={1.5}
-          />
-          <SeriesBar
-            dataKey="units"
-            fill={COMPOSED_ACCENT_LIME}
-            radius={6}
-            stroke={COMPOSED_ACCENT_LIME}
-          />
-          <Line
-            curve={composedSmoothCurve}
-            dataKey="revenue"
-            stroke={COMPOSED_ACCENT_AMBER}
-            strokeWidth={2.5}
-          />
-          <ChartTooltip showCrosshair={false} />
-          <XAxis numTicks={8} />
-        </ComposedExampleChart>
-      ),
-    },
-    {
-      title: "Composed Chart — Stacked SeriesBar + line",
-      description:
-        "Two stack segments per day with the same 30-day timeline; stackGap={0} for flush stacks",
-      code: `<ComposedChart margin={{ top: 8, right: 8, bottom: 40, left: 8 }} data={data} aspectRatio="3 / 2" stacked stackGap={0} barGap={0} maxBarSize={28}>
-  <Grid horizontal />
-  <SeriesBar dataKey="direct" fill="var(--chart-3)" />
-  <SeriesBar dataKey="partner" fill="var(--chart-5)" />
-  <Line curve={curveMonotoneX} dataKey="revenue" stroke="var(--chart-1)" />
-  <ChartTooltip showCrosshair={false} />
-  <XAxis numTicks={8} />
-</ComposedChart>`,
-      render: () => (
-        <ComposedExampleChart
-          aspectRatio="3 / 2"
-          barGap={0}
-          data={stackedCast}
-          maxBarSize={28}
-          stacked
-          stackGap={0}
-          xDataKey="date"
-        >
-          <Grid horizontal />
-          <SeriesBar dataKey="direct" fill="var(--chart-3)" />
-          <SeriesBar dataKey="partner" fill="var(--chart-5)" />
-          <Line
-            curve={composedSmoothCurve}
-            dataKey="revenue"
-            stroke="var(--chart-1)"
-          />
-          <ChartTooltip showCrosshair={false} />
-          <XAxis numTicks={8} />
-        </ComposedExampleChart>
-      ),
-    },
-    {
-      title: "Composed Chart — Grouped bars, no gap",
-      description:
-        "Two SeriesBar series per day with barGap={0}; rounded tops on both bar series",
-      code: `<ComposedChart margin={{ top: 8, right: 8, bottom: 40, left: 8 }} data={data} aspectRatio="3 / 2" barGap={0} maxBarSize={26}>
-  <Grid horizontal />
-  <SeriesBar dataKey="units" fill="var(--chart-3)" radius={4} />
-  <SeriesBar dataKey="runRate" fill="var(--chart-5)" radius={4} />
-  <Line curve={curveMonotoneX} dataKey="revenue" stroke="var(--chart-1)" />
-  <ChartTooltip showCrosshair={false} />
-  <XAxis numTicks={8} />
-</ComposedChart>`,
-      render: () => (
-        <ComposedExampleChart
-          aspectRatio="3 / 2"
-          barGap={0}
-          data={dataCast}
-          maxBarSize={26}
-          xDataKey="date"
-        >
-          <Grid horizontal />
-          <SeriesBar dataKey="units" fill="var(--chart-3)" radius={4} />
-          <SeriesBar dataKey="runRate" fill="var(--chart-5)" radius={4} />
           <Line
             curve={composedSmoothCurve}
             dataKey="revenue"
@@ -3330,43 +3360,6 @@ function makeComposedExamples(): ChartExample[] {
             curve={composedSmoothCurve}
             dataKey="revenue"
             stroke="var(--chart-1)"
-          />
-          <ChartTooltip showCrosshair={false} />
-          <XAxis numTicks={8} />
-        </ComposedExampleChart>
-      ),
-    },
-    {
-      title: "Composed Chart — Bar + two lines",
-      description:
-        "Installs as daily columns (rounded) with desktop and mobile lines (30-day variation)",
-      code: `<ComposedChart margin={{ top: 8, right: 8, bottom: 40, left: 8 }} data={data} aspectRatio="3 / 2" barGap={0} maxBarSize={20}>
-  <Grid horizontal />
-  <SeriesBar dataKey="installs" fill="var(--chart-3)" radius={5} />
-  <Line curve={curveMonotoneX} dataKey="desktop" stroke="var(--chart-1)" />
-  <Line curve={curveMonotoneX} dataKey="mobile" stroke="var(--chart-2)" />
-  <ChartTooltip showCrosshair={false} />
-  <XAxis numTicks={8} />
-</ComposedChart>`,
-      render: () => (
-        <ComposedExampleChart
-          aspectRatio="3 / 2"
-          barGap={0}
-          data={triCast}
-          maxBarSize={20}
-          xDataKey="date"
-        >
-          <Grid horizontal />
-          <SeriesBar dataKey="installs" fill="var(--chart-3)" radius={5} />
-          <Line
-            curve={composedSmoothCurve}
-            dataKey="desktop"
-            stroke="var(--chart-1)"
-          />
-          <Line
-            curve={composedSmoothCurve}
-            dataKey="mobile"
-            stroke="var(--chart-2)"
           />
           <ChartTooltip showCrosshair={false} />
           <XAxis numTicks={8} />
@@ -3429,75 +3422,6 @@ function makeComposedExamples(): ChartExample[] {
           />
           <ChartTooltip showCrosshair={false} />
           <XAxis tickMode="data" />
-        </ComposedExampleChart>
-      ),
-    },
-    {
-      title: "Composed Chart — Left Y axis",
-      description:
-        "Bars and line share one left value scale with Y-axis labels",
-      code: `<ComposedChart data={data} xDataKey="date" margin={{ top: 8, right: 8, bottom: 40, left: 56 }} barGap={0} maxBarSize={32}>
-  <Grid horizontal />
-  <SeriesBar dataKey="units" fill="var(--chart-3)" radius={4} />
-  <Line curve={curveMonotoneX} dataKey="revenue" stroke="var(--chart-1)" />
-  <YAxis yAxisId="left" />
-  <ChartTooltip showCrosshair={false} />
-  <XAxis numTicks={8} />
-</ComposedChart>`,
-      render: () => (
-        <ComposedExampleChart
-          barGap={0}
-          data={dataCast}
-          margin={chartMarginLeftYAxis}
-          maxBarSize={32}
-          xDataKey="date"
-        >
-          <Grid horizontal />
-          <SeriesBar dataKey="units" fill="var(--chart-3)" radius={4} />
-          <Line
-            curve={composedSmoothCurve}
-            dataKey="revenue"
-            stroke="var(--chart-1)"
-          />
-          <YAxis yAxisId="left" />
-          <ChartTooltip showCrosshair={false} />
-          <XAxis numTicks={8} />
-        </ComposedExampleChart>
-      ),
-    },
-    {
-      title: "Composed Chart — Left and right Y axes",
-      description:
-        "Units on the left scale, revenue line on the right (biaxial)",
-      code: `<ComposedChart data={data} xDataKey="date" margin={{ top: 8, right: 56, bottom: 40, left: 56 }} barGap={0} maxBarSize={32}>
-  <Grid horizontal />
-  <SeriesBar dataKey="units" fill="var(--chart-3)" radius={4} />
-  <Line curve={curveMonotoneX} dataKey="revenue" yAxisId="right" stroke="var(--chart-1)" />
-  <YAxis yAxisId="left" />
-  <YAxis yAxisId="right" orientation="right" />
-  <ChartTooltip showCrosshair={false} />
-  <XAxis numTicks={8} />
-</ComposedChart>`,
-      render: () => (
-        <ComposedExampleChart
-          barGap={0}
-          data={dataCast}
-          margin={chartMarginBiaxialYAxis}
-          maxBarSize={32}
-          xDataKey="date"
-        >
-          <Grid horizontal />
-          <SeriesBar dataKey="units" fill="var(--chart-3)" radius={4} />
-          <Line
-            curve={composedSmoothCurve}
-            dataKey="revenue"
-            stroke="var(--chart-1)"
-            yAxisId="right"
-          />
-          <YAxis yAxisId="left" />
-          <YAxis orientation="right" yAxisId="right" />
-          <ChartTooltip showCrosshair={false} />
-          <XAxis numTicks={8} />
         </ComposedExampleChart>
       ),
     },
@@ -3590,6 +3514,20 @@ ${COMPOSED_FEATURED_CODE}`,
       "Orders sit on their own hidden `yAxisId`; `yDomains` stretches that axis so the bars stay in the bottom third under the band.",
     render: () => <ComposedHeroWithCurveSelect />,
   };
+}
+
+/** Gallery example backed by a recipe chart, so code and preview stay in sync. */
+function recipeChartExample(
+  recipe: Recipe,
+  chartId: string,
+  example: Pick<ChartExample, "title" | "description" | "footer">
+): ChartExample {
+  const chart = recipe.charts.find((item) => item.id === chartId);
+  if (!chart) {
+    throw new Error(`Recipe ${recipe.id} has no chart "${chartId}"`);
+  }
+  const { Preview } = chart;
+  return { ...example, code: chart.code, render: () => <Preview /> };
 }
 
 function makeLineExamples(): ChartExample[] {
@@ -3935,6 +3873,20 @@ import {
       footer: "Legend below the chart, centered",
       render: () => <ProfitLossLineExampleWithState />,
     },
+    recipeChartExample(gapFill, "two-tone", {
+      title: "Line Chart - Gap Fill",
+      description:
+        "Actual vs a dashed projection, with the gap shaded in the series colour while ahead and the negative colour while behind",
+      footer:
+        "`<Band negativeFill>` switches colour exactly where the lines cross. See [Band](/docs/utility/band#gap-fill-between-two-lines).",
+    }),
+    recipeChartExample(yearOverYear, "pattern", {
+      title: "Line Chart - Year over Year",
+      description:
+        "This year as a jagged solid line against last year's dotted line, with a hatched gap between them",
+      footer:
+        "Pattern, gradient and ahead / behind variants on [Recipes](/recipes#year-over-year).",
+    }),
     ...makeCartesianBackgroundExamples({
       titlePrefix: "Line Chart",
       chartOpen:
@@ -3990,8 +3942,40 @@ import {
         </LineExampleChart>
       ),
     }),
+    ...PARTICLE_LINE_EXAMPLES.map(
+      ({ effect, title, description }): ChartExample => ({
+        title: `Line Chart - ${title}`,
+        description,
+        code: particleLineSnippet(effect, `Particle${title}Chart`),
+        footer:
+          "WebGL particle reveal that hands off to a plain SVG line. See [Particle Line](/docs/components/particle-line).",
+        render: () => <ParticleLineDemo effect={effect} />,
+      })
+    ),
   ];
 }
+
+const PARTICLE_LINE_EXAMPLES: {
+  effect: ParticleLineEffect;
+  title: string;
+  description: string;
+}[] = [
+  {
+    effect: "assemble",
+    title: "Particle Assemble",
+    description: "A swarm of particles swirls in and condenses into the lines",
+  },
+  {
+    effect: "comet",
+    title: "Particle Comet",
+    description: "The lines grow behind glowing heads trailing ember tails",
+  },
+  {
+    effect: "stardust",
+    title: "Particle Stardust",
+    description: "Glinting tips leave twinkling dust that drifts upward",
+  },
+];
 
 // ---------------------------------------------------------------------------
 // Live line chart examples
@@ -4503,6 +4487,118 @@ function ChoroplethWithGraticule() {
   );
 }
 
+const CHOROPLETH_CITIES: { label: string; coordinates: [number, number] }[] = [
+  { label: "London", coordinates: [-0.13, 51.51] },
+  { label: "New York", coordinates: [-74.01, 40.71] },
+  { label: "Tokyo", coordinates: [139.69, 35.69] },
+  { label: "São Paulo", coordinates: [-46.63, -23.55] },
+  { label: "Sydney", coordinates: [151.21, -33.87] },
+];
+
+const choroplethCitiesSnippet = `const cities = [
+  { label: "London", coordinates: [-0.13, 51.51] },
+  { label: "New York", coordinates: [-74.01, 40.71] },
+  { label: "Tokyo", coordinates: [139.69, 35.69] },
+  { label: "São Paulo", coordinates: [-46.63, -23.55] },
+  { label: "Sydney", coordinates: [151.21, -33.87] },
+];`;
+
+function ChoroplethClickToZoom() {
+  const { worldData, isLoading } = useWorldDataStandalone();
+  if (isLoading || !worldData) {
+    return <ChoroplethLoading />;
+  }
+  return (
+    <ChoroplethExampleChart
+      aspectRatio="16 / 9"
+      clickToZoom
+      data={worldData}
+      perspective={{ focus: { view: "auto", tilt: 24 } }}
+    >
+      <ChoroplethGraticule stroke="var(--chart-grid)" />
+      <ChoroplethFeatureComponent getFeatureColor={getVisitorColor} />
+      {CHOROPLETH_CITIES.map((city) => (
+        <ChoroplethMarker key={city.label} {...city} />
+      ))}
+      <ChoroplethTooltip
+        getFeatureValue={getVisitorValue}
+        valueLabel="Visitors"
+      />
+    </ChoroplethExampleChart>
+  );
+}
+
+function ChoroplethDots() {
+  const { worldData, isLoading } = useWorldDataStandalone();
+  if (isLoading || !worldData) {
+    return <ChoroplethLoading />;
+  }
+  return (
+    <ChoroplethExampleChart
+      aspectRatio="16 / 9"
+      clickToZoom
+      data={worldData}
+      focusMaxZoom={2}
+      perspective={{
+        overview: { tilt: 30 },
+        focus: { view: "auto", yaw: 10, tilt: 24 },
+      }}
+    >
+      <ChoroplethDotGrid
+        edgeFade={20}
+        fadedOpacity={0.5}
+        getFeatureColor={getVisitorColor}
+        oceanOpacity={0.35}
+      />
+      {CHOROPLETH_CITIES.map((city) => (
+        <ChoroplethMarker
+          color="var(--chart-2)"
+          key={city.label}
+          size={12}
+          {...city}
+        />
+      ))}
+      <ChoroplethTooltip
+        getFeatureValue={getVisitorValue}
+        valueLabel="Visitors"
+      />
+    </ChoroplethExampleChart>
+  );
+}
+
+function ChoroplethPointerCamera() {
+  const { worldData, isLoading } = useWorldDataStandalone();
+  if (isLoading || !worldData) {
+    return <ChoroplethLoading />;
+  }
+  return (
+    <ChoroplethExampleChart
+      aspectRatio="16 / 9"
+      clickToZoom
+      data={worldData}
+      perspective={{
+        overview: { view: "pointer", yaw: 14, tilt: 18 },
+        focus: { view: "auto", tilt: 28 },
+      }}
+    >
+      <ChoroplethBackground hideOnFocus pattern="dots" />
+      <ChoroplethFeatureComponent fill="var(--chart-scale-02)" />
+      {CHOROPLETH_CITIES.map((city) => (
+        <ChoroplethMarker
+          color="var(--chart-1)"
+          glow={6}
+          key={city.label}
+          pulse="always"
+          shape="pin"
+          size={10}
+          {...city}
+        />
+      ))}
+      <ChoroplethTooltip />
+    </ChoroplethExampleChart>
+  );
+}
+
 function getRegionCategory(name: string) {
   const c = name.charAt(0).toUpperCase();
   if ("ABCD".includes(c)) {
@@ -4630,6 +4726,15 @@ function PieDonutInteractive() {
         <PieCenter defaultLabel="Total" />
       </PieChart>
     </div>
+  );
+}
+
+function PieTicksDonut({ hoverEffect }: { hoverEffect?: "slice" | "tick" }) {
+  return (
+    <PieChart data={pieData} innerRadius={70}>
+      <PieTicks hoverEffect={hoverEffect} />
+      <PieCenter defaultLabel="Share" valueDisplay="percent" />
+    </PieChart>
   );
 }
 
@@ -4790,6 +4895,34 @@ function makePieExamples(): ChartExample[] {
       render: () => (
         <div className={chartExampleRadialShellClassName}>
           <PieDonutInteractive />
+        </div>
+      ),
+    },
+    {
+      title: "Pie Chart - Ticks",
+      description:
+        "Slices drawn as radial ticks that sweep in like a gauge; hover a slice for its share",
+      code: `<PieChart data={pieData} innerRadius={70} size={200}>
+  <PieTicks />
+  <PieCenter defaultLabel="Share" valueDisplay="percent" />
+</PieChart>`,
+      render: () => (
+        <div className={chartExampleRadialShellClassName}>
+          <PieTicksDonut />
+        </div>
+      ),
+    },
+    {
+      title: "Pie Chart - Tick Trail",
+      description:
+        "Each tick grows under the pointer and settles slowly, leaving a trail",
+      code: `<PieChart data={pieData} innerRadius={70} size={200}>
+  <PieTicks hoverEffect="tick" />
+  <PieCenter defaultLabel="Share" valueDisplay="percent" />
+</PieChart>`,
+      render: () => (
+        <div className={chartExampleRadialShellClassName}>
+          <PieTicksDonut hoverEffect="tick" />
         </div>
       ),
     },
@@ -6692,6 +6825,88 @@ function makeChoroplethExamples(): ChartExample[] {
 </ChoroplethChart>`,
       render: () => <ChoroplethPattern />,
     },
+    {
+      title: "Choropleth Chart - Click to Zoom",
+      description:
+        "Click a country or marker to fly to it; the camera leans toward that side of the map",
+      code: `${choroplethCitiesSnippet}
+
+<ChoroplethChart
+  aspectRatio="16 / 9"
+  clickToZoom
+  data={geojson}
+  perspective={{ focus: { view: "auto", tilt: 24 } }}
+>
+  <ChoroplethGraticule stroke="var(--chart-grid)" />
+  <ChoroplethFeatureComponent getFeatureColor={getVisitorColor} />
+  {cities.map((city) => (
+    <ChoroplethMarker key={city.label} {...city} />
+  ))}
+  <ChoroplethTooltip getFeatureValue={getVisitorValue} valueLabel="Visitors" />
+</ChoroplethChart>`,
+      render: () => <ChoroplethClickToZoom />,
+    },
+    {
+      title: "Choropleth Chart - Dot Grid",
+      description:
+        "The whole map as one dot lattice, tilted back, fading out at the edges",
+      code: `${choroplethCitiesSnippet}
+
+<ChoroplethChart
+  aspectRatio="16 / 9"
+  clickToZoom
+  data={geojson}
+  focusMaxZoom={2}
+  perspective={{
+    overview: { tilt: 30 },
+    focus: { view: "auto", yaw: 10, tilt: 24 },
+  }}
+>
+  <ChoroplethDotGrid
+    edgeFade={20}
+    fadedOpacity={0.5}
+    getFeatureColor={getVisitorColor}
+    oceanOpacity={0.35}
+  />
+  {cities.map((city) => (
+    <ChoroplethMarker color="var(--chart-2)" key={city.label} size={12} {...city} />
+  ))}
+  <ChoroplethTooltip getFeatureValue={getVisitorValue} valueLabel="Visitors" />
+</ChoroplethChart>`,
+      render: () => <ChoroplethDots />,
+    },
+    {
+      title: "Choropleth Chart - Pointer Camera",
+      description:
+        "The map swings from west to east as the pointer crosses it, over a static dot background",
+      code: `${choroplethCitiesSnippet}
+
+<ChoroplethChart
+  aspectRatio="16 / 9"
+  clickToZoom
+  data={geojson}
+  perspective={{
+    overview: { view: "pointer", yaw: 14, tilt: 18 },
+    focus: { view: "auto", tilt: 28 },
+  }}
+>
+  <ChoroplethBackground hideOnFocus pattern="dots" />
+  <ChoroplethFeatureComponent fill="var(--chart-scale-02)" />
+  {cities.map((city) => (
+    <ChoroplethMarker
+      color="var(--chart-1)"
+      glow={6}
+      key={city.label}
+      pulse="always"
+      shape="pin"
+      size={10}
+      {...city}
+    />
+  ))}
+  <ChoroplethTooltip />
+</ChoroplethChart>`,
+      render: () => <ChoroplethPointerCamera />,
+    },
   ];
 }
 
@@ -7432,6 +7647,199 @@ function SankeyHeroInner() {
       <SankeyTooltip />
     </SankeyLabeledExampleChart>
   );
+}
+
+const ganttSubscriptionsCode = `const config = {
+  trial: { label: "Trialing", pattern: "diagonal-up" },
+  active: { label: "Active", color: "color-mix(in oklab, var(--chart-foreground) 38%, transparent)" },
+  upgrade: { label: "Upgraded", gradient: { from: "var(--chart-2)", to: "var(--chart-1)" } },
+  paused: { label: "Paused", color: "oklch(0.769 0.188 70.08 / 0.8)" },
+  pastDue: { label: "Past due", color: "oklch(0.637 0.237 25.331 / 0.8)" },
+  scheduled: { label: "Scheduled", stroke: "var(--chart-foreground)", strokeStyle: "dashed" },
+} satisfies GanttConfig;
+
+const [scale, setScale] = useState<GanttScaleName>("month");
+const [highlighted, setHighlighted] = useState<string | null>(null);
+const items = ganttLegendItems(config);
+
+<div className="flex flex-wrap items-center justify-between gap-3 pb-4">
+  <GanttScaleToggle value={scale} onValueChange={setScale} />
+  <Legend
+    className="flex-row"
+    items={items}
+    onHoverChange={(i) => setHighlighted(i === null ? null : items[i].kind)}
+  >
+    <LegendItem className="flex items-center gap-1.5">
+      <GanttLegendMarker config={config} />
+      <LegendLabel />
+    </LegendItem>
+  </Legend>
+</div>
+
+<GanttChart
+  data={subscriptions}
+  config={config}
+  scale={scale}
+  onScaleChange={setScale}
+  highlightedKind={highlighted}
+>
+  <GanttLabels title="Customer">
+    {(row) => (
+      <>
+        <GanttLabel>{row.name}</GanttLabel>
+        <GanttLabelDescription>{row.datum.plan} · {row.datum.price}/mo</GanttLabelDescription>
+      </>
+    )}
+  </GanttLabels>
+  <GanttAxis position="top" />
+  <GanttToday />
+  <GanttGrid />
+  <GanttBars
+    endLabel={({ datum }) => (datum.endsAt ? \`Ends \${format(datum.endsAt)}\` : null)}
+    notches={({ datum }) => renewalsOf(datum)}
+  />
+  <GanttAxis position="bottom" />
+  <GanttTooltip />
+</GanttChart>
+`;
+
+function makeGanttHero(): ChartExample {
+  return {
+    title: "Gantt Chart - Subscriptions",
+    description:
+      "Subscription phases per customer: patterned trials, gradient upgrades, Today chip that reveals last month, Week / Month zoom and a linked legend",
+    code: ganttSubscriptionsCode,
+    render: () => <SubscriptionsGantt />,
+  };
+}
+
+function makeGanttExamples(): ChartExample[] {
+  return [
+    {
+      title: "Gantt Chart - Dependencies & progress",
+      description:
+        "A project plan: finish → start step links with curved or angled corners, progress fills, weekend bands, a code-freeze deadline and a dashed grid that fades at the edges",
+      code: `const config = {
+  research: { label: "Research", color: "var(--chart-3)" },
+  design: { label: "Design", color: "var(--chart-2)" },
+  build: { label: "Build", color: "var(--chart-1)" },
+  qa: { label: "QA", color: "var(--chart-4)" },
+  launch: { label: "Launch", gradient: { from: "var(--chart-4)", to: "var(--chart-5)" } },
+} satisfies GanttConfig;
+
+// Each task: { id, name, start, end, progress: 0–1, dependencies: ["id" | { id, type: "SS" }] }
+
+<GanttChart data={tasks} config={config}>
+  <GanttLabels title="Task" width={200} />
+  <GanttAxis position="top" />
+  <GanttToday />
+  <GanttWeekends />
+  <GanttGrid fadeVertical strokeDasharray="3 3" />
+  <GanttDeadline date={freeze} fillType="gradient" label="Code freeze" />
+  <GanttDependencies curve="step" corner="round" strokeDasharray="4 4" />
+  <GanttBars radius={11} track={false} startLabel={false} />
+  <GanttAxis position="bottom" />
+  <GanttTooltip />
+</GanttChart>`,
+      render: () => <ProjectPlanGantt />,
+    },
+    {
+      title: "Gantt Chart - Gradient roadmap",
+      description:
+        "One gradient per phase, no tracks, rounded bars; opens with the previous month revealed",
+      code: `const config = {
+  design: { label: "Design", gradient: { from: "var(--chart-3)", to: "var(--chart-2)" } },
+  build: { label: "Build", gradient: { from: "var(--chart-1)", to: "var(--chart-2)" } },
+  launch: { label: "Launch", gradient: { from: "var(--chart-4)", to: "var(--chart-5)" } },
+} satisfies GanttConfig;
+
+const [scale, setScale] = useState<GanttScaleName>("month");
+
+<GanttScaleToggle className="mb-4" value={scale} onValueChange={setScale} />
+
+<GanttChart
+  data={projects}
+  config={config}
+  scale={scale}
+  onScaleChange={setScale}
+  defaultRevealed
+  rowHeight={48}
+  barHeight={22}
+>
+  <GanttLabels title="Project" width={200}>
+    {(row) => (
+      <>
+        <GanttLabel>{row.name}</GanttLabel>
+        <GanttLabelDescription>{row.datum.owner}</GanttLabelDescription>
+      </>
+    )}
+  </GanttLabels>
+  <GanttAxis position="top" />
+  <GanttToday />
+  <GanttGrid />
+  <GanttBars radius={11} track={false} startLabel={false} />
+  <GanttAxis position="bottom" />
+  <GanttTooltip />
+</GanttChart>
+`,
+      render: () => <RoadmapGantt />,
+    },
+    {
+      title: "Gantt Chart - Patterns & outlines",
+      description:
+        "Plot only, no label column: names sit inside the bars, tentative shifts are hatched with a dashed outline, and with the date pill off the axis highlights the hovered day",
+      code: `const config = {
+  confirmed: { label: "Confirmed", color: "var(--chart-1)" },
+  tentative: {
+    label: "Tentative",
+    pattern: "diagonal-down",
+    patternColor: "var(--chart-1)",
+    stroke: "color-mix(in oklab, var(--chart-1) 60%, transparent)",
+    strokeStyle: "dashed",
+  },
+  freeze: { label: "Code freeze", pattern: "dots", color: "var(--chart-5)" },
+} satisfies GanttConfig;
+
+<GanttChart data={schedule} config={config}>
+  <GanttGrid />
+  <GanttBars startLabel={false} segmentLabel={(_, row) => row.name} />
+  <GanttAxis position="bottom" />
+  {/* No date pill: the axis highlights the hovered day instead. */}
+  <GanttTooltip showDatePill={false} />
+</GanttChart>`,
+      render: () => <ScheduleGantt />,
+    },
+    {
+      title: "Gantt Chart - Controlled scale & reveal",
+      description:
+        "Toolbar outside the chart: scale and reveal are controlled state, and the in-chart Today chip stays in sync",
+      code: `const [scale, setScale] = useState<GanttScaleName>("week");
+const [revealed, setRevealed] = useState(false);
+
+<GanttScaleToggle value={scale} onValueChange={setScale} />
+<button onClick={() => setRevealed((r) => !r)}>
+  {revealed ? "Hide past" : "Show past"}
+</button>
+
+<GanttChart
+  data={subscriptions}
+  config={config}
+  scale={scale}
+  onScaleChange={setScale}
+  revealed={revealed}
+  onRevealedChange={setRevealed}
+>
+  <GanttLabels title="Customer" width={180} />
+  <GanttAxis position="top" />
+  <GanttToday />
+  <GanttGrid />
+  <GanttBars />
+  <GanttAxis position="bottom" />
+  <GanttTooltip />
+</GanttChart>`,
+      render: () => <ControlledGantt />,
+    },
+  ];
 }
 
 function makeSankeyHero(): ChartExample {
@@ -8620,6 +9028,11 @@ const chartExamplesRegistry: Record<string, RegistryEntry> = {
     hero: makeFunnelHero,
     previewLayout: "funnel",
   },
+  "gantt-chart": {
+    factory: makeGanttExamples,
+    hero: makeGanttHero,
+    previewLayout: "flush",
+  },
   "gauge-chart": {
     factory: makeGaugeExamples,
     hero: makeGaugeHero,
@@ -8767,8 +9180,33 @@ export function ChartExamplesGrid({ chartSlug }: { chartSlug: string }) {
     })),
   ];
 
+  const pageUrl = `${SITE_URL}/charts/${chartSlug}`;
+  const examplesJsonLd = {
+    "@context": "https://schema.org",
+    "@type": "ItemList",
+    name: `React ${chartSlug.replace(/-/g, " ")} examples`,
+    numberOfItems: anchors.length,
+    itemListElement: [...(hero ? [hero] : []), ...examples].map(
+      (example, index) => ({
+        "@type": "ListItem",
+        position: index + 1,
+        item: {
+          "@type": "SoftwareSourceCode",
+          name: example.title,
+          description: inlineMarkdownText(example.description),
+          url: `${pageUrl}#${anchors[index]?.id ?? ""}`,
+          programmingLanguage: "TypeScript",
+          runtimePlatform: "React",
+          codeSampleType: "code snippet",
+          isPartOf: { "@id": pageUrl },
+        },
+      })
+    ),
+  };
+
   return (
     <section className="relative w-full">
+      <JsonLd data={examplesJsonLd} />
       <div
         className={cn(
           chartsPageContentClassName,

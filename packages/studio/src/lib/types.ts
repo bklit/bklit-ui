@@ -117,6 +117,11 @@ export type StudioControl = StudioControlVisibility &
         label: string;
       } & ProjectionScopedControl)
     | { type: "funnelEdges"; key: "funnelEdges"; label: string }
+    | {
+        type: "markerShape";
+        key: "choroplethMarkerShape";
+        label: string;
+      }
     | ({
         type: "fadeEdges";
         key: "fadeEdges" | "trendLineFadeEdges";
@@ -271,6 +276,7 @@ export const chartLabels = {
   "choropleth-chart": "Choropleth Chart",
   "composed-chart": "Composed Chart",
   "funnel-chart": "Funnel Chart",
+  "gantt-chart": "Gantt Chart",
   "gauge-chart": "Gauge",
   "heatmap-chart": "Heatmap",
   "line-chart": "Line Chart",

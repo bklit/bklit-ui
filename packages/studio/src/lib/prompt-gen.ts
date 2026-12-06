@@ -1,5 +1,6 @@
 import { motionSliceFromState } from "./chart-animation";
 import {
+  isChartInRegistry,
   REGISTRY_ORIGIN,
   registryJsonUrlForName,
   shadcnAddItem,
@@ -260,7 +261,9 @@ export function generateStudioPrompt(
       "## Setup",
       "",
       `1. If the Bklit UI agent skill isn't installed yet, install it so you know the registry, file layout and chart APIs: \`${BKLIT_AGENT_SKILL_INSTALL}\``,
-      `2. Install the chart from the shadcn registry: \`npx shadcn@latest add ${shadcnAddItem(registryName)}\` (if the \`@bklit\` namespace isn't configured, use \`npx shadcn@latest add ${registryJsonUrlForName(registryName)}\`). Install any other \`@bklit\` items the reference code imports.`,
+      isChartInRegistry(state.chart)
+        ? `2. Install the chart from the shadcn registry: \`npx shadcn@latest add ${shadcnAddItem(registryName)}\` (if the \`@bklit\` namespace isn't configured, use \`npx shadcn@latest add ${registryJsonUrlForName(registryName)}\`). Install any other \`@bklit\` items the reference code imports.`
+        : `2. ${title} is in beta and not on the shadcn CLI yet, so it can't be installed. Tell me that instead of recreating it by hand.`,
       "3. The reference code imports from `@bklitui/ui/charts`. Rewrite those imports to wherever the CLI installed the files (usually `@/components/charts/...`), and read the installed source to confirm prop names.",
     ].join("\n"),
     [

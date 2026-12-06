@@ -5,6 +5,7 @@ import {
   getChangelogEntries,
   getChangelogPageCount,
 } from "@/lib/changelog";
+import { compareLibraries } from "@/lib/compare";
 import { gitLastModified, latestDate } from "@/lib/git-last-modified";
 import { SITE_URL } from "@/lib/site-url";
 import { source } from "@/lib/source";
@@ -14,8 +15,7 @@ import { source } from "@/lib/source";
  * new docs pages and charts appear automatically. `lastModified` comes from
  * git history (omitted when unavailable) rather than the build time.
  *
- * Excluded on purpose: `/charts` (redirects to `/charts/area-chart`),
- * `/playground` (redirects to `/studio`), noindexed Studio surfaces
+ * Excluded on purpose: `/playground` (redirects to `/studio`), noindexed Studio surfaces
  * (`/studio/embed`, `/studio/demo`, `/studio/og-preview`), the OG render
  * pages (`/og/*`), the dev-only `/charts/og-preview`, the hidden `/lab/*`
  * tools, and `/api/*`.
@@ -37,14 +37,39 @@ export default function sitemap(): MetadataRoute.Sitemap {
     "app/(site)/(home)/charts",
   ]);
 
-  const chartRoutes: MetadataRoute.Sitemap = validChartSlugs.map((slug) => ({
-    url: `${SITE_URL}/charts/${slug}`,
-    lastModified: latestDate(
-      chartExamplesModified,
-      gitLastModified([`content/docs/components/${slug}.mdx`])
-    ),
-    changeFrequency: "weekly" as const,
-    priority: 0.85,
+  const chartRoutes: MetadataRoute.Sitemap = [
+    {
+      url: `${SITE_URL}/charts`,
+      lastModified: chartExamplesModified,
+      changeFrequency: "weekly" as const,
+      priority: 0.9,
+    },
+    ...validChartSlugs.map((slug) => ({
+      url: `${SITE_URL}/charts/${slug}`,
+      lastModified: latestDate(
+        chartExamplesModified,
+        gitLastModified([`content/docs/components/${slug}.mdx`])
+      ),
+      changeFrequency: "weekly" as const,
+      priority: 0.85,
+    })),
+  ];
+
+  const compareModified = gitLastModified([
+    "lib/compare.ts",
+    "components/compare",
+    "app/(site)/(home)/compare",
+  ]);
+  const compareRoutes: MetadataRoute.Sitemap = [
+    { path: "/compare" },
+    ...compareLibraries.map((library) => ({
+      path: `/compare/${library.slug}`,
+    })),
+  ].map(({ path }) => ({
+    url: `${SITE_URL}${path}`,
+    lastModified: compareModified,
+    changeFrequency: "monthly" as const,
+    priority: 0.8,
   }));
 
   const staticRoutes: MetadataRoute.Sitemap = [
@@ -127,5 +152,11 @@ export default function sitemap(): MetadataRoute.Sitemap {
     })),
   ];
 
-  return [...staticRoutes, ...chartRoutes, ...changelogRoutes, ...docRoutes];
+  return [
+    ...staticRoutes,
+    ...chartRoutes,
+    ...compareRoutes,
+    ...changelogRoutes,
+    ...docRoutes,
+  ];
 }

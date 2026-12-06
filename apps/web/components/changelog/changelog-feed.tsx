@@ -28,7 +28,6 @@ import {
   formatChangelogDate,
   formatChangelogMonth,
 } from "@/lib/changelog-format";
-import { replaceUrlQuietly } from "@/lib/quiet-url";
 import { cn } from "@/lib/utils";
 
 /** Every entry, for search across all pages. */
@@ -41,12 +40,12 @@ export interface ChangelogSearchItem {
   searchText: string;
 }
 
-/** An entry on this page, with its server-rendered article. */
+/** An entry on this page, with its server-rendered summary card. */
 export interface ChangelogPageItem {
   slug: string;
   url: string;
   date: string;
-  article: ReactNode;
+  summary: ReactNode;
 }
 
 export interface ChangelogPagination {
@@ -74,25 +73,13 @@ export function ChangelogFeed({
   items,
   searchIndex,
   pagination,
-  baseUrl,
-  initialSlug,
 }: {
   items: ChangelogPageItem[];
   searchIndex: ChangelogSearchItem[];
   pagination: ChangelogPagination;
-  /** This route's own URL — restored when scrolled back above the feed. */
-  baseUrl: string;
-  /** Permalink route: open the feed at this entry. */
-  initialSlug?: string;
 }) {
   const [query, setQuery] = useState("");
   const deferredQuery = useDeferredValue(query);
-  const [start, setStart] = useState(() =>
-    Math.max(
-      0,
-      items.findIndex((item) => item.slug === initialSlug)
-    )
-  );
 
   const results = useMemo(() => {
     const terms = deferredQuery.trim().toLowerCase().split(whitespacePattern);
@@ -111,20 +98,20 @@ export function ChangelogFeed({
         date: item.date,
         content: <SearchResult item={item} />,
       }))
-    : items.slice(start).map((item) => ({
+    : items.map((item) => ({
         slug: item.slug,
         url: item.url,
         date: item.date,
-        content: item.article,
+        content: item.summary,
       }));
 
   // Rail position spans the whole history (or the search results), so it
   // reads the same on every page.
-  const firstPosition = searching ? 0 : pagination.offset + start;
+  const firstPosition = searching ? 0 : pagination.offset;
   const total = searching ? results.length : searchIndex.length;
 
-  // Scroll-spy: the entry under the reading line drives the rail, the month
-  // label and the URL. -1 = still above the first entry.
+  // Scroll-spy: the entry under the reading line drives the rail and the
+  // month label. -1 = still above the first entry.
   const rowRefs = useRef<(HTMLElement | null)[]>([]);
   const progress = useMotionValue(total > 1 ? firstPosition / (total - 1) : 0);
   const smoothed = useSpring(progress, {
@@ -198,14 +185,7 @@ export function ChangelogFeed({
     [firstPosition, rows.length, total]
   );
 
-  // Keep the address bar on the entry being read (shareable as you scroll).
-  const activeUrl = activeIndex >= 0 ? rows[activeIndex]?.url : undefined;
-  useEffect(() => {
-    replaceUrlQuietly(!searching && activeUrl ? activeUrl : baseUrl);
-  }, [activeUrl, baseUrl, searching]);
-
   const labelRow = rows[Math.max(0, activeIndex)];
-  const newerOnPage = searching ? 0 : start;
 
   return (
     <>
@@ -226,7 +206,6 @@ export function ChangelogFeed({
         }
         description="New charts, primitives and fixes shipped to Bklit UI."
         title="Changelog"
-        titleAs={initialSlug ? "p" : "h1"}
       />
       <SiteDivider />
       <div
@@ -246,18 +225,6 @@ export function ChangelogFeed({
         </aside>
 
         <div className="flex min-w-0 max-w-2xl flex-col">
-          {newerOnPage > 0 ? (
-            <Button
-              className="mb-12 w-fit"
-              onClick={() => setStart(0)}
-              size="sm"
-              variant="outline"
-            >
-              Show {newerOnPage} newer{" "}
-              {newerOnPage === 1 ? "update" : "updates"}
-            </Button>
-          ) : null}
-
           {searching ? (
             <p className="mb-8 text-muted-foreground text-sm">
               {results.length === 0
@@ -269,7 +236,7 @@ export function ChangelogFeed({
           <div
             className={cn(
               "flex flex-col",
-              searching ? "gap-8" : "gap-20 lg:gap-28"
+              searching ? "gap-8" : "gap-16 lg:gap-20"
             )}
           >
             {rows.map((row, index) => (

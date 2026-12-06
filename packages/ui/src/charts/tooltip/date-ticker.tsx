@@ -2,13 +2,30 @@
 
 import {
   domAnimation,
+  frameData,
+  JSAnimation,
   LazyMotion,
   type MotionValue,
   m,
+  useMotionValue,
   useReducedMotion,
   useSpring,
 } from "motion/react";
-import { memo, type RefObject, useLayoutEffect, useMemo, useRef } from "react";
+import {
+  type CSSProperties,
+  memo,
+  type ReactNode,
+  type RefObject,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+} from "react";
+import { cn } from "@/lib/utils";
+import {
+  DATE_TICKER_GLASS_CLASS,
+  LiquidGlassFilter,
+  useLiquidGlass,
+} from "./liquid-glass";
 
 const TICKER_ITEM_HEIGHT = 24;
 const TICKER_SPRING = { stiffness: 400, damping: 35 };
@@ -68,29 +85,21 @@ function segmentIndexAt(
  * items or loaded fonts change. Drives `width` toward the active item so the
  * pill hugs the current label instead of the longest one (e.g. when switching
  * between Persian and Latin labels).
- *
- * `cacheKey` (compact ticker: the label text) reuses widths already measured
- * for that key instead of forcing layout on every label change. The cache is
- * dropped whenever a font finishes loading, since widths depend on it.
  */
 function useActiveItemWidth(
   stackRef: RefObject<HTMLElement | null>,
   items: readonly unknown[],
   activeIndex: number,
   width: MotionValue<number>,
-  reduceMotion: boolean,
-  cacheKey?: string
+  reduceMotion: boolean
 ) {
   const widthsRef = useRef<number[]>([]);
   const activeIndexRef = useRef(activeIndex);
-  const widthCacheRef = useRef<Map<string, number[]> | null>(null);
-  const cacheKeyRef = useRef(cacheKey);
   const fontsPendingRef = useRef(false);
   const mountedRef = useRef(true);
   // Synced before the measure effect below (layout effects run in order).
   useLayoutEffect(() => {
     activeIndexRef.current = activeIndex;
-    cacheKeyRef.current = cacheKey;
   });
 
   useLayoutEffect(() => {
@@ -112,11 +121,6 @@ function useActiveItemWidth(
         stack.querySelectorAll<HTMLElement>("[data-ticker-item]"),
         (node) => node.getBoundingClientRect().width
       );
-      const key = cacheKeyRef.current;
-      if (key !== undefined) {
-        widthCacheRef.current ??= new Map();
-        widthCacheRef.current.set(key, widthsRef.current);
-      }
       const next = widthsRef.current[activeIndexRef.current];
       if (next === undefined) {
         return;
@@ -125,17 +129,7 @@ function useActiveItemWidth(
       driveSpring(width, next, snap || reduceMotion);
     };
 
-    const cached =
-      cacheKey === undefined ? undefined : widthCacheRef.current?.get(cacheKey);
-    if (cached) {
-      widthsRef.current = cached;
-      const next = cached[activeIndexRef.current];
-      if (next !== undefined) {
-        driveSpring(width, next, reduceMotion);
-      }
-    } else {
-      measure(widthsRef.current.length === 0);
-    }
+    measure(widthsRef.current.length === 0);
 
     // Measuring can start a web-font load (e.g. a `unicode-range` face for a
     // new script). Re-measure once it lands; one registration at a time.
@@ -144,11 +138,10 @@ function useActiveItemWidth(
       fontsPendingRef.current = true;
       fonts.ready.then(() => {
         fontsPendingRef.current = false;
-        widthCacheRef.current?.clear();
         measure(false);
       });
     }
-  }, [stackRef, items, width, reduceMotion, cacheKey]);
+  }, [stackRef, items, width, reduceMotion]);
 
   // Follow the active item. A layout effect (not render) so the spring
   // retargets before paint without reading refs / mutating during render.
@@ -160,47 +153,235 @@ function useActiveItemWidth(
   }, [activeIndex, width, reduceMotion]);
 }
 
+/**
+ * `"roll"` — slot-machine roll: month and day/year scroll as separate stacks.
+ * `"static"` — the whole label swaps in place; only the pill width springs.
+ */
+export type DateTickerAnimation = "roll" | "static";
+
+/** Default pill surface. Override any part with `className` (tailwind-merge). */
+export const DATE_TICKER_PILL_CLASS =
+  "overflow-hidden rounded-full bg-zinc-900 px-4 py-1 text-white shadow-lg dark:bg-zinc-100 dark:text-zinc-900";
+
+/**
+ * `"solid"` — dark capsule (light in dark mode).
+ * `"glass"` — liquid glass: refracts what's behind it at the rim (Chromium),
+ * frosted blur elsewhere.
+ */
+export type DateTickerVariant = "solid" | "glass";
+
 export interface DateTickerProps {
   currentIndex: number;
   labels: string[];
   visible: boolean;
+  /**
+   * How the label changes between rows. Default: `"roll"` (switches to
+   * `"static"` automatically above 60 labels).
+   */
+  animation?: DateTickerAnimation;
+  /** Surface style. Default: `"solid"`. */
+  variant?: DateTickerVariant;
+  /** Classes merged over the variant's surface classes. */
+  className?: string;
+  /** Inline styles for the pill surface. */
+  style?: CSSProperties;
+}
+
+type DateTickerVariantProps = Pick<
+  DateTickerProps,
+  "currentIndex" | "labels" | "className" | "style" | "variant"
+>;
+
+function SolidSurface({
+  className,
+  style,
+  children,
+}: {
+  className?: string;
+  style?: CSSProperties;
+  children: ReactNode;
+}) {
+  return (
+    <div
+      className={cn(DATE_TICKER_PILL_CLASS, className)}
+      data-slot="date-pill"
+      style={style}
+    >
+      {children}
+    </div>
+  );
+}
+
+function GlassSurface({
+  className,
+  style,
+  children,
+}: {
+  className?: string;
+  style?: CSSProperties;
+  children: ReactNode;
+}) {
+  const surfaceRef = useRef<HTMLDivElement>(null);
+  const glass = useLiquidGlass();
+  return (
+    <div
+      className={cn(DATE_TICKER_GLASS_CLASS, className)}
+      data-slot="date-pill"
+      data-variant="glass"
+      ref={surfaceRef}
+      style={{ ...glass.style, ...style }}
+    >
+      {glass.svgFilter && (
+        <LiquidGlassFilter id={glass.filterId} surfaceRef={surfaceRef} />
+      )}
+      {children}
+    </div>
+  );
+}
+
+function DateTickerSurface({
+  variant = "solid",
+  ...props
+}: {
+  variant?: DateTickerVariant;
+  className?: string;
+  style?: CSSProperties;
+  children: ReactNode;
+}) {
+  return variant === "glass" ? (
+    <GlassSurface {...props} />
+  ) : (
+    <SolidSurface {...props} />
+  );
+}
+
+/** One 60 Hz frame (ms). */
+const FRAME_MS = 1000 / 60;
+
+/**
+ * `width` follows the label's rendered width (`getBoundingClientRect`, as
+ * `useActiveItemWidth` measures) with `TICKER_SPRING`, without forcing a
+ * layout when the label changes: the width is read once on mount (snapped, so
+ * the pill never grows in from zero) and after that in a `ResizeObserver`
+ * callback, which runs after layout and before paint.
+ *
+ * The spring is the one `useSpring` runs (same options and velocity hand-off),
+ * dated to this frame's Motion batch — where `useSpring` starts it after a
+ * `set` from the commit — so it plays the same curve. Reduced motion jumps,
+ * written to the element straight away so it paints this frame too.
+ */
+function useLabelWidth(
+  labelRef: RefObject<HTMLElement | null>,
+  boxRef: RefObject<HTMLElement | null>,
+  width: MotionValue<number>,
+  reduceMotion: boolean
+) {
+  useLayoutEffect(() => {
+    const labelEl = labelRef.current;
+    if (!labelEl) {
+      return;
+    }
+    let animation: JSAnimation<number> | null = null;
+    const stop = () => {
+      animation?.stop();
+      animation = null;
+    };
+    const start = (target: number, startTime?: number) => {
+      stop();
+      animation = new JSAnimation({
+        keyframes: [width.get(), target],
+        velocity: width.getVelocity(),
+        type: "spring",
+        restDelta: 0.001,
+        restSpeed: 0.01,
+        ...TICKER_SPRING,
+        startTime,
+        onUpdate: (latest) => width.set(latest),
+      });
+    };
+
+    let measured = labelEl.getBoundingClientRect().width;
+    stop();
+    width.jump(measured);
+
+    const follow = (next: number) => {
+      if (reduceMotion) {
+        stop();
+        width.jump(next);
+        if (boxRef.current) {
+          boxRef.current.style.width = `${next}px`;
+        }
+        return;
+      }
+      // No Motion batch ran this frame: start now (it still ticks next frame).
+      const sinceFrame = performance.now() - frameData.timestamp;
+      start(
+        next,
+        sinceFrame >= 0 && sinceFrame < FRAME_MS
+          ? frameData.timestamp
+          : undefined
+      );
+    };
+
+    if (typeof ResizeObserver === "undefined") {
+      return stop;
+    }
+    const observer = new ResizeObserver(() => {
+      const next = labelEl.getBoundingClientRect().width;
+      if (next !== measured) {
+        measured = next;
+        follow(next);
+      }
+    });
+    observer.observe(labelEl, { box: "border-box" });
+    return () => {
+      observer.disconnect();
+      stop();
+    };
+  }, [labelRef, boxRef, width, reduceMotion]);
 }
 
 const DateTickerCompact = memo(function DateTickerCompact({
   currentIndex,
   labels,
-}: Omit<DateTickerProps, "visible">) {
+  className,
+  style,
+  variant,
+}: DateTickerVariantProps) {
   const reduceMotion = useReducedMotion() === true;
   const label = labels[currentIndex] ?? labels[0] ?? "";
-  const labelItems = useMemo(() => [label], [label]);
-  const stackRef = useRef<HTMLDivElement>(null);
-  const width = useSpring(0, TICKER_SPRING);
-  useActiveItemWidth(stackRef, labelItems, 0, width, reduceMotion, label);
+  const labelRef = useRef<HTMLSpanElement>(null);
+  const boxRef = useRef<HTMLDivElement>(null);
+  const width = useMotionValue(0);
+  useLabelWidth(labelRef, boxRef, width, reduceMotion);
 
   return (
-    <div className="overflow-hidden rounded-full bg-zinc-900 px-4 py-1 text-white shadow-lg dark:bg-zinc-100 dark:text-zinc-900">
-      <m.div className="relative h-6" style={{ width }}>
+    <DateTickerSurface className={className} style={style} variant={variant}>
+      <m.div className="relative h-6" ref={boxRef} style={{ width }}>
         <m.div
           className="absolute top-0 left-1/2 flex h-6 items-center"
-          ref={stackRef}
           style={{ x: "-50%" }}
         >
           <span
             className="whitespace-nowrap font-medium text-sm"
             data-ticker-item
+            ref={labelRef}
           >
             {label}
           </span>
         </m.div>
       </m.div>
-    </div>
+    </DateTickerSurface>
   );
 });
 
 const DateTickerInner = memo(function DateTickerInner({
   currentIndex,
   labels,
-}: Omit<DateTickerProps, "visible">) {
+  className,
+  style,
+  variant,
+}: DateTickerVariantProps) {
   const reduceMotion = useReducedMotion() === true;
 
   // Parse labels into month and second-part (day or year) values
@@ -268,7 +449,7 @@ const DateTickerInner = memo(function DateTickerInner({
   }, [currentMonthIndex, monthY, reduceMotion]);
 
   return (
-    <div className="overflow-hidden rounded-full bg-zinc-900 px-4 py-1 text-white shadow-lg dark:bg-zinc-100 dark:text-zinc-900">
+    <DateTickerSurface className={className} style={style} variant={variant}>
       <div className="relative h-6 overflow-hidden">
         <div className="flex items-center justify-center gap-1">
           {/* Month stack */}
@@ -320,23 +501,38 @@ const DateTickerInner = memo(function DateTickerInner({
           </m.div>
         </div>
       </div>
-    </div>
+    </DateTickerSurface>
   );
 });
 
-export function DateTicker({ currentIndex, labels, visible }: DateTickerProps) {
+export function DateTicker({
+  currentIndex,
+  labels,
+  visible,
+  animation = "roll",
+  variant,
+  className,
+  style,
+}: DateTickerProps) {
   if (!visible || labels.length === 0) {
     return null;
   }
 
+  const Variant =
+    animation === "static" || labels.length > COMPACT_TICKER_THRESHOLD
+      ? DateTickerCompact
+      : DateTickerInner;
+
   // Own feature scope: the ticker also renders outside chart roots.
   return (
     <LazyMotion features={domAnimation}>
-      {labels.length > COMPACT_TICKER_THRESHOLD ? (
-        <DateTickerCompact currentIndex={currentIndex} labels={labels} />
-      ) : (
-        <DateTickerInner currentIndex={currentIndex} labels={labels} />
-      )}
+      <Variant
+        className={className}
+        currentIndex={currentIndex}
+        labels={labels}
+        style={style}
+        variant={variant}
+      />
     </LazyMotion>
   );
 }

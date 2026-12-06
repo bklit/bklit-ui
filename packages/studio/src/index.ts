@@ -64,8 +64,10 @@ export {
 export { getStudioCssRevealPropsForPreview } from "./lib/chart-animation";
 export {
   BKLIT_REGISTRY_NAMESPACE,
+  isChartInRegistry,
   openInV0Href,
   REGISTRY_ORIGIN,
+  REGISTRY_UNRELEASED_CHARTS,
   registryJsonUrlForName,
   registryV0ExampleJsonUrl,
   STUDIO_EMBED_PATH,
