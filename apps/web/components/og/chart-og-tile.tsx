@@ -12,6 +12,7 @@ import {
   measureFit,
   nextFrame,
   stretchClassName,
+  waitForSettledPaint,
 } from "@/components/og/chart-og-fit";
 import { CHART_OG_CARD_ATTR } from "@/lib/chart-og";
 import { cn } from "@/lib/utils";
@@ -64,6 +65,9 @@ export function TileChart({
       await nextFrame();
       const box = boxRef.current;
       const content = contentRef.current;
+      if (layout === "compact" && content) {
+        await waitForSettledPaint(content);
+      }
       if (width && box && content && !cancelled) {
         setFit(
           measureFit(box, content, layout, width, TILE_FIT_LIMITS, padding)
