@@ -1,4 +1,5 @@
 import {
+  isChartInRegistry,
   registryJsonUrlForName,
   registryV0ExampleJsonUrl,
 } from "@bklitui/studio";
@@ -23,13 +24,17 @@ export function ComponentPreview({
   children,
   className,
   registryName,
+  flush,
 }: {
   children: ReactNode;
   className?: string;
   /** Registry item name for Open in v0 / Studio actions on the primary preview. */
   registryName?: string;
+  /** Edge to edge, no panel padding (charts that draw their own header). */
+  flush?: boolean;
 }) {
   let registryJsonUrl: string | undefined;
+  const v0Available = registryName ? isChartInRegistry(registryName) : false;
   if (registryName) {
     registryJsonUrl = isChartSlug(registryName)
       ? registryV0ExampleJsonUrl(registryName)
@@ -48,14 +53,21 @@ export function ComponentPreview({
           </FrameTitle>
           <div className="flex flex-wrap items-center justify-end gap-2 sm:shrink-0">
             {studioSlug ? <OpenInStudioButton slug={studioSlug} /> : null}
-            <OpenInV0Button
-              chart={registryName}
-              registryJsonUrl={registryJsonUrl}
-            />
+            {v0Available ? (
+              <OpenInV0Button
+                chart={registryName}
+                registryJsonUrl={registryJsonUrl}
+              />
+            ) : null}
           </div>
         </FrameHeader>
       ) : null}
-      <FramePanel className="flex min-h-[200px] w-full shrink-0 items-center justify-center p-6 sm:p-8">
+      <FramePanel
+        className={cn(
+          "flex min-h-[200px] w-full shrink-0 items-center justify-center",
+          flush ? "overflow-hidden p-0" : "p-6 sm:p-8"
+        )}
+      >
         <DocsChartPreviewShell>
           <div className="flex w-full items-center justify-center">
             {children}

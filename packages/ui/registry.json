@@ -93,7 +93,7 @@
         "light": {
           "chart-1": "oklch(0.585 0.233 277.117)",
           "chart-2": "oklch(0.852 0.199 91.936)",
-          "chart-3": "oklch(0.667 0.295 322.15)",
+          "chart-3": "oklch(0.459 0.156 302.679)",
           "chart-4": "oklch(0.56 0.021 213.5)",
           "chart-5": "oklch(0 0 0)",
           "chart-positive": "oklch(0.696 0.17 162.48)",
@@ -130,7 +130,7 @@
         "dark": {
           "chart-1": "oklch(0.585 0.233 277.117)",
           "chart-2": "oklch(0.852 0.199 91.936)",
-          "chart-3": "oklch(0.667 0.295 322.15)",
+          "chart-3": "oklch(0.459 0.156 302.679)",
           "chart-4": "oklch(0.56 0.021 213.5)",
           "chart-5": "oklch(1 0 0)",
           "chart-positive": "oklch(0.765 0.177 163.223)",
@@ -235,6 +235,11 @@
           "path": "src/charts/line-loading-timing.ts",
           "type": "registry:lib",
           "target": "components/charts/line-loading-timing.ts"
+        },
+        {
+          "path": "src/charts/date-pill-store.ts",
+          "type": "registry:lib",
+          "target": "components/charts/date-pill-store.ts"
         }
       ]
     },
@@ -468,7 +473,8 @@
       "description": "Forecast segment extending a line series past the last data point",
       "registryDependencies": [
         "@bklit/chart-context",
-        "@bklit/line-chart"
+        "@bklit/line-chart",
+        "@bklit/background"
       ],
       "dependencies": [
         "motion",
@@ -620,6 +626,50 @@
       ]
     },
     {
+      "name": "brush",
+      "type": "registry:component",
+      "title": "Brush",
+      "description": "Time-range brush for zooming area and line charts: a mini-chart strip with a draggable selection and handles (ChartBrush, ChartBrushLayout)",
+      "registryDependencies": [
+        "@bklit/chart-context",
+        "@bklit/patterns",
+        "@bklit/utils"
+      ],
+      "dependencies": [],
+      "files": [
+        {
+          "path": "src/charts/chart-brush.tsx",
+          "type": "registry:component",
+          "target": "components/charts/chart-brush.tsx"
+        },
+        {
+          "path": "src/charts/chart-brush-handle.tsx",
+          "type": "registry:component",
+          "target": "components/charts/chart-brush-handle.tsx"
+        },
+        {
+          "path": "src/charts/chart-brush-layout.tsx",
+          "type": "registry:component",
+          "target": "components/charts/chart-brush-layout.tsx"
+        },
+        {
+          "path": "src/charts/chart-brush-selection-overlay.tsx",
+          "type": "registry:component",
+          "target": "components/charts/chart-brush-selection-overlay.tsx"
+        },
+        {
+          "path": "src/charts/chart-brush-state.ts",
+          "type": "registry:component",
+          "target": "components/charts/chart-brush-state.ts"
+        },
+        {
+          "path": "src/charts/chart-brush-track-overlay.tsx",
+          "type": "registry:component",
+          "target": "components/charts/chart-brush-track-overlay.tsx"
+        }
+      ]
+    },
+    {
       "name": "patterns",
       "type": "registry:component",
       "title": "Patterns",
@@ -740,6 +790,11 @@
           "path": "src/charts/responsive-chart-label-count.ts",
           "type": "registry:component",
           "target": "components/charts/responsive-chart-label-count.ts"
+        },
+        {
+          "path": "src/charts/x-axis-hover.ts",
+          "type": "registry:lib",
+          "target": "components/charts/x-axis-hover.ts"
         }
       ],
       "dependencies": [
@@ -769,6 +824,34 @@
           "path": "src/charts/reference-area-geometry.ts",
           "type": "registry:lib",
           "target": "components/charts/reference-area-geometry.ts"
+        },
+        {
+          "path": "src/charts/crosshair-store.ts",
+          "type": "registry:lib",
+          "target": "components/charts/crosshair-store.ts"
+        }
+      ]
+    },
+    {
+      "name": "chart-crosshair",
+      "type": "registry:component",
+      "title": "Chart Crosshair",
+      "description": "Finance-style crosshair with a y-axis value pill that fades nearby YAxis ticks",
+      "dependencies": [
+        "@number-flow/react",
+        "motion"
+      ],
+      "registryDependencies": [
+        "@bklit/chart-context",
+        "@bklit/chart-tooltip",
+        "@bklit/chart-stat-flow",
+        "@bklit/y-axis"
+      ],
+      "files": [
+        {
+          "path": "src/charts/chart-crosshair.tsx",
+          "type": "registry:component",
+          "target": "components/charts/chart-crosshair.tsx"
         }
       ]
     },
@@ -836,6 +919,16 @@
           "path": "src/charts/tooltip/date-ticker.tsx",
           "type": "registry:component",
           "target": "components/charts/tooltip/date-ticker.tsx"
+        },
+        {
+          "path": "src/charts/tooltip/liquid-glass.tsx",
+          "type": "registry:component",
+          "target": "components/charts/tooltip/liquid-glass.tsx"
+        },
+        {
+          "path": "src/charts/tooltip/use-velocity-stretch.ts",
+          "type": "registry:lib",
+          "target": "components/charts/tooltip/use-velocity-stretch.ts"
         },
         {
           "path": "src/charts/tooltip/index.ts",
@@ -1182,6 +1275,11 @@
           "target": "components/charts/bar-squares-layout.ts"
         },
         {
+          "path": "src/charts/bar-lollipop.tsx",
+          "type": "registry:component",
+          "target": "components/charts/bar-lollipop.tsx"
+        },
+        {
           "path": "src/charts/pattern-preset.tsx",
           "type": "registry:component",
           "target": "components/charts/pattern-preset.tsx"
@@ -1399,6 +1497,30 @@
           "path": "src/charts/profit-loss-legend.tsx",
           "type": "registry:component",
           "target": "components/charts/profit-loss-legend.tsx"
+        }
+      ]
+    },
+    {
+      "name": "particle-line",
+      "type": "registry:component",
+      "title": "Particle Line",
+      "description": "WebGL particle reveal for LineChart series that hands off to a plain SVG line",
+      "registryDependencies": [
+        "@bklit/line-chart",
+        "@bklit/chart-context",
+        "@bklit/chart-series",
+        "@bklit/x-axis",
+        "@bklit/chart-tooltip"
+      ],
+      "dependencies": [
+        "d3-shape",
+        "motion"
+      ],
+      "files": [
+        {
+          "path": "src/charts/particle-line.tsx",
+          "type": "registry:component",
+          "target": "components/charts/particle-line.tsx"
         }
       ]
     },
@@ -1627,6 +1749,11 @@
           "path": "src/charts/pie-slice.tsx",
           "type": "registry:component",
           "target": "components/charts/pie-slice.tsx"
+        },
+        {
+          "path": "src/charts/pie-ticks.tsx",
+          "type": "registry:component",
+          "target": "components/charts/pie-ticks.tsx"
         },
         {
           "path": "src/charts/arc-path.ts",
@@ -2089,13 +2216,14 @@
       "name": "choropleth-chart",
       "type": "registry:component",
       "title": "Choropleth Map",
-      "description": "A geographic map chart with zoom, pan, and data visualization",
+      "description": "A geographic map chart with click-to-zoom, 3D camera, dot grid, markers, zoom and pan",
       "registryDependencies": [
         "@bklit/chart-animation",
         "@bklit/utils",
         "@bklit/chart-utils",
         "@bklit/chart-tooltip",
-        "@bklit/chart-parent-size"
+        "@bklit/chart-parent-size",
+        "@bklit/background"
       ],
       "dependencies": [
         "@types/geojson",
@@ -2151,6 +2279,26 @@
           "target": "components/charts/choropleth/choropleth-tooltip.tsx"
         },
         {
+          "path": "src/charts/choropleth/choropleth-camera.tsx",
+          "type": "registry:component",
+          "target": "components/charts/choropleth/choropleth-camera.tsx"
+        },
+        {
+          "path": "src/charts/choropleth/choropleth-background.tsx",
+          "type": "registry:component",
+          "target": "components/charts/choropleth/choropleth-background.tsx"
+        },
+        {
+          "path": "src/charts/choropleth/choropleth-dot-grid.tsx",
+          "type": "registry:component",
+          "target": "components/charts/choropleth/choropleth-dot-grid.tsx"
+        },
+        {
+          "path": "src/charts/choropleth/choropleth-marker.tsx",
+          "type": "registry:component",
+          "target": "components/charts/choropleth/choropleth-marker.tsx"
+        },
+        {
           "path": "src/charts/choropleth/index.ts",
           "type": "registry:component",
           "target": "components/charts/choropleth/index.ts"
@@ -2175,6 +2323,147 @@
           "path": "src/charts/funnel-chart.tsx",
           "type": "registry:component",
           "target": "components/charts/funnel-chart.tsx"
+        }
+      ]
+    },
+    {
+      "name": "gantt-chart",
+      "type": "registry:component",
+      "title": "Gantt Chart",
+      "description": "A composable Gantt timeline: configurable bar fills, progress, dependency links you can draw and remove, a Today reveal, week ⇄ month zoom, pinch and pan, weekends, deadlines and bklit hover",
+      "registryDependencies": [
+        "@bklit/utils",
+        "@bklit/chart-context",
+        "@bklit/patterns",
+        "@bklit/x-axis",
+        "@bklit/chart-tooltip",
+        "@bklit/legend",
+        "@bklit/weekends",
+        "@bklit/deadline"
+      ],
+      "dependencies": [
+        "motion"
+      ],
+      "cssVars": {
+        "light": {
+          "chart-link": "oklch(0.55 0.01 260)",
+          "chart-link-active": "oklch(0.637 0.237 25.331)"
+        },
+        "dark": {
+          "chart-link": "oklch(0.72 0.01 260)",
+          "chart-link-active": "oklch(0.704 0.191 22.216)"
+        }
+      },
+      "files": [
+        {
+          "path": "src/charts/gantt/gantt-axis.tsx",
+          "type": "registry:component",
+          "target": "components/charts/gantt/gantt-axis.tsx"
+        },
+        {
+          "path": "src/charts/gantt/gantt-bars.tsx",
+          "type": "registry:component",
+          "target": "components/charts/gantt/gantt-bars.tsx"
+        },
+        {
+          "path": "src/charts/gantt/gantt-chart.tsx",
+          "type": "registry:component",
+          "target": "components/charts/gantt/gantt-chart.tsx"
+        },
+        {
+          "path": "src/charts/gantt/gantt-connect.tsx",
+          "type": "registry:component",
+          "target": "components/charts/gantt/gantt-connect.tsx"
+        },
+        {
+          "path": "src/charts/gantt/gantt-context.tsx",
+          "type": "registry:component",
+          "target": "components/charts/gantt/gantt-context.tsx"
+        },
+        {
+          "path": "src/charts/gantt/gantt-css.ts",
+          "type": "registry:component",
+          "target": "components/charts/gantt/gantt-css.ts"
+        },
+        {
+          "path": "src/charts/gantt/gantt-deadline.tsx",
+          "type": "registry:component",
+          "target": "components/charts/gantt/gantt-deadline.tsx"
+        },
+        {
+          "path": "src/charts/gantt/gantt-dependencies.tsx",
+          "type": "registry:component",
+          "target": "components/charts/gantt/gantt-dependencies.tsx"
+        },
+        {
+          "path": "src/charts/gantt/gantt-fill.tsx",
+          "type": "registry:component",
+          "target": "components/charts/gantt/gantt-fill.tsx"
+        },
+        {
+          "path": "src/charts/gantt/gantt-grid.tsx",
+          "type": "registry:component",
+          "target": "components/charts/gantt/gantt-grid.tsx"
+        },
+        {
+          "path": "src/charts/gantt/gantt-header.tsx",
+          "type": "registry:component",
+          "target": "components/charts/gantt/gantt-header.tsx"
+        },
+        {
+          "path": "src/charts/gantt/gantt-labels.tsx",
+          "type": "registry:component",
+          "target": "components/charts/gantt/gantt-labels.tsx"
+        },
+        {
+          "path": "src/charts/gantt/gantt-links.ts",
+          "type": "registry:component",
+          "target": "components/charts/gantt/gantt-links.ts"
+        },
+        {
+          "path": "src/charts/gantt/gantt-pan.ts",
+          "type": "registry:component",
+          "target": "components/charts/gantt/gantt-pan.ts"
+        },
+        {
+          "path": "src/charts/gantt/gantt-rows.ts",
+          "type": "registry:component",
+          "target": "components/charts/gantt/gantt-rows.ts"
+        },
+        {
+          "path": "src/charts/gantt/gantt-scale-toggle.tsx",
+          "type": "registry:component",
+          "target": "components/charts/gantt/gantt-scale-toggle.tsx"
+        },
+        {
+          "path": "src/charts/gantt/gantt-scales.ts",
+          "type": "registry:component",
+          "target": "components/charts/gantt/gantt-scales.ts"
+        },
+        {
+          "path": "src/charts/gantt/gantt-today.tsx",
+          "type": "registry:component",
+          "target": "components/charts/gantt/gantt-today.tsx"
+        },
+        {
+          "path": "src/charts/gantt/gantt-tooltip.tsx",
+          "type": "registry:component",
+          "target": "components/charts/gantt/gantt-tooltip.tsx"
+        },
+        {
+          "path": "src/charts/gantt/gantt-viewport.ts",
+          "type": "registry:component",
+          "target": "components/charts/gantt/gantt-viewport.ts"
+        },
+        {
+          "path": "src/charts/gantt/gantt-weekends.tsx",
+          "type": "registry:component",
+          "target": "components/charts/gantt/gantt-weekends.tsx"
+        },
+        {
+          "path": "src/charts/gantt/index.ts",
+          "type": "registry:component",
+          "target": "components/charts/gantt/index.ts"
         }
       ]
     },
@@ -2324,7 +2613,7 @@
       "name": "native-charts",
       "type": "registry:component",
       "title": "Native charts (React Native, beta)",
-      "description": "Line and area charts for React Native and Expo, drawn with Skia and animated with Reanimated. In an Expo project the shadcn CLI installs dependencies with `npx expo install`, so native libraries get SDK-matched versions.",
+      "description": "Line, area, bar, candlestick, composed, gauge, heatmap, live line, radar, radial, ring and scatter charts for React Native and Expo, drawn with Skia and animated with Reanimated. In an Expo project the shadcn CLI installs dependencies with `npx expo install`, so native libraries get SDK-matched versions.",
       "dependencies": [
         "@shopify/react-native-skia",
         "react-native-reanimated",
@@ -2359,6 +2648,26 @@
           "target": "components/charts/band.tsx"
         },
         {
+          "path": "../native/src/charts/bar-chart.tsx",
+          "type": "registry:component",
+          "target": "components/charts/bar-chart.tsx"
+        },
+        {
+          "path": "../native/src/charts/bar.tsx",
+          "type": "registry:component",
+          "target": "components/charts/bar.tsx"
+        },
+        {
+          "path": "../native/src/charts/candlestick-chart.tsx",
+          "type": "registry:component",
+          "target": "components/charts/candlestick-chart.tsx"
+        },
+        {
+          "path": "../native/src/charts/candlestick.tsx",
+          "type": "registry:component",
+          "target": "components/charts/candlestick.tsx"
+        },
+        {
           "path": "../native/src/charts/chart-context.tsx",
           "type": "registry:component",
           "target": "components/charts/chart-context.tsx"
@@ -2367,6 +2676,11 @@
           "path": "../native/src/charts/chart-tooltip.tsx",
           "type": "registry:component",
           "target": "components/charts/chart-tooltip.tsx"
+        },
+        {
+          "path": "../native/src/charts/composed-chart.tsx",
+          "type": "registry:component",
+          "target": "components/charts/composed-chart.tsx"
         },
         {
           "path": "../native/src/charts/date-ticker.tsx",
@@ -2379,9 +2693,54 @@
           "target": "components/charts/fade-mask.tsx"
         },
         {
+          "path": "../native/src/charts/gauge-dial.tsx",
+          "type": "registry:component",
+          "target": "components/charts/gauge-dial.tsx"
+        },
+        {
+          "path": "../native/src/charts/gauge-geometry.ts",
+          "type": "registry:component",
+          "target": "components/charts/gauge-geometry.ts"
+        },
+        {
+          "path": "../native/src/charts/gauge.tsx",
+          "type": "registry:component",
+          "target": "components/charts/gauge.tsx"
+        },
+        {
           "path": "../native/src/charts/grid.tsx",
           "type": "registry:component",
           "target": "components/charts/grid.tsx"
+        },
+        {
+          "path": "../native/src/charts/heatmap-axes.tsx",
+          "type": "registry:component",
+          "target": "components/charts/heatmap-axes.tsx"
+        },
+        {
+          "path": "../native/src/charts/heatmap-cells.tsx",
+          "type": "registry:component",
+          "target": "components/charts/heatmap-cells.tsx"
+        },
+        {
+          "path": "../native/src/charts/heatmap-chart.tsx",
+          "type": "registry:component",
+          "target": "components/charts/heatmap-chart.tsx"
+        },
+        {
+          "path": "../native/src/charts/heatmap-context.tsx",
+          "type": "registry:component",
+          "target": "components/charts/heatmap-context.tsx"
+        },
+        {
+          "path": "../native/src/charts/heatmap-legend.tsx",
+          "type": "registry:component",
+          "target": "components/charts/heatmap-legend.tsx"
+        },
+        {
+          "path": "../native/src/charts/heatmap-tooltip.tsx",
+          "type": "registry:component",
+          "target": "components/charts/heatmap-tooltip.tsx"
         },
         {
           "path": "../native/src/charts/index.ts",
@@ -2399,6 +2758,41 @@
           "target": "components/charts/line.tsx"
         },
         {
+          "path": "../native/src/charts/live-grid.tsx",
+          "type": "registry:component",
+          "target": "components/charts/live-grid.tsx"
+        },
+        {
+          "path": "../native/src/charts/live-line-chart.tsx",
+          "type": "registry:component",
+          "target": "components/charts/live-line-chart.tsx"
+        },
+        {
+          "path": "../native/src/charts/live-line.tsx",
+          "type": "registry:component",
+          "target": "components/charts/live-line.tsx"
+        },
+        {
+          "path": "../native/src/charts/live-math.ts",
+          "type": "registry:component",
+          "target": "components/charts/live-math.ts"
+        },
+        {
+          "path": "../native/src/charts/live-tooltip.tsx",
+          "type": "registry:component",
+          "target": "components/charts/live-tooltip.tsx"
+        },
+        {
+          "path": "../native/src/charts/live-x-axis.tsx",
+          "type": "registry:component",
+          "target": "components/charts/live-x-axis.tsx"
+        },
+        {
+          "path": "../native/src/charts/live-y-axis.tsx",
+          "type": "registry:component",
+          "target": "components/charts/live-y-axis.tsx"
+        },
+        {
           "path": "../native/src/charts/markers.tsx",
           "type": "registry:component",
           "target": "components/charts/markers.tsx"
@@ -2407,6 +2801,11 @@
           "path": "../native/src/charts/motion.ts",
           "type": "registry:component",
           "target": "components/charts/motion.ts"
+        },
+        {
+          "path": "../native/src/charts/number-flow.tsx",
+          "type": "registry:component",
+          "target": "components/charts/number-flow.tsx"
         },
         {
           "path": "../native/src/charts/pattern-area.tsx",
@@ -2429,9 +2828,164 @@
           "target": "components/charts/projection-line.tsx"
         },
         {
+          "path": "../native/src/charts/radar-area.tsx",
+          "type": "registry:component",
+          "target": "components/charts/radar-area.tsx"
+        },
+        {
+          "path": "../native/src/charts/radar-axis.tsx",
+          "type": "registry:component",
+          "target": "components/charts/radar-axis.tsx"
+        },
+        {
+          "path": "../native/src/charts/radar-chart.tsx",
+          "type": "registry:component",
+          "target": "components/charts/radar-chart.tsx"
+        },
+        {
+          "path": "../native/src/charts/radar-context.tsx",
+          "type": "registry:component",
+          "target": "components/charts/radar-context.tsx"
+        },
+        {
+          "path": "../native/src/charts/radar-grid.tsx",
+          "type": "registry:component",
+          "target": "components/charts/radar-grid.tsx"
+        },
+        {
+          "path": "../native/src/charts/radar-labels.tsx",
+          "type": "registry:component",
+          "target": "components/charts/radar-labels.tsx"
+        },
+        {
+          "path": "../native/src/charts/radar-tooltip.tsx",
+          "type": "registry:component",
+          "target": "components/charts/radar-tooltip.tsx"
+        },
+        {
+          "path": "../native/src/charts/radial-area.tsx",
+          "type": "registry:component",
+          "target": "components/charts/radial-area.tsx"
+        },
+        {
+          "path": "../native/src/charts/radial-axis.tsx",
+          "type": "registry:component",
+          "target": "components/charts/radial-axis.tsx"
+        },
+        {
+          "path": "../native/src/charts/radial-bar.tsx",
+          "type": "registry:component",
+          "target": "components/charts/radial-bar.tsx"
+        },
+        {
+          "path": "../native/src/charts/radial-center.tsx",
+          "type": "registry:component",
+          "target": "components/charts/radial-center.tsx"
+        },
+        {
+          "path": "../native/src/charts/radial-chart.tsx",
+          "type": "registry:component",
+          "target": "components/charts/radial-chart.tsx"
+        },
+        {
+          "path": "../native/src/charts/radial-context.tsx",
+          "type": "registry:component",
+          "target": "components/charts/radial-context.tsx"
+        },
+        {
+          "path": "../native/src/charts/radial-dot-bar-layout.ts",
+          "type": "registry:component",
+          "target": "components/charts/radial-dot-bar-layout.ts"
+        },
+        {
+          "path": "../native/src/charts/radial-dot-bar.tsx",
+          "type": "registry:component",
+          "target": "components/charts/radial-dot-bar.tsx"
+        },
+        {
+          "path": "../native/src/charts/radial-geometry.ts",
+          "type": "registry:component",
+          "target": "components/charts/radial-geometry.ts"
+        },
+        {
+          "path": "../native/src/charts/radial-legend.tsx",
+          "type": "registry:component",
+          "target": "components/charts/radial-legend.tsx"
+        },
+        {
+          "path": "../native/src/charts/radial-line.tsx",
+          "type": "registry:component",
+          "target": "components/charts/radial-line.tsx"
+        },
+        {
+          "path": "../native/src/charts/radial-motion.ts",
+          "type": "registry:component",
+          "target": "components/charts/radial-motion.ts"
+        },
+        {
+          "path": "../native/src/charts/radial-ring-bar.tsx",
+          "type": "registry:component",
+          "target": "components/charts/radial-ring-bar.tsx"
+        },
+        {
+          "path": "../native/src/charts/radial-scrubber.tsx",
+          "type": "registry:component",
+          "target": "components/charts/radial-scrubber.tsx"
+        },
+        {
           "path": "../native/src/charts/reference-area.tsx",
           "type": "registry:component",
           "target": "components/charts/reference-area.tsx"
+        },
+        {
+          "path": "../native/src/charts/ring-center.tsx",
+          "type": "registry:component",
+          "target": "components/charts/ring-center.tsx"
+        },
+        {
+          "path": "../native/src/charts/ring-chart.tsx",
+          "type": "registry:component",
+          "target": "components/charts/ring-chart.tsx"
+        },
+        {
+          "path": "../native/src/charts/ring-context.tsx",
+          "type": "registry:component",
+          "target": "components/charts/ring-context.tsx"
+        },
+        {
+          "path": "../native/src/charts/ring-geometry.ts",
+          "type": "registry:component",
+          "target": "components/charts/ring-geometry.ts"
+        },
+        {
+          "path": "../native/src/charts/ring-grid.tsx",
+          "type": "registry:component",
+          "target": "components/charts/ring-grid.tsx"
+        },
+        {
+          "path": "../native/src/charts/ring-labels.tsx",
+          "type": "registry:component",
+          "target": "components/charts/ring-labels.tsx"
+        },
+        {
+          "path": "../native/src/charts/ring.tsx",
+          "type": "registry:component",
+          "target": "components/charts/ring.tsx"
+        },
+        {
+          "path": "../native/src/charts/scatter-chart.tsx",
+          "type": "registry:component",
+          "target": "components/charts/scatter-chart.tsx"
+        },
+        {
+          "path": "../native/src/charts/scatter-jitter.ts",
+          "type": "registry:component",
+          "target": "components/charts/scatter-jitter.ts"
+        },
+        {
+          "path": "../native/src/charts/scatter.tsx",
+          "type": "registry:component",
+          "target": "components/charts/scatter.tsx"
         },
         {
           "path": "../native/src/charts/segment.tsx",
@@ -2789,6 +3343,30 @@
         },
         {
           "path": "registry/examples/funnel-chart-index.ts",
+          "type": "registry:lib",
+          "target": "components/charts/index.ts"
+        }
+      ]
+    },
+    {
+      "name": "gantt-chart-example",
+      "type": "registry:example",
+      "title": "Gantt Chart Example",
+      "description": "Composable gantt-chart demo for Open in v0",
+      "registryDependencies": [
+        "@bklit/gantt-chart"
+      ],
+      "dependencies": [
+        "motion"
+      ],
+      "files": [
+        {
+          "path": "registry/examples/gantt-chart.tsx",
+          "type": "registry:page",
+          "target": "app/page.tsx"
+        },
+        {
+          "path": "registry/examples/gantt-chart-index.ts",
           "type": "registry:lib",
           "target": "components/charts/index.ts"
         }

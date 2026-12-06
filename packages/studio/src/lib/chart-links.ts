@@ -29,6 +29,18 @@ export function registryV0ExampleJsonUrl(name: string) {
   return registryJsonUrlForName(registryV0ExampleName(name));
 }
 
+/**
+ * Beta charts: shown in docs, gallery, recipes and Studio, but not published
+ * to the shadcn registry yet, so every install / Open in v0 path is hidden.
+ * Remove a slug here when its registry item ships.
+ */
+export const REGISTRY_UNRELEASED_CHARTS: readonly ChartSlug[] = [];
+
+/** Whether a chart can be installed with `npx shadcn add @bklit/<slug>`. */
+export function isChartInRegistry(slug: string): boolean {
+  return !(REGISTRY_UNRELEASED_CHARTS as readonly string[]).includes(slug);
+}
+
 export function shadcnAddItem(name: string) {
   return `${BKLIT_REGISTRY_NAMESPACE}/${name}`;
 }

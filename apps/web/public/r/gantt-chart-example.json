@@ -1,0 +1,27 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "gantt-chart-example",
+  "type": "registry:example",
+  "title": "Gantt Chart Example",
+  "description": "Composable gantt-chart demo for Open in v0",
+  "dependencies": [
+    "motion"
+  ],
+  "registryDependencies": [
+    "@bklit/gantt-chart"
+  ],
+  "files": [
+    {
+      "path": "registry/examples/gantt-chart.tsx",
+      "content": "\"use client\"\n\n// In your app (monorepo/npm): import { GanttAxis, GanttBars, GanttChart, GanttDependencies, GanttGrid, GanttLabels, GanttToday, GanttTooltip, GanttWeekends } from \"@bklitui/ui/charts\"\nimport { GanttAxis, GanttBars, GanttChart, GanttDependencies, GanttGrid, GanttLabels, GanttToday, GanttTooltip, GanttWeekends } from \"@/components/charts\"\n\nconst day = (offset: number) => {\n  const d = new Date();\n  d.setHours(0, 0, 0, 0);\n  d.setDate(d.getDate() + offset);\n  return d;\n};\n\nconst config = {\n  design: { label: \"Design\", color: \"var(--chart-2)\" },\n  build: { label: \"Build\", color: \"var(--chart-1)\" },\n  launch: { label: \"Launch\", gradient: { from: \"var(--chart-4)\", to: \"var(--chart-5)\" } },\n};\n\nconst tasks = [\n  { id: \"research\", name: \"Research\", segments: [{ kind: \"design\", start: day(-4), end: day(2) }], progress: 1 },\n  { id: \"design\", name: \"Design\", segments: [{ kind: \"design\", start: day(2), end: day(8) }], progress: 0.4, dependencies: [\"research\"] },\n  { id: \"api\", name: \"API\", segments: [{ kind: \"build\", start: day(5), end: day(15) }], progress: 0.1, dependencies: [{ id: \"research\", type: \"SS\" }] },\n  { id: \"frontend\", name: \"Frontend\", segments: [{ kind: \"build\", start: day(15), end: day(22) }], progress: 0, dependencies: [\"design\", \"api\"] },\n  { id: \"launch\", name: \"Launch\", segments: [{ kind: \"launch\", start: day(22), end: day(24) }], progress: 0, dependencies: [\"frontend\"] },\n];\n\nexport default function Component() {\n  return (\n    <main className=\"flex min-h-svh w-full items-center justify-center p-6 md:p-10\">\n      <div className=\"w-full max-w-3xl\">\n        <GanttChart barHeight={22} config={config} data={tasks} rowHeight={46}>\n  <GanttLabels title=\"Task\" width={160} />\n  <GanttAxis position=\"top\" />\n  <GanttToday />\n  <GanttWeekends />\n  <GanttGrid fadeVertical strokeDasharray=\"3 3\" />\n  <GanttDependencies strokeDasharray=\"4 4\" />\n  <GanttBars radius={11} startLabel={false} track={false} />\n  <GanttAxis position=\"bottom\" />\n  <GanttTooltip />\n</GanttChart>\n      </div>\n    </main>\n  )\n}\n",
+      "type": "registry:page",
+      "target": "app/page.tsx"
+    },
+    {
+      "path": "registry/examples/gantt-chart-index.ts",
+      "content": "// biome-ignore-all lint/performance/noBarrelFile: v0 registry example barrel for shadcn install\nexport * from \"./gantt\";\n",
+      "type": "registry:lib",
+      "target": "components/charts/index.ts"
+    }
+  ]
+}

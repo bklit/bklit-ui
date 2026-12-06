@@ -18,12 +18,12 @@ Write a release note for **bklitui.com/changelog**: one markdown article plus on
 | Cover generator | `.agents/skills/bklit-changelog/scripts/cover.mjs` |
 | Schema (frontmatter) | `apps/web/source.config.ts` → `changelog` |
 | Loader / sorting / search text | `apps/web/lib/changelog.ts` |
-| Feed, rail, article, image | `apps/web/components/changelog/` |
+| Feed, rail, summary card, post page, prev/next nav, image | `apps/web/components/changelog/` |
 | Routes | `apps/web/app/(site)/(home)/changelog/` — `/changelog`, `/changelog/page/<n>`, `/changelog/<slug>`, `/changelog/rss.xml` |
 | SEO (metadata, JSON-LD) | `apps/web/lib/changelog-seo.ts` |
 | Open Graph cards | `apps/web/lib/changelog-og.tsx` → `/api/og/changelog/<slug>` |
 
-The route slug is the file name without `.mdx`. Every entry gets its own permalink, sitemap entry, RSS item, `BlogPosting` JSON-LD and a dark Open Graph card (the cover recoloured light on the dark surface) automatically; nothing else needs registering. The feed shows 20 entries per page with Newer / Older links, and the address bar follows the entry being read.
+The route slug is the file name without `.mdx`. Every entry gets its own permalink, sitemap entry, RSS item, `BlogPosting` JSON-LD and a dark Open Graph card (the cover recoloured light on the dark surface) automatically; nothing else needs registering. The feed shows 20 summary cards per page (cover, date, title, description, tags, "Read more") with Newer / Older links; the full article lives only on its own page, which ends with previous / next post previews. When a new entry lands on `main`, `.github/workflows/crosspost-changelog.yml` republishes it to dev.to and Hashnode with the canonical URL set to bklit.com (cover art is dropped there and the OG card is used as the cover), so write the body to stand on its own.
 
 ## Workflow
 
@@ -47,7 +47,7 @@ tags: [scatter-chart, breaking]
 ```
 
 - `title` — the feature, not the verb: "Linear gauges", "Band and TrendLine". Sentence case, no trailing period, ≤ 6 words.
-- `description` — one sentence, ≤ 100 characters. Used for SEO and search. Says what users can now do.
+- `description` — one sentence, ≤ 100 characters. It is the post's summary in the feed and on prev/next cards, and its meta description. Says what users can now do.
 - `image` / `imageAlt` — cover path under `public/`; alt describes the shapes ("A semicircle of notches…"), not the feature.
 - `tags` — lower-case kebab; chart slugs where relevant (`bar-chart`), plus `breaking` for breaking changes. Tags are searchable.
 

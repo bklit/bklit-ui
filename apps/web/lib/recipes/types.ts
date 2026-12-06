@@ -32,7 +32,9 @@ export type RecipeCategory =
   | "heatmaps"
   | "pie-ring"
   | "radial"
-  | "gauges";
+  | "gauges"
+  | "maps"
+  | "timelines";
 
 /** A visual style treatment that can be applied to several chart types. */
 export interface Recipe {
