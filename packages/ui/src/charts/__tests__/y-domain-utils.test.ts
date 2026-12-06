@@ -2,12 +2,15 @@ import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import {
   collectBarValueExtents,
+  computeDivergingStackOffsets,
   domainsEqual,
   isReferenceAreaVisiblePhase,
   mergeYDomainRecords,
   niceYDomain,
   resolveBarValueDomain,
+  resolveComposedBarValueDomain,
   shouldTweenYDomain,
+  stackSegmentPosition,
 } from "../y-domain-utils";
 
 describe("shouldTweenYDomain", () => {
@@ -112,5 +115,109 @@ describe("collectBarValueExtents", () => {
       minValue: 0,
       maxValue: 120,
     });
+  });
+
+  it("totals each side separately for mixed-sign stacks", () => {
+    const mixed = [{ a: 50, b: -20, c: 30, d: -10 }];
+    assert.deepEqual(
+      collectBarValueExtents(mixed, ["a", "b", "c", "d"], true),
+      {
+        minValue: -30,
+        maxValue: 80,
+      }
+    );
+  });
+});
+
+describe("computeDivergingStackOffsets", () => {
+  it("matches the running total for all-positive stacks", () => {
+    const offsets = computeDivergingStackOffsets(
+      [{ a: 10, b: 20, c: 5 }],
+      ["a", "b", "c"]
+    );
+    assert.deepEqual(
+      [...(offsets.get(0) ?? [])],
+      [
+        ["a", 0],
+        ["b", 10],
+        ["c", 30],
+      ]
+    );
+  });
+
+  it("stacks negatives down from zero", () => {
+    const offsets = computeDivergingStackOffsets(
+      [{ a: -10, b: -20 }],
+      ["a", "b"]
+    );
+    assert.deepEqual(
+      [...(offsets.get(0) ?? [])],
+      [
+        ["a", 0],
+        ["b", -10],
+      ]
+    );
+  });
+
+  it("stacks each sign independently in mixed rows", () => {
+    const offsets = computeDivergingStackOffsets(
+      [{ a: 10, b: -5, c: 20, d: -15 }],
+      ["a", "b", "c", "d"]
+    );
+    assert.deepEqual(
+      [...(offsets.get(0) ?? [])],
+      [
+        ["a", 0],
+        ["b", 0],
+        ["c", 10],
+        ["d", -5],
+      ]
+    );
+  });
+});
+
+describe("stackSegmentPosition", () => {
+  it("counts only same-sign segments in a mixed stack", () => {
+    const row = { a: 10, b: -5, c: 20, d: -15 };
+    const keys = ["a", "b", "c", "d"];
+    assert.deepEqual(stackSegmentPosition(row, keys, "c"), {
+      index: 1,
+      isLast: true,
+    });
+    assert.deepEqual(stackSegmentPosition(row, keys, "b"), {
+      index: 0,
+      isLast: false,
+    });
+  });
+});
+
+describe("resolveComposedBarValueDomain", () => {
+  it("matches the zero-anchored domain for positive bars", () => {
+    assert.deepEqual(
+      resolveComposedBarValueDomain([{ a: 10, b: 30 }], ["a"], ["b"], false),
+      [0, 33]
+    );
+  });
+
+  it("keeps zero in view when every bar is negative", () => {
+    const [min, max] = resolveComposedBarValueDomain(
+      [{ a: -40 }, { a: -10 }],
+      ["a"],
+      [],
+      false
+    );
+    assert.equal(min, -42);
+    assert.equal(max, 2);
+  });
+
+  it("uses diverging totals for stacked bars", () => {
+    const [min, max] = resolveComposedBarValueDomain(
+      [{ a: 60, b: -20, c: 40 }],
+      ["a", "b", "c"],
+      [],
+      true
+    );
+    assert.equal(min, -26);
+    assert.equal(max, 106);
   });
 });
