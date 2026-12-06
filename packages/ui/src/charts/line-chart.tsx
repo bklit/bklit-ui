@@ -178,7 +178,16 @@ export function LineChart({
   });
   const containerRef = useRef<HTMLDivElement>(null);
   const margin = useStableMargin({ ...DEFAULT_MARGIN, ...marginProp });
-  const lines = useMemo(() => extractLineConfigs(children), [children]);
+  // Keyed by a string signature so new `children` identities (every parent
+  // render) keep the same series references and skip shell recomputation.
+  const linesSignature = useMemo(
+    () => JSON.stringify(extractLineConfigs(children)),
+    [children]
+  );
+  const lines = useMemo(
+    () => JSON.parse(linesSignature) as LineConfig[],
+    [linesSignature]
+  );
   const [chartPhase, setChartPhase] = useState<ChartPhase>(() =>
     resolveRestingChartPhase(status)
   );
