@@ -138,3 +138,30 @@ export function decimateOhlcData<T extends Record<string, unknown>>(
 
   return sampled;
 }
+
+/**
+ * Time of the first source row in each `decimateOhlcData` bucket.
+ *
+ * Bucketed rows carry their bucket's *last* timestamp (so a bisector on it
+ * still finds the bucket for any source row). Pair each with this start time
+ * to centre the widened candle on the span it actually covers. Both inputs
+ * must be sorted ascending.
+ */
+export function ohlcBucketStartTimes(
+  sourceTimes: readonly number[],
+  bucketEndTimes: readonly number[]
+): number[] {
+  const starts: number[] = [];
+  let cursor = 0;
+  for (const end of bucketEndTimes) {
+    const start = sourceTimes[cursor];
+    starts.push(start === undefined ? end : Math.min(start, end));
+    while (
+      cursor < sourceTimes.length &&
+      (sourceTimes[cursor] as number) <= end
+    ) {
+      cursor++;
+    }
+  }
+  return starts;
+}

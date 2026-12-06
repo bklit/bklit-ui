@@ -6,6 +6,7 @@ import { m } from "motion/react";
 import { memo, useMemo } from "react";
 import { useChart, useYScale } from "./chart-context";
 import { useChartLegendHover } from "./chart-legend-hover";
+import { ohlcBucketStartTimes } from "./decimate-time-series";
 import { transitionWithDelay } from "./motion-utils";
 
 const DEFAULT_POSITIVE = "url(#candlestick-positive)";
@@ -77,15 +78,23 @@ function computeGeometries(
   negativeFill: string,
   bodyPatternPositive: string | undefined,
   bodyPatternNegative: string | undefined,
-  insideStrokeWidth: number
+  insideStrokeWidth: number,
+  bucketStartTimes?: readonly number[]
 ): CandleGeometry[] {
-  return renderData.map((d) => {
+  return renderData.map((d, index) => {
     const date = xAccessor(d);
     const open = d.open as number;
     const high = d.high as number;
     const low = d.low as number;
     const close = d.close as number;
-    const centerX = xScale(date) ?? 0;
+    const endX = xScale(date) ?? 0;
+    // Decimated candles carry their bucket's last time; centre them on the
+    // span from the bucket's first row to its last instead.
+    const bucketStart = bucketStartTimes?.[index];
+    const centerX =
+      bucketStart === undefined
+        ? endX
+        : ((xScale(new Date(bucketStart)) ?? endX) + endX) / 2;
     const yHigh = yScale(high) ?? 0;
     const yLow = yScale(low) ?? 0;
     const yOpen = yScale(open) ?? 0;
@@ -359,6 +368,17 @@ export function Candlestick({
       ? SOLID_NEGATIVE
       : negativeFill;
 
+  const bucketStartTimes = useMemo(
+    () =>
+      candleData === data
+        ? undefined
+        : ohlcBucketStartTimes(
+            data.map((d) => xAccessor(d).getTime()),
+            candleData.map((d) => xAccessor(d).getTime())
+          ),
+    [candleData, data, xAccessor]
+  );
+
   const geometries = useMemo(
     () =>
       computeGeometries(
@@ -371,10 +391,12 @@ export function Candlestick({
         resolvedNegativeFill,
         bodyPatternPositive,
         bodyPatternNegative,
-        insideStrokeWidth
+        insideStrokeWidth,
+        bucketStartTimes
       ),
     [
       candleData,
+      bucketStartTimes,
       xScale,
       yScale,
       xAccessor,
