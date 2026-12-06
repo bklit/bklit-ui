@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import { scaleLinear, scaleTime } from "d3-scale";
-import { curveNatural } from "d3-shape";
+import { curveLinear, curveNatural } from "d3-shape";
 import { linePathD } from "../line-path";
 import {
   computeSeriesPathPoints,
@@ -16,6 +16,7 @@ import {
 const WIDTH_PREFIX = /400\|/;
 const TEN_VALUE = /:10/;
 const TWENTY_VALUE = /:20/;
+const MOVE_TO = /M/g;
 
 describe("series-path-utils", () => {
   const xAccessor = (datum: Record<string, unknown>) => datum.date as Date;
@@ -72,11 +73,18 @@ describe("series-path-utils", () => {
       .domain([new Date("2025-01-01"), new Date("2025-01-04")])
       .range([0, 300]);
     const yScale = scaleLinear().domain([0, 50]).range([200, 0]);
-    const expected = linePathD(data as Record<string, unknown>[], {
-      curve: curveNatural,
-      x: (d) => xScale(xAccessor(d)) ?? 0,
-      y: (d) => (typeof d.value === "number" ? (yScale(d.value) ?? 0) : 0),
-    });
+    // Missing values are skipped (joined), not plotted at the top edge.
+    const expected = linePathD(
+      data.filter((d) => typeof d.value === "number") as Record<
+        string,
+        unknown
+      >[],
+      {
+        curve: curveNatural,
+        x: (d) => xScale(xAccessor(d)) ?? 0,
+        y: (d) => yScale(d.value as number) ?? 0,
+      }
+    );
     const points = computeSeriesPathPoints(
       data,
       xAccessor,
@@ -116,6 +124,34 @@ describe("series-path-utils", () => {
     assert.equal(mid[0]?.y, 90);
     assert.equal(mid[1]?.x, 150);
     assert.equal(mid[1]?.y, 60);
+  });
+
+  it("drops missing values by default and keeps them as gaps when asked", () => {
+    const data = [
+      { date: new Date("2025-01-01"), value: 1 },
+      { date: new Date("2025-01-02"), value: null },
+      { date: new Date("2025-01-03"), value: 3 },
+    ];
+    const joined = computeSeriesPathPoints(
+      data,
+      xAccessor,
+      () => 0,
+      (v) => v,
+      "value"
+    );
+    assert.equal(joined.length, 2);
+    const gapped = computeSeriesPathPoints(
+      data,
+      xAccessor,
+      (d) => d.getUTCDate(),
+      (v) => v,
+      "value",
+      false
+    );
+    assert.equal(gapped[1]?.gap, true);
+    // A gap splits the path into two subpaths.
+    const d = seriesPathFromPoints(gapped, curveLinear);
+    assert.equal(d.match(MOVE_TO)?.length, 2);
   });
 
   it("computes pixel positions from scales", () => {

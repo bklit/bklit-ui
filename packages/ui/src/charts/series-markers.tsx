@@ -114,12 +114,16 @@ export function SeriesMarkers({
   const enterDuration = 0.5;
   const isRevealing = animate && !isLoaded;
 
+  // Stacked areas plot at their cumulative top (`plotKey`), not the raw value.
+  const plotKey = seriesConfig?.plotKey ?? dataKey;
   const getY = useCallback(
     (d: Record<string, unknown>) => {
-      const value = d[dataKey];
-      return typeof value === "number" ? (yScale(value) ?? 0) : null;
+      const value = d[plotKey];
+      return typeof d[dataKey] === "number" && typeof value === "number"
+        ? (yScale(value) ?? 0)
+        : null;
     },
-    [dataKey, yScale]
+    [dataKey, plotKey, yScale]
   );
 
   const points = useMemo<PointAt[]>(

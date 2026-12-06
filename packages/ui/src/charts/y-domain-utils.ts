@@ -325,7 +325,7 @@ export function computeYDomainsByAxis({
   for (const [axisId, axisLines] of groupLinesByYAxisId(lines)) {
     keysByAxis.set(
       normalizeYAxisId(axisId),
-      axisLines.map((line) => line.dataKey)
+      axisLines.map((line) => line.plotKey ?? line.dataKey)
     );
   }
   for (const [axisId, extraKeys] of Object.entries(extraKeysByAxis ?? {})) {

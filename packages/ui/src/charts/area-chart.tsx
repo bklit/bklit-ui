@@ -14,6 +14,11 @@ import {
 } from "react";
 import { cn } from "@/lib/utils";
 import { Area, type AreaProps } from "./area";
+import {
+  type AreaStackOffset,
+  areaStackKeys,
+  stackAreaData,
+} from "./area-stack";
 import { AreaValueLabels } from "./area-value-labels";
 import { type LineConfig, type Margin, useStableMargin } from "./chart-context";
 import { useChartDataOverride } from "./chart-data-override";
@@ -31,6 +36,7 @@ import {
   TimeSeriesChartInner,
   timeSeriesChartHasRoom,
 } from "./time-series-chart-shell";
+import { normalizeYAxisId } from "./y-axis-scales";
 
 export interface AreaChartProps {
   /** Data array - each item should have a date field and numeric values */
@@ -67,6 +73,18 @@ export interface AreaChartProps {
   tweenYDomainOnXDomainChange?: boolean;
   /** Inline container styles (e.g. fixed height for brush strip). */
   style?: CSSProperties;
+  /**
+   * Stack the areas on top of each other, in child order (first = bottom).
+   * Positive values stack up and negative values down. Tooltips and value
+   * labels keep each series' own value. Default: false
+   */
+  stacked?: boolean;
+  /**
+   * `"expand"` normalises every row so the stack fills 0–1 (percent area
+   * chart); format the axis with `YAxis formatValue`. Only applies with
+   * `stacked`. Default: `"none"`
+   */
+  stackOffset?: AreaStackOffset;
   /** Fires when the internal chart phase changes (e.g. OG capture readiness). */
   onPhaseChange?: (phase: ChartPhase) => void;
   /** Child components (Area, Grid, ChartTooltip, etc.) */
@@ -74,6 +92,25 @@ export interface AreaChartProps {
 }
 
 const DEFAULT_MARGIN: Margin = { top: 40, right: 40, bottom: 40, left: 40 };
+
+type AreaSeriesConfig = LineConfig & AreaProps;
+
+/** Adds the hidden stack keys each area plots at (no-op when not stacked). */
+function withStackKeys(
+  areas: AreaSeriesConfig[],
+  stacked: boolean
+): AreaSeriesConfig[] {
+  if (!stacked) {
+    return areas;
+  }
+  return areas.map((area) => {
+    const keys = areaStackKeys(area.dataKey);
+    return { ...area, plotKey: keys.top, baseKey: keys.base };
+  });
+}
+
+/** Percent stacks span exactly 0–1: no headroom above the full stack. */
+const EXPAND_Y_DOMAIN = [0, 1] as [number, number];
 
 function extractAreaConfigs(children: ReactNode): (LineConfig & AreaProps)[] {
   const configs: (LineConfig & AreaProps)[] = [];
@@ -141,6 +178,8 @@ export function AreaChart({
   xDomainSlotCount,
   tweenYDomainOnXDomainChange = false,
   style,
+  stacked = false,
+  stackOffset = "none",
   onPhaseChange,
   children,
 }: AreaChartProps) {
@@ -149,18 +188,25 @@ export function AreaChart({
   });
   const containerRef = useRef<HTMLDivElement>(null);
   const margin = useStableMargin({ ...DEFAULT_MARGIN, ...marginProp });
-  const areas = useMemo(() => extractAreaConfigs(children), [children]);
+  const areas = useMemo(
+    () => withStackKeys(extractAreaConfigs(children), stacked),
+    [children, stacked]
+  );
   // The shell only reads the series fields; key them by a string signature so
   // new `children` identities (every parent render) skip shell recomputation.
   const linesSignature = useMemo(
     () =>
       JSON.stringify(
-        areas.map(({ dataKey, stroke, strokeWidth, yAxisId }) => ({
-          dataKey,
-          stroke,
-          strokeWidth,
-          yAxisId,
-        }))
+        areas.map(
+          ({ dataKey, stroke, strokeWidth, yAxisId, plotKey, baseKey }) => ({
+            dataKey,
+            stroke,
+            strokeWidth,
+            yAxisId,
+            plotKey,
+            baseKey,
+          })
+        )
       ),
     [areas]
   );
@@ -168,6 +214,20 @@ export function AreaChart({
     () => JSON.parse(linesSignature) as LineConfig[],
     [linesSignature]
   );
+  const chartData = useMemo(
+    () => (stacked ? stackAreaData(data, lines, stackOffset) : data),
+    [data, lines, stackOffset, stacked]
+  );
+  const yDomainOverrides = useMemo(() => {
+    if (!stacked || stackOffset !== "expand") {
+      return undefined;
+    }
+    const overrides: Record<string, [number, number]> = {};
+    for (const line of lines) {
+      overrides[normalizeYAxisId(line.yAxisId)] = EXPAND_Y_DOMAIN;
+    }
+    return overrides;
+  }, [lines, stackOffset, stacked]);
   const [chartPhase, setChartPhase] = useState<ChartPhase>(() =>
     resolveRestingChartPhase(status)
   );
@@ -203,7 +263,7 @@ export function AreaChart({
                 chartStatus={status}
                 clipPathId="chart-area-grow-clip"
                 containerRef={containerRef}
-                data={data}
+                data={chartData}
                 enterTransition={enterTransition}
                 height={height}
                 lines={lines}
@@ -216,6 +276,7 @@ export function AreaChart({
                 xDataKey={xDataKey}
                 xDomain={xDomain}
                 xDomainSlotCount={xDomainSlotCount}
+                yDomainOverrides={yDomainOverrides}
                 yDomainTween={yDomainTween}
                 yDomainTweenDuration={yDomainTweenDuration}
               >

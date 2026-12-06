@@ -92,6 +92,11 @@ export interface AreaProps {
   dashFromIndex?: number;
   /** Dash pattern for the tail segment when `dashFromIndex` is set. Default: "6,4" */
   dashArray?: string;
+  /**
+   * Join the area across rows whose value is missing (`null`, `undefined`,
+   * `NaN`). `false` leaves a gap there instead. Default: true
+   */
+  connectNulls?: boolean;
   /** Pulse stroke color while chart is loading. Default: var(--foreground) */
   loadingStroke?: string;
   /** Pulse stroke opacity while chart is loading. Default: 0.5 */
@@ -168,6 +173,7 @@ export function Area({
   markers,
   dashFromIndex,
   dashArray = "6,4",
+  connectNulls = true,
   loading,
   loadingStroke = chartCssVars.foreground,
   loadingStrokeOpacity = 0.5,
@@ -209,6 +215,10 @@ export function Area({
     const index = lines.findIndex((line) => line.dataKey === dataKey);
     return index >= 0 ? index : 0;
   }, [lines, dataKey]);
+  // Stacked areas (`AreaChart stacked`) draw between hidden edge keys.
+  const seriesConfig = lines.find((line) => line.dataKey === dataKey);
+  const plotKey = seriesConfig?.plotKey ?? dataKey;
+  const baseKey = seriesConfig?.baseKey;
 
   const pathRef = useRef<SVGPathElement>(null);
   const hasDashTail = resolveDashTailBounds(dashFromIndex, data.length);
@@ -244,11 +254,34 @@ export function Area({
 
   const getY = useCallback(
     (d: Record<string, unknown>) => {
-      const value = d[dataKey];
+      const value = d[plotKey];
       return typeof value === "number" ? (yScale(value) ?? 0) : 0;
     },
-    [dataKey, yScale]
+    [plotKey, yScale]
   );
+  const getY0 = useMemo(
+    () =>
+      baseKey
+        ? (d: Record<string, unknown>) => {
+            const value = d[baseKey];
+            return typeof value === "number" ? (yScale(value) ?? 0) : 0;
+          }
+        : undefined,
+    [baseKey, yScale]
+  );
+  const isDefined = useCallback(
+    (d: Record<string, unknown>) => {
+      const value = d[dataKey];
+      return typeof value === "number" && Number.isFinite(value);
+    },
+    [dataKey]
+  );
+  // Joining skips missing rows; gap mode keeps them and breaks the path.
+  const pathData = useMemo(
+    () => (connectNulls ? renderData.filter(isDefined) : renderData),
+    [connectNulls, isDefined, renderData]
+  );
+  const defined = connectNulls ? undefined : isDefined;
 
   // The stroke gradient is only emitted when at least one edge fades, so fall
   // back to the resolved solid color otherwise — avoids an invalid url(#...).
@@ -277,16 +310,23 @@ export function Area({
   const areaPathD = useMemo(
     () =>
       showFill
-        ? areaClosedD(renderData, { curve, x: getX, y: getY, yScale })
+        ? areaClosedD(pathData, {
+            curve,
+            defined,
+            x: getX,
+            y: getY,
+            y0: getY0,
+            yScale,
+          })
         : "",
-    [curve, getX, getY, renderData, showFill, yScale]
+    [curve, defined, getX, getY, getY0, pathData, showFill, yScale]
   );
   const strokePathD = useMemo(
     () =>
       shouldMeasurePath
-        ? linePathD(renderData, { curve, x: getX, y: getY })
+        ? linePathD(pathData, { curve, defined, x: getX, y: getY })
         : "",
-    [curve, getX, getY, renderData, shouldMeasurePath]
+    [curve, defined, getX, getY, pathData, shouldMeasurePath]
   );
 
   const seriesLayers = (

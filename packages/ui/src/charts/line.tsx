@@ -138,6 +138,16 @@ export interface LineProps {
   /** Dash pattern for the tail segment when `dashFromIndex` is set. Default: "6,4" */
   dashArray?: string;
   /**
+   * Dash pattern for the whole line, e.g. `"5 5"` (Recharts
+   * `strokeDasharray`). For a dashed tail only, use `dashFromIndex`.
+   */
+  strokeDasharray?: string;
+  /**
+   * Join the line across rows whose value is missing (`null`, `undefined`,
+   * `NaN`). `false` leaves a gap there instead. Default: true
+   */
+  connectNulls?: boolean;
+  /**
    * Show the loading pulse overlay. Default: follows chart loading phase.
    * Set `false` to disable even during loading.
    */
@@ -163,6 +173,7 @@ function LineSeriesStroke({
   filter,
   pathRef,
   staticPathD,
+  strokeDasharray,
   strokeOpacity,
   strokeWidth,
   drawAnimatedPath,
@@ -171,6 +182,7 @@ function LineSeriesStroke({
   animatedPathD: string;
   filter?: string;
   pathRef?: RefObject<SVGPathElement | null>;
+  strokeDasharray?: string;
   /** `d` of the resting line (unused while `drawAnimatedPath`). */
   staticPathD: string;
   strokeOpacity?: number;
@@ -186,6 +198,7 @@ function LineSeriesStroke({
         filter={filter}
         ref={pathRef}
         stroke={visibleStroke}
+        strokeDasharray={strokeDasharray}
         strokeLinecap="round"
         strokeOpacity={strokeOpacity}
         strokeWidth={strokeWidth}
@@ -199,6 +212,7 @@ function LineSeriesStroke({
       filter={filter}
       innerRef={pathRef}
       stroke={visibleStroke}
+      strokeDasharray={strokeDasharray}
       strokeLinecap="round"
       strokeOpacity={strokeOpacity}
       strokeWidth={strokeWidth}
@@ -475,6 +489,8 @@ export function Line({
   markers,
   dashFromIndex,
   dashArray = "6,4",
+  strokeDasharray,
+  connectNulls = true,
   loading,
   loadingStroke = chartCssVars.foreground,
   loadingStrokeOpacity = 0.5,
@@ -505,6 +521,7 @@ export function Line({
   const useDataTransitionPath = animate && chartPhase === "ready";
   const { pathD: animatedPathD } = useAnimatedSeriesPath({
     chartPhase,
+    connectNulls,
     curve,
     dataKey,
     durationMs: yDomainTweenDuration,
@@ -625,6 +642,7 @@ export function Line({
             drawAnimatedPath={drawAnimatedPath}
             filter={`url(#${glowFilterId})`}
             staticPathD={animatedPathD}
+            strokeDasharray={strokeDasharray}
             strokeOpacity={glowOptions.opacity}
             strokeWidth={glowOptions.strokeWidth}
             visibleStroke={lineStroke}
@@ -635,6 +653,7 @@ export function Line({
           drawAnimatedPath={drawAnimatedPath}
           pathRef={pathRef}
           staticPathD={animatedPathD}
+          strokeDasharray={strokeDasharray}
           strokeWidth={strokeWidth}
           visibleStroke={visibleStroke}
         />

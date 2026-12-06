@@ -28,6 +28,8 @@ export interface UseAnimatedSeriesPathOptions {
    */
   settledYScale?: (value: number) => number | undefined;
   dataKey: string;
+  /** Join across missing values (default) or break the path there. */
+  connectNulls?: boolean;
   curve: CurveFactory;
   chartPhase: string;
   durationMs: number;
@@ -51,6 +53,7 @@ export function useAnimatedSeriesPath({
   yScale,
   settledYScale = yScale,
   dataKey,
+  connectNulls = true,
   curve,
   chartPhase,
   durationMs,
@@ -71,8 +74,15 @@ export function useAnimatedSeriesPath({
 
   const targetPoints = useMemo(
     () =>
-      computeSeriesPathPoints(renderData, xAccessor, xScale, yScale, dataKey),
-    [renderData, xAccessor, xScale, yScale, dataKey]
+      computeSeriesPathPoints(
+        renderData,
+        xAccessor,
+        xScale,
+        yScale,
+        dataKey,
+        connectNulls
+      ),
+    [renderData, xAccessor, xScale, yScale, dataKey, connectNulls]
   );
 
   const dataSignature = useMemo(
@@ -109,6 +119,7 @@ export function useAnimatedSeriesPath({
     yScale,
     settledYScale,
     dataKey,
+    connectNulls,
     curve,
   });
   // Synced in a layout effect declared before the tween effect (not during
@@ -122,6 +133,7 @@ export function useAnimatedSeriesPath({
       yScale,
       settledYScale,
       dataKey,
+      connectNulls,
       curve,
     };
   });
@@ -132,7 +144,8 @@ export function useAnimatedSeriesPath({
       latest.xAccessor,
       latest.xScale,
       settled ? latest.settledYScale : latest.yScale,
-      latest.dataKey
+      latest.dataKey,
+      latest.connectNulls
     );
   };
 
