@@ -20,6 +20,7 @@ export const STUDIO_Y_AXIS_CHART_PREFIX: Partial<Record<ChartSlug, string>> = {
   "candlestick-chart": "candlestick",
   "live-line-chart": "live-line",
   "waterfall-chart": "waterfall",
+  "box-plot-chart": "box-plot",
 };
 
 /** Full studio state applied when switching to `slug` in the chart picker. */

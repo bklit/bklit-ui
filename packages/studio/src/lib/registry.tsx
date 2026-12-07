@@ -20,6 +20,7 @@ import {
 import type { ReactElement, ReactNode } from "react";
 import { validChartSlugs } from "@/chart-slugs";
 import { AreaStudioPreview } from "@/components/charts/area-studio-preview";
+import { BoxPlotStudioPreview } from "@/components/charts/box-plot-studio-preview";
 import { CandlestickStudioPreview } from "@/components/charts/candlestick-studio-preview";
 import { ChoroplethStudioPreview } from "@/components/charts/choropleth-studio";
 import { FunnelStudioPreview } from "@/components/charts/funnel-studio-preview";
@@ -54,6 +55,7 @@ import { SunburstStudioPreview } from "@/components/charts/sunburst-studio-previ
 import { WaterfallStudioPreview } from "@/components/charts/waterfall-studio-preview";
 import { fadeEdgesPropValue } from "@/components/controls/fade-edges-picker";
 import { isBarLollipopVariant, isBarShapeVariant } from "./bar-shape-variant";
+import { boxPlotChartControlGroups, boxPlotCodegen } from "./box-plot-studio";
 import {
   getStudioCssRevealPropsForPreview,
   motionSliceFromState,
@@ -151,6 +153,7 @@ import { isStudioComponentVisible } from "./studio-component-visibility";
 import {
   resolveAreaComponents,
   resolveBarComponents,
+  resolveBoxPlotComponents,
   resolveCandlestickComponents,
   resolveChoroplethComponents,
   resolveComposedComponents,
@@ -1043,6 +1046,17 @@ const waterfallConfig: StudioChartConfig = {
   generateCode: (state) => waterfallCodegen(state),
 };
 
+const boxPlotConfig: StudioChartConfig = {
+  slug: "box-plot-chart",
+  label: chartLabels["box-plot-chart"],
+  motionPanel: true,
+  controls: [],
+  controlGroups: boxPlotChartControlGroups,
+  resolveComponents: resolveBoxPlotComponents,
+  render: (state, ctx) => <BoxPlotStudioPreview ctx={ctx} state={state} />,
+  generateCode: (state) => boxPlotCodegen(state),
+};
+
 const heatmapConfig: StudioChartConfig = {
   slug: "heatmap-chart",
   label: chartLabels["heatmap-chart"],
@@ -1083,6 +1097,7 @@ export const studioRegistry: Record<ChartSlug, StudioChartConfig> = {
   "funnel-chart": funnelConfig,
   "gantt-chart": ganttConfig,
   "waterfall-chart": waterfallConfig,
+  "box-plot-chart": boxPlotConfig,
   "sunburst-chart": sunburstConfig,
   "live-line-chart": liveLineConfig,
   "choropleth-chart": choroplethConfig,

@@ -1007,6 +1007,26 @@ export const studioSearchParams = {
   waterfallIncreaseColor: parseAsString.withDefault("var(--chart-positive)"),
   waterfallDecreaseColor: parseAsString.withDefault("var(--chart-negative)"),
   waterfallTotalColor: parseAsString.withDefault("var(--chart-line-primary)"),
+  boxPlotFill: parseAsString.withDefault("var(--chart-1)"),
+  boxPlotRowColors: parseAsBoolean.withDefault(false),
+  boxPlotPattern: parseAsPatternPreset.withDefault("none"),
+  boxPlotPatternColor: parseAsString.withDefault("rgba(0,0,0,0.35)"),
+  boxPlotInsideStrokeWidth: parseAsFloat.withDefault(1),
+  boxPlotRadius: parseAsFloat.withDefault(4),
+  boxPlotWhiskerRule: parseAsStringLiteral(["iqr", "minmax"]).withDefault(
+    "iqr"
+  ),
+  boxPlotWhiskerColor: parseAsString.withDefault("var(--chart-foreground)"),
+  boxPlotWhiskerStrokeWidth: parseAsFloat.withDefault(1.5),
+  boxPlotWhiskerCapWidth: parseAsFloat.withDefault(0.5),
+  boxPlotWhiskerDashed: parseAsBoolean.withDefault(false),
+  boxPlotShowOutliers: parseAsBoolean.withDefault(true),
+  boxPlotOutlierRadius: parseAsFloat.withDefault(3),
+  boxPlotOutliersFilled: parseAsBoolean.withDefault(false),
+  boxPlotMedianColor: parseAsString.withDefault("var(--chart-background)"),
+  boxPlotMedianStrokeWidth: parseAsFloat.withDefault(2),
+  boxPlotMedianWidth: parseAsFloat.withDefault(1),
+  boxPlotMedianDashed: parseAsBoolean.withDefault(false),
 };
 
 export interface StudioUrlState {
@@ -1701,6 +1721,42 @@ export interface StudioUrlState {
   waterfallDecreaseColor: string;
   /** Waterfall total bar fill (`waterfallData` colors.total). */
   waterfallTotalColor: string;
+  /** Box plot box (`Bar`) fill. */
+  boxPlotFill: string;
+  /** Box plot: colour each row from a `color` field (`colorKey` on every layer). */
+  boxPlotRowColors: boolean;
+  /** Box plot box pattern (`PatternPreset` drawn over the fill); `none` = solid. */
+  boxPlotPattern: PatternPresetId;
+  /** Box plot pattern artwork colour. */
+  boxPlotPatternColor: string;
+  /** Box plot `Bar insideStrokeWidth` (0 = none). */
+  boxPlotInsideStrokeWidth: number;
+  /** Box plot corner radius (`Bar lineCap` in px). */
+  boxPlotRadius: number;
+  /** Box plot whisker rule: `iqr` = 1.5 × IQR (Tukey), `minmax` = full range. */
+  boxPlotWhiskerRule: "iqr" | "minmax";
+  /** Box plot `BarWhisker stroke`. */
+  boxPlotWhiskerColor: string;
+  /** Box plot `BarWhisker strokeWidth`. */
+  boxPlotWhiskerStrokeWidth: number;
+  /** Box plot `BarWhisker capWidth` (fraction of bar width; 0 hides caps). */
+  boxPlotWhiskerCapWidth: number;
+  /** Box plot dashed whisker line. */
+  boxPlotWhiskerDashed: boolean;
+  /** Box plot outlier dots (`BarWhisker outliersKey`). */
+  boxPlotShowOutliers: boolean;
+  /** Box plot `BarWhisker outlierRadius`. */
+  boxPlotOutlierRadius: number;
+  /** Box plot solid outlier dots (filled with the whisker colour). */
+  boxPlotOutliersFilled: boolean;
+  /** Box plot median `BarTick stroke`. */
+  boxPlotMedianColor: string;
+  /** Box plot median `BarTick strokeWidth`. */
+  boxPlotMedianStrokeWidth: number;
+  /** Box plot median `BarTick width` (fraction of bar width). */
+  boxPlotMedianWidth: number;
+  /** Box plot dashed median tick. */
+  boxPlotMedianDashed: boolean;
 }
 
 /** Full default state for chart switches (nuqs used `null` to clear keys; in-memory state needs real defaults). */
@@ -2338,6 +2394,24 @@ export function defaultStudioState(
     waterfallIncreaseColor: "var(--chart-positive)",
     waterfallDecreaseColor: "var(--chart-negative)",
     waterfallTotalColor: "var(--chart-line-primary)",
+    boxPlotFill: "var(--chart-1)",
+    boxPlotRowColors: false,
+    boxPlotPattern: "none",
+    boxPlotPatternColor: "rgba(0,0,0,0.35)",
+    boxPlotInsideStrokeWidth: 1,
+    boxPlotRadius: 4,
+    boxPlotWhiskerRule: "iqr",
+    boxPlotWhiskerColor: "var(--chart-foreground)",
+    boxPlotWhiskerStrokeWidth: 1.5,
+    boxPlotWhiskerCapWidth: 0.5,
+    boxPlotWhiskerDashed: false,
+    boxPlotShowOutliers: true,
+    boxPlotOutlierRadius: 3,
+    boxPlotOutliersFilled: false,
+    boxPlotMedianColor: "var(--chart-background)",
+    boxPlotMedianStrokeWidth: 2,
+    boxPlotMedianWidth: 1,
+    boxPlotMedianDashed: false,
     ...overrides,
   };
 }

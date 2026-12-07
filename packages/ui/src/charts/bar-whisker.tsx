@@ -253,7 +253,8 @@ export interface BarWhiskerProps {
   /** Outlier dot radius in px. Default: 3 */
   outlierRadius?: number;
   /** Outlier dot fill. Default: the chart background, for hollow dots. Pass
-   * the whisker color (or any color) for solid dots. */
+   * `"currentColor"` for solid dots in each row's whisker color (follows
+   * `colorKey`), or any color. */
   outlierFill?: string;
   /** Opacity of rows that aren't hovered. Default: 0.3 */
   fadedOpacity?: number;
@@ -315,6 +316,7 @@ export function BarWhisker({
         const enterKey = `${index}-${revealEpoch}`;
         return (
           <g
+            color={color}
             key={index}
             opacity={isFaded(index) ? fadedOpacity : 1}
             stroke={color}

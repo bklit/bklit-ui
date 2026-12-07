@@ -354,9 +354,7 @@ function StylingSection() {
               colorKey={colorKey}
               highKey="boxMax"
               lowKey="boxMin"
-              outlierFill={
-                filled === "on" ? "var(--chart-foreground)" : undefined
-              }
+              outlierFill={filled === "on" ? "currentColor" : undefined}
               outliersKey="boxOutliers"
               strokeDasharray={dashed === "on" ? "4 3" : undefined}
             />

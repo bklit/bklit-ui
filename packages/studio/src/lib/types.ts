@@ -291,6 +291,7 @@ export const chartLabels = {
   sparkline: "Sparkline",
   "sunburst-chart": "Sunburst Chart",
   "waterfall-chart": "Waterfall Chart",
+  "box-plot-chart": "Box Plot",
 } satisfies Record<ChartSlug, string>;
 
 export const ASPECT_RATIO_OPTIONS = [
