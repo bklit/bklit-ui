@@ -35,11 +35,15 @@ import { BAR_MARGIN, RADIAL_SHELL_CLASS } from "./shared";
 /* -------------------------------------------------------------------------- */
 
 const millions = (value: number) =>
-  value === 0 ? "0" : `${Math.round(value)}M`;
+  value === 0 ? "" : `${Math.round(value)}M`;
 const monthYear = new Intl.DateTimeFormat("en-US", {
   month: "short",
   year: "numeric",
 });
+
+/** Monthly rows read as "Dec '23", not a day of the month. */
+const shortMonth = (date: Date) =>
+  `${date.toLocaleString("en-US", { month: "short" })} '${String(date.getFullYear()).slice(2)}`;
 
 const DEC_2025 = new Date(2025, 11, 1);
 const JAN_2026 = new Date(2026, 0, 1);
@@ -64,7 +68,7 @@ function DateRule({ date, label }: { date: Date; label: string }) {
         fillOpacity={0.6}
         textAnchor="end"
         x={x - 6}
-        y={10}
+        y={-8}
       >
         {label}
       </text>
@@ -82,8 +86,8 @@ function DitheredDeployments() {
   }
 
   return (
-    <div className="dark flex flex-col gap-4 rounded-xl border bg-background p-5 text-foreground">
-      <div className="flex flex-col gap-1">
+    <div className="dark flex flex-col gap-6 rounded-xl border bg-background px-6 pt-6 pb-4 text-foreground">
+      <div className="flex flex-col gap-1.5">
         <span className="font-mono text-muted-foreground text-xs uppercase tracking-wider">
           Monthly deployments
         </span>
@@ -99,7 +103,7 @@ function DitheredDeployments() {
       <AreaChart
         aspectRatio="2.2 / 1"
         data={data}
-        margin={{ top: 24, right: 16, bottom: 32, left: 44 }}
+        margin={{ top: 28, right: 12, bottom: 28, left: 40 }}
       >
         <Grid horizontal numTicksRows={4} strokeDasharray="1,4" />
         <Area
@@ -122,7 +126,7 @@ function DitheredDeployments() {
           x={last.date}
         />
         <YAxis formatValue={millions} numTicks={5} />
-        <XAxis />
+        <XAxis labels={data.map((row) => shortMonth(row.date))} />
         <ChartTooltip
           rows={(point) => [
             {
@@ -152,9 +156,9 @@ export const ditheredDeployments: Recipe = {
       Preview: DitheredDeployments,
       install: ["area-chart", "chart-callout"],
       steps: [
-        'Wrap the chart in a dark card: `<div className="dark flex flex-col gap-4 rounded-xl border bg-background p-5 text-foreground">` (the `dark` class flips every token inside, so `var(--foreground)` is white). Above the chart add a mono uppercase caption, the latest value in `text-4xl font-semibold tabular-nums`, and a mono sub-line with the date range and growth multiple.',
+        'Wrap the chart in a dark card: `<div className="dark flex flex-col gap-6 rounded-xl border bg-background px-6 pt-6 pb-4 text-foreground">` (the `dark` class flips every token inside, so `var(--foreground)` is white). Above the chart add a mono uppercase caption, the latest value in `text-4xl font-semibold tabular-nums`, and a mono sub-line with the date range and growth multiple.',
         'On the `<Area>`, set `fill="var(--foreground)"`, `strokeWidth={2}` and `dither={{ cell: 3, tint: 0.06 }}` — the fill becomes ordered-dither pixels, dense under the curve and sparse at the baseline, over a 6% tint.',
-        'Use `<Grid horizontal numTicksRows={4} strokeDasharray="1,4" />`, `<YAxis formatValue={millions} numTicks={5} />` where `millions` rounds to whole millions (`400M`, plain `0` at the baseline), and margins `{ top: 24, right: 16, bottom: 32, left: 44 }`.',
+        'Use `<Grid horizontal numTicksRows={4} strokeDasharray="1,4" />`, `<YAxis formatValue={millions} numTicks={5} />` where `millions` rounds to whole millions (`400M`) and leaves the baseline unlabelled so it does not collide with the first x label. Pass `<XAxis labels={data.map((row) => shortMonth(row.date))} />` so monthly rows read as month and year, use margins `{ top: 28, right: 12, bottom: 28, left: 40 }`, and draw the date-rule label at `y={-8}`, just above the plot.',
         'Add a `DateRule` child that reads `xScale` / `innerHeight` from `useChartStable()` and draws a dashed (`strokeDasharray="2 3"`, 50% opacity) full-height `<line>` at the year boundary with a right-aligned mono `<text>` label beside it.',
         'Add `<ChartCallout x={milestone.date} dataKey="deployments" label="Dec 2025 · 61M" />` (from `@/components/charts/chart-callout`) for a milestone, and `<ChartCallout x={last.date} dataKey="deployments" direction="left" filled label="400M" />` for the end point.',
         'Give `<ChartTooltip>` a `rows` function returning one row: `color: "var(--foreground)"`, `label: "Deployments"`, and the value to one decimal with an `M` suffix (`61.0M`).',
@@ -170,11 +174,15 @@ import { XAxis } from "@/components/charts/x-axis";
 import { YAxis } from "@/components/charts/y-axis";
 
 const millions = (value: number) =>
-  value === 0 ? "0" : \`\${Math.round(value)}M\`;
+  value === 0 ? "" : \`\${Math.round(value)}M\`;
 const monthYear = new Intl.DateTimeFormat("en-US", {
   month: "short",
   year: "numeric",
 });
+
+/** Monthly rows read as "Dec '23", not a day of the month. */
+const shortMonth = (date: Date) =>
+  \`\${date.toLocaleString("en-US", { month: "short" })} '\${String(date.getFullYear()).slice(2)}\`;
 
 const DEC_2025 = new Date(2025, 11, 1);
 const JAN_2026 = new Date(2026, 0, 1);
@@ -199,7 +207,7 @@ function DateRule({ date, label }: { date: Date; label: string }) {
         fillOpacity={0.6}
         textAnchor="end"
         x={x - 6}
-        y={10}
+        y={-8}
       >
         {label}
       </text>
@@ -220,8 +228,8 @@ export function DeploymentsChart({
   }
 
   return (
-    <div className="dark flex flex-col gap-4 rounded-xl border bg-background p-5 text-foreground">
-      <div className="flex flex-col gap-1">
+    <div className="dark flex flex-col gap-6 rounded-xl border bg-background px-6 pt-6 pb-4 text-foreground">
+      <div className="flex flex-col gap-1.5">
         <span className="font-mono text-muted-foreground text-xs uppercase tracking-wider">
           Monthly deployments
         </span>
@@ -237,7 +245,7 @@ export function DeploymentsChart({
       <AreaChart
         aspectRatio="2.2 / 1"
         data={data}
-        margin={{ top: 24, right: 16, bottom: 32, left: 44 }}
+        margin={{ top: 28, right: 12, bottom: 28, left: 40 }}
       >
         <Grid horizontal numTicksRows={4} strokeDasharray="1,4" />
         <Area
@@ -260,7 +268,7 @@ export function DeploymentsChart({
           x={last.date}
         />
         <YAxis formatValue={millions} numTicks={5} />
-        <XAxis />
+        <XAxis labels={data.map((row) => shortMonth(row.date))} />
         <ChartTooltip
           rows={(point) => [
             {
