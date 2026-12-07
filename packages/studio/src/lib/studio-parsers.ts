@@ -1004,6 +1004,9 @@ export const studioSearchParams = {
   ganttTooltipPill: parseAsBoolean.withDefault(true),
   ganttTooltipBubble: parseAsBoolean.withDefault(true),
   ganttTooltipAnimate: parseAsBoolean.withDefault(true),
+  waterfallIncreaseColor: parseAsString.withDefault("var(--chart-positive)"),
+  waterfallDecreaseColor: parseAsString.withDefault("var(--chart-negative)"),
+  waterfallTotalColor: parseAsString.withDefault("var(--chart-line-primary)"),
 };
 
 export interface StudioUrlState {
@@ -1692,6 +1695,12 @@ export interface StudioUrlState {
   ganttTooltipBubble: boolean;
   /** Gantt tooltip easing. */
   ganttTooltipAnimate: boolean;
+  /** Waterfall increase bar fill (`waterfallData` colors.increase). */
+  waterfallIncreaseColor: string;
+  /** Waterfall decrease bar fill (`waterfallData` colors.decrease). */
+  waterfallDecreaseColor: string;
+  /** Waterfall total bar fill (`waterfallData` colors.total). */
+  waterfallTotalColor: string;
 }
 
 /** Full default state for chart switches (nuqs used `null` to clear keys; in-memory state needs real defaults). */
@@ -2326,6 +2335,9 @@ export function defaultStudioState(
     ganttTooltipPill: true,
     ganttTooltipBubble: true,
     ganttTooltipAnimate: true,
+    waterfallIncreaseColor: "var(--chart-positive)",
+    waterfallDecreaseColor: "var(--chart-negative)",
+    waterfallTotalColor: "var(--chart-line-primary)",
     ...overrides,
   };
 }

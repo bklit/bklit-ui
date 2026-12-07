@@ -19,6 +19,7 @@ export const validChartSlugs = [
   "sankey-chart",
   "sparkline",
   "sunburst-chart",
+  "waterfall-chart",
 ] as const;
 
 export type ChartSlug = (typeof validChartSlugs)[number];

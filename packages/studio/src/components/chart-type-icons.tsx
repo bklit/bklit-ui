@@ -25,6 +25,7 @@ export const CHART_TYPE_ICONS: Record<ChartSlug, IconName> = {
   "sankey-chart": "IconSankeyChart",
   sparkline: "IconTrending4",
   "sunburst-chart": "IconPieChart1",
+  "waterfall-chart": "IconChartWaterfall",
 };
 
 export function getChartTypeIcon(slug: ChartSlug): IconName {
