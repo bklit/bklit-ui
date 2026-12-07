@@ -2,7 +2,7 @@ import type { ChartExamplePreviewLayout } from "@/components/charts/chart-exampl
 import { CHART_OG_CARD_ATTR } from "@/lib/chart-og";
 
 /**
- * Helpers for the OG cards (`chart-og-card.tsx`, `home-og-card.tsx`): motion
+ * Helpers for the OG cards (`og-shot.tsx`, `home-og-card.tsx`): motion
  * freezing and the logic that fits a chart into a tile.
  */
 
