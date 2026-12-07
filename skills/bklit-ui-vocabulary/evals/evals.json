@@ -161,6 +161,18 @@
         "Mentions `marker=\"square\"` is the default (or sets it) and `direction` controls where the label goes",
         "Does not suggest `ChartMarkers` or a custom `useChart` layer as the answer"
       ]
+    },
+    {
+      "id": 14,
+      "prompt": "How do I make my area chart fill look pixelated, like the colour breaks up into little squares as it fades down to the bottom? Kind of a retro 1-bit look.",
+      "expected_output": "That's a dither (ordered / Bayer dither). Set `dither` on the Area: `<Area dataKey=\"…\" dither />`, or pass options like `{ cell: 2, gamma, tint, relative }`. For pies, rings and other fills use `DitherPattern` with `fill=\"url(#id)\"`. A PatternPreset is a repeating texture at one density, not a fade.",
+      "files": [],
+      "expectations": [
+        "Names the effect a **dither** (ordered / Bayer dither)",
+        "Uses `Area dither` (true or an options object) as the answer",
+        "If it covers other charts, points to `DitherPattern` + `fill=\"url(#id)\"`, not `DitherPattern` for the area itself",
+        "Does not suggest `PatternPreset` / `PatternArea` or a custom gradient as the fix"
+      ]
     }
   ]
 }

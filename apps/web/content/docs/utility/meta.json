@@ -5,6 +5,7 @@
     "grid",
     "background",
     "patterns",
+    "dither",
     "reference-area",
     "projection-line",
     "band",

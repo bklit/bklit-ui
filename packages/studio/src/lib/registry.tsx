@@ -173,6 +173,7 @@ import {
   resolveSunburstComponents,
   resolveWaterfallComponents,
 } from "./studio-components";
+import { studioDitherProp } from "./studio-dither-props";
 import { studioCartesianLegendItems } from "./studio-legend-items";
 import type { StudioUrlState } from "./studio-parsers";
 import {
@@ -506,6 +507,7 @@ const barConfig: StudioChartConfig = {
           seriesVisible(idx) ? (
             <Bar
               dataKey={key}
+              dither={studioDitherProp(state, idx, "bar")}
               fadedOpacity={state.barFadedOpacity}
               fill={seriesFillAt(idx)}
               groupGap={state.groupGap}

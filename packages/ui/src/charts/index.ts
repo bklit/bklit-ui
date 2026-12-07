@@ -6,7 +6,7 @@ export {
   DEFAULT_CHART_ENTER_TRANSITION,
 } from "./animation";
 // Area chart components
-export { Area, type AreaProps } from "./area";
+export { Area, type AreaDitherOptions, type AreaProps } from "./area";
 export { AreaChart, type AreaChartProps } from "./area-chart";
 export {
   AreaChartLoading,
@@ -38,6 +38,7 @@ export { type BandConfig, extractBandConfigs } from "./band-config";
 export {
   Bar,
   type BarAnimationType,
+  type BarDitherOptions,
   type BarLineCap,
   type BarProps,
 } from "./bar";
@@ -258,6 +259,8 @@ export {
   type DeadlineFillType,
   type DeadlineProps,
 } from "./deadline";
+// Dither fills
+export * from "./dither";
 // Line chart components
 export type { StrokeGradient, StrokeGradientStop } from "./fade-edges";
 // Funnel chart components

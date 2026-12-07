@@ -1,0 +1,30 @@
+---
+title: Dither and callouts
+description: Fill charts with ordered dithering that fades out in square pixels, and pin labels to points.
+date: 2026-12-07T23:00:00Z
+image: /changelog/2026-12-07-dither.svg
+imageAlt: A curved line over a grid of small squares that thin out toward a dashed baseline
+tags: [area-chart, bar-chart, pie-chart, ring-chart, line-chart, recharts]
+---
+
+A gradient fades colour out smoothly. Dither does it in square pixels: the fill breaks into a grid of cells that thin out like an old screen or an ASCII chart. Turn it on with one prop, and charts get a texture that still reads as data.
+
+```tsx
+<Area dataKey="deployments" dither />
+```
+
+## Areas and bars
+
+On `Area`, `dither` fills densely under the curve and thins to the baseline. On `Bar`, each bar is solid at its value end and fades toward zero. This works on grouped, stacked and horizontal bars. Pass an object instead of `true` to tune it: `cell` and `gap` set the pixel size, `gamma` sets how fast it fades, `matrix` picks a 4×4 or 8×8 Bayer pattern, and `tint` lays a faint solid layer underneath. Areas also take `relative`, and bars take `from` and `to`.
+
+## Any other fill
+
+For pies, donuts and rings, render a `DitherPattern` and point a fill at it with `fill="url(#d-0)"`. There are four kinds: `flat`, `linear`, `radial` for pies and donuts, and `angular` for rings and comet tails. Rings now take a `fill`, so the arc can use a pattern while `color` still drives the glow and labels.
+
+Install it with the `dither` registry item.
+
+## Callouts
+
+`ChartCallout` ties a label to one data point with a leader line, and puts a square, circle or diamond marker on the point. Give it `x` and a `dataKey`, and it snaps to that series. Labels that would run past the edge of the plot flip to the other side. There's a **Callout** layer in Studio for line, area and composed charts, and Recharts `ReferenceDot` now maps to it.
+
+See the [dither docs](/docs/utility/dither) and the [callout docs](/docs/utility/callout).

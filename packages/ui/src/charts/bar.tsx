@@ -18,6 +18,12 @@ import {
 } from "./chart-context";
 import { valueLabelFmt } from "./chart-formatters";
 import { useChartLegendHover } from "./chart-legend-hover";
+import {
+  type BarRect,
+  barDitherPath,
+  type DitherOptions,
+  resolveDither,
+} from "./dither/dither-core";
 import { transitionWithDelay } from "./motion-utils";
 import { stackSegmentPosition } from "./y-domain-utils";
 
@@ -118,6 +124,38 @@ export interface BarProps {
   valueLabelPosition?: BarValueLabelPosition;
   /** Optional class for value labels. */
   valueLabelClassName?: string;
+  /**
+   * Dither the bar: solid at the value end, breaking into pixels toward the
+   * base, over a faint tint of `fill`. `true` uses the defaults; pass options
+   * to tune it. Replaces `pattern`. Works grouped, stacked, and horizontal.
+   */
+  dither?: boolean | BarDitherOptions;
+}
+
+export interface BarDitherOptions extends DitherOptions {
+  /** Density at the value end (0–1). Default: 1 */
+  from?: number;
+  /** Density at the base (0–1). Default: 0 */
+  to?: number;
+}
+
+/** Tint a colour for the solid layer under a dither. */
+function ditherTint(color: string, tint: number): string {
+  if (tint <= 0 || color.startsWith("url(")) {
+    return "transparent";
+  }
+  return `color-mix(in oklch, ${color} ${Math.round(tint * 100)}%, transparent)`;
+}
+
+function denseEdge(
+  bar: { x: number; y: number; width: number; height: number },
+  growOrigin: number,
+  isHorizontal: boolean
+): BarRect["dense"] {
+  if (isHorizontal) {
+    return growOrigin <= bar.x + bar.width / 2 ? "right" : "left";
+  }
+  return growOrigin >= bar.y + bar.height / 2 ? "top" : "bottom";
 }
 
 interface BarInnerProps extends BarProps {
@@ -427,6 +465,7 @@ const BarInner = memo(function BarInner({
   valueLabelOrientation = "auto",
   valueLabelPosition = "center",
   valueLabelClassName,
+  dither,
   barScale,
   bandWidth,
   barXAccessor,
@@ -746,9 +785,77 @@ const BarInner = memo(function BarInner({
 
   const animating = animate && !isLoaded;
 
+  const ditherConfig = useMemo(() => resolveDither(dither), [dither]);
+  const ditherFrom = typeof dither === "object" ? dither.from : undefined;
+  const ditherTo = typeof dither === "object" ? dither.to : undefined;
+  const ditherIdBase = `bar-dither-${uniqueId.replace(/:/g, "")}`;
+  const ditherDefs = useMemo(() => {
+    if (!ditherConfig) {
+      return null;
+    }
+    return geometries.map((bar) => {
+      const rect = {
+        x: bar.x,
+        y: bar.y,
+        width: bar.width,
+        height: bar.height,
+      };
+      const d = barDitherPath(
+        { ...rect, dense: denseEdge(rect, bar.growOrigin, isHorizontal) },
+        {
+          cell: ditherConfig.cell,
+          gap: ditherConfig.gap,
+          gamma: ditherConfig.gamma,
+          matrix: ditherConfig.matrix,
+          from: ditherFrom,
+          to: ditherTo,
+        }
+      );
+      const base = bar.fill ?? fill;
+      const ink =
+        ditherConfig.color ??
+        (base.startsWith("url(") ? (stroke ?? chartCssVars.linePrimary) : base);
+      return (
+        <pattern
+          data-slot="bar-dither"
+          height={Math.max(1, bar.height)}
+          id={`${ditherIdBase}-${bar.index}`}
+          key={bar.key}
+          patternUnits="userSpaceOnUse"
+          width={Math.max(1, bar.width)}
+          x={bar.x}
+          y={bar.y}
+        >
+          <path d={d} fill={ink} shapeRendering="crispEdges" />
+        </pattern>
+      );
+    });
+  }, [
+    ditherConfig,
+    ditherFrom,
+    ditherTo,
+    ditherIdBase,
+    fill,
+    geometries,
+    isHorizontal,
+    stroke,
+  ]);
+  const barPaint = (bar: (typeof geometries)[number]) => {
+    const base = bar.fill ?? fill;
+    if (!ditherConfig) {
+      return { fill: base, pattern };
+    }
+    return {
+      fill: ditherTint(base, ditherConfig.tint),
+      pattern: `url(#${ditherIdBase}-${bar.index})`,
+    };
+  };
+
   return (
     <g className={`bar-series-${uniqueId}`}>
+      {ditherDefs}
       {geometries.map((bar) => {
+        const paint = barPaint(bar);
         const isFaded =
           (hoveredBarIndex !== null && hoveredBarIndex !== bar.index) ||
           isLegendDimmed;
@@ -759,7 +866,7 @@ const BarInner = memo(function BarInner({
               animationType={animationType}
               enterTransition={enterTransition}
               fadedOpacity={fadedOpacity}
-              fill={bar.fill ?? fill}
+              fill={paint.fill}
               growOrigin={bar.growOrigin}
               height={bar.height}
               index={bar.index}
@@ -771,7 +878,7 @@ const BarInner = memo(function BarInner({
               labelTransform={bar.labelTransform}
               labelX={bar.labelX}
               labelY={bar.labelY}
-              pattern={pattern}
+              pattern={paint.pattern}
               revealEpoch={revealEpoch}
               rx={bar.rx}
               ry={bar.rx}
@@ -789,13 +896,13 @@ const BarInner = memo(function BarInner({
         // Static bar after animation completes
         return (
           <StaticBar
-            fill={bar.fill ?? fill}
+            fill={paint.fill}
             geometry={bar}
             insideStroke={insideStroke ?? bar.fill ?? stroke}
             insideStrokeWidth={insideStrokeWidth}
             key={bar.key}
             opacity={isFaded ? fadedOpacity : 1}
-            pattern={pattern}
+            pattern={paint.pattern}
             valueLabelClassName={valueLabelClassName}
             valueLabelColor={valueLabelColor}
           />

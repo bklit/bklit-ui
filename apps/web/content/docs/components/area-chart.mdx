@@ -146,6 +146,7 @@ Renders a filled area on the chart with a gradient fill.
 | `valueLabelFormatter` | `(value: number) => string` | English integers | Label text |
 | `valueLabelColor` | `string` | series stroke | Label color |
 | `fadeValueLabels` | `boolean` | `false` | Apply this series' `fadeEdges` to its labels |
+| `dither` | `boolean \| AreaDitherOptions` | — | Dither the fill: dense under the curve, breaking into pixels toward the baseline, over a faint tint (`tint` replaces `fillOpacity`). See [Dither](#dither) |
 
 ### PatternArea
 
@@ -286,6 +287,15 @@ Add `stackOffset="expand"` for a percent area chart: each row is scaled so the s
 </ComponentShowcase>
 
 Series on different `yAxisId`s stack separately. A missing value counts as `0` in the stack.
+
+## Dither
+
+Set `dither` on an `Area` to fill it with ordered-dither pixels: solid under the curve, thinning toward the baseline. Pass options to tune the cell size, density, and tint. It works on stacked areas. See [Dither](/docs/utility/dither) for all options.
+
+```tsx
+<Area dataKey="deployments" dither />
+<Area dataKey="deployments" dither={{ cell: 2, relative: 1, tint: 0.15 }} />
+```
 
 ## Missing values
 
