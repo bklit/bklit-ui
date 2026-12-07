@@ -125,6 +125,30 @@
         "Does not say Bklit has no box plot or error bars, and does not offer Band as the answer for bars",
         "Answer is short and term-first"
       ]
+    },
+    {
+      "id": 11,
+      "prompt": "When I hover my area chart there's a line, a floating box with the numbers, and a little white capsule under the line on the bottom axis. What are those three called, and how do I restyle just the capsule?",
+      "expected_output": "Crosshair (the line), Panel (the floating box), X-axis pill (the capsule). All three belong to ChartTooltip; the capsule is styled with datePillClassName / datePillStyle / datePillVariant, or replaced with datePill.",
+      "files": [],
+      "expectations": [
+        "Names **Crosshair**, **Panel** and **Axis pill** (x-axis pill) for the three parts",
+        "Says all three are parts of `ChartTooltip`, which is the whole tooltip",
+        "Points to `datePillClassName`, `datePillStyle` or `datePillVariant` (or `datePill` to replace it) for the capsule",
+        "Does not call the capsule a value pill or send the user to `ChartCrosshair`"
+      ]
+    },
+    {
+      "id": 12,
+      "prompt": "I want the label pill on the x axis to animate with NumberFlow like on the Bklit area chart demo. Mine just swaps the text and jumps. It has 126 monthly points.",
+      "expected_output": "The x-axis pill doesn't use NumberFlow; its animation is the ticker roll (datePillAnimation=\"roll\", the default). Above 60 rows ChartTooltip switches to the static pill that jumps, so trim or aggregate to 60 rows or fewer. NumberFlow is the number roll used by the ChartCrosshair y-axis pill.",
+      "files": [],
+      "expectations": [
+        "Identifies the part as the x-axis pill (`ChartTooltip showDatePill`)",
+        "Says its animation is the **ticker roll** (`datePillAnimation=\"roll\"`), not NumberFlow",
+        "Names the 60-row threshold as the reason it swaps and jumps",
+        "Does not suggest adding `ChartCrosshair numberFlow` or a custom NumberFlow `datePill` as the fix"
+      ]
     }
   ]
 }

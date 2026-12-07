@@ -32,11 +32,11 @@ import { LineChart, Line, Grid, ChartTooltip } from "@bklitui/ui/charts";
 
 | Prop | Type | Default | Description |
 |------|------|---------|-------------|
-| `showDatePill` | `boolean` | `true` | Show the date pill on the x-axis. With `false`, `XAxis` highlights labels near the crosshair instead of fading them |
+| `showDatePill` | `boolean` | `true` | Show the [x-axis pill](#x-axis-pill). With `false`, `XAxis` highlights labels near the crosshair instead of fading them |
 | `datePillAnimation` | `"roll" \| "static"` | `"roll"` | `"roll"` scrolls month and day/year like a slot machine; `"static"` swaps the label in place. Always `"static"` above 60 labels |
 | `datePillVariant` | `"solid" \| "glass"` | `"solid"` | Pill surface. `"glass"` is liquid glass — see [Liquid glass](#liquid-glass) |
 | `datePillVelocity` | `boolean \| { scale?, stretch?, maxVelocity? }` | `false` | Swell the pill with speed, like a glass menu — see [Velocity swell](#velocity-swell) |
-| `datePillClassName` | `string` | — | Classes merged over the default pill surface — see [Date pill](#date-pill) |
+| `datePillClassName` | `string` | — | Classes merged over the default pill surface — see [X-axis pill](#x-axis-pill) |
 | `datePillStyle` | `CSSProperties` | — | Inline styles for the pill surface |
 | `datePill` | `({ label, index, point }) => ReactNode` | — | Replace the pill entirely; your element is still positioned under the crosshair |
 | `dateLabels` | `string[]` | chart `dateLabels` | Labels aligned with data rows, shown in the pill |
@@ -50,7 +50,7 @@ import { LineChart, Line, Grid, ChartTooltip } from "@bklitui/ui/charts";
 | `indicatorFadeLength` | `number` | `10` | Fade zone size (% of crosshair height) when fading |
 | `matchCrosshair` | `boolean` | `false` | When `true`, the panel uses the crosshair spring and moves in sync |
 | `damping` | `number` | `20` | Panel follow damping (default). `0` = instant. Ignored when `matchCrosshair` is `true` |
-| `springConfig` | `{ stiffness: number; damping: number }` | chart config | Full spring override for crosshair, dots, and date pill |
+| `springConfig` | `{ stiffness: number; damping: number }` | chart config | Full spring override for crosshair, dots, and x-axis pill |
 | `boxSpringConfig` | `{ stiffness: number; damping: number }` | chart config | Full spring override for the floating tooltip panel |
 | `exit` | `boolean` | `true` | Fade the panel out when hover ends. `false` hides it immediately |
 | `animateSize` | `boolean` | `true` | Tween the panel to its new size when the content grows or shrinks. Off under reduced motion and with `damping={0}` |
@@ -83,20 +83,18 @@ interface TooltipRow {
 
 ## Anatomy
 
-The tooltip has several visual components:
+`ChartTooltip` is the whole hover readout. It has four parts, and each can be shown or hidden on its own:
 
-1. **Crosshair** - Vertical line that follows the cursor (add [`ChartCrosshair`](#horizontal-crosshair) for a horizontal line and y-axis value pill)
-2. **Dots** - A solid dot with a soft halo in the series color on each data point at the hovered position. A series with no value at that point (a `null` gap) gets no dot and no row
-3. **Tooltip Box** - Popover-style panel: a header row with the date / category, a full-width separator, then rows (color dot, muted label, right-aligned value)
-4. **Date Pill** - Date label on the x-axis under the crosshair (see [Date pill](#date-pill))
-
-Each component can be shown/hidden independently.
+1. **Crosshair** - Vertical line that follows the cursor (add [`ChartCrosshair`](#horizontal-crosshair) for a horizontal line and a y-axis pill)
+2. **Hover dots** - A solid dot with a soft halo in the series color on each data point at the hovered position. A series with no value at that point (a `null` gap) gets no dot and no row
+3. **Panel** - The floating box: a header row with the date / category, a full-width separator, then rows (color dot, muted label, right-aligned value)
+4. **X-axis pill** - Label on the x-axis under the crosshair, showing the hovered date or category (see [X-axis pill](#x-axis-pill))
 
 ## Examples
 
 ### Default Tooltip
 
-Full-featured tooltip with crosshair, dots, and date pill.
+Full-featured tooltip with crosshair, dots, panel, and x-axis pill.
 
 <ComponentShowcase code={`<LineChart data={data}>
   <Grid horizontal />
@@ -194,7 +192,7 @@ The default panel uses `damping={20}` without any props. Increase `damping` for 
 
 ### Crosshair Only
 
-Minimal tooltip with just the crosshair line and tooltip box.
+Minimal tooltip with just the crosshair line and panel.
 
 <ComponentShowcase code={`<LineChart data={data}>
   <Grid horizontal />
@@ -306,12 +304,12 @@ Use the `content` prop for complete control over the tooltip layout.
   <TooltipCustomContentDemo />
 </ComponentShowcase>
 
-## Date pill
+## X-axis pill
 
-The date pill is the dark, rounded label that rides along the x-axis under the crosshair. It shows the hovered row's date (or `dateLabels` entry) and follows the crosshair spring.
+The x-axis pill is the dark, rounded label that rides along the x-axis under the crosshair. It shows the hovered row's date, or its category on a bar chart (any `dateLabels` entry), and follows the crosshair spring. Its props keep the older `datePill` prefix (`showDatePill`, `datePillAnimation`, …).
 
 <Callout>
-The date pill does **not** use [NumberFlow](https://number-flow.barvian.me/). Its rolling digits are a built-in `motion` animation (`DateTicker`), so it adds nothing to your bundle beyond `motion`. NumberFlow is only used by [`ChartCrosshair`](#horizontal-crosshair) when you pass `numberFlow`, and by the pie / ring / radial / gauge center stats.
+The x-axis pill does **not** use [NumberFlow](https://number-flow.barvian.me/). Its ticker roll is a built-in `motion` animation (`DateTicker`), so it adds nothing to your bundle beyond `motion`. NumberFlow is only used by the y-axis pill of [`ChartCrosshair`](#horizontal-crosshair) when you pass `numberFlow`, and by the pie / ring / radial / gauge center stats.
 </Callout>
 
 ### Turn it off
@@ -494,7 +492,7 @@ import { DateTicker } from "@bklitui/ui/charts";
 
 ## Horizontal crosshair
 
-`ChartCrosshair` adds a finance-style crosshair: a horizontal line that tracks the cursor's y, with the value under the cursor in a pill on the y-axis, plus a vertical line on the hovered column. The pill matches the date pill on the x-axis — same look, same spring — and a `YAxis` on the same axis fades the ticks it covers, the way `XAxis` labels fade under the date pill.
+`ChartCrosshair` adds a finance-style crosshair: a horizontal line that tracks the cursor's y, with the value under the cursor in a y-axis pill, plus a vertical line on the hovered column. The y-axis pill matches the x-axis pill — same look, same spring — and a `YAxis` on the same axis fades the ticks it covers, the way `XAxis` labels fade under the x-axis pill.
 
 <ComponentShowcase code={`<LineChart data={data} margin={{ left: 56 }}>
   <Grid horizontal />
@@ -509,7 +507,7 @@ import { DateTicker } from "@bklitui/ui/charts";
 
 <InstallationTabs name="chart-crosshair" dependencies={["@number-flow/react", "motion"]} />
 
-Pair it with `<ChartTooltip showCrosshair={false} />` so the tooltip keeps its panel, dots and date pill while `ChartCrosshair` draws both lines. It works in every time-series chart (`LineChart`, `AreaChart`, `ComposedChart`, `CandlestickChart`).
+Pair it with `<ChartTooltip showCrosshair={false} />` so the tooltip keeps its panel, dots and x-axis pill while `ChartCrosshair` draws both lines. It works in every time-series chart (`LineChart`, `AreaChart`, `ComposedChart`, `CandlestickChart`).
 
 ```tsx
 // Price on a right axis: the pill sits on the right and reads that axis.
@@ -533,7 +531,7 @@ Pair it with `<ChartTooltip showCrosshair={false} />` so the tooltip keeps its p
 | `snap` | `boolean` | `true` | Snap the vertical line to the hovered column. `false` follows the cursor, so both lines cross under the pointer (good for scatter) |
 | `horizontal` | `boolean` | `true` | Draw the horizontal line and pill |
 | `vertical` | `boolean` | `true` | Draw the vertical line |
-| `showValueLabel` | `boolean` | `true` | Show the y-axis value pill |
+| `showValueLabel` | `boolean` | `true` | Show the y-axis pill |
 | `numberFlow` | `boolean` | `false` | Roll digits with NumberFlow. Uses `format`, `prefix` and `suffix` |
 | `format` | `Intl.NumberFormatOptions` subset | `{ maximumFractionDigits: 2 }` | Number format for the pill |
 | `prefix` / `suffix` | `string` | — | Text around the value (e.g. `"$"`, `"%"`) |
@@ -554,8 +552,8 @@ The tooltip features smooth animations:
 - **Tooltip panel** - By default the panel eases with `damping={20}`. Set `matchCrosshair` to share the crosshair spring, or tune lag with `damping` (`0`–`100`) or `boxSpringConfig`.
 - **Crosshair** - Spring physics for snappy following (`springConfig`)
 - **Crosshair style** - Solid by default; pass `indicatorDasharray="4,4"` (or any SVG dash pattern) for a dashed line.
-- **Tooltip Box** - Scale/fade in, fade out on leave (`exit`), flip detection (`boxSpringConfig`), and a size tween when the content grows or shrinks (`animateSize`). Under `prefers-reduced-motion` the panel jumps to position and size and skips the scale; the opacity fade remains
-- **Date Pill** - Slot machine-style roll (`datePillAnimation="roll"`), or an in-place swap with `"static"`. Its width springs to fit each label, and `datePillVelocity` swells it with speed; under `prefers-reduced-motion` it jumps and doesn't swell
+- **Panel** - Scale/fade in, fade out on leave (`exit`), flip detection (`boxSpringConfig`), and a size tween when the content grows or shrinks (`animateSize`). Under `prefers-reduced-motion` the panel jumps to position and size and skips the scale; the opacity fade remains
+- **X-axis pill** - Slot machine-style ticker roll (`datePillAnimation="roll"`), or an in-place swap with `"static"`. Its width springs to fit each label, and `datePillVelocity` swells it with speed; under `prefers-reduced-motion` it jumps and doesn't swell
 - **Dots** - Follow the crosshair spring; the core and halo spring open on hover
 
 All animations use motion/react for fluid, natural movement.
@@ -584,7 +582,7 @@ The tooltip uses CSS variables for theming:
 }
 ```
 
-The tooltip box matches shadcn popovers: `--chart-tooltip-background` (default `var(--popover)`), `--chart-tooltip-foreground` (default `var(--popover-foreground)`), `--chart-tooltip-muted` (default `var(--muted-foreground)`), the theme `border` color, `rounded-xl` and a soft `shadow-lg/5`. Pass `backgroundColor` or `panelStyle` to override, e.g. for a translucent blurred panel.
+The panel matches shadcn popovers: `--chart-tooltip-background` (default `var(--popover)`), `--chart-tooltip-foreground` (default `var(--popover-foreground)`), `--chart-tooltip-muted` (default `var(--muted-foreground)`), the theme `border` color, `rounded-xl` and a soft `shadow-lg/5`. Pass `backgroundColor` or `panelStyle` to override, e.g. for a translucent blurred panel.
 
 To match the built-in header in custom `content`, use `TooltipHeader`:
 
