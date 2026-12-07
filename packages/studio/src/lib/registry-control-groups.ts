@@ -522,6 +522,75 @@ export const deadlineControlGroups: StudioControlGroup[] = [
   ]),
 ];
 
+/** `<ChartCallout>` layer on date-axis charts (`<prefix>.callout`). */
+export const calloutControlGroups: StudioControlGroup[] = [
+  controlGroup("Point", [
+    {
+      type: "number",
+      key: "calloutPosition",
+      label: "Position",
+      min: 0,
+      max: 1,
+      step: 0.01,
+      format: { style: "percent" },
+    },
+    { type: "text", key: "calloutLabel", label: "Label" },
+    { type: "color", key: "calloutColor", label: "Color" },
+  ]),
+  controlGroup("Leader", [
+    {
+      type: "select",
+      key: "calloutDirection",
+      label: "Direction",
+      options: [
+        { value: "up-left", label: "Up left" },
+        { value: "up-right", label: "Up right" },
+        { value: "down-left", label: "Down left" },
+        { value: "down-right", label: "Down right" },
+        { value: "up", label: "Up" },
+        { value: "down", label: "Down" },
+        { value: "left", label: "Left" },
+        { value: "right", label: "Right" },
+      ],
+    },
+    {
+      type: "number",
+      key: "calloutLength",
+      label: "Length",
+      min: 8,
+      max: 80,
+      step: 1,
+    },
+    {
+      type: "number",
+      key: "calloutShelf",
+      label: "Shelf",
+      min: 0,
+      max: 60,
+      step: 1,
+    },
+  ]),
+  controlGroup("Marker", [
+    {
+      type: "select",
+      key: "calloutMarker",
+      label: "Shape",
+      options: [
+        { value: "square", label: "Square" },
+        { value: "circle", label: "Circle" },
+        { value: "diamond", label: "Diamond" },
+        { value: "none", label: "None" },
+      ],
+    },
+    {
+      type: "boolean",
+      key: "calloutFilled",
+      label: "Filled",
+      visibleWhen: { key: "calloutMarker", not: "none" },
+    },
+  ]),
+];
+
 const bandBollinger = { key: "bandMode", equals: "bollinger" } as const;
 const bandGap = { key: "bandMode", equals: "gap" } as const;
 /** Per-series bands take each series' color, so the color pickers hide. */

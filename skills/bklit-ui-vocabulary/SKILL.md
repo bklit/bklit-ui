@@ -253,7 +253,8 @@ Close alternate:
 - **Trend line** — A best-fit straight line through the data (least-squares regression). Bklit: `TrendLine dataKey`.
 - **Projection** — A forecast line extending past the last real point. Also called an extrapolation. Bklit: `ProjectionLine` + `buildProjectionPath`; `areaFill` shades under it; `target` adds a goal and rings the crossing.
 - **Goal crossing** — The point where a forecast first reaches a target value. Bklit: `ProjectionLine target={v}` (`showTargetMarker`, `showGuides`).
-- **Event marker** — An icon pinned to a date to annotate an event (a launch, an incident). Also called an annotation. Bklit: `ChartMarkers items={[{ date, icon, title }]}`.
+- **Callout** — A label tied to one data point by a leader line, with a marker on the point ("Dec 2025 · 61M"). Also called a point annotation, data callout, or annotated point; Recharts `ReferenceDot` + `Label`, ECharts `markPoint`. Bklit: `ChartCallout x dataKey label` (`direction`, `marker`, `filled`, `shelf`). For an icon on a date rather than a label on a value, use an event marker.
+- **Event marker** — An icon pinned to a date to annotate an event (a launch, an incident). Also called an annotation. Bklit: `ChartMarkers items={[{ date, icon, title }]}`. For a label on one point's value, use a callout.
 - **Deadline** — A vertical marker at a due date, shading the time after it. Bklit: `Deadline date label` (`fillType="pattern" | "gradient" | "solid" | "none"`).
 - **Weekend shading** — Bands over Saturdays and Sundays on a date axis. Bklit: `Weekends`.
 

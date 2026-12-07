@@ -787,7 +787,7 @@ function classifyChart(root, inner) {
     ],
     ReferenceDot: [
       WORKAROUND,
-      "ReferenceDot -> ChartMarkers (date-anchored icon markers, not an (x, y) dot)",
+      "ReferenceDot -> @bklit/chart-callout (ChartCallout x + y or dataKey; label is required — fold in a <Label> child)",
     ],
   };
   const isRadial =
@@ -820,7 +820,7 @@ function classifyChart(root, inner) {
     }
   }
   if (has("ReferenceDot")) {
-    slugs.add("markers");
+    slugs.add("chart-callout");
   }
   for (const line of byName("ReferenceLine")) {
     const { x, y, label, segment } = line.attrs;

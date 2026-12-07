@@ -522,6 +522,44 @@ function deadlineCodegenBlock(state: StudioUrlState, chartPrefix: string) {
   return `\n  <Deadline${parts.join("")} />`;
 }
 
+/** `<ChartCallout />` on the primary series; goes after the series. */
+export function calloutCodegenBlock(
+  state: StudioUrlState,
+  chartPrefix: string,
+  dataKey: string | undefined
+): string {
+  if (!(dataKey && isStudioComponentVisible(state, `${chartPrefix}.callout`))) {
+    return "";
+  }
+  const points = clampStudioPointCount(state.dataPoints);
+  const position = Math.min(1, Math.max(0, state.calloutPosition));
+  const day = Math.round(position * (points - 1)) + 1;
+  const parts = [
+    ` x={new Date(2024, 0, ${day})}`,
+    ` dataKey="${dataKey}"`,
+    ` label="${state.calloutLabel.replace(/"/g, '\\"')}"`,
+  ];
+  if (state.calloutDirection !== "up-left") {
+    parts.push(` direction="${state.calloutDirection}"`);
+  }
+  if (state.calloutMarker !== "square") {
+    parts.push(` marker="${state.calloutMarker}"`);
+  }
+  if (state.calloutFilled && state.calloutMarker !== "none") {
+    parts.push(" filled");
+  }
+  if (state.calloutLength !== 28) {
+    parts.push(` length={${state.calloutLength}}`);
+  }
+  if (state.calloutShelf !== 0) {
+    parts.push(` shelf={${state.calloutShelf}}`);
+  }
+  if (state.calloutColor !== "var(--foreground)") {
+    parts.push(` color="${state.calloutColor}"`);
+  }
+  return `\n  <ChartCallout${parts.join("")} />`;
+}
+
 /** `<Weekends />` + `<Deadline />` blocks and their imports for date-axis charts. */
 export function dateHighlightsCodegen(
   state: StudioUrlState,
@@ -826,8 +864,12 @@ export function cartesianCodegen(
   const referenceAreaBlock = referenceAreaCodegenBlock(state, chartPrefix);
   const trendLineBlock = trendLineCodegenBlock(state, chartPrefix);
   const dateHighlights = dateHighlightsCodegen(state, chartPrefix);
+  const calloutBlock = calloutCodegenBlock(state, chartPrefix, keys[0]);
 
   const chartImports = [chartType, "XAxis", "ChartTooltip"];
+  if (calloutBlock) {
+    chartImports.push("ChartCallout");
+  }
   if (gridVisible) {
     chartImports.push("Grid");
   }
@@ -865,7 +907,7 @@ export function cartesianCodegen(
   return `import { ${chartImports.join(", ")} } from "@bklitui/ui/charts";
 ${curveImports}
 
-<${chartType} data={${band.dataVar}}${stack.chartProps}${anim}>${backgroundBlock}${gridBlock}${referenceAreaBlock}${dateHighlights.block}${band.block}${child}${trendLineBlock}${projectionBlock}${stack.yAxisBlock}
+<${chartType} data={${band.dataVar}}${stack.chartProps}${anim}>${backgroundBlock}${gridBlock}${referenceAreaBlock}${dateHighlights.block}${band.block}${child}${calloutBlock}${trendLineBlock}${projectionBlock}${stack.yAxisBlock}
   <XAxis${xAxisPropsCodegen(state)} />
   <ChartTooltip />
 </${chartType}>`;
@@ -1166,6 +1208,7 @@ export function composedCodegen(state: StudioUrlState) {
   const referenceAreaBlock = referenceAreaCodegenBlock(state, "composed");
   const trendLineBlock = trendLineCodegenBlock(state, "composed");
   const dateHighlights = dateHighlightsCodegen(state, "composed");
+  const calloutBlock = calloutCodegenBlock(state, "composed", keys[0]);
   const dateHighlightsImport = dateHighlights.imports
     .map((name) => `, ${name}`)
     .join("");
@@ -1182,11 +1225,11 @@ export function composedCodegen(state: StudioUrlState) {
   const curveImports = curveImportLine(state, curvedIndices);
 
   return {
-    code: `import { ComposedChart${seriesImports}, XAxis, ChartTooltip${gridImport}${backgroundImport}${referenceAreaImport}${dateHighlightsImport}${trendLineImport}${barPattern ? ", PatternPreset" : ""} } from "@bklitui/ui/charts";
+    code: `import { ComposedChart${seriesImports}, XAxis, ChartTooltip${gridImport}${backgroundImport}${referenceAreaImport}${dateHighlightsImport}${trendLineImport}${calloutBlock ? ", ChartCallout" : ""}${barPattern ? ", PatternPreset" : ""} } from "@bklitui/ui/charts";
 ${curveImports}
 
 <ComposedChart data={chartData}${chartProps}
-  ${cssRevealAnimationCodegen(state.animationDuration, motionSliceFromState(state))}>${backgroundBlock}${gridBlock}${referenceAreaBlock}${dateHighlights.block}${barPattern}${seriesBlock}${trendLineBlock}
+  ${cssRevealAnimationCodegen(state.animationDuration, motionSliceFromState(state))}>${backgroundBlock}${gridBlock}${referenceAreaBlock}${dateHighlights.block}${barPattern}${seriesBlock}${calloutBlock}${trendLineBlock}
   <XAxis${xAxisPropsCodegen(state)} />
   <ChartTooltip />
 </ComposedChart>`,

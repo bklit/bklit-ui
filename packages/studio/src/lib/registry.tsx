@@ -36,6 +36,7 @@ import { RadialStudioPreview } from "@/components/charts/radial-studio-preview";
 import { RingStudioPreview } from "@/components/charts/ring-studio-preview";
 import { SankeyStudioPreview } from "@/components/charts/sankey-studio-preview";
 import { SparklineStudioPreview } from "@/components/charts/sparkline-studio-preview";
+import { studioCalloutLayer } from "@/components/charts/studio-callout-layer";
 import { StudioCartesianFill } from "@/components/charts/studio-chart-layout";
 import {
   StudioChartShell,
@@ -770,6 +771,7 @@ const composedConfig: StudioChartConfig = {
                     )
                   : []
             )}
+            {studioCalloutLayer(state, "composed", data, STUDIO_SERIES_KEYS[0])}
             <StudioTrendLineLayer
               componentId="composed.trend-line"
               state={state}

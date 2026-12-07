@@ -581,6 +581,35 @@
       ]
     },
     {
+      "name": "chart-callout",
+      "type": "registry:component",
+      "title": "Chart Callout",
+      "description": "Label tied to one data point by a leader line, with a square, circle, or diamond marker",
+      "registryDependencies": [
+        "@bklit/chart-context"
+      ],
+      "dependencies": [
+        "motion"
+      ],
+      "files": [
+        {
+          "path": "src/charts/chart-callout.tsx",
+          "type": "registry:component",
+          "target": "components/charts/chart-callout.tsx"
+        },
+        {
+          "path": "src/charts/chart-callout-geometry.ts",
+          "type": "registry:component",
+          "target": "components/charts/chart-callout-geometry.ts"
+        },
+        {
+          "path": "src/charts/date-ranges.ts",
+          "type": "registry:component",
+          "target": "components/charts/date-ranges.ts"
+        }
+      ]
+    },
+    {
       "name": "deadline",
       "type": "registry:component",
       "title": "Deadline",

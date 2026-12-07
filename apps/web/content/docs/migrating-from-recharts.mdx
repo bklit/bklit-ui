@@ -94,7 +94,7 @@ If your dates live under another key, pass it with `xDataKey`.
 | `ReferenceLine x={date}` | `ChartMarkers` or `Deadline` | An event with a label → [Markers](/docs/utility/markers); a plain vertical line → [Deadline](/docs/utility/deadline) with `fillType="none"` |
 | `ReferenceLine y={value}` | `Grid highlightRowValues` | A line at a value. See [Grid](/docs/utility/grid), or draw your own with [useChart](/docs/utility/use-chart) |
 | `ReferenceLine x="Mar"` on a bar chart | `ReferenceArea x1="Mar" x2="Mar"` | Shades that bar. Dates on date categories work with `ChartMarkers` and `Deadline` too |
-| `ReferenceDot` | `ChartMarkers` | Pins an icon to a date. See [Markers](/docs/utility/markers) |
+| `ReferenceDot` | `ChartCallout` | A marker on the point with a leader line and label. See [Callout](/docs/utility/callout) |
 | `Brush` | `ChartBrush` | See [Brush](/docs/utility/brush) |
 | `PieChart`, `Pie`, `Cell` | `PieChart`, `PieSlice` | One `PieSlice` per data item; `innerRadius` on `PieChart` makes a donut |
 | `ScatterChart`, `RadarChart`, `FunnelChart`, `Sankey` | `ScatterChart`, `RadarChart`, `FunnelChart`, `SankeyChart` | See each chart's docs page |

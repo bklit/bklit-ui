@@ -241,7 +241,7 @@ Recharts `startIndex` / `endIndex` have no direct prop; start with the full rang
 
 Incorrect: `<ReferenceLine y={0} />` imported from bklit (no such export).
 
-Pick the replacement by axis and by what the line means. Docs: [Markers](https://bklit.com/docs/utility/markers), [Deadline](https://bklit.com/docs/utility/deadline), [Grid](https://bklit.com/docs/utility/grid).
+Pick the replacement by axis and by what the line means. Docs: [Callout](https://bklit.com/docs/utility/callout), [Markers](https://bklit.com/docs/utility/markers), [Deadline](https://bklit.com/docs/utility/deadline), [Grid](https://bklit.com/docs/utility/grid).
 
 | Recharts | Bklit | Slug |
 |---|---|---|
@@ -251,7 +251,7 @@ Pick the replacement by axis and by what the line means. Docs: [Markers](https:/
 | `ReferenceLine y={v}` (no label) | `Grid horizontal highlightRowValues={[v]}` — style with `highlightRowStroke`, `highlightRowStrokeDasharray`, `highlightRowStrokeWidth`; add `strokeOpacity={0}` if the chart had no grid | `grid` |
 | `ReferenceLine y={v}` used as a **goal** a forecast should reach | `ProjectionLine target={v}` (rings the crossing; `showGuides` adds dashed verticals) | `projection-line` |
 | `ReferenceLine y={v} label="Target"`, `segment`, or custom `label` content | A small custom layer with `useChart` (below) | — |
-| `ReferenceDot x y` | `ChartMarkers` at that date — an icon badge with a guide line, **not** a dot at `(x, y)`; or a custom `useChart` layer for a true dot | `markers` |
+| `ReferenceDot x y` (with or without a `Label`) | `ChartCallout x={x} y={y} label="…"` — marker on the point, leader line, label. Use `dataKey` instead of `y` to snap to a series. `label` is required; without one in the original, ask or use the formatted value | `chart-callout` |
 
 Choosing between markers and a line for `x`: if the original has a `label` naming an event (release, incident, campaign) or several lines on different dates, use `ChartMarkers` — that is what the Markers page is for. If it marks a boundary (today, cut-off, due date), use `Deadline fillType="none"`. `ChartMarkers` requires `icon`; ask the user or default to a small glyph/emoji. Markers sit above the plot, so keep `margin.top` ≥ `size / 2 + 8`.
 
