@@ -1,0 +1,584 @@
+"use client";
+
+import { MotionGlobalConfig } from "motion/react";
+import {
+  type CSSProperties,
+  useCallback,
+  useEffect,
+  useMemo,
+  useState,
+} from "react";
+import type { FeaturedChartExample } from "@/components/charts/chart-examples";
+import { freezeMotionCss, nextFrame } from "@/components/og/chart-og-fit";
+import {
+  OgWordmark,
+  stopCardLoops,
+  TILE_CHROME,
+  TILE_PADDING,
+  TileChart,
+  useWorldDataReady,
+} from "@/components/og/chart-og-tile";
+import {
+  type OgShotConfig,
+  seededRandom,
+} from "@/components/og/og-shot-config";
+import {
+  fillerExamples,
+  type OgShotSubject,
+  sidebarEntries,
+} from "@/components/og/og-shot-subjects";
+import { Frame, FramePanel } from "@/components/ui/frame";
+import {
+  CHART_OG_CARD_ATTR,
+  CHART_OG_READY_ATTR,
+  CHART_OG_SIZES,
+} from "@/lib/chart-og";
+import { cn } from "@/lib/utils";
+
+// Screenshot pages and the lab: Motion jumps straight to its end state.
+if (typeof window !== "undefined") {
+  MotionGlobalConfig.skipAnimations = true;
+}
+
+/**
+ * "Product shot" OG card. Rules (fixed): the subject is the route's real
+ * chart; the plane is tilted back and twisted; everything is grey except the
+ * featured chart; one focus band is sharp and the frame blurs away from it;
+ * grain and a light spill, no flat black; no headline, only the wordmark and
+ * a path pill. Every other number is a knob in `OgShotConfig`.
+ */
+
+interface Placed {
+  key: string;
+  x: number;
+  y: number;
+  width: number;
+  height: number;
+  featured: boolean;
+  example: FeaturedChartExample;
+}
+
+interface Layout {
+  tiles: Placed[];
+  /** Window mode app shell, featured-centre coordinates. */
+  shell: { x: number; y: number; width: number; height: number } | null;
+  sidebar: { x: number; y: number; width: number; height: number } | null;
+  header: { x: number; y: number; width: number } | null;
+  /** Grid-line extent around the featured tile (floor mode). */
+  grid: { pitchX: number; pitchY: number; reach: number };
+}
+
+const TILE_ASPECT = 0.63;
+const SIDEBAR_WIDTH = 280;
+const HEADER_HEIGHT = 96;
+
+function shuffle<T>(items: T[], rand: () => number): T[] {
+  const out = [...items];
+  for (let i = out.length - 1; i > 0; i--) {
+    const j = Math.floor(rand() * (i + 1));
+    [out[i], out[j]] = [out[j] as T, out[i] as T];
+  }
+  return out;
+}
+
+/** Tile positions relative to the featured tile's centre. Seeded. */
+function computeLayout(subject: OgShotSubject, config: OgShotConfig): Layout {
+  const rand = seededRandom(config.seed);
+  const [featured] = subject.examples;
+  const tileW = config.tileWidth;
+  const tileH = Math.round(tileW * TILE_ASPECT);
+  const { gap } = config;
+  const pitchX = tileW + gap;
+  const pitchY = tileH + gap;
+  const grid = { pitchX, pitchY, reach: 7 };
+  if (!featured) {
+    return { tiles: [], shell: null, sidebar: null, header: null, grid };
+  }
+  const pool = shuffle(fillerExamples(subject), rand);
+  const pick = (i: number) =>
+    pool.length > 0
+      ? (pool[i % pool.length] as FeaturedChartExample)
+      : featured;
+
+  if (config.mode === "floor") {
+    const slots: { c: number; r: number; d: number }[] = [];
+    for (let r = -3; r <= 3; r++) {
+      for (let c = -3; c <= 3; c++) {
+        if (c === 0 && r === 0) {
+          continue;
+        }
+        slots.push({ c, r, d: Math.abs(c) + Math.abs(r) * 0.9 + rand() * 0.6 });
+      }
+    }
+    slots.sort((a, b) => a.d - b.d);
+    const tiles: Placed[] = [
+      {
+        key: "featured",
+        x: -tileW / 2,
+        y: -tileH / 2,
+        width: tileW,
+        height: tileH,
+        featured: true,
+        example: featured,
+      },
+      ...slots.slice(0, config.tiles).map((slot, i) => ({
+        key: `${slot.c}:${slot.r}`,
+        x: slot.c * pitchX - tileW / 2,
+        y: slot.r * pitchY - tileH / 2,
+        width: tileW,
+        height: tileH,
+        featured: false,
+        example: pick(i),
+      })),
+    ];
+    return { tiles, shell: null, sidebar: null, header: null, grid };
+  }
+
+  // Window: an app shell — sidebar, page header, a large featured panel,
+  // a column of panels to its right and a row below.
+  const fw = Math.round(tileW * 1.8);
+  const fh = Math.round(fw * 0.58);
+  const sideH = Math.round((fh - gap) / 2);
+  const slots = [
+    { x: fw / 2 + gap, y: -fh / 2, width: tileW, height: sideH },
+    { x: fw / 2 + gap, y: -fh / 2 + sideH + gap, width: tileW, height: sideH },
+    { x: -fw / 2, y: fh / 2 + gap, width: tileW, height: tileH },
+    { x: -fw / 2 + pitchX, y: fh / 2 + gap, width: tileW, height: tileH },
+    { x: -fw / 2 + pitchX * 2, y: fh / 2 + gap, width: tileW, height: tileH },
+    { x: -fw / 2 + pitchX * 3, y: fh / 2 + gap, width: tileW, height: tileH },
+    { x: fw / 2 + gap + pitchX, y: -fh / 2, width: tileW, height: sideH },
+    {
+      x: fw / 2 + gap + pitchX,
+      y: -fh / 2 + sideH + gap,
+      width: tileW,
+      height: sideH,
+    },
+  ];
+  const used = slots.slice(0, config.tiles);
+  const tiles: Placed[] = [
+    {
+      key: "featured",
+      x: -fw / 2,
+      y: -fh / 2,
+      width: fw,
+      height: fh,
+      featured: true,
+      example: featured,
+    },
+    ...used.map((slot, i) => ({
+      key: `w${i}`,
+      ...slot,
+      featured: false,
+      example: pick(i),
+    })),
+  ];
+  const pad = 32;
+  const left = -fw / 2 - gap - SIDEBAR_WIDTH;
+  const top = -fh / 2 - HEADER_HEIGHT - gap;
+  const right = Math.max(fw / 2, ...used.map((s) => s.x + s.width)) + pad;
+  const bottom = Math.max(fh / 2, ...used.map((s) => s.y + s.height)) + pad;
+  return {
+    tiles,
+    shell: {
+      x: left - pad,
+      y: top - pad,
+      width: right - left + pad,
+      height: bottom - top + pad,
+    },
+    sidebar: {
+      x: left,
+      y: top,
+      width: SIDEBAR_WIDTH - gap,
+      height: bottom - top - pad,
+    },
+    header: { x: -fw / 2, y: top, width: right - pad + fw / 2 },
+    grid,
+  };
+}
+
+/** Camera after the seeded sway. */
+function camera(config: OgShotConfig, size: { width: number; height: number }) {
+  const rand = seededRandom(config.seed + 7919);
+  const j = () => (rand() * 2 - 1) * config.sway;
+  return {
+    rotateX: config.rotateX + j() * 6,
+    rotateZ: config.rotateZ + j() * 12,
+    x: (config.anchorX + j() * 0.06) * size.width,
+    y: (config.anchorY + j() * 0.06) * size.height,
+  };
+}
+
+function focusMask(config: OgShotConfig, layer: number, layers: number) {
+  const c = config.focusCenter * 100;
+  const half = (config.focusWidth * 100) / 2;
+  const f = config.focusFalloff * 100;
+  const inner = half + (f * (layer - 1)) / layers;
+  const outer = half + (f * layer) / layers;
+  const angle = config.focusAngle + 180;
+  return `linear-gradient(${angle}deg, #000 0%, #000 ${c - outer}%, transparent ${c - inner}%, transparent ${c + inner}%, #000 ${c + outer}%, #000 100%)`;
+}
+
+const FOCUS_LAYERS = 4;
+
+const WORDMARK = {
+  wide: { x: 56, y: 48, mark: 36, text: 40 },
+  square: { x: 80, y: 72, mark: 48, text: 54 },
+} as const;
+
+export function OgShot({
+  config,
+  subject,
+  freeze = false,
+  className,
+}: {
+  config: OgShotConfig;
+  subject: OgShotSubject;
+  /** Screenshot pages: stop every loop once the frame is final. */
+  freeze?: boolean;
+  className?: string;
+}) {
+  const size = CHART_OG_SIZES[config.format];
+  const layout = useMemo(
+    () => computeLayout(subject, config),
+    // Layout depends on these only; camera / tone knobs never remount tiles.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [
+      subject,
+      config.seed,
+      config.mode,
+      config.tiles,
+      config.tileWidth,
+      config.gap,
+    ]
+  );
+  const layoutKey = `${subject.id}|${config.mode}|${config.seed}|${config.tiles}|${config.tileWidth}|${config.gap}|${config.format}`;
+  const cam = camera(config, size);
+  const [ready, setReady] = useState(false);
+  const onPlaneReady = useCallback(() => setReady(true), []);
+  useEffect(() => {
+    setReady(false);
+  }, [layoutKey]);
+  useEffect(() => {
+    if (ready && freeze) {
+      stopCardLoops();
+    }
+  }, [ready, freeze]);
+
+  return (
+    <div
+      aria-label={subject.label}
+      className={cn(
+        "dark relative isolate select-none overflow-hidden bg-sidebar text-foreground [color-scheme:dark]",
+        className
+      )}
+      role="img"
+      {...{
+        [CHART_OG_CARD_ATTR]: "",
+        [CHART_OG_READY_ATTR]: ready ? "true" : "false",
+      }}
+      style={{ width: size.width, height: size.height }}
+    >
+      <style>{freezeMotionCss}</style>
+
+      <div
+        aria-hidden
+        className="absolute inset-0"
+        style={{
+          perspective: config.perspective,
+          perspectiveOrigin: `${cam.x}px ${cam.y}px`,
+        }}
+      >
+        <Plane
+          camera={cam}
+          config={config}
+          key={layoutKey}
+          layout={layout}
+          needsWorld={subject.id === "chart:choropleth-chart"}
+          onReady={onPlaneReady}
+          subject={subject}
+        />
+      </div>
+
+      {/* Tilt-shift: progressively stronger blur away from the focus band. */}
+      {config.blur > 0
+        ? Array.from({ length: FOCUS_LAYERS }, (_, i) => {
+            const mask = focusMask(config, i + 1, FOCUS_LAYERS);
+            const blur = (config.blur * (i + 1)) / 10;
+            return (
+              <div
+                aria-hidden
+                className="pointer-events-none absolute inset-0"
+                key={i}
+                style={{
+                  backdropFilter: `blur(${blur}px)`,
+                  WebkitBackdropFilter: `blur(${blur}px)`,
+                  maskImage: mask,
+                  WebkitMaskImage: mask,
+                }}
+              />
+            );
+          })
+        : null}
+
+      {/* Vignette into the background. */}
+      <div
+        aria-hidden
+        className="pointer-events-none absolute inset-0"
+        style={{
+          opacity: config.vignette,
+          backgroundImage: `radial-gradient(ellipse 75% 85% at ${cam.x}px ${cam.y}px, transparent 30%, var(--sidebar) 100%)`,
+        }}
+      />
+
+      {/* Light spill. */}
+      <div
+        aria-hidden
+        className="pointer-events-none absolute inset-0 mix-blend-screen"
+        style={{
+          backgroundImage: `radial-gradient(circle at ${config.lightX * 100}% ${config.lightY * 100}%, rgb(255 255 255 / ${config.lightIntensity}) 0%, transparent ${config.lightSize}%)`,
+        }}
+      />
+
+      {/* Grain (seeded). */}
+      {config.grain > 0 ? (
+        <svg
+          aria-hidden
+          className="pointer-events-none absolute inset-0 mix-blend-overlay"
+          height={size.height}
+          style={{ opacity: config.grain * 2 }}
+          width={size.width}
+        >
+          <filter id={`og-grain-${config.seed}`}>
+            <feTurbulence
+              baseFrequency={0.85 / config.grainScale}
+              numOctaves={2}
+              seed={config.seed % 10_000}
+              stitchTiles="stitch"
+              type="fractalNoise"
+            />
+            <feColorMatrix type="saturate" values="0" />
+          </filter>
+          <rect
+            filter={`url(#og-grain-${config.seed})`}
+            height="100%"
+            width="100%"
+          />
+        </svg>
+      ) : null}
+
+      {config.wordmark ? <OgWordmark {...WORDMARK[config.format]} /> : null}
+
+      {config.pathLabel ? (
+        <div
+          className="absolute rounded-full bg-foreground px-[0.7em] py-[0.3em] font-medium text-background leading-none shadow-[0_6px_24px_-6px_rgb(0_0_0/0.8)]"
+          style={{
+            left: config.format === "square" ? 80 : 56,
+            bottom: config.format === "square" ? 72 : 48,
+            fontSize: config.format === "square" ? 30 : 22,
+          }}
+        >
+          {subject.path}
+        </div>
+      ) : null}
+    </div>
+  );
+}
+
+/**
+ * The tilted plane. Tiles are fitted flat (fit measuring reads client rects),
+ * then the plane tilts. Keyed by layout, so camera knobs never re-measure.
+ */
+function Plane({
+  layout,
+  config,
+  camera: cam,
+  subject,
+  needsWorld,
+  onReady,
+}: {
+  layout: Layout;
+  config: OgShotConfig;
+  camera: ReturnType<typeof camera>;
+  subject: OgShotSubject;
+  needsWorld: boolean;
+  onReady: () => void;
+}) {
+  const dataReady = useWorldDataReady(needsWorld);
+  const [mounted, setMounted] = useState(false);
+  const [readyTiles, setReadyTiles] = useState(0);
+  const [tilted, setTilted] = useState(false);
+  useEffect(() => setMounted(true), []);
+  const onTileReady = useCallback(() => setReadyTiles((n) => n + 1), []);
+  const showCharts = mounted && dataReady;
+
+  useEffect(() => {
+    if (!showCharts || readyTiles < layout.tiles.length) {
+      return;
+    }
+    let cancelled = false;
+    setTilted(true);
+    (async () => {
+      await nextFrame();
+      await nextFrame();
+      if (!cancelled) {
+        onReady();
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, [showCharts, readyTiles, layout.tiles.length, onReady]);
+
+  const { pitchX, pitchY, reach } = layout.grid;
+  const neighbourFilter = `saturate(${config.neighbourSaturation}) brightness(${config.neighbourBrightness})`;
+
+  return (
+    <div
+      className="absolute"
+      style={{
+        left: cam.x,
+        top: cam.y,
+        width: 0,
+        height: 0,
+        transformStyle: "preserve-3d",
+        transform: tilted
+          ? `scale(${config.zoom}) rotateX(${cam.rotateX}deg) rotateZ(${cam.rotateZ}deg)`
+          : `scale(${config.zoom})`,
+        visibility: tilted ? "visible" : "hidden",
+      }}
+    >
+      {config.mode === "floor" ? (
+        <div
+          className="absolute"
+          style={{
+            left: -pitchX * reach - pitchX / 2,
+            top: -pitchY * reach - pitchY / 2,
+            width: pitchX * (reach * 2 + 1),
+            height: pitchY * (reach * 2 + 1),
+            backgroundImage:
+              "linear-gradient(to right, var(--border) 1px, transparent 1px), linear-gradient(to bottom, var(--border) 1px, transparent 1px)",
+            backgroundSize: `${pitchX}px ${pitchY}px`,
+            backgroundPosition: "0 0",
+          }}
+        />
+      ) : null}
+
+      {layout.shell ? (
+        <div
+          className="absolute rounded-[28px] border border-foreground/8 bg-background"
+          style={{
+            left: layout.shell.x,
+            top: layout.shell.y,
+            width: layout.shell.width,
+            height: layout.shell.height,
+          }}
+        />
+      ) : null}
+
+      {layout.sidebar ? (
+        <WindowSidebar
+          box={layout.sidebar}
+          filter={neighbourFilter}
+          subject={subject}
+        />
+      ) : null}
+
+      {layout.header ? (
+        <div
+          className="absolute flex flex-col gap-2"
+          style={{
+            left: layout.header.x,
+            top: layout.header.y,
+            width: layout.header.width,
+          }}
+        >
+          <div className="font-heading font-semibold text-[44px] leading-none tracking-tight">
+            {subject.label}
+          </div>
+          <div className="font-mono text-[18px] text-muted-foreground">
+            {subject.path}
+          </div>
+        </div>
+      ) : null}
+
+      {showCharts
+        ? layout.tiles.map((tile) => (
+            <Frame
+              className={cn(
+                "absolute",
+                tile.featured &&
+                  "shadow-[0_60px_140px_-30px_rgb(0_0_0/0.95)] ring-1 ring-foreground/14"
+              )}
+              key={tile.key}
+              style={
+                {
+                  left: tile.x,
+                  top: tile.y,
+                  width: tile.width,
+                  height: tile.height,
+                  filter: tile.featured
+                    ? `saturate(${config.featuredSaturation})`
+                    : neighbourFilter,
+                  transform: tile.featured
+                    ? `translateZ(${config.lift}px)`
+                    : undefined,
+                  "--og-stretch-height": `${tile.height - TILE_CHROME - TILE_PADDING * 2}px`,
+                } as CSSProperties
+              }
+            >
+              <FramePanel className="flex-1 overflow-hidden p-0">
+                <TileChart
+                  layout={tile.example.previewLayout}
+                  onReady={onTileReady}
+                >
+                  {tile.example.render()}
+                </TileChart>
+              </FramePanel>
+            </Frame>
+          ))
+        : null}
+    </div>
+  );
+}
+
+function WindowSidebar({
+  box,
+  subject,
+  filter,
+}: {
+  box: { x: number; y: number; width: number; height: number };
+  subject: OgShotSubject;
+  filter: string;
+}) {
+  const entries = sidebarEntries(subject);
+  return (
+    <div
+      className="absolute flex flex-col gap-1 overflow-hidden text-[19px]"
+      style={{ left: box.x, top: box.y, width: box.width, height: box.height }}
+    >
+      <div className="mb-5 flex h-11 items-center rounded-xl border border-foreground/10 px-4 text-muted-foreground/60">
+        Search docs…
+      </div>
+      <div className="mb-2 px-3 font-medium text-[14px] text-muted-foreground/60 uppercase tracking-widest">
+        {subject.section}
+      </div>
+      {entries.map((entry) => {
+        const active = entry === subject.label;
+        return (
+          <div
+            className={cn(
+              "rounded-lg px-3 py-1.5",
+              active
+                ? "bg-foreground/8 font-medium text-foreground"
+                : "text-muted-foreground"
+            )}
+            key={entry}
+            style={active ? undefined : { filter }}
+          >
+            {entry}
+          </div>
+        );
+      })}
+    </div>
+  );
+}

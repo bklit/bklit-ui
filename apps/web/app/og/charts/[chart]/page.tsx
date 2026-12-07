@@ -1,13 +1,12 @@
-import { chartLabels } from "@bklitui/studio";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { isChartSlug, validChartSlugs } from "@/components/charts/chart-slugs";
-import { ChartOgCard } from "@/components/og/chart-og-card";
+import { OgShotCard } from "@/components/og/og-shot-card";
 
 /**
  * Internal render target for `/api/og/charts/[chart]`: the chart page's
- * examples on a perspective floor as a 1200×630 card. Not linked anywhere;
- * noindex, `X-Robots-Tag` (next.config) and disallowed in robots.txt (`/og/`).
+ * examples as a 1200×630 product shot. Not linked anywhere; noindex,
+ * `X-Robots-Tag` (next.config) and disallowed in robots.txt (`/og/`).
  */
 export const metadata: Metadata = {
   title: "Chart OG render",
@@ -29,5 +28,5 @@ export default async function ChartOgRenderPage({ params }: PageProps) {
   if (!isChartSlug(chart)) {
     notFound();
   }
-  return <ChartOgCard label={chartLabels[chart]} slug={chart} />;
+  return <OgShotCard subjectId={`chart:${chart}`} />;
 }

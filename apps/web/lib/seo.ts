@@ -4,7 +4,9 @@ import {
   CHART_OG_SIZES,
   type ChartOgFormat,
   chartOgImagePath,
+  docsOgImagePath,
   homeOgImagePath,
+  type OgDocsSlug,
 } from "@/lib/chart-og";
 import { SITE_NAME as BASE_SITE_NAME } from "@/lib/site-name";
 import { SITE_URL } from "@/lib/site-url";
@@ -120,12 +122,20 @@ function ogImages(
 }
 
 /**
- * `/charts/[chart]` (and its docs page) OG images: the page's examples on a
- * perspective floor (`/api/og/charts/[chart]`). Studio share links keep their
+ * `/charts/[chart]` (and its docs page) OG images: the page's examples as a
+ * product shot (`/api/og/charts/[chart]`). Studio share links keep their
  * own `/api/og/studio` image.
  */
 export function chartOgImages(slug: ChartSlug, alt: string): OgImage[] {
   return ogImages((format) => chartOgImagePath(slug, format), alt);
+}
+
+/**
+ * `/docs/utility/[slug]` OG images: the page's demos as a product shot
+ * (`/api/og/docs/[slug]`), for pages listed in `OG_DOCS_SLUGS`.
+ */
+export function docsOgImages(slug: OgDocsSlug, alt: string): OgImage[] {
+  return ogImages((format) => docsOgImagePath(slug, format), alt);
 }
 
 /**
