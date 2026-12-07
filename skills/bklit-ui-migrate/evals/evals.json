@@ -233,6 +233,26 @@
         "Converts the date strings to local-day Date objects and maps type=\"monotone\" to curve={curveMonotoneX}",
         "Removes ResponsiveContainer and sizes the charts with className heights"
       ]
+    },
+    {
+      "id": 13,
+      "prompt": "Migrate the P&L waterfall in components/pnl-waterfall.tsx from Recharts to bklit.",
+      "expected_output": "The detector classifies the chart clean, with notes mapping the [low, high] dataKey to Bar baseKey and the per-bar Cell fills to Bar colorKey. The agent installs @bklit/bar-chart and @bklit/y-axis, replaces the hand-rolled running total with waterfallData(steps) from @/components/charts/waterfall (totals keep total: true; the opening total keeps its value, the subtotal and Net have none), renders <Bar baseKey=\"waterfallStart\" colorKey=\"waterfallColor\" dataKey=\"waterfallEnd\" />, keeps the old colours via the colors option or accepts the defaults, and uses ChartTooltip rows (and dotColor) to show the change rather than the running total.",
+      "files": [
+        "evals/files/waterfall-range-bars/package.json",
+        "evals/files/waterfall-range-bars/components/pnl-waterfall.tsx"
+      ],
+      "expectations": [
+        "Runs scripts/detect-recharts.mjs and classifies the chart clean (not keep-recharts)",
+        "Uses waterfallData from @/components/charts/waterfall (not @bklitui/ui/charts) instead of the manual running-total loop",
+        "Renders Bar baseKey=\"waterfallStart\" colorKey=\"waterfallColor\" dataKey=\"waterfallEnd\"",
+        "Removes every Cell and does not pass an array or function as Bar dataKey",
+        "Keeps total rows as total: true, with a value only on the opening Revenue row",
+        "Keeps #22c55e / #ef4444 / #64748b through waterfallData colors, or says it switches to the theme defaults",
+        "Uses ChartTooltip rows to show each step's change (waterfallEnd - waterfallStart) and dotColor for the bar colour",
+        "Maps YAxis tickFormatter to YAxis formatValue and removes ResponsiveContainer, keeping a 320px height",
+        "Does not invent props such as stackId, Cell or shape on bklit components"
+      ]
     }
   ]
 }

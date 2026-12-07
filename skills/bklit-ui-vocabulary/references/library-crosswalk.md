@@ -59,7 +59,7 @@ so prefer the user's installed version if it disagrees.
 | Sparkline | tiny `LineChart` | `Line` without axes | — | `lineY` `guides: false` | — | `LineSparkline` / `AreaSparkline` / `BarSparkline` |
 | Box plot | — | `BoxPlot` | — | `boxY` | — | — |
 | Bullet | — | `Bullet` | — | — | — | — |
-| Waterfall | range `Bar` | — | — | `waterfall` | running totals | — |
+| Waterfall | range `Bar` | — | — | `waterfall` | running totals | `waterfallData` + `Bar baseKey colorKey` |
 | Bump | — | `Bump`, `AreaBump` | — | `rank` + `lineY` | `curveBumpX` | — |
 | Error bar | `ErrorBar` | — | — | `ruleX` + `tickY` | — | — (use `Band`) |
 | Waffle | — | `Waffle` | — | `waffleY` | — | — |
@@ -107,7 +107,7 @@ so prefer the user's installed version if it disagrees.
 | Palette | `fill` / `stroke`, `Cell` | `colors={{ scheme }}` | `defaultColors` | `color` scale | `d3-scale-chromatic` | `var(--chart-1…5)` |
 | Sequential / diverging | by hand | `colors.type` | — | `scaleSequential` | `scaleSequential` / `scaleDiverging` | `--chart-scale-01…05`, `--chart-positive` / `--chart-negative` |
 | Binned color | `scale="quantize"` | `type: 'quantize'` | — | `scaleQuantize` | `scaleQuantize` / `scaleThreshold` | `HeatmapChart levelStyles` |
-| Per-datum color | `Cell` | `colors` fn | `getDatumStyle` | `fill` channel | fill accessor | `BarSquares colorKey`, `BarLollipop colorKey`, one `PieSlice` each |
+| Per-datum color | `Cell` | `colors` fn | `getDatumStyle` | `fill` channel | fill accessor | `Bar colorKey`, `BarSquares colorKey`, `BarLollipop colorKey`, one `PieSlice` each |
 | Nearest-point hover | `Tooltip shared` | `useMesh`, `enableSlices` | `interactionMode: 'closest'` | `focus: 'nearest-x'` | `d3-delaunay` | built in |
 | Synced hover | `syncId` | — | — | linked selection | — | `hoveredIndex` / `onHoverChange` (legend ↔ radial); `useSparklineHover` |
 | Brush | `Brush` | — | `brush.onSelect` | `brushX` | `d3.brushX()` | `ChartBrushLayout` + `ChartBrush` (`@bklit/brush`) |
@@ -127,9 +127,9 @@ before you translate a word.
 - **barGap**: Recharts `barGap` is the **px gap between bars in a group**. Bklit `BarChart barGap` is a **fraction of the category slot**, closer to Recharts `barCategoryGap`. Bklit `ComposedChart barGap` is px.
 - **padding**: d3 band padding is a ratio. Nivo `padding` is a ratio, but `innerPadding` is px. RC3 `padding` is the **chart margin**. Bklit sparkline `padding` is also a margin.
 - **markers**: Nivo `markers` are **reference lines**. Bklit `ChartMarkers` are **event pins** with icons, and `showMarkers` draws **dots on every point**.
-- **Cell**: Recharts `Cell` is a **per-datum style override** inside `Pie` / `Bar` (in Bklit, one `PieSlice` per slice). TS1 `cell` is a **heatmap rectangle** (Bklit `HeatmapCells`).
+- **Cell**: Recharts `Cell` is a **per-datum style override** inside `Pie` / `Bar` (in Bklit, one `PieSlice` per slice, or `Bar colorKey` with the color on each row). TS1 `cell` is a **heatmap rectangle** (Bklit `HeatmapCells`).
 - **layers**: Nivo `layers` is an ordered list of built-in layer ids plus your own components. Recharts `Layer` is an SVG `<g>`. In Bklit, layering is **JSX child order**.
-- **dataKey**: Recharts `dataKey` may be a string or a function. Bklit `dataKey` is a **string**, always the y value; x comes from the root's `xDataKey`. RC3 uses `getValue` per axis.
+- **dataKey**: Recharts `dataKey` may be a string or a function. Bklit `dataKey` is a **string**, always the y value; x comes from the root's `xDataKey`. A Recharts `[low, high]` bar becomes two keys: `Bar baseKey="low" dataKey="high"`. RC3 uses `getValue` per axis.
 - **label**: an RC3 series `label` is the **series name**. Recharts `label` on a series turns on **data labels**. Nivo `label` is an accessor for label text.
 - **type**: Recharts `Line type` is the **curve**. Recharts `XAxis type` is number vs category. Nivo `xScale.type` is the **scale**.
 - **Band**: d3 `scaleBand` is a **category scale**. Bklit `Band` is a **range area** between two keys.

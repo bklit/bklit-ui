@@ -143,6 +143,8 @@ Close alternate:
 - **Horizontal bar chart** — Bars grow left to right, with categories down the y axis; good for long labels and rankings. Bklit: `BarChart orientation="horizontal"` + `BarYAxis` (categories) + `BarXAxis` (values).
 - **Grouped bar chart** — Several series' bars side by side within each category. Also called clustered bars. Bklit: several `<Bar dataKey>` children (the default); `Bar groupGap` sets the gap.
 - **Stacked bar chart** — Series bars piled into one bar per category, so the top shows the total. Bklit: `BarChart stacked` (+ `stackGap`).
+- **Range bar chart** — Bars that float between a low and a high value per category instead of starting at zero. Also called floating or ranged bars. Bklit: `Bar baseKey="low" dataKey="high"` (not when `stacked`).
+- **Waterfall chart** — Floating bars that show step-by-step gains and losses up to a total. Also called a bridge chart. Bklit: `waterfallData(rows)` + `<Bar baseKey="waterfallStart" colorKey="waterfallColor" dataKey="waterfallEnd" />` in a `BarChart`.
 - **Histogram** — Touching bars over value bins that show how often values occur. Bklit: pre-bin the data, then `BarChart barGap={0}` + `Bar lineCap="butt"`.
 - **Lollipop chart** — A thin stem from the baseline with a dot at the value; a lighter-ink alternative to bars. Bklit: `BarLollipop` inside `BarChart` (vertical, non-stacked only). Negative values hang below zero.
 - **Segmented bar** — A bar built from a stack of small squares or dots, like an LED meter. Also called pixel bars or squircle bars. Bklit: `BarSquares` (+ `BarChart squareSnap`, optional `BarColumnTrack` ghost track).
@@ -225,6 +227,7 @@ Close alternate:
 - **Categorical palette** — Distinct hues for unrelated series. Bklit: `var(--chart-1)` … `var(--chart-5)`.
 - **Sequential scale** — Light-to-dark steps for ordered magnitude. Bklit: `--chart-scale-01` … `--chart-scale-05` (heatmap, choropleth).
 - **Diverging scale** — Two hues meeting at a neutral midpoint, for above/below a reference. Bklit: `--chart-positive` / `--chart-negative` (profit/loss, `Band negativeFill`).
+- **Per-datum color** — Each bar or slice gets its own color from the data, rather than one color per series. Bklit: `Bar colorKey`, `BarSquares colorKey`, `BarLollipop colorKey`, one `PieSlice` each.
 - **Binned color (quantize / threshold)** — Continuous values cut into a few discrete color steps. Bklit: `HeatmapChart` levels (`levelStyles`).
 - **Semantic color** — Color that carries meaning, such as up/down or good/bad, rather than identity. Bklit: `--chart-positive`, `--chart-negative`; `Candlestick positiveFill` / `negativeFill`.
 - **Design tokens** — Theme variables the chart reads, so it follows light and dark mode. Bklit: CSS variables `--chart-*`, typed via `chartCssVars`.
@@ -283,8 +286,7 @@ it, and offer the nearest option listed.
 
 - **Streamgraph** — Stacked areas centered on a wiggling baseline so they flow. Bklit: **No Bklit equivalent.** Nearest: `AreaChart stacked` (zero baseline).
 - **Bubble chart** — A scatter where dot size encodes a third value. Bklit: **No Bklit equivalent.** `Scatter radius` is fixed per series.
-- **Box plot** — Median, quartiles, whiskers and outliers per group. Bklit: **No Bklit equivalent.** Nearest: `Band` for a range.
-- **Waterfall chart** — Floating bars that show step-by-step gains and losses up to a total. Bklit: **No Bklit equivalent.**
+- **Box plot** — Median, quartiles, whiskers and outliers per group. Bklit: **No Bklit equivalent.** Nearest: `Bar baseKey` for the box (Q1 to Q3, no whiskers), or `Band` for a range over time.
 - **Bullet chart** — One bar against shaded qualitative ranges and a target tick. Bklit: **No Bklit equivalent.** Nearest: `Gauge orientation="linear"` (a single-value meter), or a `ReferenceArea` behind bars.
 - **Treemap** — A hierarchy as nested rectangles sized by value. Bklit: **No Bklit equivalent.** Nearest: `SunburstChart`.
 - **Chord diagram** — Flows between groups drawn as ribbons inside a circle. Bklit: **No Bklit equivalent.** Nearest: `SankeyChart`.

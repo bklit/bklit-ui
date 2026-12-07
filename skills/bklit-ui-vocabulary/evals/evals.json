@@ -88,12 +88,13 @@
     {
       "id": 8,
       "prompt": "Can I do the Recharts Waterfall example and connectNulls={false} in Bklit?",
-      "expected_output": "Says plainly that Bklit has no floating/range bars, so the Waterfall example has no equivalent, and that connectNulls={false} maps directly to Line connectNulls={false} (Bklit's default is to join, Recharts' default is gaps); offers the nearest option for the waterfall without inventing props.",
+      "expected_output": "Maps the Recharts Waterfall example to waterfallData(rows) plus <Bar baseKey=\"waterfallStart\" colorKey=\"waterfallColor\" dataKey=\"waterfallEnd\" /> in a BarChart (the [low, high] dataKey becomes baseKey + dataKey, Cell fills become colorKey), and says connectNulls={false} maps directly to Line connectNulls={false} (Bklit's default is to join, Recharts' default is gaps).",
       "files": [],
       "expectations": [
-        "States that Waterfall (floating / range bars) has no Bklit equivalent",
+        "Maps the Waterfall example to waterfallData + Bar baseKey=\"waterfallStart\" colorKey=\"waterfallColor\" dataKey=\"waterfallEnd\" (or names baseKey and colorKey as the range-bar and per-bar-colour props)",
+        "Does not say the Waterfall example has no Bklit equivalent",
         "Maps connectNulls={false} to Line connectNulls={false} and notes that Bklit joins by default while Recharts leaves gaps",
-        "Does not invent props such as baseKey on Bklit components",
+        "Does not invent other props (no array dataKey, no Cell children on Bar)",
         "Answer is short and term-first"
       ]
     },

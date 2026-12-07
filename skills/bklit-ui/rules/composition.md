@@ -40,7 +40,7 @@ import { XAxis } from "@/components/charts/x-axis";
 |---|---|---|---|
 | `LineChart` | `Line` | `XAxis` | `YAxis` needs `@bklit/y-axis`. `Line strokeDasharray` dashes the whole line; `connectNulls={false}` leaves gaps at missing values (default joins) |
 | `AreaChart` | `Area` | `XAxis` | same as line (`Area connectNulls` too). `stacked` stacks every `Area` in child order (first = bottom; negatives stack down); `stackOffset="expand"` makes a 0–1 percent stack (format with `YAxis formatValue`). Tooltip rows keep each series' own value |
-| `BarChart` | `Bar`, `BarLollipop`, `BarSquares` | `BarXAxis` / `BarYAxis` | categorical band scale; `xDataKey` is a category key; `BarLollipop` / `BarSquares` are vertical, non-stacked only |
+| `BarChart` | `Bar`, `BarLollipop`, `BarSquares` | `BarXAxis` / `BarYAxis` | categorical band scale; `xDataKey` is a category key; `BarLollipop` / `BarSquares` are vertical, non-stacked only; `Bar baseKey` (range bars, ignored when stacked) and `Bar colorKey` (per-bar fill); waterfall = `waterfallData(rows)` from `@/components/charts/waterfall` |
 | `ComposedChart` | `SeriesBar`, `Line`, `Area` | `XAxis` | `SeriesBar` aligns bars to dates — **not** `Bar` |
 | `ScatterChart` | `Scatter` | `XAxis` | colors default to `--chart-1…5` in child order; solid dots + opacity hover dim by default (rings via `strokeWidth`, blur via `inactiveMode="blur"`); `jitter` on the root spreads points that share a date (hover snaps to the nearest point; crosshair off by default); `formatXLabel` formats axis labels |
 | `CandlestickChart` | `Candlestick` | `XAxis` | |

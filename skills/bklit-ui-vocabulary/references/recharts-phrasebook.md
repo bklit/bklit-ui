@@ -74,9 +74,9 @@ On ordinary charts the two agree. On horizontal bars they don't. Recharts
 | `barSize` | Bar width | `BarChart barWidth` (px); prefer `barGap` | Direct |
 | `barCategoryGap` / `barGap` | Band padding | `BarChart barGap` (fraction of the slot) / `Bar groupGap` (px) | Direct (different units) |
 | `Bar background` | Bar track | — for classic bars. `BarColumnTrack` only fills the empty space above `BarSquares` columns | None (classic bars) |
-| `Bar dataKey={[low, high]}` | Range / floating bar | — | None (waterfall, ranged bars) |
+| `Bar dataKey={[low, high]}` | Range / floating bar | `Bar baseKey="low" dataKey="high"` (split array values into two keys). Tooltip shows `dataKey`; use `ChartTooltip rows` for the range. Ranged stacked bars: none (`baseKey` is ignored when `stacked`) | Direct |
 | `Bar shape` / `activeBar` / custom `shape` | Custom mark | — | None. Keep Recharts |
-| `Cell fill` (bars) | Per-bar color | — | None. One fill per `Bar` series |
+| `Cell fill` (bars) | Per-bar color | `Bar colorKey`: put the color on each row. Rows without one use `fill` | Direct |
 | `Scatter` with `<ZAxis>` | Bubble size | — | None. `Scatter radius` is fixed per series |
 | `yAxisId` (any series) | Dual axis | `yAxisId` + `YAxis orientation="right" yAxisId` | Direct |
 | `label` / `<LabelList>` on Bar or Area | Data label | `Bar showValue` / `Area showValue` | Direct |
@@ -157,7 +157,9 @@ People often point at a gallery example. Map the name:
 | Bar with pattern fill | `PatternPreset` |
 | Stacked Bar Chart with Horizontal Line | `BarChart stacked` + `highlightRowValues` |
 | Population Pyramid | Horizontal bars with negative values |
-| Waterfall / Ranged Bar / Box Plot | None (no floating bars) |
+| Waterfall | `waterfallData` + `Bar baseKey` / `colorKey` ([docs](https://bklit.com/docs/components/waterfall-chart)) |
+| Ranged Bar | `Bar baseKey` |
+| Box Plot | None (no whiskers). `Bar baseKey` can draw the box only |
 | Timeline | `GanttChart` |
 | Candlestick | `CandlestickChart` |
 | Brush Bar Chart | None (brush is line / area only) |

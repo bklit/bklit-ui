@@ -137,7 +137,7 @@ All items install with `npx shadcn@latest add @bklit/<item>`. For any `<item>`:
 | `line-chart` | Time series, multi-line trends, markers, dashed tails |
 | `area-chart` | Trends with filled regions, gradient/pattern fills |
 | `sparkline` | Tiny inline line / area / bar trends for table cells, KPI and stat cards, dense grids — no axes, grid or tooltip; read the hovered value with `useSparklineHover` |
-| `bar-chart` | Category comparisons; grouped, stacked, horizontal, square-column bars |
+| `bar-chart` | Category comparisons; grouped, stacked, horizontal, square-column bars; range bars (`Bar baseKey`), per-bar colours (`Bar colorKey`) and waterfalls (`waterfallData`, docs `/docs/components/waterfall-chart`) |
 | `composed-chart` | Bars + lines/areas on one date axis, dual Y axes |
 | `live-line-chart` | Streaming / real-time values (`{ time: unixSeconds, value }`) |
 | `scatter-chart` | Point clouds over time, multiple series |

@@ -139,6 +139,8 @@ const SPARKLINE_CURVES = new Set(["linear", "monotone", "natural", "step"]);
 const RE_STYLE_SIZE = /\b(maxWidth|maxHeight|width|height)\s*:\s*["']?(\d+)/g;
 const RE_TW_HEIGHT = /(?:^|\s)h-(?:\[(\d+)px\]|(\d+(?:\.5)?))(?=\s|$)/;
 const RE_NUMBER = /^\d+(?:\.\d+)?$/;
+/** `{[…]}` or an arrow returning `[…]`: a Recharts range-bar dataKey. */
+const RE_RANGE_DATA_KEY = /^\{\s*\[|=>\s*\[/;
 
 // ---------------------------------------------------------- TanStack Charts
 
@@ -642,6 +644,53 @@ function classifyChart(root, inner) {
       WORKAROUND,
       `${barStackIds.size} different Bar stackIds: bklit has one stack per chart (no named stack groups)`
     );
+  }
+  // `dataKey={["low", "high"]}` or `dataKey={(d) => [d.low, d.high]}`: a range bar.
+  const rangeBars = byName("Bar").filter((t) =>
+    RE_RANGE_DATA_KEY.test(t.attrs.dataKey ?? "")
+  );
+  const barCells = has("Cell") && has("Bar");
+  if (root.component === "ComposedChart") {
+    if (rangeBars.length > 0 || barCells) {
+      raise(
+        WORKAROUND,
+        "range bars / per-bar Cell colours in ComposedChart: SeriesBar has neither — use BarChart (Bar baseKey / colorKey) if x is categorical, or keep Recharts"
+      );
+    }
+  } else if (root.component === "BarChart") {
+    if (rangeBars.length > 0) {
+      if (barStackIds.size > 0) {
+        raise(
+          WORKAROUND,
+          "ranged stacked bars: Bar baseKey is ignored when the chart is stacked"
+        );
+      } else {
+        notes.push(
+          'Bar dataKey={[low, high]} -> Bar baseKey="low" dataKey="high" (tooltip shows dataKey; use ChartTooltip rows for the range). Waterfall: waterfallData(rows)'
+        );
+      }
+    }
+    const invisibleBase = byName("Bar").some(
+      (t) =>
+        t.attrs.stackId &&
+        (["transparent", "none"].includes(unquote(t.attrs.fill)) ||
+          unquote(t.attrs.fillOpacity) === "0")
+    );
+    if (invisibleBase) {
+      // The stack is the waterfall trick, not real stacking: drop that note.
+      const stackNote = notes.indexOf("Bar stackId -> BarChart stacked");
+      if (stackNote !== -1) {
+        notes.splice(stackNote, 1);
+      }
+      notes.push(
+        'transparent stacked Bar looks like a waterfall base -> drop it and stackId; use waterfallData(rows) + Bar baseKey="waterfallStart" colorKey="waterfallColor" dataKey="waterfallEnd"'
+      );
+    }
+    if (barCells) {
+      notes.push(
+        'Cell fill inside Bar -> put the colour on each row and pass Bar colorKey="color"'
+      );
+    }
   }
   if (series.some((t) => t.attrs.shape)) {
     raise(KEEP, "custom `shape` renderer on a series has no bklit equivalent");
