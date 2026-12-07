@@ -10,6 +10,7 @@ import {
   boxPlotData,
   ChartTooltip,
   Grid,
+  PatternPreset,
   type TooltipRow,
   YAxis,
 } from "@bklitui/ui/charts";
@@ -261,6 +262,159 @@ function ErrorBarSection() {
   );
 }
 
+const ROW_COLORS = [
+  "var(--chart-1)",
+  "var(--chart-2)",
+  "var(--chart-3)",
+  "var(--chart-4)",
+  "var(--chart-5)",
+  "var(--chart-1)",
+];
+
+type Pattern = "none" | "diagonal-up" | "dots" | "horizontal";
+type Toggle = "on" | "off";
+const TOGGLE = [
+  { value: "on", label: "On" },
+  { value: "off", label: "Off" },
+] as const;
+
+function StylingSection() {
+  const [pattern, setPattern] = useState<Pattern>("diagonal-up");
+  const [inside, setInside] = useState<Toggle>("on");
+  const [rowColors, setRowColors] = useState<Toggle>("on");
+  const [dashed, setDashed] = useState<Toggle>("off");
+  const [filled, setFilled] = useState<Toggle>("on");
+  const data = boxPlotData(LATENCY_ROWS).map((row, i) => ({
+    ...row,
+    color: ROW_COLORS[i % ROW_COLORS.length],
+  }));
+  const colorKey = rowColors === "on" ? "color" : undefined;
+  const patternUrl = pattern === "none" ? undefined : "url(#lab-box-pattern)";
+  return (
+    <Section
+      actions={
+        <div className="flex flex-wrap gap-3">
+          <ChoiceControl
+            label="Pattern"
+            onChange={setPattern}
+            options={[
+              { value: "none", label: "None" },
+              { value: "diagonal-up", label: "Diagonal" },
+              { value: "dots", label: "Dots" },
+              { value: "horizontal", label: "Lines" },
+            ]}
+            value={pattern}
+          />
+          <ChoiceControl
+            label="Inside stroke"
+            onChange={setInside}
+            options={TOGGLE}
+            value={inside}
+          />
+          <ChoiceControl
+            label="Row colors"
+            onChange={setRowColors}
+            options={TOGGLE}
+            value={rowColors}
+          />
+          <ChoiceControl
+            label="Dashed whiskers"
+            onChange={setDashed}
+            options={TOGGLE}
+            value={dashed}
+          />
+          <ChoiceControl
+            label="Filled outliers"
+            onChange={setFilled}
+            options={TOGGLE}
+            value={filled}
+          />
+        </div>
+      }
+      description="Bar pattern (solid fill underneath, like Candlestick) + insideStrokeWidth, colorKey on every layer, dashed whiskers, filled outliers, dashed target tick."
+      title="Styling"
+    >
+      <div className="grid gap-6 lg:grid-cols-2">
+        <Frame caption="box plot, candlestick-style pattern">
+          <BarChart
+            data={data}
+            margin={{ top: 16, right: 8, bottom: 40, left: 56 }}
+            xDataKey="endpoint"
+          >
+            {pattern === "none" ? null : (
+              <PatternPreset
+                color="rgba(0,0,0,0.35)"
+                id="lab-box-pattern"
+                preset={pattern}
+                scale={1.5}
+              />
+            )}
+            <Grid horizontal />
+            <BarWhisker
+              colorKey={colorKey}
+              highKey="boxMax"
+              lowKey="boxMin"
+              outlierFill={
+                filled === "on" ? "var(--chart-foreground)" : undefined
+              }
+              outliersKey="boxOutliers"
+              strokeDasharray={dashed === "on" ? "4 3" : undefined}
+            />
+            <Bar
+              baseKey="boxQ1"
+              colorKey={colorKey}
+              dataKey="boxQ3"
+              fill="var(--chart-1)"
+              insideStrokeWidth={inside === "on" ? 1 : 0}
+              lineCap={4}
+              pattern={patternUrl}
+            />
+            <BarTick valueKey="boxMedian" />
+            <YAxis formatValue={ms} />
+            <BarXAxis />
+            <ChartTooltip rows={boxRows} />
+          </BarChart>
+        </Frame>
+        <Frame caption="BarTick as a dashed target over plain bars">
+          <BarChart
+            data={AB_ROWS.map((r) => ({ ...r, target: 5 }))}
+            margin={{ top: 16, right: 8, bottom: 40, left: 40 }}
+            xDataKey="variant"
+          >
+            {pattern === "none" ? null : (
+              <PatternPreset
+                color="rgba(0,0,0,0.35)"
+                id="lab-target-pattern"
+                preset={pattern}
+                scale={1.5}
+              />
+            )}
+            <Grid horizontal />
+            <Bar
+              dataKey="rate"
+              fill="var(--chart-2)"
+              insideStrokeWidth={inside === "on" ? 1 : 0}
+              lineCap={4}
+              pattern={
+                pattern === "none" ? undefined : "url(#lab-target-pattern)"
+              }
+            />
+            <BarTick
+              stroke="var(--chart-foreground)"
+              strokeDasharray="4 3"
+              valueKey="target"
+              width={1.3}
+            />
+            <YAxis formatValue={pct} />
+            <BarXAxis />
+            <ChartTooltip />
+          </BarChart>
+        </Frame>
+      </div>
+    </Section>
+  );
+}
+
 export function BoxPlotLabClient() {
   return (
     <>
@@ -268,12 +422,15 @@ export function BoxPlotLabClient() {
         <h1 className="font-semibold text-2xl">Box plot lab — after</h1>
         <p className="text-muted-foreground text-sm">
           New: <code>boxPlotData</code>, <code>BarWhisker</code>,{" "}
-          <code>BarTick</code>. Compare with the before server on :3010.
+          <code>BarTick</code>, and <code>Bar pattern</code> /{" "}
+          <code>insideStrokeWidth</code>. Compare with the before server on
+          :3010.
         </p>
       </header>
       <BoxPlotSection />
       <GroupedSection />
       <ErrorBarSection />
+      <StylingSection />
     </>
   );
 }

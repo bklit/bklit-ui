@@ -157,7 +157,13 @@ function WhiskerLine({
   lowPos,
   highPos,
   halfCap,
-}: WhiskerPartProps & { lowPos: number; highPos: number; halfCap: number }) {
+  strokeDasharray,
+}: WhiskerPartProps & {
+  lowPos: number;
+  highPos: number;
+  halfCap: number;
+  strokeDasharray?: string;
+}) {
   const mid = (lowPos + highPos) / 2;
   return (
     <>
@@ -165,6 +171,7 @@ function WhiskerLine({
         animate={segment(isHorizontal, center, lowPos, highPos)}
         initial={animate ? segment(isHorizontal, center, mid, mid) : false}
         key={`line-${enterKey}`}
+        strokeDasharray={strokeDasharray || undefined}
         transition={transition}
       />
       {halfCap > 0
@@ -193,7 +200,9 @@ function OutlierDots({
   valueScale,
   radius,
   strokeWidth,
+  fill,
 }: WhiskerPartProps & {
+  fill: string;
   values: unknown[];
   valueScale: (value: number) => number | undefined;
   radius: number;
@@ -210,7 +219,7 @@ function OutlierDots({
         animate={{ opacity: 1 }}
         cx={isHorizontal ? at : center}
         cy={isHorizontal ? center : at}
-        fill={chartCssVars.background}
+        fill={fill}
         initial={animate ? { opacity: 0 } : false}
         key={`outlier-${i}-${enterKey}`}
         r={radius}
@@ -239,8 +248,13 @@ export interface BarWhiskerProps {
   strokeWidth?: number;
   /** Cap length as a fraction of the bar width; 0 hides caps. Default: 0.5 */
   capWidth?: number;
+  /** Dash pattern for the whisker line (not the caps), e.g. `"4 3"`. */
+  strokeDasharray?: string;
   /** Outlier dot radius in px. Default: 3 */
   outlierRadius?: number;
+  /** Outlier dot fill. Default: the chart background, for hollow dots. Pass
+   * the whisker color (or any color) for solid dots. */
+  outlierFill?: string;
   /** Opacity of rows that aren't hovered. Default: 0.3 */
   fadedOpacity?: number;
   /** Must match the Bar's `groupGap` in grouped charts. Default: 4 */
@@ -266,7 +280,9 @@ export function BarWhisker({
   colorKey,
   strokeWidth = 1.5,
   capWidth = 0.5,
+  strokeDasharray,
   outlierRadius = 3,
+  outlierFill = chartCssVars.background,
   fadedOpacity = 0.3,
   groupGap = 4,
   animate = true,
@@ -315,6 +331,7 @@ export function BarWhisker({
                 highPos={valueScale(high) ?? 0}
                 isHorizontal={isHorizontal}
                 lowPos={valueScale(low) ?? 0}
+                strokeDasharray={strokeDasharray}
                 transition={transition}
               />
             ) : null}
@@ -323,6 +340,7 @@ export function BarWhisker({
                 animate={animate}
                 center={center}
                 enterKey={enterKey}
+                fill={outlierFill}
                 isHorizontal={isHorizontal}
                 radius={outlierRadius}
                 strokeWidth={strokeWidth}
@@ -358,6 +376,8 @@ export interface BarTickProps {
   colorKey?: string;
   /** Line width in px. Default: 2 */
   strokeWidth?: number;
+  /** Dash pattern, e.g. `"4 3"` for a target line. */
+  strokeDasharray?: string;
   /** Length as a fraction of the bar width. Default: 1 */
   width?: number;
   /** Opacity of rows that aren't hovered. Default: 0.3 */
@@ -379,6 +399,7 @@ export function BarTick({
   stroke = chartCssVars.background,
   colorKey,
   strokeWidth = 2,
+  strokeDasharray,
   width: widthFraction = 1,
   fadedOpacity = 0.3,
   groupGap = 4,
@@ -412,6 +433,7 @@ export function BarTick({
               initial={animate ? { opacity: 0 } : false}
               key={`tick-${revealEpoch}`}
               stroke={typeof rowColor === "string" ? rowColor : stroke}
+              strokeDasharray={strokeDasharray || undefined}
               strokeLinecap="butt"
               strokeWidth={strokeWidth}
               transition={transitionWithDelay(

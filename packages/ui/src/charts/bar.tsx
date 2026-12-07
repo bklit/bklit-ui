@@ -73,6 +73,15 @@ export interface BarProps {
   colorKey?: string;
   /** Color for tooltip dot. Use when fill is a gradient/pattern. Default: uses fill value */
   stroke?: string;
+  /** Pattern drawn over the fill, e.g. `url(#bar-pattern)` from a
+   * `PatternLines`. Keeps the fill solid underneath, like `Candlestick`'s
+   * `bodyPatternPositive`, so a pattern never looks see-through. */
+  pattern?: string;
+  /** Width in px of a stroke drawn just inside each bar's edge. Default: 0 */
+  insideStrokeWidth?: number;
+  /** Color of the inside stroke. Default: the row's `colorKey` fill, then
+   * `stroke`, then `fill` */
+  insideStroke?: string;
   /** Line cap style for bar ends: "round", "butt", or a number for custom radius. Default: "round" */
   lineCap?: BarLineCap;
   /** Whether to animate the bars. Default: true */
@@ -117,7 +126,62 @@ interface BarInnerProps extends BarProps {
   barXAccessor: (d: Record<string, unknown>) => string;
 }
 
-interface AnimatedBarProps {
+/** Paint layers for one bar: the fill, an optional pattern over it, and an
+ * optional stroke inset inside the bar's edge. */
+interface BarLayer {
+  key: string;
+  fill: string;
+  stroke?: string;
+  strokeWidth?: number;
+  /** Shrinks the rect on every side, so a stroke sits inside the bar. */
+  inset: number;
+}
+
+interface BarPaint {
+  fill: string;
+  pattern?: string;
+  insideStroke?: string;
+  insideStrokeWidth?: number;
+}
+
+function barLayers({
+  fill,
+  pattern,
+  insideStroke,
+  insideStrokeWidth = 0,
+}: BarPaint): BarLayer[] {
+  const layers: BarLayer[] = [{ key: "fill", fill, inset: 0 }];
+  if (pattern) {
+    layers.push({ key: "pattern", fill: pattern, inset: 0 });
+  }
+  if (insideStrokeWidth > 0) {
+    layers.push({
+      key: "inside-stroke",
+      fill: "none",
+      stroke: insideStroke ?? fill,
+      strokeWidth: insideStrokeWidth,
+      inset: insideStrokeWidth / 2,
+    });
+  }
+  return layers;
+}
+
+function insetRect(
+  rect: { x: number; y: number; width: number; height: number },
+  inset: number
+) {
+  if (inset === 0) {
+    return rect;
+  }
+  return {
+    x: rect.x + inset,
+    y: rect.y + inset,
+    width: Math.max(0, rect.width - inset * 2),
+    height: Math.max(0, rect.height - inset * 2),
+  };
+}
+
+interface AnimatedBarProps extends Omit<BarPaint, "fill"> {
   x: number;
   y: number;
   width: number;
@@ -150,6 +214,9 @@ function AnimatedBar({
   width,
   height,
   fill,
+  pattern,
+  insideStroke,
+  insideStrokeWidth,
   rx,
   ry,
   index,
@@ -169,6 +236,7 @@ function AnimatedBar({
   valueLabelClassName,
 }: AnimatedBarProps) {
   const enterAnim = transitionWithDelay(enterTransition, index * staggerDelay);
+  const layers = barLayers({ fill, pattern, insideStroke, insideStrokeWidth });
   const label = valueLabel ? (
     <m.text
       animate={{ opacity: isFaded ? fadedOpacity : 1 }}
@@ -191,22 +259,27 @@ function AnimatedBar({
   if (animationType === "fade") {
     return (
       <g>
-        <m.rect
+        <m.g
           animate={{
             opacity: isFaded ? fadedOpacity : 1,
             filter: "blur(0px)",
           }}
-          fill={fill}
-          height={height}
           initial={{ opacity: 0, filter: "blur(2px)" }}
           key={`fade-${index}-${revealEpoch}`}
-          rx={rx}
-          ry={ry}
           transition={enterAnim}
-          width={width}
-          x={x}
-          y={y}
-        />
+        >
+          {layers.map((layer) => (
+            <rect
+              fill={layer.fill}
+              key={layer.key}
+              rx={Math.max(0, rx - layer.inset)}
+              ry={Math.max(0, ry - layer.inset)}
+              stroke={layer.stroke}
+              strokeWidth={layer.strokeWidth}
+              {...insetRect({ x, y, width, height }, layer.inset)}
+            />
+          ))}
+        </m.g>
         {label}
       </g>
     );
@@ -224,15 +297,19 @@ function AnimatedBar({
       opacity={isFaded ? fadedOpacity : 1}
       style={{ transition: "opacity 0.15s ease-in-out" }}
     >
-      <m.rect
-        animate={target}
-        fill={fill}
-        initial={initial}
-        key={`grow-${index}-${revealEpoch}`}
-        rx={rx}
-        ry={ry}
-        transition={enterAnim}
-      />
+      {layers.map((layer) => (
+        <m.rect
+          animate={insetRect(target, layer.inset)}
+          fill={layer.fill}
+          initial={insetRect(initial, layer.inset)}
+          key={`grow-${layer.key}-${index}-${revealEpoch}`}
+          rx={Math.max(0, rx - layer.inset)}
+          ry={Math.max(0, ry - layer.inset)}
+          stroke={layer.stroke}
+          strokeWidth={layer.strokeWidth}
+          transition={enterAnim}
+        />
+      ))}
       {label}
     </g>
   );
@@ -262,7 +339,7 @@ const STATIC_BAR_STYLE = {
 } as const;
 const STATIC_LABEL_STYLE = { transition: "opacity 0.15s ease-in-out" } as const;
 
-interface StaticBarProps {
+interface StaticBarProps extends Omit<BarPaint, "fill"> {
   geometry: BarGeometry;
   fill: string;
   opacity: number;
@@ -278,23 +355,30 @@ interface StaticBarProps {
 const StaticBar = memo(function StaticBar({
   geometry,
   fill,
+  pattern,
+  insideStroke,
+  insideStrokeWidth,
   opacity,
   valueLabelColor,
   valueLabelClassName,
 }: StaticBarProps) {
   return (
     <g>
-      <rect
-        fill={fill}
-        height={geometry.height}
-        opacity={opacity}
-        rx={geometry.rx}
-        ry={geometry.rx}
-        style={STATIC_BAR_STYLE}
-        width={geometry.width}
-        x={geometry.x}
-        y={geometry.y}
-      />
+      <g opacity={opacity} style={STATIC_BAR_STYLE}>
+        {barLayers({ fill, pattern, insideStroke, insideStrokeWidth }).map(
+          (layer) => (
+            <rect
+              fill={layer.fill}
+              key={layer.key}
+              rx={Math.max(0, geometry.rx - layer.inset)}
+              ry={Math.max(0, geometry.rx - layer.inset)}
+              stroke={layer.stroke}
+              strokeWidth={layer.strokeWidth}
+              {...insetRect(geometry, layer.inset)}
+            />
+          )
+        )}
+      </g>
       {geometry.valueLabel ? (
         <text
           className={valueLabelClassName}
@@ -322,6 +406,10 @@ const BarInner = memo(function BarInner({
   baseKey,
   colorKey,
   fill = chartCssVars.linePrimary,
+  stroke,
+  pattern,
+  insideStrokeWidth = 0,
+  insideStroke,
   lineCap = "round",
   animate = true,
   animationType = "grow",
@@ -673,12 +761,15 @@ const BarInner = memo(function BarInner({
               growOrigin={bar.growOrigin}
               height={bar.height}
               index={bar.index}
+              insideStroke={insideStroke ?? bar.fill ?? stroke}
+              insideStrokeWidth={insideStrokeWidth}
               isFaded={isFaded}
               isHorizontal={isHorizontal}
               key={bar.key}
               labelTransform={bar.labelTransform}
               labelX={bar.labelX}
               labelY={bar.labelY}
+              pattern={pattern}
               revealEpoch={revealEpoch}
               rx={bar.rx}
               ry={bar.rx}
@@ -698,8 +789,11 @@ const BarInner = memo(function BarInner({
           <StaticBar
             fill={bar.fill ?? fill}
             geometry={bar}
+            insideStroke={insideStroke ?? bar.fill ?? stroke}
+            insideStrokeWidth={insideStrokeWidth}
             key={bar.key}
             opacity={isFaded ? fadedOpacity : 1}
+            pattern={pattern}
             valueLabelClassName={valueLabelClassName}
             valueLabelColor={valueLabelColor}
           />
