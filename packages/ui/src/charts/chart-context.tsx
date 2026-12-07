@@ -702,4 +702,18 @@ export function useChart(): ChartContextValue {
   return { ...stable, ...hover };
 }
 
+/**
+ * Chart children that take a `dataKey` to read a series but aren't series
+ * themselves (e.g. `ChartCallout`) set `__chartNonSeries = true`, so charts
+ * that treat any `dataKey` child as a series skip them.
+ */
+export function isNonSeriesChartChild(child: { type: unknown }): boolean {
+  if (typeof child.type !== "function") {
+    return false;
+  }
+  return Boolean(
+    (child.type as { __chartNonSeries?: boolean }).__chartNonSeries
+  );
+}
+
 export default ChartStableContext;

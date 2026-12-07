@@ -239,5 +239,7 @@ export function ChartCallout({
 }
 
 ChartCallout.displayName = "ChartCallout";
+/** Reads a series through `dataKey`; not a series itself. */
+(ChartCallout as { __chartNonSeries?: boolean }).__chartNonSeries = true;
 
 export default ChartCallout;
