@@ -458,6 +458,7 @@ export function TooltipPanel({
       <m.div
         animate={{ opacity: 1 }}
         className={className}
+        data-slot="tooltip-panel-surface"
         initial={{ opacity: 0 }}
         ref={panelRef}
         style={{ ...style, ...ORIGIN_TOP_LEFT }}
@@ -758,11 +759,13 @@ function TooltipBoxInner({
     return createPortal(
       <div
         className={cn("pointer-events-none absolute z-50", className)}
+        data-slot="tooltip-panel"
         ref={tooltipRef}
         style={{ left: staticPosition.left, top: staticPosition.top }}
       >
         <div
           className={panelClassName}
+          data-slot="tooltip-panel-surface"
           style={{ transformOrigin, ...panelStyleResolved }}
         >
           <div className={TOOLTIP_PANEL_INNER_CLASS_NAME}>{children}</div>
@@ -776,6 +779,7 @@ function TooltipBoxInner({
     <m.div
       animate={{ opacity: 1 }}
       className={cn("pointer-events-none absolute z-50", className)}
+      data-slot="tooltip-panel"
       exit={{ opacity: 0 }}
       initial={{ opacity: 0 }}
       ref={tooltipRef}
