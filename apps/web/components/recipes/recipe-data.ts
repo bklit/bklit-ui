@@ -352,3 +352,45 @@ export const recipeServiceBudgetData = [
   { service: "Status page", change: 88.6 },
   { service: "Static assets", change: 91.1 },
 ];
+
+/** [months after Dec 2023, deployments in millions] — interpolated log-linearly. */
+const DEPLOYMENT_ANCHORS: [number, number][] = [
+  [0, 14.8],
+  [6, 19.5],
+  [12, 26],
+  [18, 38],
+  [24, 61],
+  [25, 82],
+  [26, 128],
+  [28, 172],
+  [30, 222],
+  [32, 292],
+  [34, 372],
+  [35, 400],
+];
+
+/**
+ * Monthly deployments in millions, Dec 2023 → Nov 2026: a steady climb to
+ * 61M in Dec 2025, then a near-vertical 2026 to 400M. Anchored months are
+ * exact; the months between wobble ±4%.
+ */
+export const recipeDeploymentData = Array.from({ length: 36 }, (_, index) => {
+  const upper = DEPLOYMENT_ANCHORS.findIndex(([month]) => month >= index);
+  const [hiMonth, hiValue] = DEPLOYMENT_ANCHORS[upper] ?? [index, 1];
+  const [loMonth, loValue] = DEPLOYMENT_ANCHORS[Math.max(0, upper - 1)] ?? [
+    index,
+    1,
+  ];
+  const t = hiMonth === loMonth ? 1 : (index - loMonth) / (hiMonth - loMonth);
+  const base = Math.exp(
+    Math.log(loValue) + (Math.log(hiValue) - Math.log(loValue)) * t
+  );
+  const isAnchor = index === loMonth || index === hiMonth;
+  const value = isAnchor
+    ? base
+    : base * (1 + (recipeNoise(index, 7) - 0.5) * 0.08);
+  return {
+    date: new Date(2023, 11 + index, 1),
+    deployments: Math.round(value * 10) / 10,
+  };
+});

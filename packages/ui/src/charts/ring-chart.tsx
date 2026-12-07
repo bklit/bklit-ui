@@ -17,6 +17,7 @@ import { cn } from "@/lib/utils";
 import { arcPath } from "./arc-path";
 import { useChartDataOverride } from "./chart-data-override";
 import { ParentSize } from "./chart-parent-size";
+import { type PolarFrame, PolarFrameContext } from "./polar-frame-context";
 import {
   defaultRingColors,
   type RingContextValue,
@@ -258,7 +259,7 @@ const RingChartCore = memo(function RingChartCore({
                 progressEndAngle,
                 cornerRadius
               ),
-        color: getColor(index),
+        color: data[index]?.fill ?? getColor(index),
       };
     });
   }, [
@@ -369,54 +370,71 @@ const RingChartCore = memo(function RingChartCore({
   // Use CSS Grid stacking to layer SVG and HTML content
   // This avoids Safari's foreignObject rendering bugs where HTML content
   // inside SVG foreignObject renders at wrong positions when it has a RenderLayer
+  const polarFrame = useMemo<PolarFrame>(
+    () => ({
+      outerRadius:
+        baseInnerRadius +
+        (ringCount - 1) * (strokeWidth + ringGap) +
+        strokeWidth,
+      innerRadius: baseInnerRadius,
+      startAngle,
+    }),
+    [baseInnerRadius, ringCount, ringGap, startAngle, strokeWidth]
+  );
+
   return (
     <RingProvider value={contextValue}>
-      <div
-        className="grid"
-        style={{
-          gridTemplateColumns: "1fr",
-          gridTemplateRows: "1fr",
-          width: size,
-          height: size,
-        }}
-      >
-        {/* SVG layer with rings */}
-        <svg
-          aria-hidden="true"
-          height={size}
+      <PolarFrameContext.Provider value={polarFrame}>
+        <div
+          className="grid"
           style={{
-            gridArea: "1 / 1",
-            // No `paint` containment: it clips hover glow at the svg box.
-            contain: "layout style",
-            overflow: "visible",
+            gridTemplateColumns: "1fr",
+            gridTemplateRows: "1fr",
+            width: size,
+            height: size,
           }}
-          width={size}
         >
-          <g transform={`translate(${center}, ${center})`}>
-            {scrubRingLayers
-              ? scrubRingLayers.map((layer, index) => (
-                  <g key={data[index]?.label ?? index}>
-                    <path d={layer.bgPath} fill={ringCssVars.ringBackground} />
-                    {layer.progressPath ? (
-                      <path d={layer.progressPath} fill={layer.color} />
-                    ) : null}
-                  </g>
-                ))
-              : null}
-            {svgChildren}
-          </g>
-        </svg>
-
-        {/* HTML layer with center content - stacked on top via grid */}
-        {centerChildren.length > 0 && (
-          <div
-            className="pointer-events-none flex items-center justify-center"
-            style={{ gridArea: "1 / 1" }}
+          {/* SVG layer with rings */}
+          <svg
+            aria-hidden="true"
+            height={size}
+            style={{
+              gridArea: "1 / 1",
+              // No `paint` containment: it clips hover glow at the svg box.
+              contain: "layout style",
+              overflow: "visible",
+            }}
+            width={size}
           >
-            {centerChildren}
-          </div>
-        )}
-      </div>
+            <g transform={`translate(${center}, ${center})`}>
+              {scrubRingLayers
+                ? scrubRingLayers.map((layer, index) => (
+                    <g key={data[index]?.label ?? index}>
+                      <path
+                        d={layer.bgPath}
+                        fill={ringCssVars.ringBackground}
+                      />
+                      {layer.progressPath ? (
+                        <path d={layer.progressPath} fill={layer.color} />
+                      ) : null}
+                    </g>
+                  ))
+                : null}
+              {svgChildren}
+            </g>
+          </svg>
+
+          {/* HTML layer with center content - stacked on top via grid */}
+          {centerChildren.length > 0 && (
+            <div
+              className="pointer-events-none flex items-center justify-center"
+              style={{ gridArea: "1 / 1" }}
+            >
+              {centerChildren}
+            </div>
+          )}
+        </div>
+      </PolarFrameContext.Provider>
     </RingProvider>
   );
 }, ringChartCorePropsEqual);

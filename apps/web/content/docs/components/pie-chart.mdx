@@ -67,7 +67,7 @@ Renders an individual slice with animated arc and hover effects.
 |------|------|---------|-------------|
 | `index` | `number` | required | Index of the slice in the data array |
 | `color` | `string` | from data/palette | Optional color override |
-| `fill` | `string` | - | Optional fill for patterns/gradients (e.g., `url(#patternId)`) |
+| `fill` | `string` | - | Optional fill for patterns/gradients (e.g., `url(#patternId)`), including a [`DitherPattern`](/docs/utility/dither) |
 | `animate` | `boolean` | `true` | Enable animation on mount |
 | `showGlow` | `boolean` | `false` | Show glow effect on hover |
 | `hoverEffect` | `"translate" \| "grow" \| "none"` | `"translate"` | Hover animation type |
@@ -148,6 +148,21 @@ interface LegendItemData {
 ```
 
 See the [charts gallery](/charts/pie-chart) for donut charts, patterns, gradients, legend sync, and hover effects.
+
+## Dither
+
+Point slice fills at a `DitherPattern kind="radial"` to break each slice into pixels, sparse at the centre and solid at the edge. `colors` makes one pattern per slice. See [Dither](/docs/utility/dither#pie).
+
+```tsx
+const fills = data.map((d, i) => ({ ...d, fill: `url(#pie-dither-${i})` }));
+
+<PieChart data={fills}>
+  <DitherPattern id="pie-dither" kind="radial" colors={["var(--chart-1)", "var(--chart-2)", "var(--chart-3)"]} />
+  {fills.map((d, i) => (
+    <PieSlice index={i} key={d.label} />
+  ))}
+</PieChart>
+```
 
 ## Theming
 

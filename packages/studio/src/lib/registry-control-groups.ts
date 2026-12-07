@@ -905,6 +905,69 @@ export const areaSeriesLineControlGroups: StudioControlGroup[] = [
   seriesDashTailControlGroup,
 ];
 
+const ditherOn = { key: "dither", truthy: true } as const;
+
+function ditherControlGroup(extra: StudioControl[] = []): StudioControlGroup {
+  return controlGroup("Dither", [
+    { type: "boolean", key: "dither", label: "Dither" },
+    {
+      type: "number",
+      key: "ditherCell",
+      label: "Cell",
+      min: 1,
+      max: 8,
+      step: 1,
+      unit: "px",
+      visibleWhen: ditherOn,
+    },
+    {
+      type: "number",
+      key: "ditherGap",
+      label: "Gap",
+      min: 0,
+      max: 2,
+      step: 0.5,
+      unit: "px",
+      visibleWhen: ditherOn,
+    },
+    {
+      type: "number",
+      key: "ditherGamma",
+      label: "Gamma",
+      min: 0.4,
+      max: 2.5,
+      step: 0.05,
+      visibleWhen: ditherOn,
+    },
+    {
+      type: "opacity",
+      key: "ditherTint",
+      label: "Tint",
+      min: 0,
+      max: 1,
+      step: 0.05,
+      color: "var(--chart-1)",
+      visibleWhen: ditherOn,
+    },
+    ...extra.map((control) => ({ ...control, visibleWhen: ditherOn })),
+  ]);
+}
+
+/** Per-series `<Area dither>` controls (scoped per series in the layer tree). */
+export const areaDitherControlGroup = ditherControlGroup([
+  {
+    type: "number",
+    key: "ditherRelative",
+    label: "Relative",
+    min: 0,
+    max: 1,
+    step: 0.05,
+  },
+]);
+
+/** Per-series `<Bar dither>` controls (scoped per series in the layer tree). */
+export const barDitherControlGroup = ditherControlGroup();
+
 /** Line + marker controls for each composed-chart overlay series (index ≥ 1). */
 export const composedOverlayLineControlGroups: StudioControlGroup[] = [
   lineGroup([

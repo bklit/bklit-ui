@@ -607,6 +607,18 @@ export const studioSearchParams = {
   calloutLength: parseAsFloat.withDefault(28),
   calloutShelf: parseAsFloat.withDefault(0),
   calloutColor: parseAsString.withDefault("var(--foreground)"),
+  dither: parseAsBoolean.withDefault(false),
+  ditherCell: parseAsFloat.withDefault(3),
+  ditherGap: parseAsFloat.withDefault(0),
+  ditherGamma: parseAsFloat.withDefault(1),
+  ditherTint: parseAsFloat.withDefault(0.1),
+  ditherRelative: parseAsFloat.withDefault(0.35),
+  seriesDitherFlags: parseAsString.withDefault(""),
+  seriesDitherCells: parseAsString.withDefault(""),
+  seriesDitherGaps: parseAsString.withDefault(""),
+  seriesDitherGammas: parseAsString.withDefault(""),
+  seriesDitherTints: parseAsString.withDefault(""),
+  seriesDitherRelatives: parseAsString.withDefault(""),
   showTooltipDatePill: parseAsBoolean.withDefault(true),
   tooltipDatePillAnimation: parseAsStringLiteral([
     "roll",
@@ -1430,6 +1442,30 @@ export interface StudioUrlState {
   calloutLength: number;
   calloutShelf: number;
   calloutColor: string;
+  /** `<Area dither>` / `<Bar dither>` on (chart-level; per-series in `seriesDitherFlags`). */
+  dither: boolean;
+  /** Dither cell pitch in px. */
+  ditherCell: number;
+  /** Gap between dither cells in px. */
+  ditherGap: number;
+  /** Dither density exponent. */
+  ditherGamma: number;
+  /** Opacity of the solid tint under the dither (0–1). */
+  ditherTint: number;
+  /** Area only: 0 = density by plot height, 1 = by depth under the curve. */
+  ditherRelative: number;
+  /** Pipe-encoded per-series `dither` overrides. */
+  seriesDitherFlags: string;
+  /** Pipe-encoded per-series `ditherCell` overrides. */
+  seriesDitherCells: string;
+  /** Pipe-encoded per-series `ditherGap` overrides. */
+  seriesDitherGaps: string;
+  /** Pipe-encoded per-series `ditherGamma` overrides. */
+  seriesDitherGammas: string;
+  /** Pipe-encoded per-series `ditherTint` overrides. */
+  seriesDitherTints: string;
+  /** Pipe-encoded per-series `ditherRelative` overrides. */
+  seriesDitherRelatives: string;
   showTooltipDatePill: boolean;
   /** `<ChartTooltip datePillAnimation>` */
   tooltipDatePillAnimation: "roll" | "static";
@@ -2173,6 +2209,18 @@ export function defaultStudioState(
     calloutLength: 28,
     calloutShelf: 0,
     calloutColor: "var(--foreground)",
+    dither: false,
+    ditherCell: 3,
+    ditherGap: 0,
+    ditherGamma: 1,
+    ditherTint: 0.1,
+    ditherRelative: 0.35,
+    seriesDitherFlags: "",
+    seriesDitherCells: "",
+    seriesDitherGaps: "",
+    seriesDitherGammas: "",
+    seriesDitherTints: "",
+    seriesDitherRelatives: "",
     showTooltipDatePill: true,
     tooltipDatePillAnimation: "roll",
     tooltipDatePillVariant: "solid",

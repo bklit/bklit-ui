@@ -776,6 +776,37 @@
       ]
     },
     {
+      "name": "dither",
+      "type": "registry:component",
+      "title": "Dither",
+      "description": "Ordered-dither fills: a DitherPattern for any chart fill (flat, linear, radial, angular) plus the shared Bayer helpers behind Area and Bar dither",
+      "registryDependencies": [
+        "@bklit/chart-context"
+      ],
+      "files": [
+        {
+          "path": "src/charts/dither/dither-core.ts",
+          "type": "registry:component",
+          "target": "components/charts/dither/dither-core.ts"
+        },
+        {
+          "path": "src/charts/dither/dither-pattern.tsx",
+          "type": "registry:component",
+          "target": "components/charts/dither/dither-pattern.tsx"
+        },
+        {
+          "path": "src/charts/dither/index.ts",
+          "type": "registry:component",
+          "target": "components/charts/dither/index.ts"
+        },
+        {
+          "path": "src/charts/polar-frame-context.ts",
+          "type": "registry:component",
+          "target": "components/charts/polar-frame-context.ts"
+        }
+      ]
+    },
+    {
       "name": "background",
       "type": "registry:component",
       "title": "Chart Background",
@@ -1200,6 +1231,11 @@
           "path": "src/charts/area-value-label-layout.ts",
           "type": "registry:component",
           "target": "components/charts/area-value-label-layout.ts"
+        },
+        {
+          "path": "src/charts/dither/dither-core.ts",
+          "type": "registry:component",
+          "target": "components/charts/dither/dither-core.ts"
         }
       ]
     },
@@ -1392,6 +1428,11 @@
           "path": "src/charts/bar-chart-loading.tsx",
           "type": "registry:component",
           "target": "components/charts/bar-chart-loading.tsx"
+        },
+        {
+          "path": "src/charts/dither/dither-core.ts",
+          "type": "registry:component",
+          "target": "components/charts/dither/dither-core.ts"
         }
       ]
     },
@@ -1848,6 +1889,11 @@
           "path": "src/charts/chart-center-typography.ts",
           "type": "registry:component",
           "target": "components/charts/chart-center-typography.ts"
+        },
+        {
+          "path": "src/charts/polar-frame-context.ts",
+          "type": "registry:component",
+          "target": "components/charts/polar-frame-context.ts"
         }
       ]
     },
@@ -1964,6 +2010,11 @@
           "path": "src/charts/chart-center-typography.ts",
           "type": "registry:component",
           "target": "components/charts/chart-center-typography.ts"
+        },
+        {
+          "path": "src/charts/polar-frame-context.ts",
+          "type": "registry:component",
+          "target": "components/charts/polar-frame-context.ts"
         }
       ]
     },

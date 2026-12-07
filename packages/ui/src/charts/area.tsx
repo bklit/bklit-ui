@@ -6,6 +6,11 @@ import { useCallback, useId, useMemo, useRef, useState } from "react";
 import { AreaGradientDefs } from "./area-gradient-defs";
 import { chartCssVars, useChartStable, useYScale } from "./chart-context";
 import type { ChartPhase, LoadingStyle } from "./chart-phase";
+import {
+  areaDitherPath,
+  type DitherOptions,
+  resolveDither,
+} from "./dither/dither-core";
 import { type FadeEdges, resolveFadeSides } from "./fade-edges";
 import {
   type LineLoadingPulseMode,
@@ -114,6 +119,21 @@ export interface AreaProps {
    * area. Default: `"pulse"`.
    */
   loadingStyle?: LoadingStyle;
+  /**
+   * Dither the fill: dense under the curve, breaking into pixels toward the
+   * baseline, over a faint tint of `fill` (`tint`, which replaces
+   * `fillOpacity`). `true` uses the defaults; pass options to tune it.
+   */
+  dither?: boolean | AreaDitherOptions;
+}
+
+export interface AreaDitherOptions extends DitherOptions {
+  /**
+   * 0 → density follows height in the plot (tall regions dense, the low tail
+   * sparse); 1 → density follows depth under the curve (always solid right
+   * under the line). Default: 0.35
+   */
+  relative?: number;
 }
 
 function useAreaLoadingPulseState(
@@ -179,6 +199,7 @@ export function Area({
   loadingStrokeOpacity = 0.5,
   loadingPulseMode,
   loadingStyle = "pulse",
+  dither,
 }: AreaProps) {
   // Stable slice only: hover state lives inside `<SeriesHoverDim>` and
   // `<SeriesHighlightLayer>` so this component (and its expensive
@@ -245,7 +266,13 @@ export function Area({
   const edgeGradientId = `${edgeMaskId}-gradient`;
 
   const isPatternFill = fill.startsWith("url(");
-  const showAreaFill = isPatternFill || fillOpacity > 0;
+  const ditherConfig = useMemo(() => resolveDither(dither), [dither]);
+  const ditherRelative =
+    typeof dither === "object" ? (dither.relative ?? 0.35) : 0.35;
+  const ditherClipId = `area-dither-clip-${dataKey}-${uniqueId}`;
+  const solidFillOpacity = ditherConfig ? ditherConfig.tint : fillOpacity;
+  const showSolidFill = isPatternFill || solidFillOpacity > 0;
+  const showAreaFill = showSolidFill || ditherConfig !== null;
   const areaFill = isPatternFill ? fill : `url(#${gradientId})`;
 
   // Resolved stroke color (defaults to fill; pattern URLs need a real color)
@@ -329,9 +356,58 @@ export function Area({
     [curve, defined, getX, getY, pathData, shouldMeasurePath]
   );
 
+  const ditherPathD = useMemo(() => {
+    if (!(ditherConfig && showFill)) {
+      return "";
+    }
+    const floor = Math.min(innerHeight, yScale(0) ?? innerHeight);
+    const points = pathData.filter(isDefined).map((d) => ({
+      x: getX(d),
+      y: getY(d),
+      y0: getY0 ? getY0(d) : floor,
+    }));
+    return areaDitherPath(points, {
+      width: innerWidth,
+      cell: ditherConfig.cell,
+      gap: ditherConfig.gap,
+      gamma: ditherConfig.gamma,
+      matrix: ditherConfig.matrix,
+      relative: ditherRelative,
+    });
+  }, [
+    ditherConfig,
+    ditherRelative,
+    getX,
+    getY,
+    getY0,
+    innerHeight,
+    innerWidth,
+    isDefined,
+    pathData,
+    showFill,
+    yScale,
+  ]);
+  const ditherInk =
+    ditherConfig?.color ?? (isPatternFill ? chartCssVars.linePrimary : fill);
+
   const seriesLayers = (
     <>
-      {showFill ? <path d={areaPathD} fill={areaFill} /> : null}
+      {showFill && showSolidFill ? (
+        <path d={areaPathD} fill={areaFill} />
+      ) : null}
+      {showFill && ditherPathD ? (
+        <g data-slot="area-dither" pointerEvents="none">
+          <clipPath id={ditherClipId}>
+            <path d={areaPathD} />
+          </clipPath>
+          <path
+            clipPath={`url(#${ditherClipId})`}
+            d={ditherPathD}
+            fill={ditherInk}
+            shapeRendering="crispEdges"
+          />
+        </g>
+      ) : null}
 
       {shouldMeasurePath ? (
         <>
@@ -376,7 +452,7 @@ export function Area({
         fadeBottom={fadeBottom}
         fadeEdges={fadeEdges}
         fill={fill}
-        fillOpacity={fillOpacity}
+        fillOpacity={solidFillOpacity}
         gradientId={gradientId}
         gradientSpan={gradientSpan}
         gradientToOpacity={gradientToOpacity}

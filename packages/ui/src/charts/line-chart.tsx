@@ -14,7 +14,12 @@ import {
   useState,
 } from "react";
 import { cn } from "@/lib/utils";
-import { type LineConfig, type Margin, useStableMargin } from "./chart-context";
+import {
+  isNonSeriesChartChild,
+  type LineConfig,
+  type Margin,
+  useStableMargin,
+} from "./chart-context";
 import { useChartDataOverride } from "./chart-data-override";
 import { ChartLoadingLabel } from "./chart-loading-label";
 import { ParentSize } from "./chart-parent-size";
@@ -112,7 +117,10 @@ function registersLineDomain(
   if (componentName === "Line" || child.type === Line) {
     return true;
   }
-  if (LINE_DOMAIN_EXCLUDED_NAMES.has(componentName)) {
+  if (
+    LINE_DOMAIN_EXCLUDED_NAMES.has(componentName) ||
+    isNonSeriesChartChild(child)
+  ) {
     return false;
   }
   // MDX / duplicate bundle instances may not share the same `Line` reference.

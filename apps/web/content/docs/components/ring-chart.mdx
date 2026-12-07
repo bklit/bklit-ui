@@ -71,6 +71,7 @@ Renders an individual ring with background track and animated progress arc.
 |------|------|---------|-------------|
 | `index` | `number` | required | Index of the ring in the data array |
 | `color` | `string` | from data/palette | Optional color override |
+| `fill` | `string` | data `fill`, then `color` | Progress-arc fill, e.g. `url(#id)` from a `DitherPattern` or `PatternPreset`. `color` still drives the glow, labels, and tooltips |
 | `animate` | `boolean` | `true` | Enable animation on mount |
 | `showGlow` | `boolean` | `true` | Show glow effect on hover |
 | `lineCap` | `"round" \| "butt"` | `"round"` | Line cap style for ring ends |
@@ -158,6 +159,7 @@ interface RingData {
   value: number;      // Current value
   maxValue: number;   // Maximum value (for percentage)
   color?: string;     // Optional color (falls back to palette)
+  fill?: string;      // Optional progress-arc fill, e.g. url(#id)
 }
 
 interface LegendItem {
@@ -169,6 +171,29 @@ interface LegendItem {
 ```
 
 See the [charts gallery](/charts/ring-chart) for custom colors, legend sync, and center content variations.
+
+## Dither
+
+Point a ring's `fill` at a `DitherPattern kind="angular"` to break the arc into pixels. Give each ring its own pattern with `span` set to its arc, so it fades in from the start and ends solid at its head. See [Dither](/docs/utility/dither#rings).
+
+```tsx
+const fills = rings.map((r, i) => ({ ...r, fill: `url(#ring-dither-${i})` }));
+
+<RingChart data={fills}>
+  {rings.map((r, i) => (
+    <DitherPattern
+      key={r.label}
+      id={`ring-dither-${i}`}
+      kind="angular"
+      color={r.color}
+      span={(2 * Math.PI * r.value) / r.maxValue}
+    />
+  ))}
+  {fills.map((r, i) => (
+    <Ring index={i} key={r.label} />
+  ))}
+</RingChart>
+```
 
 ## Theming
 

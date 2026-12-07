@@ -1,5 +1,8 @@
 import { buildArcs } from "@bklitui/ui/charts";
-import { isBarShapeVariant } from "@/lib/bar-shape-variant";
+import {
+  isBarLollipopVariant,
+  isBarShapeVariant,
+} from "@/lib/bar-shape-variant";
 import {
   clampStudioSeriesCount,
   funnelData,
@@ -46,10 +49,12 @@ import {
 } from "./pattern-control-groups";
 import {
   areaChartControlGroups,
+  areaDitherControlGroup,
   areaSeriesLineControlGroups,
   bandControlGroups,
   barChartControlGroups,
   barChartTooltipControlGroups,
+  barDitherControlGroup,
   barXAxisControlGroups,
   barYAxisControlGroups,
   calloutControlGroups,
@@ -784,6 +789,7 @@ export function resolveAreaComponents(
       controlGroups.push(...seriesScopedControlGroups([design], index));
     }
     controlGroups.push(
+      ...seriesScopedControlGroups([areaDitherControlGroup], index),
       seriesYAxisControlGroup(index),
       ...seriesScopedControlGroups(areaSeriesLineControlGroups, index)
     );
@@ -894,6 +900,19 @@ export function resolveBarComponents(
     }
     if (index === 0 && designSettings) {
       controlGroups.push(designSettings);
+    }
+    // Dither applies to plain `<Bar>` series (not lollipop / squares layouts).
+    const lollipopActive =
+      isBarLollipopVariant(state) &&
+      !horizontal &&
+      !(seriesCount > 1 && state.barSeriesMode === "stacked");
+    if (!(isShapeVariant || lollipopActive)) {
+      controlGroups.push(
+        ...seriesScopedControlGroups(
+          [{ ...barDitherControlGroup, collapsible: true }],
+          index
+        )
+      );
     }
     if (!horizontal) {
       controlGroups.push(seriesYAxisControlGroup(index, true));

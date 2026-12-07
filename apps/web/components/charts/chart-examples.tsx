@@ -36,6 +36,7 @@ import {
   ChoroplethMarker,
   ChoroplethTooltip,
   ComposedChart,
+  DitherPattern,
   FunnelChart,
   type FunnelStage,
   Gauge,
@@ -104,6 +105,7 @@ import {
   resolveProfitLossTooltipLabel,
   SankeyChart,
   SankeyLink,
+  type SankeyLinkProps,
   SankeyNode,
   SankeyTooltip,
   Scatter,
@@ -186,6 +188,10 @@ import {
   composedFeaturedChartData,
   composedFeaturedLayers,
 } from "@/components/charts/composed-featured";
+import {
+  RadialDitherExample,
+  radialDitherCode,
+} from "@/components/charts/dither-examples";
 import {
   type EditableData,
   editableData,
@@ -749,6 +755,18 @@ const ringFinanceData: RingData[] = [
     color: "var(--chart-3)",
   },
 ];
+
+const pieDitherData: PieData[] = pieData.map((item, index) => ({
+  ...item,
+  fill: `url(#pie-ex-dither-${index})`,
+}));
+
+const pieDitherColors = pieData.map((item) => item.color ?? "var(--chart-1)");
+
+const ringDitherData: RingData[] = ringData.map((item, index) => ({
+  ...item,
+  fill: `url(#ring-ex-dither-${index})`,
+}));
 
 const ringGoalData: RingData[] = [
   { label: "Steps", value: 8200, maxValue: 10_000, color: "#0ea5e9" },
@@ -1324,6 +1342,50 @@ function HeatmapGalleryExample({
           inactiveScale={inactiveScale}
           levelStyles={levelStyles}
         />
+      </div>
+    </HeatmapExampleShell>
+  );
+}
+
+/** Flat dither tones for heatmap levels 1–4; level 0 stays a solid swatch. */
+const HEATMAP_DITHER_TONES = [0.25, 0.5, 0.75, 1] as const;
+
+const heatmapDitherLevelStyles: HeatmapLevelStyles = [
+  HEATMAP_DEFAULT_LEVEL_STYLES[0],
+  { color: "url(#heatmap-ex-dither-0)" },
+  { color: "url(#heatmap-ex-dither-1)" },
+  { color: "url(#heatmap-ex-dither-2)" },
+  { color: "url(#heatmap-ex-dither-3)" },
+];
+
+function HeatmapDitherExample() {
+  return (
+    <HeatmapExampleShell>
+      <div className="flex w-full max-w-full flex-col items-stretch gap-2">
+        <HeatmapExampleChart
+          className="w-full min-w-0"
+          data={heatmapContributionDataSixMonths}
+          gap={HEATMAP_GALLERY_GAP}
+          layout="fluid"
+          levelStyles={heatmapDitherLevelStyles}
+          margin={HEATMAP_GALLERY_MARGIN}
+        >
+          {HEATMAP_DITHER_TONES.map((tone, index) => (
+            <DitherPattern
+              cell={2}
+              color="var(--chart-1)"
+              from={tone}
+              id={`heatmap-ex-dither-${index}`}
+              key={tone}
+              kind="flat"
+              matrix={4}
+            />
+          ))}
+          <HeatmapCells cornerRadius={2} />
+          <HeatmapXAxis />
+          <HeatmapYAxis />
+          <HeatmapTooltip />
+        </HeatmapExampleChart>
       </div>
     </HeatmapExampleShell>
   );
@@ -2055,6 +2117,39 @@ const projectionPath = buildProjectionPath({
             label="Apr dip · 73"
             marker="circle"
             x={new Date(2024, 3, 1)}
+          />
+          <XAxis />
+          <ChartTooltip />
+        </AreaExampleChart>
+      ),
+    },
+    {
+      title: "Area Chart - Dither",
+      description:
+        "Solid under the curve, breaking into square pixels toward the baseline",
+      code: `<AreaChart data={chartData}>
+  <Grid horizontal />
+  <Area
+    dataKey="desktop"
+    dither={{ cell: 2 }}
+    fill="var(--chart-1)"
+    stroke="var(--chart-1)"
+    strokeWidth={2}
+  />
+  <XAxis />
+  <ChartTooltip />
+</AreaChart>`,
+      footer:
+        "Tune `cell`, `gap`, `gamma`, `tint`, and `relative` (0 follows plot height, 1 follows depth under the line).",
+      render: () => (
+        <AreaExampleChart data={areaData}>
+          <Grid horizontal />
+          <Area
+            dataKey="desktop"
+            dither={{ cell: 2 }}
+            fill="var(--chart-1)"
+            stroke="var(--chart-1)"
+            strokeWidth={2}
           />
           <XAxis />
           <ChartTooltip />
@@ -3143,6 +3238,83 @@ function makeBarExamples(): ChartExample[] {
         </BarExampleChart>
       ),
     },
+    {
+      title: "Bar Chart - Dither",
+      description:
+        "Stacked bars dithered per segment: solid at the value end, pixels toward the base",
+      code: `<BarChart margin={{ top: 8, right: 8, bottom: 40, left: 8 }} data={chartData} xDataKey="month" stacked stackGap={3}>
+  <Grid horizontal />
+  <Bar dataKey="desktop" dither={{ cell: 2 }} fill="var(--chart-1)" lineCap="butt" stackGap={3} />
+  <Bar dataKey="mobile" dither={{ cell: 2 }} fill="var(--chart-3)" lineCap="butt" stackGap={3} />
+  <BarXAxis />
+  <ChartTooltip showCrosshair={false} />
+</BarChart>`,
+      footer:
+        "`dither` works on grouped, stacked, and horizontal bars. `from` / `to` set the density at the value end and the base.",
+      render: () => (
+        <BarExampleChart
+          data={barStackedData}
+          stacked
+          stackGap={3}
+          xDataKey="month"
+        >
+          <Grid horizontal />
+          <Bar
+            dataKey="desktop"
+            dither={{ cell: 2 }}
+            fill="var(--chart-1)"
+            lineCap="butt"
+            stackGap={3}
+          />
+          <Bar
+            dataKey="mobile"
+            dither={{ cell: 2 }}
+            fill="var(--chart-3)"
+            lineCap="butt"
+            stackGap={3}
+          />
+          <BarXAxis />
+          <ChartTooltip showCrosshair={false} />
+        </BarExampleChart>
+      ),
+    },
+    {
+      previewLayout: "cartesian",
+      title: "Bar Chart - Horizontal Dither",
+      description:
+        "Horizontal bars that dither from the value end back to the axis, with a 1px gap between cells",
+      code: `<BarChart
+  data={chartData}
+  xDataKey="browser"
+  orientation="horizontal"
+  margin={{ top: 8, right: 8, bottom: 40, left: 80 }}
+  aspectRatio="4 / 3"
+>
+  <Grid horizontal={false} vertical fadeVertical />
+  <Bar dataKey="users" dither={{ cell: 3, gap: 1 }} fill="var(--chart-2)" lineCap={4} />
+  <BarYAxis />
+  <ChartTooltip showCrosshair={false} />
+</BarChart>`,
+      render: () => (
+        <BarExampleChart
+          aspectRatio="4 / 3"
+          data={barHorizontalData}
+          margin={{ left: 80 }}
+          orientation="horizontal"
+          xDataKey="browser"
+        >
+          <Grid fadeVertical horizontal={false} vertical />
+          <Bar
+            dataKey="users"
+            dither={{ cell: 3, gap: 1 }}
+            fill="var(--chart-2)"
+            lineCap={4}
+          />
+          <BarYAxis />
+          <ChartTooltip showCrosshair={false} />
+        </BarExampleChart>
+      ),
+    },
   ];
 }
 
@@ -3592,6 +3764,51 @@ function makeComposedExamples(): ChartExample[] {
           />
           <ChartTooltip showCrosshair={false} />
           <XAxis tickMode="data" />
+        </ComposedExampleChart>
+      ),
+    },
+    {
+      title: "Composed Chart - Dither",
+      description:
+        "SeriesBar filled with a linear DitherPattern: dense at the top of the plot, breaking up toward the axis",
+      code: `import { DitherPattern } from "@bklitui/ui/charts";
+
+<ComposedChart margin={{ top: 8, right: 8, bottom: 40, left: 8 }} data={data} xDataKey="date" aspectRatio="3 / 2" barGap={0} maxBarSize={22}>
+  <DitherPattern color="var(--chart-3)" id="composed-dither" to={0.15} />
+  <Grid horizontal />
+  <SeriesBar dataKey="units" fill="url(#composed-dither)" stroke="var(--chart-3)" />
+  <Line curve={curveMonotoneX} dataKey="revenue" stroke="var(--chart-1)" />
+  <ChartTooltip showCrosshair={false} />
+  <XAxis numTicks={8} />
+</ComposedChart>`,
+      footer:
+        "A linear `DitherPattern` spans the plot area by default, so taller bars reach the denser band.",
+      render: () => (
+        <ComposedExampleChart
+          aspectRatio="3 / 2"
+          barGap={0}
+          data={dataCast}
+          maxBarSize={22}
+          xDataKey="date"
+        >
+          <DitherPattern
+            color="var(--chart-3)"
+            id="composed-ex-dither"
+            to={0.15}
+          />
+          <Grid horizontal />
+          <SeriesBar
+            dataKey="units"
+            fill="url(#composed-ex-dither)"
+            stroke="var(--chart-3)"
+          />
+          <Line
+            curve={composedSmoothCurve}
+            dataKey="revenue"
+            stroke="var(--chart-1)"
+          />
+          <ChartTooltip showCrosshair={false} />
+          <XAxis numTicks={8} />
         </ComposedExampleChart>
       ),
     },
@@ -4855,6 +5072,52 @@ function ChoroplethPattern() {
   );
 }
 
+const CHOROPLETH_DITHER_TONES = [1, 0.7, 0.45, 0.25] as const;
+
+function getVisitorDither(feat: ChoroplethFeature): string {
+  const visitors = visitorsByCountry[feat.properties?.name as string];
+  if (!visitors) {
+    return "var(--chart-scale-01)";
+  }
+  if (visitors >= 17) {
+    return "url(#choropleth-ex-dither-0)";
+  }
+  if (visitors >= 9) {
+    return "url(#choropleth-ex-dither-1)";
+  }
+  if (visitors >= 5) {
+    return "url(#choropleth-ex-dither-2)";
+  }
+  return "url(#choropleth-ex-dither-3)";
+}
+
+function ChoroplethDither() {
+  const { worldData, isLoading } = useWorldDataStandalone();
+  if (isLoading || !worldData) {
+    return <ChoroplethLoading />;
+  }
+  return (
+    <ChoroplethExampleChart aspectRatio="16 / 9" data={worldData}>
+      <ChoroplethFeatureComponent
+        getFeatureColor={getVisitorDither}
+        patterns={CHOROPLETH_DITHER_TONES.map((tone, index) => (
+          <DitherPattern
+            color="var(--chart-1)"
+            from={tone}
+            id={`choropleth-ex-dither-${index}`}
+            key={tone}
+            kind="flat"
+          />
+        ))}
+      />
+      <ChoroplethTooltip
+        getFeatureValue={getVisitorValue}
+        valueLabel="Visitors"
+      />
+    </ChoroplethExampleChart>
+  );
+}
+
 function RingWithLegend() {
   const [hoveredIndex, setHoveredIndex] = useState<number | null>(null);
   const legendItems = ringData.map((d) => ({
@@ -5364,6 +5627,46 @@ function makePieExamples(): ChartExample[] {
         </div>
       ),
     },
+    {
+      title: "Pie Chart - Dither",
+      description:
+        "Radial dither per slice: sparse at the centre, solid at the rim",
+      code: `import { DitherPattern } from "@bklitui/ui/charts";
+
+const data = pieData.map((item, index) => ({
+  ...item,
+  fill: \`url(#pie-dither-\${index})\`,
+}));
+
+<PieChart data={data} size={200}>
+  <DitherPattern
+    colors={["var(--chart-1)", "var(--chart-2)", "var(--chart-3)", "var(--chart-4)", "var(--chart-5)"]}
+    from={0.15}
+    id="pie-dither"
+    kind="radial"
+  />
+  {data.map((item, index) => (
+    <PieSlice index={index} key={item.label} />
+  ))}
+</PieChart>`,
+      footer:
+        "Inside `PieChart` the pattern reads the radius from the chart; `colors` makes one pattern per colour (`pie-dither-0`, `pie-dither-1`, …).",
+      render: () => (
+        <div className={chartExampleRadialShellClassName}>
+          <PieChart data={pieDitherData}>
+            <DitherPattern
+              colors={pieDitherColors}
+              from={0.15}
+              id="pie-ex-dither"
+              kind="radial"
+            />
+            {pieDitherData.map((item, index) => (
+              <PieSlice index={index} key={item.label} />
+            ))}
+          </PieChart>
+        </div>
+      ),
+    },
   ];
 }
 
@@ -5685,6 +5988,56 @@ function makeRingExamples(): ChartExample[] {
   </LegendItemComponent>
 </Legend>`,
       render: () => <RingWithLegend />,
+    },
+    {
+      title: "Ring Chart - Dither",
+      description:
+        "Angular dither on each progress arc: a comet tail that turns solid at the value",
+      code: `import { DitherPattern } from "@bklitui/ui/charts";
+
+const data = ringData.map((item, index) => ({
+  ...item,
+  fill: \`url(#ring-dither-\${index})\`,
+}));
+
+<RingChart data={data} size={250}>
+  {ringData.map((item, index) => (
+    <DitherPattern
+      cell={2}
+      color={item.color}
+      id={\`ring-dither-\${index}\`}
+      key={item.label}
+      kind="angular"
+      span={(2 * Math.PI * item.value) / item.maxValue}
+    />
+  ))}
+  {data.map((item, index) => (
+    <Ring index={index} key={item.label} showGlow={false} />
+  ))}
+  <RingCenter defaultLabel="Sessions" />
+</RingChart>`,
+      footer:
+        "`span` stretches the ramp over each ring's own progress, so every arc ends solid. `color` still drives labels and tooltips.",
+      render: () => (
+        <div className={chartExampleRadialShellClassName}>
+          <RingChart data={ringDitherData}>
+            {ringData.map((item, index) => (
+              <DitherPattern
+                cell={2}
+                color={item.color}
+                id={`ring-ex-dither-${index}`}
+                key={item.label}
+                kind="angular"
+                span={(2 * Math.PI * item.value) / item.maxValue}
+              />
+            ))}
+            {ringDitherData.map((item, index) => (
+              <Ring index={index} key={item.label} showGlow={false} />
+            ))}
+            <RingCenter defaultLabel="Sessions" />
+          </RingChart>
+        </div>
+      ),
     },
   ];
 }
@@ -6618,12 +6971,89 @@ function makeGaugeExamples(): ChartExample[] {
         </div>
       ),
     },
+    {
+      title: "Gauge - Dither",
+      description:
+        "A flat dither tone as the sector paint, with a progress ring outside",
+      code: `import { DitherPattern } from "@bklitui/ui/charts";
+
+<Gauge
+  arcStyle="none"
+  centerValue={64}
+  defaultLabel="CPU load"
+  formatOptions={{ maximumFractionDigits: 0 }}
+  progressRing
+  sector={{ gradient: "none", color: "url(#gauge-dither)", innerRadius: 0.5, opacity: 1 }}
+  suffix="%"
+  value={64}
+>
+  <DitherPattern color="var(--chart-1)" from={0.5} id="gauge-dither" kind="flat" />
+</Gauge>`,
+      footer:
+        "Gauge draws around the middle of its box, not (0, 0), so use a `flat` tone here rather than a `radial` ramp.",
+      render: () => (
+        <div className={chartExampleGaugeShellClassName}>
+          <Gauge
+            arcStyle="none"
+            centerValue={64}
+            className={chartExampleGaugeClassName}
+            defaultLabel="CPU load"
+            formatOptions={{ maximumFractionDigits: 0 }}
+            minWidth={0}
+            progressRing
+            sector={{
+              gradient: "none",
+              color: "url(#gauge-ex-dither)",
+              innerRadius: 0.5,
+              opacity: 1,
+            }}
+            suffix="%"
+            value={64}
+          >
+            <DitherPattern
+              color="var(--chart-1)"
+              from={0.5}
+              id="gauge-ex-dither"
+              kind="flat"
+            />
+          </Gauge>
+        </div>
+      ),
+    },
   ];
 }
 
 function makeRadialExamples(): ChartExample[] {
-  return radialChartVariants.map((variant) => ({ ...variant }));
+  return [
+    ...radialChartVariants.map((variant) => ({ ...variant })),
+    {
+      title: "Radial Chart - Dither",
+      description:
+        "Stacked radial bars dithered from sparse at the hub to solid at the rim",
+      code: radialDitherCode,
+      footer:
+        "RadialChart draws around (0, 0): read `innerRadius` / `outerRadius` from `useRadialChart()` and pass them to `DitherPattern`. Url fills don't paint HTML swatches, so this drops `RadialLegend`.",
+      render: () => <RadialDitherExample />,
+    },
+  ];
 }
+
+const SANKEY_DITHER_COLORS = [
+  "var(--chart-1)",
+  "var(--chart-2)",
+  "var(--chart-3)",
+  "var(--chart-4)",
+  "var(--chart-5)",
+];
+
+const sankeyDitherLinkPattern: NonNullable<
+  SankeyLinkProps["getLinkPattern"]
+> = (link) => {
+  // After layout, `link.source` is the node object (typed as its input index).
+  const source = link.source as unknown as number | { index?: number };
+  const sourceIndex = typeof source === "number" ? source : (source.index ?? 0);
+  return `sankey-ex-dither-${sourceIndex % SANKEY_DITHER_COLORS.length}`;
+};
 
 function makeSankeyExamples(): ChartExample[] {
   return [
@@ -6714,6 +7144,57 @@ function makeSankeyExamples(): ChartExample[] {
             stroke="var(--chart-3)"
             strokeOpacity={0.3}
             useGradient={false}
+          />
+          <SankeyNode labelOrientation="vertical" lineCap={4} />
+          <SankeyTooltip />
+        </SankeyLabeledExampleChart>
+      ),
+    },
+    {
+      title: "Sankey Chart - Dither",
+      description:
+        "Links dithered in their source node's colour instead of a gradient",
+      code: `import { DitherPattern } from "@bklitui/ui/charts";
+
+<SankeyChart data={data} ${sankeyLabeledExampleMarginSnippet} nodePadding={24} nodeWidth={16}>
+  <SankeyLink
+    // after layout, link.source is the node object
+    getLinkPattern={(link) =>
+      \`sankey-dither-\${(link.source as unknown as { index: number }).index % 5}\`
+    }
+    patterns={
+      <DitherPattern
+        colors={["var(--chart-1)", "var(--chart-2)", "var(--chart-3)", "var(--chart-4)", "var(--chart-5)"]}
+        from={0.4}
+        id="sankey-dither"
+        kind="flat"
+      />
+    }
+    strokeOpacity={1}
+  />
+  <SankeyNode lineCap={4} labelOrientation="vertical" />
+  <SankeyTooltip />
+</SankeyChart>`,
+      footer:
+        "Nodes keep the palette by index (`--chart-1` … `--chart-5`), so link `n` uses pattern `sankey-dither-<source index % 5>`.",
+      render: () => (
+        <SankeyLabeledExampleChart
+          aspectRatio="4 / 3"
+          data={sankeyAnalytics}
+          nodePadding={24}
+          nodeWidth={16}
+        >
+          <SankeyLink
+            getLinkPattern={sankeyDitherLinkPattern}
+            patterns={
+              <DitherPattern
+                colors={SANKEY_DITHER_COLORS}
+                from={0.4}
+                id="sankey-ex-dither"
+                kind="flat"
+              />
+            }
+            strokeOpacity={1}
           />
           <SankeyNode labelOrientation="vertical" lineCap={4} />
           <SankeyTooltip />
@@ -6962,6 +7443,43 @@ const weekendOpacity = buildHeatmapRowOpacity((row) => row >= 5, 0.35);
 />`,
       render: () => <HeatmapActiveScaleGalleryExample />,
     },
+    {
+      title: "Heatmap Chart - Dither",
+      description:
+        "Levels as flat dither tones of one colour, like a one-ink print (six months)",
+      code: `import { DitherPattern, HEATMAP_DEFAULT_LEVEL_STYLES } from "@bklitui/ui/charts";
+
+const tones = [0.25, 0.5, 0.75, 1];
+
+const levelStyles = [
+  HEATMAP_DEFAULT_LEVEL_STYLES[0],
+  { color: "url(#heatmap-dither-0)" },
+  { color: "url(#heatmap-dither-1)" },
+  { color: "url(#heatmap-dither-2)" },
+  { color: "url(#heatmap-dither-3)" },
+] as const;
+
+<HeatmapChart data={data} gap={3} layout="fluid" levelStyles={levelStyles}>
+  {tones.map((tone, index) => (
+    <DitherPattern
+      cell={2}
+      color="var(--chart-1)"
+      from={tone}
+      id={\`heatmap-dither-\${index}\`}
+      key={tone}
+      kind="flat"
+      matrix={4}
+    />
+  ))}
+  <HeatmapCells cornerRadius={2} />
+  <HeatmapXAxis />
+  <HeatmapYAxis />
+  <HeatmapTooltip />
+</HeatmapChart>`,
+      footer:
+        "`HeatmapLegend` paints non-pattern levels as HTML swatches, which can't use `url(#…)`, so this example leaves the legend out.",
+      render: () => <HeatmapDitherExample />,
+    },
   ];
 }
 
@@ -7092,6 +7610,40 @@ function makeChoroplethExamples(): ChartExample[] {
   <ChoroplethTooltip />
 </ChoroplethChart>`,
       render: () => <ChoroplethPointerCamera />,
+    },
+    {
+      title: "Choropleth Chart - Dither",
+      description:
+        "Visitor tiers as flat dither tones of one colour instead of a colour scale",
+      code: `import { DitherPattern } from "@bklitui/ui/charts";
+
+const tones = [1, 0.7, 0.45, 0.25];
+
+function getVisitorDither(feat) {
+  const visitors = visitorsByCountry[feat.properties?.name];
+  if (!visitors) return "var(--chart-scale-01)";
+  if (visitors >= 17) return "url(#choropleth-dither-0)";
+  if (visitors >= 9) return "url(#choropleth-dither-1)";
+  if (visitors >= 5) return "url(#choropleth-dither-2)";
+  return "url(#choropleth-dither-3)";
+}
+
+<ChoroplethChart aspectRatio="16 / 9" data={geojson} margin={{ top: 8, right: 8, bottom: 40, left: 8 }}>
+  <ChoroplethFeatureComponent
+    getFeatureColor={getVisitorDither}
+    patterns={tones.map((tone, index) => (
+      <DitherPattern
+        color="var(--chart-1)"
+        from={tone}
+        id={\`choropleth-dither-\${index}\`}
+        key={tone}
+        kind="flat"
+      />
+    ))}
+  />
+  <ChoroplethTooltip getFeatureValue={getVisitorValue} valueLabel="Visitors" />
+</ChoroplethChart>`,
+      render: () => <ChoroplethDither />,
     },
   ];
 }
@@ -8484,6 +9036,40 @@ function makeFunnelExamples(): ChartExample[] {
         <FunnelChart color="var(--chart-1)" data={funnelData} grid layers={3} />
       ),
     },
+    {
+      title: "Funnel Chart - Dither",
+      description:
+        "Each segment's core ring as a flat dither tone in its own colour, with solid halo rings",
+      code: `import { DitherPattern } from "@bklitui/ui/charts";
+
+<FunnelChart
+  data={[
+    { label: "Awareness", value: 4100, color: "var(--chart-1)" },
+    { label: "Interest", value: 2957, color: "var(--chart-2)" },
+    { label: "Consideration", value: 1084, color: "var(--chart-3)" },
+    { label: "Intent", value: 1038, color: "var(--chart-4)" },
+    { label: "Purchase", value: 320, color: "var(--chart-5)" },
+  ]}
+  layers={3}
+  orientation="vertical"
+  renderPattern={(id, color) => (
+    <DitherPattern color={color} from={0.55} id={id} kind="flat" />
+  )}
+/>`,
+      footer:
+        "`renderPattern` gets each segment's id and colour; the pattern fills the innermost ring.",
+      render: () => (
+        <FunnelChart
+          className="max-h-[400px]"
+          data={funnelDataColored}
+          layers={3}
+          orientation="vertical"
+          renderPattern={(id, color) => (
+            <DitherPattern color={color} from={0.55} id={id} kind="flat" />
+          )}
+        />
+      ),
+    },
   ];
 }
 
@@ -8860,6 +9446,42 @@ function SunburstPatternsExample() {
   );
 }
 
+const SUNBURST_DITHER_COLORS = [
+  "var(--chart-1)",
+  "var(--chart-2)",
+  "var(--chart-3)",
+  "var(--chart-4)",
+  "var(--chart-5)",
+];
+
+function SunburstDitherExample() {
+  const { arcs } = useMemo(() => buildArcs(sunburstDemoData), []);
+
+  return (
+    <div className={chartExampleRadialShellClassName}>
+      <SunburstChart data={sunburstDemoData} size={320}>
+        <DitherPattern
+          colors={SUNBURST_DITHER_COLORS}
+          from={1}
+          id="sb-ex-dither"
+          kind="radial"
+          radius={160}
+          to={0.2}
+        />
+        {arcs.map((arc) => (
+          <SunburstSegment
+            fill={`url(#sb-ex-dither-${arc.categoryIndex % 5})`}
+            fillOpacity={1}
+            index={arc.arcIndex}
+            key={arc.id}
+          />
+        ))}
+        <SunburstCenter />
+      </SunburstChart>
+    </div>
+  );
+}
+
 function SunburstWithLegend() {
   const { arcs, rootId } = useMemo(() => buildArcs(sunburstDemoData), []);
   const [focusId, setFocusId] = useState(rootId);
@@ -9016,6 +9638,35 @@ function makeSunburstExamples(): ChartExample[] {
   </LegendItemComponent>
 </Legend>`,
       render: () => <SunburstWithLegend />,
+    },
+    {
+      title: "Sunburst Chart - Dither",
+      description:
+        "One radial dither per category: solid at the core, breaking into pixels toward the outer rings",
+      code: `import { DitherPattern } from "@bklitui/ui/charts";
+
+<SunburstChart data={data} size={320}>
+  <DitherPattern
+    colors={["var(--chart-1)", "var(--chart-2)", "var(--chart-3)", "var(--chart-4)", "var(--chart-5)"]}
+    from={1}
+    id="sb-dither"
+    kind="radial"
+    radius={160} // size / 2 — the sunburst draws around (0, 0)
+    to={0.2}
+  />
+  {arcs.map((arc) => (
+    <SunburstSegment
+      fill={\`url(#sb-dither-\${arc.categoryIndex % 5})\`}
+      fillOpacity={1}
+      index={arc.arcIndex}
+      key={arc.id}
+    />
+  ))}
+  <SunburstCenter />
+</SunburstChart>`,
+      footer:
+        "The dither does the fading, so `fillOpacity={1}` turns off the default depth fade.",
+      render: () => <SunburstDitherExample />,
     },
   ];
 }
