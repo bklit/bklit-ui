@@ -1,0 +1,15 @@
+{
+  "partDim": 0.05,
+  "lineDim": 0.02,
+  "contextDim": 0.35,
+  "dimMs": 300,
+  "annotations": "labels",
+  "leader": "elbow",
+  "balloon": 18,
+  "legend": true,
+  "dotVariant": "dot",
+  "aspect": "2.4 / 1",
+  "backgroundPattern": "chevron",
+  "backgroundOpacity": 0.05,
+  "backgroundFade": 35
+}

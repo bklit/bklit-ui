@@ -4,6 +4,7 @@ description: An interactive tooltip component for charts with crosshair, dots, d
 ---
 
 import { LineChart, Line, Grid, ChartTooltip, XAxis } from "@bklitui/ui/charts";
+import { TooltipAnatomy } from "@/components/docs/tooltip-anatomy";
 import { TooltipDefaultDemo, TooltipCrosshairOnlyDemo, TooltipMinimalDemo, TooltipCustomRowsDemo, TooltipBarChartDemo, TooltipCustomContentDemo, TooltipSolidCrosshairDemo, TooltipCrosshairFadeTopDemo, TooltipDashedCrosshairDemo, TooltipMatchCrosshairDemo, TooltipPanelDampingDemo, TooltipHorizontalCrosshairDemo, TooltipDatePillStyledDemo, TooltipNoDatePillDemo, TooltipDatePillVelocityDemo, TooltipDatePillGlassDemo, glassShowcasePreviewStyle } from "@/components/docs/tooltip-demo";
 
 <ComponentPreview registryName="chart-tooltip">
@@ -85,10 +86,16 @@ interface TooltipRow {
 
 `ChartTooltip` is the whole hover readout. It has four parts, and each can be shown or hidden on its own:
 
+<TooltipAnatomy />
+
 1. **Crosshair** - Vertical line that follows the cursor (add [`ChartCrosshair`](#horizontal-crosshair) for a horizontal line and a y-axis pill)
 2. **Hover dots** - A solid dot with a soft halo in the series color on each data point at the hovered position. A series with no value at that point (a `null` gap) gets no dot and no row
 3. **Panel** - The floating box: a header row with the date / category, a full-width separator, then rows (color dot, muted label, right-aligned value)
 4. **X-axis pill** - Label on the x-axis under the crosshair, showing the hovered date or category (see [X-axis pill](#x-axis-pill))
+
+[`ChartCrosshair`](#horizontal-crosshair) adds an optional fifth part, the **y-axis pill**: the value under the cursor, on the y-axis.
+
+Each part carries a `data-slot` for CSS: `tooltip-crosshair`, `tooltip-dots`, `tooltip-panel` (with `tooltip-panel-surface` on the bordered box inside it) and `date-pill` (the x-axis pill). `XAxis` labels sit in `data-slot="x-axis"`.
 
 ## Examples
 
