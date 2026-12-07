@@ -119,9 +119,9 @@ A dependency-free script, `detect-recharts.mjs`, lists every chart that uses Rec
 
 Each chart is classified as:
 
-- **Clean**: a direct Bklit equivalent, such as line, area, bar, pie, radar, funnel, or sankey charts, range bars and waterfalls, or a tiny chart that becomes a `LineSparkline`, `AreaSparkline`, or `BarSparkline`.
+- **Clean**: a direct Bklit equivalent, such as line, area, bar, pie, radar, funnel, or sankey charts, range bars, waterfalls, box plots and error bars on bars, or a tiny chart that becomes a `LineSparkline`, `AreaSparkline`, or `BarSparkline`.
 - **Needs a workaround**: for example numeric x values on a line chart, more than one stack group in a chart, a fixed y domain, or a tooltip on a sparkline (sparklines show the hovered value through `useSparklineHover` instead). The agent asks before converting these.
-- **Keep on Recharts or TanStack Charts**: no Bklit equivalent yet, such as `Treemap` or `ErrorBar`, or TanStack marks like `dot`, `cell`, or `text`.
+- **Keep on Recharts or TanStack Charts**: no Bklit equivalent yet, such as `Treemap` or `ErrorBar` on a line, or TanStack marks like `dot`, `cell`, or `text`.
 
 TanStack Charts coverage focuses on what Bklit supports: sparklines map closely, while full `lineY`, `areaY`, and `barY` charts map to line, area, and bar charts at a high level and need a manual check of scales and axes.
 
@@ -143,8 +143,9 @@ Describe a chart, a part of a chart or a behavior, and the skill names it, then 
 | "The strip that marks the normal range" | Reference area | `ReferenceArea y1 y2` |
 | "Bars around a clock face" | Radial bar chart | `RadialChart` + `RadialBar` |
 | "Where the forecast reaches the goal" | Goal crossing | `ProjectionLine target` |
+| "A box with a line at the median and dots for odd values" | Box plot | `boxPlotData` + `BarWhisker` + `Bar baseKey` + `BarTick` |
 
-The glossary covers chart types, anatomy, scales and axes, marks, stacking, color, reference and annotation, interaction, motion and loading, and radial geometry. When a chart has no Bklit component, such as a treemap, box plot or streamgraph, the skill says so plainly and suggests the nearest option.
+The glossary covers chart types, anatomy, scales and axes, marks, stacking, color, reference and annotation, interaction, motion and loading, and radial geometry. When a chart has no Bklit component, such as a treemap, bullet chart or streamgraph, the skill says so plainly and suggests the nearest option.
 
 ### Coming from another library
 

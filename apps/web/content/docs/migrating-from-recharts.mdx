@@ -80,6 +80,9 @@ If your dates live under another key, pass it with `xDataKey`.
 | `Bar dataKey={[low, high]}` | `Bar baseKey="low" dataKey="high"` | A floating bar from `low` to `high`. Put the two values in separate keys. Not on stacked charts. See [Range bars](/docs/components/bar-chart#range-bars) |
 | `Cell fill` inside `Bar` | `Bar colorKey` | Put each bar's color on its row and pass `colorKey="color"` |
 | Waterfall (an invisible stacked bar, or `[low, high]` plus `Cell`) | `waterfallData` + `Bar baseKey colorKey` | `waterfallData(rows)` works out the running totals. See [Waterfall Chart](/docs/components/waterfall-chart) |
+| `ErrorBar dataKey` inside `Bar` | `BarWhisker lowKey highKey` after the `Bar` | Recharts reads the error; Bklit reads the two ends. Add `low = value - error` and `high = value + error` to each row. Not on stacked charts. See [Whiskers and ticks](/docs/components/bar-chart#whiskers-and-ticks) |
+| Box plot (stacked transparent bars with whisker `shape`s) | `boxPlotData` + `BarWhisker` + `Bar baseKey` + `BarTick` | `boxPlotData(rows)` works out the quartiles, whiskers and outliers from raw samples. See [Box Plot Chart](/docs/components/box-plot-chart) |
+| `Bar fill="url(#pattern)"` | `Bar fill` or `Bar pattern` | `pattern` draws over a solid `fill`, so the bar never looks see-through |
 | `Area stackId` | `AreaChart stacked` | Areas stack in child order, first at the bottom |
 | `AreaChart stackOffset="expand"` | `AreaChart stacked stackOffset="expand"` | Each day fills 0–1. Format the axis with `YAxis formatValue` |
 | `connectNulls` | `connectNulls` | Bklit joins across missing values by default. Add `connectNulls={false}` to keep Recharts' gaps |

@@ -1,6 +1,6 @@
 # Worked examples
 
-Eleven before → after pairs. Every "after" imports from the files `npx shadcn@latest add @bklit/<slug>` installs (default alias `@/components`). The shadcn `ChartContainer` walkthrough is in `shadcn-chart.md`.
+Thirteen before → after pairs. Every "after" imports from the files `npx shadcn@latest add @bklit/<slug>` installs (default alias `@/components`). The shadcn `ChartContainer` walkthrough is in `shadcn-chart.md`.
 
 1. [Line, multi-series, dual formatting](#1-line-multi-series)
 2. [Stacked bar (shadcn)](#2-stacked-bar-shadcn)
@@ -13,6 +13,8 @@ Eleven before → after pairs. Every "after" imports from the files `npx shadcn@
 9. [Tiny bar → `BarSparkline`](#9-tiny-bar--barsparkline)
 10. [TanStack Charts KPI sparkline → `AreaSparkline`](#10-tanstack-charts-kpi-sparkline--areasparkline)
 11. [Waterfall (`[low, high]` + `Cell`) → `waterfallData`](#11-waterfall-low-high--cell--waterfalldata)
+12. [Box plot (stacked transparent bars) → `boxPlotData` + `BarWhisker`](#12-box-plot-stacked-transparent-bars--boxplotdata--barwhisker)
+13. [`ErrorBar` → `BarWhisker`](#13-errorbar--barwhisker)
 
 ---
 
@@ -786,3 +788,147 @@ export function PnlWaterfall() {
 ```
 
 Notes: the hand-rolled running total goes; `waterfallData` adds `waterfallStart`, `waterfallEnd`, `waterfallKind` and `waterfallColor` to each row. `dataKey={[low, high]}` → `baseKey` + `dataKey`; `<Cell fill>` → `colorKey` (default colours `--chart-positive`, `--chart-negative`, `--chart-line-primary`; pass `colors` to keep the old ones). A total row with a value sets the running total; one without shows it. The tooltip would show `waterfallEnd` (the running total), so `rows` shows the change. For plain range bars without totals, keep your own `low` / `high` keys: `<Bar baseKey="low" dataKey="high" />`. Recharts' other waterfall recipe — a transparent stacked base bar — maps the same way: drop the base bar and `stackId`.
+
+---
+
+## 12. Box plot (stacked transparent bars) → `boxPlotData` + `BarWhisker`
+
+Before:
+
+```tsx
+// Recharts has no box plot: stack the gaps between the five numbers.
+const data = stats.map((s) => ({
+  endpoint: s.endpoint,
+  min: s.min,
+  bottomWhisker: s.q1 - s.min,
+  bottomBox: s.median - s.q1,
+  topBox: s.q3 - s.median,
+  topWhisker: s.max - s.q3,
+}));
+
+<ResponsiveContainer height={300} width="100%">
+  <BarChart data={data}>
+    <CartesianGrid vertical={false} />
+    <XAxis dataKey="endpoint" />
+    <YAxis tickFormatter={(v) => `${v} ms`} />
+    <Tooltip />
+    <Bar dataKey="min" fill="none" stackId="box" />
+    <Bar dataKey="bottomWhisker" shape={WhiskerShape} stackId="box" />
+    <Bar dataKey="bottomBox" fill="#6366f1" stackId="box" />
+    <Bar dataKey="topBox" fill="#6366f1" stackId="box" />
+    <Bar dataKey="topWhisker" shape={WhiskerShape} stackId="box" />
+  </BarChart>
+</ResponsiveContainer>
+```
+
+Install: `npx shadcn@latest add @bklit/bar-chart @bklit/y-axis`
+
+After:
+
+```tsx
+"use client";
+
+import { Bar } from "@/components/charts/bar";
+import { BarChart } from "@/components/charts/bar-chart";
+import { BarTick, BarWhisker } from "@/components/charts/bar-whisker";
+import { BarXAxis } from "@/components/charts/bar-x-axis";
+import { Grid } from "@/components/charts/grid";
+import { ChartTooltip } from "@/components/charts/tooltip";
+import { YAxis } from "@/components/charts/y-axis";
+
+// The five numbers, as before. No stacked differences.
+const stats = [
+  { endpoint: "/login", min: 42, q1: 68, median: 85, q3: 110, max: 162 },
+  { endpoint: "/search", min: 95, q1: 140, median: 180, q3: 236, max: 340 },
+  // …
+];
+
+export function LatencyBoxPlot() {
+  return (
+    <BarChart className="h-[300px]" data={stats} xDataKey="endpoint">
+      <Grid horizontal />
+      <BarWhisker highKey="max" lowKey="min" />
+      <Bar baseKey="q1" dataKey="q3" fill="#6366f1" lineCap={4} />
+      <BarTick valueKey="median" />
+      <YAxis formatValue={(v) => `${v} ms`} />
+      <BarXAxis />
+      <ChartTooltip
+        rows={(p) => [
+          { color: "#6366f1", label: "Max", value: Number(p.max) },
+          { color: "#6366f1", label: "Q3", value: Number(p.q3) },
+          { color: "#6366f1", label: "Median", value: Number(p.median) },
+          { color: "#6366f1", label: "Q1", value: Number(p.q1) },
+          { color: "#6366f1", label: "Min", value: Number(p.min) },
+        ]}
+      />
+    </BarChart>
+  );
+}
+```
+
+With raw samples instead of the five numbers, let `boxPlotData` work them out (Tukey whiskers at 1.5 IQR; `whisker: "minmax"` for the full range) and draw the outliers too:
+
+```tsx
+import { boxPlotData } from "@/components/charts/box-plot";
+
+const data = boxPlotData(rows); // rows: { endpoint, values: number[] }
+
+<BarChart data={data} xDataKey="endpoint">
+  <Grid horizontal />
+  <BarWhisker highKey="boxMax" lowKey="boxMin" outliersKey="boxOutliers" />
+  <Bar baseKey="boxQ1" dataKey="boxQ3" lineCap={4} />
+  <BarTick valueKey="boxMedian" />
+  <YAxis />
+  <BarXAxis />
+</BarChart>
+```
+
+Notes: the stacked difference bars, the transparent base and every whisker `shape` go. `BarWhisker` before the `Bar` sits behind the box; `BarTick` after it cuts across it (default stroke is the chart background). The tooltip would show `q3` (the `dataKey`), so `rows` lists the five numbers. Hatched boxes: `<PatternPreset id="box-hatch" preset="diagonal-up" />` + `Bar pattern="url(#box-hatch)" insideStrokeWidth={1}`. A Recharts mean `Scatter` (+ `ZAxis`) → `<BarTick strokeDasharray="3 2" valueKey="boxMean" />`. Docs: `/docs/components/box-plot-chart`.
+
+---
+
+## 13. `ErrorBar` → `BarWhisker`
+
+Before:
+
+```tsx
+const data = [
+  { variant: "Control", rate: 3.1, margin: 0.4 },
+  { variant: "Short form", rate: 3.8, margin: 0.5 },
+  { variant: "One click", rate: 4.6, margin: 0.6 },
+];
+
+<BarChart data={data}>
+  <XAxis dataKey="variant" />
+  <YAxis tickFormatter={(v) => `${v}%`} />
+  <Bar dataKey="rate" fill="#0ea5e9">
+    <ErrorBar dataKey="margin" stroke="#334155" width={8} />
+  </Bar>
+</BarChart>
+```
+
+After:
+
+```tsx
+import { Bar } from "@/components/charts/bar";
+import { BarChart } from "@/components/charts/bar-chart";
+import { BarWhisker } from "@/components/charts/bar-whisker";
+import { BarXAxis } from "@/components/charts/bar-x-axis";
+import { YAxis } from "@/components/charts/y-axis";
+
+// ErrorBar reads an offset; BarWhisker reads the two ends.
+const data = rows.map((r) => ({
+  ...r,
+  low: r.rate - r.margin,
+  high: r.rate + r.margin,
+}));
+
+<BarChart data={data} xDataKey="variant">
+  <Bar dataKey="rate" fill="#0ea5e9" />
+  <BarWhisker highKey="high" lowKey="low" stroke="#334155" />
+  <YAxis formatValue={(v) => `${v}%`} />
+  <BarXAxis />
+</BarChart>
+```
+
+Notes: `BarWhisker` is a sibling after the `Bar`, not a child. A `[down, up]` error array → `low: value - down`, `high: value + up`. `width` (px) has no direct match: `capWidth` is a fraction of the bar width (default 0.5). Grouped bars: one `BarWhisker barKey="<dataKey>"` per `Bar`, with the same `groupGap`. Not drawn on stacked charts. Docs: `/docs/components/bar-chart#whiskers-and-ticks`.

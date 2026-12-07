@@ -30,7 +30,7 @@ Work through the steps in order. Do not start rewriting before the inventory (st
 | [references/component-map.md](./references/component-map.md) | Recharts component → bklit export, registry slug, import path |
 | [references/prop-map.md](./references/prop-map.md) | Prop-by-prop mapping, units, defaults |
 | [references/shadcn-chart.md](./references/shadcn-chart.md) | `ChartContainer` / `ChartConfig` / `ChartTooltipContent` / `ChartLegendContent`, `var(--color-*)`, full before/after |
-| [references/examples.md](./references/examples.md) | Before/after: multi-line, stacked bar, horizontal bar, donut, radar, gradient area, tiny line/area/bar → sparklines, TanStack KPI sparkline, waterfall |
+| [references/examples.md](./references/examples.md) | Before/after: multi-line, stacked bar, horizontal bar, donut, radar, gradient area, tiny line/area/bar → sparklines, TanStack KPI sparkline, waterfall, box plot, error bars |
 | [references/tanstack-charts.md](./references/tanstack-charts.md) | TanStack Charts (`@tanstack/charts`): marks → sparklines (well covered) and full charts (high-level only) |
 | [rules/gaps.md](./rules/gaps.md) | Features with no bklit prop — workaround or keep Recharts (Incorrect/Correct) |
 | [scripts/detect-recharts.mjs](./scripts/detect-recharts.mjs) | Zero-dependency inventory + classification (Recharts, shadcn wrapper, TanStack Charts, tiny charts → sparkline) |
@@ -72,8 +72,8 @@ Also check `components.json`: confirm the `@bklit` registry (`"registries": { "@
 For every chart, state one of:
 
 - **Clean** — every component and prop maps (see `component-map.md`, `prop-map.md`). Data may still need a reshape (pie, radar, radial, ring).
-- **Needs workaround** — convertible with a compromise. Typical: categorical or numeric x on a time-series chart, multiple bar or area stack groups (or `Area stackId` outside `AreaChart`), fixed `YAxis domain`, negative scatter values, x `tickFormatter`/angled ticks, `LabelList` on lines/scatter (bars and areas have `showValue`), `syncId`, `Brush` (→ `@bklit/brush`; time x only, needs restructuring into `ChartBrushLayout`), `ReferenceLine`/`ReferenceDot`, nested pies, ranged stacked bars, range bars or `Cell` in `ComposedChart`.
-- **Keep on Recharts** — `Treemap`, `ErrorBar`, `Customized`, custom `shape`/node renderers, `ZAxis` bubbles, `layout="vertical"` on non-bar charts.
+- **Needs workaround** — convertible with a compromise. Typical: categorical or numeric x on a time-series chart, multiple bar or area stack groups (or `Area stackId` outside `AreaChart`), fixed `YAxis domain`, negative scatter values, x `tickFormatter`/angled ticks, `LabelList` on lines/scatter (bars and areas have `showValue`), `syncId`, `Brush` (→ `@bklit/brush`; time x only, needs restructuring into `ChartBrushLayout`), `ReferenceLine`/`ReferenceDot`, nested pies, ranged stacked bars, range bars or `Cell` in `ComposedChart`, `ErrorBar` on stacked bars or in `ComposedChart`, a box plot built in `ComposedChart` (rebuild it as a `BarChart`).
+- **Keep on Recharts** — `Treemap`, `ErrorBar` on lines or scatter, `Customized`, custom `shape`/node renderers, `ZAxis` bubbles, `layout="vertical"` on non-bar charts.
 - **Keep on TanStack Charts** (`keep-tanstack`) — definitions using marks bklit has no mapping for (`dot`, `cell`, `rect`, `text`, `ruleY`, `hexagon`, `facet`, …). Full `lineY` / `areaY` / `barY` charts are needs-workaround (high-level mapping only); sparkline definitions are clean. See `tanstack-charts.md`.
 - **Sparklines** — a `Tooltip` (or TanStack `tooltip`) on a tiny chart is needs-workaround: sparklines have none, so the value moves next to the chart via `useSparklineHover`.
 
@@ -120,6 +120,7 @@ For each chart:
    - `isAnimationActive={false}` → `animate={false}` on the series (root `animationDuration`, default 1100 ms).
    - `Bar radius` → `lineCap` (default `"round"`; `"butt"` for square Recharts bars; a number for px).
    - `Bar dataKey={[low, high]}` → `Bar baseKey="low" dataKey="high"`; `<Cell fill>` inside `Bar` → colour on each row + `Bar colorKey`. Waterfall → `waterfallData(rows)` from `@/components/charts/waterfall` + `<Bar baseKey="waterfallStart" colorKey="waterfallColor" dataKey="waterfallEnd" />`. `BarChart` only; `baseKey` is ignored when `stacked`.
+   - `ErrorBar` inside `Bar` → `<BarWhisker lowKey="low" highKey="high" />` after the `Bar`. Precompute absolute ends: `low = value − error`, `high = value + error` (a `[down, up]` error → `value − down`, `value + up`). `width` (px) → `capWidth` (fraction of the bar). Box plot (stacked transparent bars + whisker `shape`s) → `boxPlotData(rows)` from `@/components/charts/box-plot` + `<BarWhisker lowKey="boxMin" highKey="boxMax" outliersKey="boxOutliers" />` `<Bar baseKey="boxQ1" dataKey="boxQ3" />` `<BarTick valueKey="boxMedian" />`. Already have the five numbers? Point the same props at your own keys. Not drawn when `stacked`.
    - `paddingAngle` (deg) → `padAngle` (rad); pie angles: `rad = (90 − deg) · π / 180`.
    - `YAxis tickFormatter` → `formatValue`; `domain` → none.
    - `Tooltip` → `ChartTooltip` with `rows={(point) => [...]}` for labels/formatting (row order = series child order), `content={({ point, index }) => …}` for full control, `cursor={false}` → `showCrosshair={false}`.

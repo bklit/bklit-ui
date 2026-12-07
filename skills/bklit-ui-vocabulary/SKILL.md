@@ -14,7 +14,8 @@ description: >
   (`groupMode`, `enableSlices`, `useMesh`, `offsetType`, `ResponsiveLine`,
   `layers`), Recharts (`stackId`, `ResponsiveContainer`, `layout="vertical"`,
   `barCategoryGap`, `LabelList`, `ReferenceLine`, `ReferenceArea`,
-  `connectNulls`, `syncId`, or a Recharts example name like "Waterfall"),
+  `connectNulls`, `syncId`, `ErrorBar`, or a Recharts example name like
+  "Waterfall" or "BoxPlot"),
   TanStack Charts (`elementType`,
   `primaryAxis`, `lineY`, `barY`) or d3 (`d3.stack`, `scaleBand`, `curveStep`,
   `d3.arc`). Translate those terms to Bklit components and props first, then
@@ -68,7 +69,9 @@ alternates, each with a one-line note on how it differs.
    user can pick. Common pairs: *Crosshair* vs *Tooltip*, *Reference area* vs
    *Range band*, *Trend line* vs *Projection*, *Grouped* vs *Stacked*,
    *Donut* vs *Ring* vs *Radial bar* vs *Gauge*, *Grid* vs *Background*,
-   *Marker (event pin)* vs *Point marker (dot)*, *Data label* vs *Tooltip*.
+   *Marker (event pin)* vs *Point marker (dot)*, *Data label* vs *Tooltip*,
+   *Error bars* (whiskers on bars) vs *Range band* (shading around a line),
+   *Tick mark* (per bar) vs *Reference line* (one value for the chart).
 6. **When nothing matches exactly,** name the closest term and say it is an
    approximation. Or describe the concept in the glossary's words, e.g. "that's
    a *range band* drawn with a *pattern fill*".
@@ -145,6 +148,8 @@ Close alternate:
 - **Stacked bar chart** — Series bars piled into one bar per category, so the top shows the total. Bklit: `BarChart stacked` (+ `stackGap`).
 - **Range bar chart** — Bars that float between a low and a high value per category instead of starting at zero. Also called floating or ranged bars. Bklit: `Bar baseKey="low" dataKey="high"` (not when `stacked`).
 - **Waterfall chart** — Floating bars that show step-by-step gains and losses up to a total. Also called a bridge chart. Bklit: `waterfallData(rows)` + `<Bar baseKey="waterfallStart" colorKey="waterfallColor" dataKey="waterfallEnd" />` in a `BarChart`.
+- **Box plot** — Per category, a box from the first to the third quartile, a line at the median, whiskers out to the spread and dots for outliers. Also called box and whisker. Bklit: `boxPlotData(rows)` + `<BarWhisker lowKey="boxMin" highKey="boxMax" outliersKey="boxOutliers" />` + `<Bar baseKey="boxQ1" dataKey="boxQ3" />` + `<BarTick valueKey="boxMedian" />` in a `BarChart`.
+- **Error bars** — A thin line with caps on each bar showing uncertainty, such as a confidence interval or ± standard error. Also called whiskers or an interval. Bklit: `<BarWhisker lowKey="low" highKey="high" />` after the `Bar` (absolute ends, not offsets). `BarChart` only, not when `stacked`; for lines use a range band.
 - **Histogram** — Touching bars over value bins that show how often values occur. Bklit: pre-bin the data, then `BarChart barGap={0}` + `Bar lineCap="butt"`.
 - **Lollipop chart** — A thin stem from the baseline with a dot at the value; a lighter-ink alternative to bars. Bklit: `BarLollipop` inside `BarChart` (vertical, non-stacked only). Negative values hang below zero.
 - **Segmented bar** — A bar built from a stack of small squares or dots, like an LED meter. Also called pixel bars or squircle bars. Bklit: `BarSquares` (+ `BarChart squareSnap`, optional `BarColumnTrack` ghost track).
@@ -209,7 +214,10 @@ Close alternate:
 - **Gradient fill** — An area fill that fades from the line color toward transparent at the bottom. Bklit: `Area` default (`gradientToOpacity`, `gradientSpan`).
 - **Stroke gradient** — A line whose color ramps from left to right. Bklit: `Line strokeGradient={[…colors]}`.
 - **Glow** — A soft blurred halo behind a line or shape. Bklit: `Line glow` (or `{ blur, opacity, strokeWidth }`), `Ring showGlow`, `PieSlice showGlow`, `RadarArea showGlow`, `Gauge glow`. No glow on `Area` or `Bar`.
-- **Pattern fill** — Hatching, dots or other texture used as the fill of a series instead of a flat color. Bklit: `PatternPreset id` + `fill="url(#id)"`; `PatternArea` for areas.
+- **Pattern fill** — Hatching, dots or other texture used as the fill of a series instead of a flat color. Bklit: `PatternPreset id` + `fill="url(#id)"`; `PatternArea` for areas; `Bar pattern="url(#id)"` lays the texture over a solid bar so it never looks see-through.
+- **Inside stroke** — An outline drawn just inside a bar's edge, so it doesn't change the bar's size. Bklit: `Bar insideStrokeWidth` (+ `insideStroke`).
+- **Whisker** — A line from a low to a high value on a bar, with short caps at both ends. Bklit: `BarWhisker lowKey highKey` (`capWidth`, `strokeDasharray` for dashed whiskers).
+- **Outlier** — A sample far outside the rest, drawn as a lone dot past the whisker. Bklit: `BarWhisker outliersKey` (hollow by default; `outlierFill="currentColor"` for solid).
 - **Bar corner radius** — Rounding on the bar ends. Bklit: `Bar lineCap="round" | "butt" | number`.
 - **Data label** — The number printed on or next to a mark. Also called a value label. Bklit: `Bar showValue` (+ `valueLabelFormatter`, `valueLabelPosition`, `valueLabelOrientation`); `Area showValue` (+ `valueLabelMinCount`, `valueLabelMaxCount`).
 - **Ghost series** — A faint comparison series, such as "yesterday", drawn behind the current one. Bklit: `ghostDataKey` on `RadialBar` / `RadialArea` / `RadialDotBar`; a dashed second `Line` elsewhere.
@@ -235,8 +243,9 @@ Close alternate:
 ### Reference and annotation
 
 - **Reference line** — A straight line at a fixed value, such as a target, average or zero. Bklit: `Grid highlightRowValues={[v]}` for a value line; `ProjectionLine target` for a goal on a forecast; `Deadline fillType="none"` for a vertical date line; `ChartMarkers` when the date line marks a named event (Recharts `ReferenceLine x label`). All of these work on bar charts too; on horizontal bars a value line is drawn vertically.
+- **Tick mark (median / target line)** — A short line across each bar at its own value, such as a median, mean or target. Bklit: `BarTick valueKey` (`strokeDasharray` for a target; `width` as a fraction of the bar). For one value across the whole chart, use a reference line.
 - **Reference area** — A shaded rectangle at fixed values that marks a goal range or a time window. Bklit: `ReferenceArea y1 y2` (value range) or `x1 x2` (time window; on bar charts a category range such as `x1="Feb" x2="Apr"`). On horizontal bars the roles hold, so `y1 y2` is a vertical strip.
-- **Range band** — A shaded band whose top and bottom vary at each point, such as min/max or a confidence interval. Also called an error band. Bklit: `Band upperKey lowerKey` (before the `Line`).
+- **Range band** — A shaded band whose top and bottom vary at each point, such as min/max or a confidence interval. Also called an error band. Bklit: `Band upperKey lowerKey` (before the `Line`). For the same interval on bars, use error bars (`BarWhisker`).
 - **Difference area** — Shading between two lines, colored by which one is ahead. Also called a gap fill. Bklit: `Band upperKey lowerKey negativeFill`.
 - **Bollinger bands** — A moving average with bands a set number of standard deviations above and below. Bklit: `withBollingerBands(data, { dataKey })` + `Band`.
 - **Trend line** — A best-fit straight line through the data (least-squares regression). Bklit: `TrendLine dataKey`.
@@ -286,9 +295,7 @@ it, and offer the nearest option listed.
 
 - **Streamgraph** — Stacked areas centered on a wiggling baseline so they flow. Bklit: **No Bklit equivalent.** Nearest: `AreaChart stacked` (zero baseline).
 - **Bubble chart** — A scatter where dot size encodes a third value. Bklit: **No Bklit equivalent.** `Scatter radius` is fixed per series.
-- **Box plot** — Median, quartiles, whiskers and outliers per group. Bklit: **No Bklit equivalent.** Nearest: `Bar baseKey` for the box (Q1 to Q3, no whiskers), or `Band` for a range over time.
-- **Bullet chart** — One bar against shaded qualitative ranges and a target tick. Bklit: **No Bklit equivalent.** Nearest: `Gauge orientation="linear"` (a single-value meter), or a `ReferenceArea` behind bars.
+- **Bullet chart** — One bar against shaded qualitative ranges and a target tick. Bklit: **No Bklit equivalent.** Nearest: `Bar` + `BarTick valueKey="target" strokeDasharray="3 2"` for the target tick, `Gauge orientation="linear"` for a single-value meter, or a `ReferenceArea` behind bars.
 - **Treemap** — A hierarchy as nested rectangles sized by value. Bklit: **No Bklit equivalent.** Nearest: `SunburstChart`.
 - **Chord diagram** — Flows between groups drawn as ribbons inside a circle. Bklit: **No Bklit equivalent.** Nearest: `SankeyChart`.
 - **Bump chart** — Lines tracking rank position over time. Bklit: **No Bklit equivalent.** Nearest: a `LineChart` of ranks.
-- **Error bars** — Whiskers that show uncertainty around each value. Bklit: **No Bklit equivalent.** Nearest: `Band` around a line.

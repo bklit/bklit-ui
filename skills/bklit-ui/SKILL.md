@@ -54,6 +54,7 @@ There is no barrel for component items — import each export from the file that
 | `area-chart` | `AreaChart`, `Area` |
 | `bar-chart` / `bar` / `bar-x-axis` / `bar-y-axis` | `BarChart` / `Bar` / `BarXAxis` / `BarYAxis` |
 | `bar-lollipop` · `bar-squares` | `BarLollipop` · `BarSquares`, `BarColumnTrack` (installed by `@bklit/bar-chart`) |
+| `bar-whisker` · `box-plot` · `waterfall` | `BarWhisker`, `BarTick` · `boxPlotData`, `boxPlotStats` · `waterfallData` (installed by `@bklit/bar-chart`) |
 | `sparkline` | `LineSparkline`, `AreaSparkline`, `BarSparkline`, `useSparklineHover` |
 | `composed-chart` / `series-bar` | `ComposedChart` / `SeriesBar` (+ `Line`, `Area` from their charts) |
 | `scatter-chart` | `ScatterChart`, `Scatter` |
@@ -137,7 +138,7 @@ All items install with `npx shadcn@latest add @bklit/<item>`. For any `<item>`:
 | `line-chart` | Time series, multi-line trends, markers, dashed tails |
 | `area-chart` | Trends with filled regions, gradient/pattern fills |
 | `sparkline` | Tiny inline line / area / bar trends for table cells, KPI and stat cards, dense grids — no axes, grid or tooltip; read the hovered value with `useSparklineHover` |
-| `bar-chart` | Category comparisons; grouped, stacked, horizontal, square-column bars; range bars (`Bar baseKey`), per-bar colours (`Bar colorKey`) and waterfalls (`waterfallData`, docs `/docs/components/waterfall-chart`) |
+| `bar-chart` | Category comparisons; grouped, stacked, horizontal, square-column bars; range bars (`Bar baseKey`), per-bar colours (`Bar colorKey`), waterfalls (`waterfallData`, docs `/docs/components/waterfall-chart`), box plots (`boxPlotData` + `BarWhisker` + `BarTick`, docs `/docs/components/box-plot-chart`), error bars (`BarWhisker`), hatched bars (`Bar pattern`) |
 | `composed-chart` | Bars + lines/areas on one date axis, dual Y axes |
 | `live-line-chart` | Streaming / real-time values (`{ time: unixSeconds, value }`) |
 | `scatter-chart` | Point clouds over time, multiple series |
