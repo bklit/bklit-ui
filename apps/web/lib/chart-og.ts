@@ -11,7 +11,7 @@
  * Bump when the card design changes so social caches (X, LinkedIn, Slack,
  * Discord) fetch a fresh image: it is part of every og:image URL.
  */
-export const CHART_OG_VERSION = "7";
+export const CHART_OG_VERSION = "8";
 
 /**
  * `wide` is the 1200×630 letterbox card (og:image / twitter:image). `square`
