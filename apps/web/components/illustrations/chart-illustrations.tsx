@@ -150,6 +150,46 @@ function BarIllustration() {
   );
 }
 
+/** [min, q1, median, q3, max] of each box, in % of the plot height. */
+const BOXES = [
+  [14, 30, 40, 52, 70],
+  [28, 44, 58, 70, 92],
+  [8, 22, 30, 42, 58],
+  [20, 38, 46, 62, 84],
+  [10, 26, 36, 48, 66],
+] as const;
+
+function BoxPlotIllustration() {
+  return (
+    <ThumbCard>
+      <ThumbPanel className="flex flex-col gap-4">
+        <ThumbHeader />
+        <div className="relative flex h-16 gap-3 border-muted-foreground/16 border-b px-1">
+          {BOXES.map(([min, q1, median, q3, max], i) => (
+            <div className="relative flex-1" key={`box-${min}-${max}`}>
+              <div
+                className="absolute left-1/2 w-px -translate-x-1/2 bg-muted-foreground/40"
+                style={{ bottom: `${min}%`, height: `${max - min}%` }}
+              />
+              <div
+                className={cn(
+                  "absolute inset-x-0 rounded-[3px]",
+                  i === 1 ? ACCENT_BG : "bg-muted-foreground/30"
+                )}
+                style={{ bottom: `${q1}%`, height: `${q3 - q1}%` }}
+              />
+              <div
+                className="absolute inset-x-0 h-px bg-background"
+                style={{ bottom: `${median}%` }}
+              />
+            </div>
+          ))}
+        </div>
+      </ThumbPanel>
+    </ThumbCard>
+  );
+}
+
 /** [bottom, top] of each waterfall step, in % of the plot height. */
 const WATERFALL_STEPS = [
   [0, 58],
@@ -1119,6 +1159,7 @@ export const chartIllustrations: Record<string, () => ReactNode> = {
   sparkline: SparklineIllustration,
   "sunburst-chart": SunburstIllustration,
   "waterfall-chart": WaterfallIllustration,
+  "box-plot-chart": BoxPlotIllustration,
 };
 
 /**

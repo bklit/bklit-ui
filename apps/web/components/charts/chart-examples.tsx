@@ -146,6 +146,24 @@ import {
   useRef,
   useState,
 } from "react";
+import {
+  BoxPlotColorsChart,
+  BoxPlotGroupedChart,
+  BoxPlotHorizontalChart,
+  BoxPlotLatencyChart,
+  boxPlotColorsCode,
+  boxPlotGroupedCode,
+  boxPlotGroupedSnippet,
+  boxPlotHorizontalCode,
+  boxPlotLatencyCode,
+  conversionSnippet,
+  ErrorBarsChart,
+  errorBarsCode,
+  latencyRowsSnippet,
+  TargetTickChart,
+  targetCode,
+  targetSnippet,
+} from "@/components/charts/box-plot/box-plot-examples";
 import { ChartExampleFrame } from "@/components/charts/chart-example-frame";
 import {
   type ChartExamplePreviewLayout,
@@ -2488,6 +2506,22 @@ function makeBarExamples(): ChartExample[] {
       code: temperatureRangeCode,
       data: temperatureRangeSnippet,
       render: () => <TemperatureRangeChart />,
+    },
+    {
+      title: "Bar Chart - Error bars",
+      description:
+        "Conversion rate per variant with a 95% confidence interval drawn over each bar by BarWhisker (Recharts ErrorBar)",
+      code: errorBarsCode,
+      data: conversionSnippet,
+      render: () => <ErrorBarsChart />,
+    },
+    {
+      title: "Bar Chart - Target",
+      description:
+        "Deals closed per team against a dashed BarTick target, on bars with a hatched pattern over a solid fill",
+      code: targetCode,
+      data: targetSnippet,
+      render: () => <TargetTickChart />,
     },
     {
       title: "Bar Chart - Lollipop",
@@ -7840,6 +7874,47 @@ function makeWaterfallExamples(): ChartExample[] {
   ];
 }
 
+function makeBoxPlotHero(): ChartExample {
+  return {
+    title: "Box Plot Chart - Latency",
+    description:
+      "Response times per endpoint: hatched boxes from Q1 to Q3, a median line, whiskers and hollow outlier dots, with the five-number summary in the tooltip",
+    code: boxPlotLatencyCode,
+    data: latencyRowsSnippet,
+    render: () => <BoxPlotLatencyChart />,
+  };
+}
+
+function makeBoxPlotExamples(): ChartExample[] {
+  return [
+    {
+      title: "Box Plot Chart - Row colours",
+      description:
+        "A colour per endpoint on the box, dashed whiskers and filled outliers, all from one colorKey",
+      code: boxPlotColorsCode,
+      data: latencyRowsSnippet,
+      render: () => <BoxPlotColorsChart />,
+    },
+    {
+      title: "Box Plot Chart - Horizontal",
+      description:
+        "Rounded horizontal boxes with capless whiskers and a short median tick",
+      code: boxPlotHorizontalCode,
+      data: latencyRowsSnippet,
+      previewLayout: "cartesian",
+      render: () => <BoxPlotHorizontalChart />,
+    },
+    {
+      title: "Box Plot Chart - Grouped",
+      description:
+        "Before and after a release, side by side: each whisker and median lines up with its box through barKey",
+      code: boxPlotGroupedCode,
+      data: boxPlotGroupedSnippet,
+      render: () => <BoxPlotGroupedChart />,
+    },
+  ];
+}
+
 function makeGanttHero(): ChartExample {
   return {
     title: "Gantt Chart - Subscriptions",
@@ -9169,6 +9244,11 @@ const chartExamplesRegistry: Record<string, RegistryEntry> = {
     factory: makeGanttExamples,
     hero: makeGanttHero,
     previewLayout: "flush",
+  },
+  "box-plot-chart": {
+    factory: makeBoxPlotExamples,
+    hero: makeBoxPlotHero,
+    previewLayout: "time-series",
   },
   "waterfall-chart": {
     factory: makeWaterfallExamples,

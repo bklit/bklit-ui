@@ -13,6 +13,7 @@ import {
 import { BarChartLoadingDemo } from "@/components/docs/bar-chart-loading-demo";
 import { BarChartProfitLossDemo } from "@/components/docs/bar-chart-profit-loss-demo";
 import { TemperatureRangeChart } from "@/components/charts/waterfall/waterfall-examples";
+import { ErrorBarsChart, TargetTickChart } from "@/components/charts/box-plot/box-plot-examples";
 import { BarLollipopDemo, BarLollipopProfitLossDemo } from "@/components/docs/bar-lollipop-demo";
 import {
   BarReferenceHorizontalDemo,
@@ -127,6 +128,9 @@ Renders a bar for each data point with configurable styling and animations.
 | `fill`          | `string`                      | `var(--chart-line-primary)` | Bar fill color (can be gradient/pattern url)            |
 | `colorKey`      | `string`                      | -                           | Key in data holding a fill for each bar. Rows without one use `fill` |
 | `stroke`        | `string`                      | -                           | Tooltip dot color. Use when fill is a gradient/pattern  |
+| `pattern`       | `string`                      | -                           | Pattern drawn over the fill, e.g. `"url(#bar-pattern)"` from a `PatternPreset`. The fill stays solid underneath, like `Candlestick`'s pattern bodies. See [Patterns](#patterns) |
+| `insideStrokeWidth` | `number`                  | `0`                         | Width in px of an outline drawn just inside each bar's edge |
+| `insideStroke`  | `string`                      | row colour, then `stroke`, then `fill` | Color of the inside outline |
 | `lineCap`       | `"round" \| "butt" \| number` | `"round"`                   | Bar end cap style or custom radius                      |
 | `animate`       | `boolean`                     | `true`                      | Enable animation                                        |
 | `animationType` | `"grow" \| "fade"`            | `"grow"`                    | Animation style                                         |
@@ -617,6 +621,107 @@ Pass `baseKey` to make each bar float between two values: it starts at `baseKey`
 </ComponentShowcase>
 
 For running totals, use the [Waterfall Chart](/docs/components/waterfall-chart): `waterfallData` works out each bar's base and end for you and colours gains, losses and totals with `colorKey`.
+
+## Whiskers and ticks
+
+Two overlays mark values on each bar. `BarWhisker` draws a line between two values with caps at each end: error bars, confidence intervals and box plot whiskers. `BarTick` draws a line across the bar at one value: a median, a mean or a target. Both line up with their bar in grouped charts, fade with it on hover, and widen the value axis to fit. Neither draws on stacked charts.
+
+Children draw in order, so put `BarWhisker` after the `Bar` to draw over it, or before it to tuck the line behind.
+
+<div className="not-prose mb-3 flex items-center justify-between gap-4">
+  <h3 className="m-0 font-semibold text-foreground text-base tracking-tight">
+    Error bars
+  </h3>
+</div>
+
+<ComponentShowcase
+  code={`const data = [
+  { variant: "Control", rate: 4.1, low: 3.6, high: 4.6 },
+  { variant: "Short form", rate: 5.2, low: 4.6, high: 5.8 },
+  // ...
+];
+
+<BarChart data={data} xDataKey="variant">
+  <Grid horizontal />
+  <Bar dataKey="rate" fill="var(--chart-2)" lineCap={4} />
+  <BarWhisker lowKey="low" highKey="high" />
+  <YAxis formatValue={(v) => \`\${v}%\`} />
+  <BarXAxis />
+  <ChartTooltip />
+</BarChart>`}
+  liveChartPreview
+  previewMinHeight={320}
+>
+  <ErrorBarsChart />
+</ComponentShowcase>
+
+Recharts `ErrorBar` takes an error size or a `[low, high]` pair. Work out `low` and `high` keys in your data first (`rate - error`, `rate + error`) and pass them to `BarWhisker`.
+
+For box plots, see the [Box Plot Chart](/docs/components/box-plot-chart).
+
+### BarWhisker
+
+| Prop | Type | Default | Description |
+|------|------|---------|-------------|
+| `lowKey` | `string` | required | Key of the low end |
+| `highKey` | `string` | required | Key of the high end |
+| `barKey` | `string` | first `Bar` | `dataKey` of the `Bar` to line up with in grouped charts |
+| `outliersKey` | `string` | - | Key holding an array of values to draw as dots |
+| `stroke` | `string` | `var(--chart-foreground)` | Line color |
+| `colorKey` | `string` | - | Key in data holding a color for each row |
+| `strokeWidth` | `number` | `1.5` | Line width in px |
+| `strokeDasharray` | `string` | - | Dash pattern for the line (not the caps), e.g. `"4 3"` |
+| `capWidth` | `number` | `0.5` | Cap length as a share of the bar width. `0` hides the caps |
+| `outlierRadius` | `number` | `3` | Outlier dot radius in px |
+| `outlierFill` | `string` | chart background | Outlier dot fill. The default draws hollow dots. `"currentColor"` fills each dot with its row's line color |
+| `fadedOpacity` | `number` | `0.3` | Opacity of rows that aren't hovered |
+| `groupGap` | `number` | `4` | Must match the `Bar`'s `groupGap` in grouped charts |
+| `animate` | `boolean` | `true` | Grow the line out from its middle on enter |
+
+### BarTick
+
+<div className="not-prose mb-3 flex items-center justify-between gap-4">
+  <h3 className="m-0 font-semibold text-foreground text-base tracking-tight">
+    Target
+  </h3>
+</div>
+
+<ComponentShowcase
+  code={`<BarChart data={data} xDataKey="team">
+  <PatternPreset id="target-pattern" preset="diagonal-up" color="rgba(0,0,0,0.35)" scale={1.5} />
+  <Grid horizontal />
+  <Bar dataKey="closed" fill="var(--chart-4)" lineCap={4} pattern="url(#target-pattern)" insideStrokeWidth={1} />
+  <BarTick valueKey="target" stroke="var(--chart-foreground)" strokeDasharray="4 3" width={1.3} />
+  <BarXAxis />
+  <ChartTooltip />
+</BarChart>`}
+  liveChartPreview
+  previewMinHeight={320}
+>
+  <TargetTickChart />
+</ComponentShowcase>
+
+| Prop | Type | Default | Description |
+|------|------|---------|-------------|
+| `valueKey` | `string` | required | Key of the value to mark |
+| `barKey` | `string` | first `Bar` | `dataKey` of the `Bar` to line up with in grouped charts |
+| `stroke` | `string` | `var(--chart-background)` | Line color. The default cuts across a filled bar |
+| `colorKey` | `string` | - | Key in data holding a color for each row |
+| `strokeWidth` | `number` | `2` | Line width in px |
+| `strokeDasharray` | `string` | - | Dash pattern, e.g. `"4 3"` |
+| `width` | `number` | `1` | Length as a share of the bar width. Above `1` it reaches past the bar |
+| `fadedOpacity` | `number` | `0.3` | Opacity of rows that aren't hovered |
+| `groupGap` | `number` | `4` | Must match the `Bar`'s `groupGap` in grouped charts |
+| `animate` | `boolean` | `true` | Fade in on enter |
+
+## Patterns
+
+Pass a `PatternPreset` id to `Bar pattern` to draw a pattern over each bar. The bar keeps its solid fill underneath, so the pattern never looks see-through, and `colorKey` still colours each row. Add `insideStrokeWidth` for an outline just inside the edge. This matches the pattern bodies on the [Candlestick Chart](/docs/components/candlestick-chart). The target example above uses both.
+
+```tsx
+<PatternPreset id="bar-pattern" preset="diagonal-up" color="rgba(0,0,0,0.35)" scale={1.5} />
+<Bar dataKey="revenue" pattern="url(#bar-pattern)" insideStrokeWidth={1} />
+```
 
 ## Loading state
 

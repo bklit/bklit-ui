@@ -3,6 +3,7 @@
   "pages": [
     "area-chart",
     "bar-chart",
+    "box-plot-chart",
     "candlestick-chart",
     "choropleth-chart",
     "composed-chart",
