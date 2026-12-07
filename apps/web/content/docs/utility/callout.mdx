@@ -1,0 +1,109 @@
+---
+title: Callout
+description: Pin a label to one data point with a leader line and a marker — "Dec 2025 · 61M"
+---
+
+import { studioChartHref } from "@bklitui/studio";
+import {
+  CalloutAreaDemo,
+  CalloutBarDemo,
+  CalloutMarkersDemo,
+} from "@/components/docs/callout-demo";
+import { OpenInStudioButton } from "@/components/docs/open-in-studio-button";
+
+<ComponentPreview registryName="chart-callout">
+  <CalloutAreaDemo />
+</ComponentPreview>
+
+## Installation
+
+<InstallationTabs name="chart-callout" dependencies={["motion"]} />
+
+## Usage
+
+A **callout** is a label tied to one data point by a leader line, with a marker on the point. Use it to point at a value that matters: a launch, a record, the latest figure. Place `ChartCallout` as a child of `LineChart`, `AreaChart`, `ComposedChart`, or a vertical `BarChart`, after the series so the marker sits on top.
+
+```tsx
+import { AreaChart, Area, ChartCallout, XAxis, ChartTooltip } from "@bklitui/ui/charts";
+
+<AreaChart data={data} margin={{ top: 48 }}>
+  <Area dataKey="deployments" />
+  <ChartCallout
+    x={new Date(2025, 11, 1)}
+    dataKey="deployments"
+    label="Dec 2025 · 61M"
+  />
+  <XAxis />
+  <ChartTooltip />
+</AreaChart>
+```
+
+Pass `dataKey` to snap the marker to that series at `x`, or pass `y` to place it at any value. On bar charts, `x` is the category (the value of `xDataKey`) and the marker sits at the centre of the bar's top.
+
+Labels can extend past the plot, so leave room with `margin.top` for upward callouts. With `flip` on (the default), a label that would run past the left or right edge mirrors to the other side.
+
+If you're coming from Recharts, `ChartCallout` covers `ReferenceDot` with a `Label`. ECharts calls it `markPoint`.
+
+## Props
+
+| Prop | Type | Default | Description |
+|------|------|---------|-------------|
+| `x` | `Date \| number \| string` | required | Point's x value: a date on time axes, or the category on a bar chart |
+| `y` | `number` | — | Point's y value. Omit and pass `dataKey` to read it from the data |
+| `dataKey` | `string` | — | Series to read `y` from at `x` |
+| `yAxisId` | `string \| number` | primary axis | Y axis to plot against on dual-axis charts |
+| `label` | `string` | required | Label text |
+| `direction` | `"up-left" \| "up-right" \| "down-left" \| "down-right" \| "up" \| "down" \| "left" \| "right"` | `"up-left"` | Where the label sits relative to the point |
+| `flip` | `boolean` | `true` | Mirror horizontally when the label would leave the plot |
+| `length` | `number` | `28` | Leader length in px |
+| `shelf` | `number` | `0` | Horizontal run after a diagonal leader, in px |
+| `marker` | `"square" \| "circle" \| "diamond" \| "none"` | `"square"` | Shape on the data point |
+| `markerSize` | `number` | `7` | Marker size in px |
+| `filled` | `boolean` | `false` | Fill the marker instead of drawing it hollow |
+| `color` | `string` | `currentColor` | Marker, leader, and label colour |
+| `labelColor` | `string` | `color` | Label colour |
+| `fontSize` | `number` | `11` | Label font size |
+| `fontFamily` | `string` | `var(--font-mono)` | Label font |
+| `strokeDasharray` | `string` | — | Dash pattern for the leader |
+| `className` | `string` | — | Class on the root `<g>` |
+
+Each part has a `data-slot` for styling: `callout`, `callout-marker`, `callout-leader`, and `callout-label`.
+
+## Studio
+
+<div className="not-prose mb-3 flex items-center justify-between gap-4">
+  <h3 className="m-0 font-semibold text-foreground text-base tracking-tight">
+    Edit in Studio
+  </h3>
+  <OpenInStudioButton
+    href={studioChartHref("area-chart", {
+      hiddenComponents: "area.yaxis.left|area.yaxis.right|+area.callout",
+    })}
+    slug="area-chart"
+  />
+</div>
+
+Open [Studio with the area chart](/studio?chart=area-chart) and turn on the **Callout** layer (eye icon) in the layers panel to set its position, label, direction, leader, and marker. The same layer is available on line and composed charts.
+
+## Examples
+
+### Markers
+
+<ComponentShowcase code={`<ChartCallout x={date} dataKey="deployments" label="Dec 2025 · 61M" marker="square" />
+<ChartCallout x={date} dataKey="deployments" label="Dec 2025 · 61M" marker="circle" shelf={16} />
+<ChartCallout x={date} dataKey="deployments" label="Dec 2025 · 61M" marker="diamond" filled direction="up" />
+<ChartCallout x={date} dataKey="deployments" label="Dec 2025 · 61M" marker="none" direction="down-right" />`}>
+  <CalloutMarkersDemo />
+</ComponentShowcase>
+
+### Bar chart
+
+<ComponentShowcase code={`<BarChart data={data} xDataKey="quarter" margin={{ top: 48 }}>
+  <Bar dataKey="revenue" />
+  <ChartCallout x="Q3" dataKey="revenue" label="Record quarter · $78k" direction="up-right" marker="none" />
+  <BarXAxis />
+</BarChart>`}>
+  <CalloutBarDemo />
+</ComponentShowcase>
+
+See [Markers](/docs/utility/markers) to pin an icon to a date instead of a label to a value.

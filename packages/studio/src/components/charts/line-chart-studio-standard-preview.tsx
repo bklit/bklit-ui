@@ -13,6 +13,7 @@ import {
   XAxis,
 } from "@bklitui/ui/charts";
 import { Fragment, useMemo } from "react";
+import { studioCalloutLayer } from "@/components/charts/studio-callout-layer";
 import { StudioCartesianFill } from "@/components/charts/studio-chart-layout";
 import {
   StudioChartShell,
@@ -470,6 +471,14 @@ export function LineChartStudioStandardPreview({
                 dataLength: data.length,
                 seriesCount,
               })}
+              {isLoading
+                ? null
+                : studioCalloutLayer(
+                    state,
+                    "line",
+                    data,
+                    STUDIO_SERIES_KEYS[0]
+                  )}
               {isLoading ? null : (
                 <StudioTrendLineLayer
                   componentId="line.trend-line"

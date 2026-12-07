@@ -81,7 +81,8 @@ so prefer the user's installed version if it disagrees.
 | Reference line | `ReferenceLine` | `markers` | — | `ruleY` / `ruleX` | `<line>` | `Grid highlightRowValues` (value), `ChartMarkers` (labelled event on a date), `Deadline fillType="none"` (date line), `ProjectionLine target` (goal) |
 | Per-bar tick (median, target) | `shape` / `ReferenceLine segment` | `BoxPlot` median, `Bullet` marker | — | `tickY` | `<line>` | `BarTick valueKey` |
 | Reference area | `ReferenceArea` | — | — | `rect` | `<rect>` | `ReferenceArea` |
-| Annotation | `ReferenceDot`, `Label` | `annotations` | — | `text`, `arrow` | d3-annotation | `ChartMarkers` |
+| Callout (point annotation) | `ReferenceDot` + `Label` | `annotations` | — | `text`, `arrow` | d3-annotation callout | `ChartCallout` |
+| Event marker (date annotation) | `ReferenceLine x label` | `markers` | — | `ruleX` + `text` | — | `ChartMarkers` |
 | Data label | `label`, `LabelList` | `enableLabel`, `enableArcLabels` | — | `text` | `<text>` | `Bar showValue`, `Area showValue` |
 | Series | one `<Line dataKey>` | `{ id, data }` / `keys` | `{ label, data }` | `z` channel | stack layer | one `<Line dataKey>` |
 | Data key / accessor | `dataKey` | `keys`, `indexBy`, `id`, `value` | `getValue` | channel | accessor fn | `dataKey`, `xDataKey` |

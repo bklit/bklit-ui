@@ -69,7 +69,7 @@ Docs: `https://bklit.com/docs/components/<slug>`.
 | `ReferenceLine x="Mar"` (category, `BarChart`) | `ReferenceArea x1="Mar" x2="Mar"` | `@bklit/reference-area` | `@/components/charts/reference-area` | Shades that bar's slot; a thin line needs a custom layer. |
 | `ReferenceLine x={date}` (plain line / boundary) | `Deadline fillType="none"` | `@bklit/deadline` | `@/components/charts/deadline` | `label`, `color`, `stroke`, `strokeDasharray`, `strokeWidth` carry over. |
 | `ReferenceLine y={v}` | `Grid highlightRowValues={[v]}` | — | grid | No label. With a label → custom `useChartStable` layer (`rules/gaps.md`); goal line → `ProjectionLine target`. |
-| `ReferenceDot` | `ChartMarkers` (approximation) | `@bklit/markers` | `@/components/charts/markers` | Date-anchored icon markers `{ date, icon, title }`, not an (x, y) dot. |
+| `ReferenceDot` (+ `Label`) | `ChartCallout` | `@bklit/chart-callout` | `@/components/charts/chart-callout` | `x` (date, or category on `BarChart`), `y` or `dataKey`, `label` (required), `direction`, `marker` (`"square" \| "circle" \| "diamond" \| "none"`), `filled`. Recharts `r` → `markerSize` (diameter). See https://bklit.com/docs/utility/callout. |
 | `Brush` | `ChartBrush` + `ChartBrushLayout` | `@bklit/brush` | `@/components/charts/chart-brush`, `@/components/charts/chart-brush-layout` | Time-series area / line only. Wraps the chart instead of nesting inside it; see `rules/gaps.md`. |
 | `defs > linearGradient` | `Area` built-in gradient, or a gradient child + `fill="url(#id)"` | — | — | See `prop-map.md`. |
 | `LabelList` on `Bar` / `Area` | `showValue` on `Bar` / `Area` | — | — | Built-in value labels; see `rules/gaps.md`. |

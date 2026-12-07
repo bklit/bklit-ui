@@ -21,6 +21,7 @@ import {
   buildHeatmapRowOpacity,
   Candlestick,
   CandlestickChart,
+  ChartCallout,
   ChartCrosshair,
   type ChartMarker,
   ChartMarkers,
@@ -2008,6 +2009,53 @@ const projectionPath = buildProjectionPath({
         <AreaExampleChart data={areaData}>
           <Grid horizontal />
           <Area dataKey="desktop" fadeEdges fillOpacity={0.3} strokeWidth={2} />
+          <XAxis />
+          <ChartTooltip />
+        </AreaExampleChart>
+      ),
+    },
+    {
+      title: "Area Chart - Callout",
+      description:
+        "Pin a label to one point with a leader line and a square marker",
+      code: `<AreaChart data={chartData} margin={{ top: 48 }}>
+  <Grid horizontal />
+  <Area dataKey="desktop" fillOpacity={0.3} strokeWidth={2} />
+  <ChartCallout
+    x={new Date(2024, 1, 1)}
+    dataKey="desktop"
+    label="Feb 2024 · 305"
+    direction="up-right"
+  />
+  <ChartCallout
+    x={new Date(2024, 3, 1)}
+    dataKey="desktop"
+    label="Apr dip · 73"
+    direction="up"
+    marker="circle"
+  />
+  <XAxis />
+  <ChartTooltip />
+</AreaChart>`,
+      footer:
+        "See [Callout](/docs/utility/callout) for markers and directions.",
+      render: () => (
+        <AreaExampleChart data={areaData} margin={{ top: 48 }}>
+          <Grid horizontal />
+          <Area dataKey="desktop" fillOpacity={0.3} strokeWidth={2} />
+          <ChartCallout
+            dataKey="desktop"
+            direction="up-right"
+            label="Feb 2024 · 305"
+            x={new Date(2024, 1, 1)}
+          />
+          <ChartCallout
+            dataKey="desktop"
+            direction="up"
+            label="Apr dip · 73"
+            marker="circle"
+            x={new Date(2024, 3, 1)}
+          />
           <XAxis />
           <ChartTooltip />
         </AreaExampleChart>

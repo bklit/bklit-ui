@@ -149,6 +149,18 @@
         "Names the 60-row threshold as the reason it swaps and jumps",
         "Does not suggest adding `ChartCrosshair numberFlow` or a custom NumberFlow `datePill` as the fix"
       ]
+    },
+    {
+      "id": 13,
+      "prompt": "How do I put a little square on the December point of my area chart with a line going up to a label like \"Dec 2025 · 61M\"? Like Vercel's deployments chart.",
+      "expected_output": "That's a callout: ChartCallout with x={new Date(2025, 11, 1)}, dataKey for the series, and label=\"Dec 2025 · 61M\". The default is a hollow square marker with an up-left leader; leave margin.top room. ChartMarkers is for icons on a date, not labels on a value.",
+      "files": [],
+      "expectations": [
+        "Names the part a **callout** and uses `ChartCallout`",
+        "Passes `x` as the date and `dataKey` (or `y`) to place the marker on the point",
+        "Mentions `marker=\"square\"` is the default (or sets it) and `direction` controls where the label goes",
+        "Does not suggest `ChartMarkers` or a custom `useChart` layer as the answer"
+      ]
     }
   ]
 }

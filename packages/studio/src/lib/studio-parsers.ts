@@ -584,6 +584,29 @@ export const studioSearchParams = {
     "solid"
   ),
   deadlineLabel: parseAsString.withDefault("Due"),
+  /** Callout point as a fraction (0–1) of the data's date range, snapped to a row. */
+  calloutPosition: parseAsFloat.withDefault(0.4),
+  calloutLabel: parseAsString.withDefault("Launch"),
+  calloutDirection: parseAsStringLiteral([
+    "up-left",
+    "up-right",
+    "down-left",
+    "down-right",
+    "up",
+    "down",
+    "left",
+    "right",
+  ]).withDefault("up-left"),
+  calloutMarker: parseAsStringLiteral([
+    "square",
+    "circle",
+    "diamond",
+    "none",
+  ]).withDefault("square"),
+  calloutFilled: parseAsBoolean.withDefault(false),
+  calloutLength: parseAsFloat.withDefault(28),
+  calloutShelf: parseAsFloat.withDefault(0),
+  calloutColor: parseAsString.withDefault("var(--foreground)"),
   showTooltipDatePill: parseAsBoolean.withDefault(true),
   tooltipDatePillAnimation: parseAsStringLiteral([
     "roll",
@@ -1391,6 +1414,22 @@ export interface StudioUrlState {
   deadlineStrokeWidth: number;
   deadlineStrokeStyle: "solid" | "dashed";
   deadlineLabel: string;
+  calloutPosition: number;
+  calloutLabel: string;
+  calloutDirection:
+    | "up-left"
+    | "up-right"
+    | "down-left"
+    | "down-right"
+    | "up"
+    | "down"
+    | "left"
+    | "right";
+  calloutMarker: "square" | "circle" | "diamond" | "none";
+  calloutFilled: boolean;
+  calloutLength: number;
+  calloutShelf: number;
+  calloutColor: string;
   showTooltipDatePill: boolean;
   /** `<ChartTooltip datePillAnimation>` */
   tooltipDatePillAnimation: "roll" | "static";
@@ -2126,6 +2165,14 @@ export function defaultStudioState(
     deadlineStrokeWidth: 1,
     deadlineStrokeStyle: "solid",
     deadlineLabel: "Due",
+    calloutPosition: 0.4,
+    calloutLabel: "Launch",
+    calloutDirection: "up-left",
+    calloutMarker: "square",
+    calloutFilled: false,
+    calloutLength: 28,
+    calloutShelf: 0,
+    calloutColor: "var(--foreground)",
     showTooltipDatePill: true,
     tooltipDatePillAnimation: "roll",
     tooltipDatePillVariant: "solid",

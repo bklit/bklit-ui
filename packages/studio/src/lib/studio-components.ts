@@ -52,6 +52,7 @@ import {
   barChartTooltipControlGroups,
   barXAxisControlGroups,
   barYAxisControlGroups,
+  calloutControlGroups,
   candlestickChartControlGroups,
   candlestickChartTooltipControlGroups,
   choroplethChartControlGroups,
@@ -322,6 +323,16 @@ function deadlineNode(chartPrefix: string): StudioComponentDefinition {
     parentId: `${chartPrefix}.chart`,
     kind: "chart",
     controlGroups: deadlineControlGroups,
+  };
+}
+
+function calloutNode(chartPrefix: string): StudioComponentDefinition {
+  return {
+    id: `${chartPrefix}.callout`,
+    label: "Callout",
+    parentId: `${chartPrefix}.chart`,
+    kind: "chart",
+    controlGroups: calloutControlGroups,
   };
 }
 
@@ -763,6 +774,7 @@ export function resolveAreaComponents(
     referenceAreaNode("area"),
     weekendsNode("area"),
     deadlineNode("area"),
+    calloutNode("area"),
     trendLineNode("area", state),
   ];
 
@@ -1149,6 +1161,7 @@ export function resolveComposedComponents(
     referenceAreaNode("composed"),
     weekendsNode("composed"),
     deadlineNode("composed"),
+    calloutNode("composed"),
     trendLineNode("composed", state),
   ];
 
@@ -1530,6 +1543,7 @@ export function resolveLineComponents(
     referenceAreaNode("line"),
     weekendsNode("line"),
     deadlineNode("line"),
+    calloutNode("line"),
     bandNode("line"),
     trendLineNode("line", state),
   ];

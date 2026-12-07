@@ -121,6 +121,12 @@ export {
   type ChartBrushTrackOverlayStyle,
 } from "./chart-brush-track-overlay";
 export {
+  ChartCallout,
+  type ChartCalloutDirection,
+  type ChartCalloutMarker,
+  type ChartCalloutProps,
+} from "./chart-callout";
+export {
   chartCenterContainerClassName,
   chartCenterLabelClassName,
   chartCenterValueClassName,
