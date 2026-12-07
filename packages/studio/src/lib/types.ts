@@ -290,6 +290,7 @@ export const chartLabels = {
   "sankey-chart": "Sankey Chart",
   sparkline: "Sparkline",
   "sunburst-chart": "Sunburst Chart",
+  "waterfall-chart": "Waterfall Chart",
 } satisfies Record<ChartSlug, string>;
 
 export const ASPECT_RATIO_OPTIONS = [

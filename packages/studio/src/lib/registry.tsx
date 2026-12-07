@@ -51,6 +51,7 @@ import {
 import { StudioReferenceAreaLayer } from "@/components/charts/studio-reference-area-layer";
 import { StudioTrendLineLayer } from "@/components/charts/studio-trend-line-layer";
 import { SunburstStudioPreview } from "@/components/charts/sunburst-studio-preview";
+import { WaterfallStudioPreview } from "@/components/charts/waterfall-studio-preview";
 import { fadeEdgesPropValue } from "@/components/controls/fade-edges-picker";
 import { isBarLollipopVariant, isBarShapeVariant } from "./bar-shape-variant";
 import {
@@ -166,6 +167,7 @@ import {
   resolveScatterComponents,
   resolveSparklineComponents,
   resolveSunburstComponents,
+  resolveWaterfallComponents,
 } from "./studio-components";
 import { studioCartesianLegendItems } from "./studio-legend-items";
 import type { StudioUrlState } from "./studio-parsers";
@@ -186,6 +188,10 @@ import {
 import { HORIZONTAL_BAR_TREND_LINE_DATA_KEY } from "./studio-trend-line-props";
 import type { ChartSlug, StudioChartConfig } from "./types";
 import { chartLabels } from "./types";
+import {
+  waterfallChartControlGroups,
+  waterfallCodegen,
+} from "./waterfall-studio";
 
 const gaugeConfig: StudioChartConfig = {
   slug: "gauge-chart",
@@ -1026,6 +1032,17 @@ const ganttConfig: StudioChartConfig = {
     ),
 };
 
+const waterfallConfig: StudioChartConfig = {
+  slug: "waterfall-chart",
+  label: chartLabels["waterfall-chart"],
+  motionPanel: true,
+  controls: [],
+  controlGroups: waterfallChartControlGroups,
+  resolveComponents: resolveWaterfallComponents,
+  render: (state, ctx) => <WaterfallStudioPreview ctx={ctx} state={state} />,
+  generateCode: (state) => waterfallCodegen(state),
+};
+
 const heatmapConfig: StudioChartConfig = {
   slug: "heatmap-chart",
   label: chartLabels["heatmap-chart"],
@@ -1065,6 +1082,7 @@ export const studioRegistry: Record<ChartSlug, StudioChartConfig> = {
   "candlestick-chart": candlestickConfig,
   "funnel-chart": funnelConfig,
   "gantt-chart": ganttConfig,
+  "waterfall-chart": waterfallConfig,
   "sunburst-chart": sunburstConfig,
   "live-line-chart": liveLineConfig,
   "choropleth-chart": choroplethConfig,

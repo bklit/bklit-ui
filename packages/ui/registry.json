@@ -1290,6 +1290,11 @@
           "target": "components/charts/bar-value-label-layout.ts"
         },
         {
+          "path": "src/charts/waterfall.ts",
+          "type": "registry:lib",
+          "target": "components/charts/waterfall.ts"
+        },
+        {
           "path": "src/charts/bar-squares.tsx",
           "type": "registry:component",
           "target": "components/charts/bar-squares.tsx"

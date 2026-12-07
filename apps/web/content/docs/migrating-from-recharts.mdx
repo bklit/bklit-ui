@@ -77,6 +77,9 @@ If your dates live under another key, pass it with `xDataKey`.
 | `Area dataKey fill` | `Area dataKey fill` | Gradient fill by default; tune with `fillOpacity` |
 | `Bar dataKey fill radius` | `Bar dataKey fill lineCap` | `lineCap="round"` or a radius in pixels |
 | `Bar stackId` | `BarChart stacked` | Stacking is set on the chart |
+| `Bar dataKey={[low, high]}` | `Bar baseKey="low" dataKey="high"` | A floating bar from `low` to `high`. Put the two values in separate keys. Not on stacked charts. See [Range bars](/docs/components/bar-chart#range-bars) |
+| `Cell fill` inside `Bar` | `Bar colorKey` | Put each bar's color on its row and pass `colorKey="color"` |
+| Waterfall (an invisible stacked bar, or `[low, high]` plus `Cell`) | `waterfallData` + `Bar baseKey colorKey` | `waterfallData(rows)` works out the running totals. See [Waterfall Chart](/docs/components/waterfall-chart) |
 | `Area stackId` | `AreaChart stacked` | Areas stack in child order, first at the bottom |
 | `AreaChart stackOffset="expand"` | `AreaChart stacked stackOffset="expand"` | Each day fills 0–1. Format the axis with `YAxis formatValue` |
 | `connectNulls` | `connectNulls` | Bklit joins across missing values by default. Add `connectNulls={false}` to keep Recharts' gaps |

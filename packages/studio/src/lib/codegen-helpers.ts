@@ -291,7 +291,7 @@ export function xAxisPropsCodegen(state: StudioUrlState): string {
   return props.length > 0 ? ` ${props.join(" ")}` : "";
 }
 
-function barXAxisPropsCodegen(state: StudioUrlState): string {
+export function barXAxisPropsCodegen(state: StudioUrlState): string {
   const props: string[] = [];
   if (state.barXAxisShowAllLabels) {
     props.push("showAllLabels");
@@ -723,7 +723,7 @@ function areaValueLabelCodegen(state: StudioUrlState): string {
 }
 
 /** `<Bar>` value-label props — only emitted when labels are enabled; defaults omitted. */
-function barValueLabelCodegen(state: StudioUrlState): string {
+export function barValueLabelCodegen(state: StudioUrlState): string {
   if (!state.barShowValue) {
     return "";
   }

@@ -45,6 +45,9 @@ Defaults quoted are bklit source defaults. "—" means no equivalent: see `rules
 | no `radius` (square Recharts bars) | `lineCap="butt"` | bklit bars are rounded by default. |
 | `radius` (Bar in ComposedChart) | `SeriesBar radius` (default 0) | |
 | `minPointSize` (Bar) | `minBarHeight` | Non-stacked vertical bars. |
+| `dataKey={["low", "high"]}` / `dataKey` returning `[lo, hi]` (Bar) | `baseKey="low" dataKey="high"` | Floating range bar. Split array values into two row keys. Rows without a numeric base start at 0; the value domain widens to the bases. Ignored when `stacked`. Tooltip shows `dataKey`'s value: use `ChartTooltip rows` for the range. `BarChart` only (not `SeriesBar`). |
+| `<Cell fill>` inside `<Bar>` | `colorKey` on `Bar` | Put the colour on each row (`{ …, color: "#22c55e" }`) and pass `colorKey="color"`. Rows without a string there use `fill`. Pair with `ChartTooltip dotColor={(p) => String(p.color)}`. `BarChart` only. |
+| Waterfall (invisible stacked base bar, or `[low, high]` + `Cell`) | `waterfallData(rows)` + `<Bar baseKey="waterfallStart" colorKey="waterfallColor" dataKey="waterfallEnd" />` | From `@/components/charts/waterfall` (installed with bar-chart). Options `valueKey` (`"value"`), `totalKey` (`"total"`), `colors`. Drop the transparent bar and `stackId`. Docs: `/docs/components/waterfall-chart`. |
 | `dot` (Line default **true**) | `showMarkers` (default false) + `markers={{ radius, fill, stroke, strokeWidth }}` | `dot={false}` → omit. |
 | `activeDot={false}` | `ChartTooltip showDots={false}` | |
 | `activeDot={{ r: 6 }}` | `ChartTooltip dotSize={6}` | `dotVariant="ring"` for hollow. |

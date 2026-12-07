@@ -110,6 +110,35 @@ Incorrect: `<Bar stackId="a" />` + `<Bar stackId="b" />` mapped to `stacked` (it
 
 Correct: one `BarChart stacked` per group side by side, a grouped (unstacked) chart, or keep Recharts.
 
+## Range bars, waterfalls, per-bar `Cell` colours — clean in `BarChart`
+
+These are **not** gaps any more. `Bar baseKey` draws a floating bar from `row[baseKey]` to `row[dataKey]`; `Bar colorKey` reads a per-bar fill from the row (rows without a string there use `fill`).
+
+Incorrect:
+
+```tsx
+<Bar dataKey={["low", "high"]} />          {/* dataKey is one key */}
+<Bar dataKey="v">{rows.map((r) => <Cell fill={r.fill} />)}</Bar>  {/* no Cell children */}
+```
+
+Correct:
+
+```tsx
+<Bar baseKey="low" dataKey="high" />       {/* rows without a numeric base start at 0 */}
+<Bar colorKey="fill" dataKey="v" />        {/* colour lives on the row */}
+```
+
+- **`dataKey` returning `[lo, hi]`, or rows holding a `[lo, hi]` array** → split it into two keys on each row, then `baseKey` + `dataKey`.
+- **Waterfall** (running totals, an invisible stacked "base" bar, or `[low, high]` + `Cell`) → `waterfallData(rows, { valueKey, totalKey, colors })` from `@/components/charts/waterfall` (installed with `@bklit/bar-chart`) + `<Bar baseKey="waterfallStart" colorKey="waterfallColor" dataKey="waterfallEnd" />`. Drop the transparent base bar and the `stackId`. Totals are rows with `total: true`: with a value they set the running total, without one they show it.
+- **Tooltip**: shows `dataKey`'s value (the high end, or the running total). Use `ChartTooltip rows` for the range or the change, and `dotColor` to match per-bar colours.
+- Horizontal (`orientation="horizontal"`) works too.
+
+Still gaps:
+
+- **Ranged stacked bars** — `baseKey` is ignored when the chart is `stacked` (needs-workaround: unstack, or keep Recharts).
+- **Range bars or `Cell` in `ComposedChart`** — `SeriesBar` has neither prop. Use `BarChart` if x is categorical, or keep Recharts.
+- **Box plots** — no whisker mark. `baseKey` can draw the box (Q1 → Q3) but not the whiskers or outliers; keep Recharts unless the user accepts that.
+
 ## Fixed y domain / negative values — needs-workaround
 
 There is no `yDomain`/`domain` prop on `LineChart` / `AreaChart` / `BarChart` / `ScatterChart` (`ComposedChart` has `yDomains`, see below). `LineChart yScaleDomainMax={v}` fixes the top only (the domain becomes `[0, v × 1.1]`). Line/Area/Composed use `[0, max × 1.1]` (niced) for non-negative data and `[min − 5 %, max + 5 %]` when any value is negative. `BarChart` always includes 0 and stretches below it when any value is negative, so negative bars render downward (grouped bars and `BarLollipop`; check stacked negatives visually). `ScatterChart` always uses `[0, max × 1.1]`, so **negative points do not render correctly**.

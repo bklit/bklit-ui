@@ -12,6 +12,7 @@ import {
 } from "@bklitui/ui/charts";
 import { BarChartLoadingDemo } from "@/components/docs/bar-chart-loading-demo";
 import { BarChartProfitLossDemo } from "@/components/docs/bar-chart-profit-loss-demo";
+import { TemperatureRangeChart } from "@/components/charts/waterfall/waterfall-examples";
 import { BarLollipopDemo, BarLollipopProfitLossDemo } from "@/components/docs/bar-lollipop-demo";
 import {
   BarReferenceHorizontalDemo,
@@ -122,7 +123,9 @@ Renders a bar for each data point with configurable styling and animations.
 | --------------- | ----------------------------- | --------------------------- | ------------------------------------------------------- |
 | `dataKey`       | `string`                      | required                    | Key in data for values                                  |
 | `yAxisId`       | `string \| number`            | `"left"`                    | Y-scale group for vertical biaxial charts (pair with `YAxis`) |
+| `baseKey`       | `string`                      | -                           | Key in data where each bar starts: the bar floats from `baseKey` to `dataKey` instead of growing from zero. Ignored on stacked charts. See [Range bars](#range-bars) |
 | `fill`          | `string`                      | `var(--chart-line-primary)` | Bar fill color (can be gradient/pattern url)            |
+| `colorKey`      | `string`                      | -                           | Key in data holding a fill for each bar. Rows without one use `fill` |
 | `stroke`        | `string`                      | -                           | Tooltip dot color. Use when fill is a gradient/pattern  |
 | `lineCap`       | `"round" \| "butt" \| number` | `"round"`                   | Bar end cap style or custom radius                      |
 | `animate`       | `boolean`                     | `true`                      | Enable animation                                        |
@@ -579,7 +582,41 @@ Negative values are supported (bars grow downward from the zero line — see [Ne
   <BarChartProfitLossDemo />
 </ComponentShowcase>
 
-Negative values in **stacked** charts (diverging stacks) are not supported yet.
+In **stacked** charts, negative segments stack down from zero and positive segments stack up (diverging stacks).
+
+## Range bars
+
+Pass `baseKey` to make each bar float between two values: it starts at `baseKey` and ends at `dataKey`. Rows without a numeric base start at zero, and the value axis widens to fit the bases. This is the Bklit version of Recharts bars with a `[low, high]` array value. The tooltip shows `dataKey`'s value, so use `ChartTooltip rows` to show the whole range.
+
+<div className="not-prose mb-3 flex items-center justify-between gap-4">
+  <h3 className="m-0 font-semibold text-foreground text-base tracking-tight">
+    Preview
+  </h3>
+</div>
+
+<ComponentShowcase
+  code={`const data = [
+  { month: "Jan", low: -4, high: 5 },
+  { month: "Feb", low: -3, high: 7 },
+  // ...
+];
+
+<BarChart data={data} xDataKey="month">
+  <Grid horizontal highlightRowValues={[0]} />
+  <Bar baseKey="low" dataKey="high" fill="var(--chart-2)" />
+  <YAxis formatValue={(v) => \`\${v}°\`} />
+  <BarXAxis />
+  <ChartTooltip
+    rows={(p) => [{ color: "var(--chart-2)", label: "Range", value: \`\${p.low}° – \${p.high}°\` }]}
+  />
+</BarChart>`}
+  liveChartPreview
+  previewMinHeight={320}
+>
+  <TemperatureRangeChart />
+</ComponentShowcase>
+
+For running totals, use the [Waterfall Chart](/docs/components/waterfall-chart): `waterfallData` works out each bar's base and end for you and colours gains, losses and totals with `colorKey`.
 
 ## Loading state
 

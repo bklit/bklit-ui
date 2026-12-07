@@ -123,6 +123,10 @@ import {
   isPerSeriesLineControlKey,
 } from "./studio-series-line-props";
 import { trendLineSeriesOptions } from "./studio-trend-line-props";
+import {
+  waterfallBarsControlGroups,
+  waterfallChartControlGroups,
+} from "./waterfall-studio";
 
 const DESIGN_SERIES_LABEL_PREFIX = /^Series \d+ · /;
 
@@ -262,8 +266,8 @@ const GRID_COLUMN_CONTROL_KEYS = new Set<string>([
   "gridHideVerticalEdgeLines",
 ]);
 
-function verticalBarGridNode(): StudioComponentDefinition {
-  const node = gridNode("bar");
+function verticalBarGridNode(chartPrefix = "bar"): StudioComponentDefinition {
+  const node = gridNode(chartPrefix);
   return {
     ...node,
     controlGroups: node.controlGroups.map((group) => ({
@@ -929,6 +933,42 @@ export function resolveBarComponents(
   );
 
   return components;
+}
+
+/** Waterfall: one `<Bar>` range series on a `BarChart`. */
+export function resolveWaterfallComponents(): StudioComponentDefinition[] {
+  const chartId = "waterfall.chart";
+  const yAxisNode = chartYAxisNode("waterfall", "left", "YAxis", true);
+  return [
+    {
+      id: chartId,
+      label: "BarChart",
+      kind: "chart",
+      treeIcon: "layers",
+      controlGroups: waterfallChartControlGroups,
+    },
+    verticalBarGridNode("waterfall"),
+    {
+      id: "waterfall.bars",
+      label: "Bar",
+      parentId: chartId,
+      kind: "series",
+      controlGroups: waterfallBarsControlGroups,
+    },
+    {
+      ...yAxisNode,
+      controlGroups: expandFirstCollapsible(yAxisNode.controlGroups),
+    },
+    xAxisNode(
+      "waterfall",
+      expandFirstCollapsible(barXAxisControlGroups),
+      "BarXAxis"
+    ),
+    chartTooltipNode(
+      "waterfall",
+      expandFirstCollapsible(barChartTooltipControlGroups)
+    ),
+  ];
 }
 
 const COMPOSED_SERIES_TYPE_LABELS: Record<ComposedSeriesType, string> = {

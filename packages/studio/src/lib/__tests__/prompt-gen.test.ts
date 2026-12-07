@@ -38,6 +38,14 @@ describe("generateStudioPrompt", () => {
     assert.ok(!prompt.includes("not on the shadcn CLI yet"));
   });
 
+  it("installs the waterfall chart with the bar chart registry item", () => {
+    const prompt = generateStudioPrompt(
+      studioChartDefaultState("waterfall-chart")
+    );
+    assert.ok(prompt.includes("npx shadcn@latest add @bklit/bar-chart"));
+    assert.ok(!prompt.includes("@bklit/waterfall-chart"));
+  });
+
   it("installs profit/loss mode from its own registry item", () => {
     const prompt = generateStudioPrompt(
       studioChartDefaultState("profit-loss-line")

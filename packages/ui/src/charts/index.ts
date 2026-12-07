@@ -1002,6 +1002,14 @@ export {
   PatternWaves,
 } from "./visx-pattern";
 export {
+  WATERFALL_COLORS,
+  type WaterfallFields,
+  type WaterfallKind,
+  type WaterfallOptions,
+  type WaterfallRow,
+  waterfallData,
+} from "./waterfall";
+export {
   Weekends,
   type WeekendsFillType,
   type WeekendsProps,

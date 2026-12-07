@@ -30,7 +30,7 @@ Work through the steps in order. Do not start rewriting before the inventory (st
 | [references/component-map.md](./references/component-map.md) | Recharts component → bklit export, registry slug, import path |
 | [references/prop-map.md](./references/prop-map.md) | Prop-by-prop mapping, units, defaults |
 | [references/shadcn-chart.md](./references/shadcn-chart.md) | `ChartContainer` / `ChartConfig` / `ChartTooltipContent` / `ChartLegendContent`, `var(--color-*)`, full before/after |
-| [references/examples.md](./references/examples.md) | Before/after: multi-line, stacked bar, horizontal bar, donut, radar, gradient area, tiny line/area/bar → sparklines, TanStack KPI sparkline |
+| [references/examples.md](./references/examples.md) | Before/after: multi-line, stacked bar, horizontal bar, donut, radar, gradient area, tiny line/area/bar → sparklines, TanStack KPI sparkline, waterfall |
 | [references/tanstack-charts.md](./references/tanstack-charts.md) | TanStack Charts (`@tanstack/charts`): marks → sparklines (well covered) and full charts (high-level only) |
 | [rules/gaps.md](./rules/gaps.md) | Features with no bklit prop — workaround or keep Recharts (Incorrect/Correct) |
 | [scripts/detect-recharts.mjs](./scripts/detect-recharts.mjs) | Zero-dependency inventory + classification (Recharts, shadcn wrapper, TanStack Charts, tiny charts → sparkline) |
@@ -72,7 +72,7 @@ Also check `components.json`: confirm the `@bklit` registry (`"registries": { "@
 For every chart, state one of:
 
 - **Clean** — every component and prop maps (see `component-map.md`, `prop-map.md`). Data may still need a reshape (pie, radar, radial, ring).
-- **Needs workaround** — convertible with a compromise. Typical: categorical or numeric x on a time-series chart, multiple bar or area stack groups (or `Area stackId` outside `AreaChart`), fixed `YAxis domain`, negative scatter values, x `tickFormatter`/angled ticks, `LabelList` on lines/scatter (bars and areas have `showValue`), `syncId`, `Brush` (→ `@bklit/brush`; time x only, needs restructuring into `ChartBrushLayout`), `ReferenceLine`/`ReferenceDot`, nested pies.
+- **Needs workaround** — convertible with a compromise. Typical: categorical or numeric x on a time-series chart, multiple bar or area stack groups (or `Area stackId` outside `AreaChart`), fixed `YAxis domain`, negative scatter values, x `tickFormatter`/angled ticks, `LabelList` on lines/scatter (bars and areas have `showValue`), `syncId`, `Brush` (→ `@bklit/brush`; time x only, needs restructuring into `ChartBrushLayout`), `ReferenceLine`/`ReferenceDot`, nested pies, ranged stacked bars, range bars or `Cell` in `ComposedChart`.
 - **Keep on Recharts** — `Treemap`, `ErrorBar`, `Customized`, custom `shape`/node renderers, `ZAxis` bubbles, `layout="vertical"` on non-bar charts.
 - **Keep on TanStack Charts** (`keep-tanstack`) — definitions using marks bklit has no mapping for (`dot`, `cell`, `rect`, `text`, `ruleY`, `hexagon`, `facet`, …). Full `lineY` / `areaY` / `barY` charts are needs-workaround (high-level mapping only); sparkline definitions are clean. See `tanstack-charts.md`.
 - **Sparklines** — a `Tooltip` (or TanStack `tooltip`) on a tiny chart is needs-workaround: sparklines have none, so the value moves next to the chart via `useSparklineHover`.
@@ -119,6 +119,7 @@ For each chart:
    - `dot` → `showMarkers`/`markers`; `activeDot` → `ChartTooltip showDots`/`dotSize`.
    - `isAnimationActive={false}` → `animate={false}` on the series (root `animationDuration`, default 1100 ms).
    - `Bar radius` → `lineCap` (default `"round"`; `"butt"` for square Recharts bars; a number for px).
+   - `Bar dataKey={[low, high]}` → `Bar baseKey="low" dataKey="high"`; `<Cell fill>` inside `Bar` → colour on each row + `Bar colorKey`. Waterfall → `waterfallData(rows)` from `@/components/charts/waterfall` + `<Bar baseKey="waterfallStart" colorKey="waterfallColor" dataKey="waterfallEnd" />`. `BarChart` only; `baseKey` is ignored when `stacked`.
    - `paddingAngle` (deg) → `padAngle` (rad); pie angles: `rad = (90 − deg) · π / 180`.
    - `YAxis tickFormatter` → `formatValue`; `domain` → none.
    - `Tooltip` → `ChartTooltip` with `rows={(point) => [...]}` for labels/formatting (row order = series child order), `content={({ point, index }) => …}` for full control, `cursor={false}` → `showCrosshair={false}`.

@@ -2,6 +2,7 @@ import { motionSliceFromState } from "./chart-animation";
 import {
   isChartInRegistry,
   REGISTRY_ORIGIN,
+  registryItemForChart,
   registryJsonUrlForName,
   shadcnAddItem,
   studioShareStudioUrl,
@@ -245,7 +246,7 @@ export function generateStudioPrompt(
 ): string {
   const config = getStudioConfig(state.chart);
   const { code, data, title } = generateStudioCode(state.chart, state);
-  const registryName = studioPromptRegistryName(state);
+  const registryName = registryItemForChart(studioPromptRegistryName(state));
   const components = config.resolveComponents?.(state) ?? [];
   const changes = studioPromptSettingChanges(state);
   const layers = layerLines(state, components);

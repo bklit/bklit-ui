@@ -1,0 +1,128 @@
+---
+title: Waterfall Chart
+description: A React waterfall chart for running totals, built on the bar chart, with gains, losses, subtotals and per-bar colours
+---
+
+import { WaterfallPnlChart } from "@/components/charts/waterfall/waterfall-examples";
+
+<ComponentPreview registryName="bar-chart">
+  <WaterfallPnlChart />
+</ComponentPreview>
+
+Use a waterfall chart to show how a starting value turns into an end value, one change at a time: a P&L, cash flow over a year, or headcount by team. Each bar floats on the running total, gains go up, losses go down, and totals drop back to zero.
+
+A waterfall is a `BarChart` with range bars. The `waterfallData` helper works out where each bar starts and ends.
+
+## Installation
+
+The waterfall ships with the bar chart.
+
+<InstallationTabs name="bar-chart" dependencies={["motion"]} />
+
+## Usage
+
+```tsx
+import {
+  Bar,
+  BarChart,
+  BarXAxis,
+  ChartTooltip,
+  Grid,
+  waterfallData,
+  YAxis,
+} from "@bklitui/ui/charts";
+
+const rows = [
+  { label: "Revenue", value: 420, total: true }, // opening balance
+  { label: "Services", value: 130 },
+  { label: "COGS", value: -180 },
+  { label: "Payroll", value: -140 },
+  { label: "Marketing", value: -60 },
+  { label: "Gross", total: true }, // subtotal: no value
+  { label: "Tax", value: -35 },
+  { label: "Net", total: true },
+];
+
+const data = waterfallData(rows);
+
+export default function PnlWaterfall() {
+  return (
+    <BarChart
+      data={data}
+      margin={{ top: 8, right: 8, bottom: 40, left: 56 }}
+      xDataKey="label"
+    >
+      <Grid horizontal />
+      <Bar
+        baseKey="waterfallStart"
+        colorKey="waterfallColor"
+        dataKey="waterfallEnd"
+        lineCap={4}
+      />
+      <YAxis formatValue={(v) => `$${v}`} />
+      <BarXAxis />
+      <ChartTooltip
+        dotColor={(p) => String(p.waterfallColor)}
+        rows={(p) => {
+          const color = String(p.waterfallColor);
+          const end = Number(p.waterfallEnd);
+          return p.waterfallKind === "total"
+            ? [{ color, label: "Total", value: end }]
+            : [{ color, label: "Change", value: end - Number(p.waterfallStart) }];
+        }}
+      />
+    </BarChart>
+  );
+}
+```
+
+## waterfallData
+
+`waterfallData(rows, options)` returns your rows with four fields added:
+
+| Field | Type | Description |
+|-------|------|-------------|
+| `waterfallStart` | `number` | Running total before this row: where the bar starts |
+| `waterfallEnd` | `number` | Running total after this row: where the bar ends |
+| `waterfallKind` | `"increase" \| "decrease" \| "total"` | What kind of bar this is |
+| `waterfallColor` | `string` | Fill for the bar's kind |
+
+Your own fields are kept, so the tooltip can still read them.
+
+| Option | Type | Default | Description |
+|--------|------|---------|-------------|
+| `valueKey` | `string` | `"value"` | Key holding each row's change |
+| `totalKey` | `string` | `"total"` | Key that marks a row as a total when truthy |
+| `colors` | `{ increase?, decrease?, total? }` | `--chart-positive`, `--chart-negative`, `--chart-line-primary` | Fill for each kind |
+
+### Totals
+
+A total bar always starts at zero.
+
+- **A total with a value** sets the running total, so you can open with a starting balance.
+- **A total without a value** shows the running total so far, for subtotals and the closing balance.
+
+A row with a missing or non-numeric value adds nothing.
+
+## Components
+
+The waterfall uses the bar chart's components. These two `Bar` props make it work:
+
+| Prop | Type | Description |
+|------|------|-------------|
+| `baseKey` | `string` | Key in data where each bar starts. Pass `"waterfallStart"` |
+| `colorKey` | `string` | Key in data holding each bar's fill. Pass `"waterfallColor"` |
+
+Everything else on [`Bar`](/docs/components/bar-chart#bar) works as usual: `lineCap`, animation, `fadedOpacity`, `showValue`. Use `orientation="horizontal"` on `BarChart` with `BarYAxis` for a horizontal waterfall. `baseKey` is ignored on stacked charts.
+
+### Tooltip
+
+The tooltip shows `dataKey`'s value by default, which for a waterfall is the running total. Pass `ChartTooltip rows` to show the change instead, and `dotColor` so the hover dot matches the bar.
+
+## Coming from Recharts
+
+Recharts draws a waterfall with an invisible stacked bar under each visible one, or with a `[low, high]` array as the bar's value and a `<Cell>` per bar for the colours. In Bklit, `waterfallData` replaces the maths, `baseKey` replaces the array or the invisible bar, and `colorKey` replaces `<Cell>`. See [migrating from Recharts](/docs/migrating-from-recharts).
+
+## Gallery
+
+More examples, including cash flow and a horizontal waterfall, live on the [waterfall chart gallery](/charts/waterfall-chart).

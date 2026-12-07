@@ -4,7 +4,7 @@
 /** Style variant baked into `icons` below. */
 export const iconStyle = {"join":"round","fill":"outlined","radius":"0","stroke":"1.5"} as const;
 
-/** Icon name -> [accessible title, inner SVG markup] (110 icons). */
+/** Icon name -> [accessible title, inner SVG markup] (111 icons). */
 export const icons = {
   IconAnimationEase: ["animation-ease", "<path d=\"M20.25 3.75C5.39793 4.66019 18.6021 19.3398 3.75 20.25\" stroke=\"currentColor\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/>"],
   IconAnimationEaseIn: ["animation-ease-in", "<path d=\"M3.75 20.25C13.0943 18.2218 18.2218 13.0943 20.25 3.75\" stroke=\"currentColor\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/>"],
@@ -25,6 +25,7 @@ export const icons = {
   IconBubbleAlert: ["bubble-alert, comment, feedback", "<path d=\"M12 7.75V11.25M3.75 3.75H20.25V18.25H15.0155L11.9979 20.75L9.0155 18.25H3.75V3.75Z\" stroke=\"currentColor\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M12 13.75H12.01\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\"/>"],
   IconCanvasGrid: ["canvas-grid, design, app-icon, blueprint", "<path d=\"M20.25 3.75H3.75V20.25H20.25V3.75Z\" stroke=\"currentColor\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M12 4V5.75M12 20V18.25M4 12H5.75M20 12H18.25\" stroke=\"currentColor\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M9 12H15M12 9V15\" stroke=\"currentColor\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/>"],
   IconChart5: ["chart-5, statistics, graph", "<path d=\"M9.25 20.25V13.75H3.75V20.25H9.25ZM9.25 20.25H14.75M9.25 20.25V3.75H14.75V20.25M14.75 20.25H20.25V8.75H14.75V20.25Z\" stroke=\"currentColor\" stroke-width=\"1.5\" stroke-linecap=\"square\" stroke-linejoin=\"round\"/>"],
+  IconChartWaterfall: ["chart-waterfall", "<path d=\"M2.75 19.25H21.25\" stroke=\"currentColor\" stroke-width=\"1.5\" stroke-linecap=\"round\"/><path d=\"M4 14.25V11.75\" stroke=\"currentColor\" stroke-width=\"1.5\" stroke-linecap=\"round\"/><path d=\"M12 12.25V9.75\" stroke=\"currentColor\" stroke-width=\"1.5\" stroke-linecap=\"round\"/><path d=\"M16 9.25V5.75\" stroke=\"currentColor\" stroke-width=\"1.5\" stroke-linecap=\"round\"/><path d=\"M20 14.25V4.75\" stroke=\"currentColor\" stroke-width=\"1.5\" stroke-linecap=\"round\"/><path d=\"M8 12.25V6.75\" stroke=\"currentColor\" stroke-width=\"1.5\" stroke-linecap=\"round\"/>"],
   IconCheckCircle2: ["check-circle-2, done, confirm, save, success", "<circle cx=\"12\" cy=\"12\" r=\"9.25\" stroke=\"currentColor\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M7.75 12.9231L10.5625 15.75L15.25 8.75\" stroke=\"currentColor\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/>"],
   IconCheckmark1: ["checkmark-1", "<path d=\"M4.75 12.7768L10 19.25L19.25 4.75\" stroke=\"currentColor\" stroke-width=\"1.5\" stroke-linecap=\"round\"/>"],
   IconChevronDownSmall: ["chevron-down-small", "<path d=\"M8 10L12 14L16 10\" stroke=\"currentColor\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/>"],

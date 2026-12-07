@@ -21,6 +21,7 @@
     "scatter-chart",
     "sankey-chart",
     "sparkline",
-    "sunburst-chart"
+    "sunburst-chart",
+    "waterfall-chart"
   ]
 }

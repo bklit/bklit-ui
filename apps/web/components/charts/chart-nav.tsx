@@ -28,6 +28,7 @@ const chartTypes = [
   { label: "Sankey Chart", slug: "sankey-chart" },
   { label: "Sparkline", slug: "sparkline" },
   { label: "Sunburst Chart", slug: "sunburst-chart" },
+  { label: "Waterfall Chart", slug: "waterfall-chart" },
 ] as const;
 
 export function ChartNav() {

@@ -1,6 +1,6 @@
 # Worked examples
 
-Ten before → after pairs. Every "after" imports from the files `npx shadcn@latest add @bklit/<slug>` installs (default alias `@/components`). The shadcn `ChartContainer` walkthrough is in `shadcn-chart.md`.
+Eleven before → after pairs. Every "after" imports from the files `npx shadcn@latest add @bklit/<slug>` installs (default alias `@/components`). The shadcn `ChartContainer` walkthrough is in `shadcn-chart.md`.
 
 1. [Line, multi-series, dual formatting](#1-line-multi-series)
 2. [Stacked bar (shadcn)](#2-stacked-bar-shadcn)
@@ -12,6 +12,7 @@ Ten before → after pairs. Every "after" imports from the files `npx shadcn@lat
 8. [Tiny area with tooltip → `AreaSparkline` + `useSparklineHover`](#8-tiny-area-with-tooltip--areasparkline--usesparklinehover)
 9. [Tiny bar → `BarSparkline`](#9-tiny-bar--barsparkline)
 10. [TanStack Charts KPI sparkline → `AreaSparkline`](#10-tanstack-charts-kpi-sparkline--areasparkline)
+11. [Waterfall (`[low, high]` + `Cell`) → `waterfallData`](#11-waterfall-low-high--cell--waterfalldata)
 
 ---
 
@@ -706,3 +707,82 @@ import { AreaSparkline } from "@/components/charts/sparkline";
 ```
 
 Notes: the `areaY` + `lineY` pair is **one** `AreaSparkline` (it draws its own line). `y: "value"` → `dataKey`; the x channel is dropped (x is row order). `curve: "monotoneX"` → `curve="monotone"` (the default). The `gradients` entry → the default `fill="gradient"` (`fillOpacity` 0.3 → 0). `svgAnimation` / a `motion()` renderer → `animate` (default on, reduced motion handled). `idPrefix` is not needed (`useId`). `axis: false`, `guides: false` and `tooltip: false` need no props — sparklines have none. Full mapping: `tanstack-charts.md`.
+
+---
+
+## 11. Waterfall (`[low, high]` + `Cell`) → `waterfallData`
+
+Before:
+
+```tsx
+// Running totals worked out by hand; each bar is [low, high] with its own colour.
+<ResponsiveContainer height={320} width="100%">
+  <BarChart data={data}>
+    <CartesianGrid vertical={false} />
+    <XAxis dataKey="name" />
+    <YAxis tickFormatter={(v) => `$${v}`} />
+    <Tooltip />
+    <Bar dataKey={(d) => [d.low, d.high]}>
+      {data.map((d) => <Cell fill={d.fill} key={d.name} />)}
+    </Bar>
+  </BarChart>
+</ResponsiveContainer>
+```
+
+Install: `npx shadcn@latest add @bklit/bar-chart @bklit/y-axis`
+
+After:
+
+```tsx
+"use client";
+
+import { Bar } from "@/components/charts/bar";
+import { BarChart } from "@/components/charts/bar-chart";
+import { BarXAxis } from "@/components/charts/bar-x-axis";
+import { Grid } from "@/components/charts/grid";
+import { ChartTooltip } from "@/components/charts/tooltip";
+import { waterfallData } from "@/components/charts/waterfall";
+import { YAxis } from "@/components/charts/y-axis";
+
+const steps = [
+  { name: "Revenue", value: 420, total: true }, // opening balance
+  { name: "Services", value: 130 },
+  { name: "COGS", value: -180 },
+  { name: "Gross", total: true }, // subtotal: no value
+  { name: "Tax", value: -35 },
+  { name: "Net", total: true },
+];
+
+const data = waterfallData(steps);
+
+export function PnlWaterfall() {
+  return (
+    <BarChart className="h-[320px]" data={data}>
+      <Grid horizontal />
+      <Bar
+        baseKey="waterfallStart"
+        colorKey="waterfallColor"
+        dataKey="waterfallEnd"
+        lineCap="butt"
+      />
+      <YAxis formatValue={(v) => `$${v}`} />
+      <BarXAxis />
+      <ChartTooltip
+        dotColor={(p) => String(p.waterfallColor)}
+        rows={(p) => [
+          {
+            color: String(p.waterfallColor),
+            label: p.waterfallKind === "total" ? "Total" : "Change",
+            value:
+              p.waterfallKind === "total"
+                ? Number(p.waterfallEnd)
+                : Number(p.waterfallEnd) - Number(p.waterfallStart),
+          },
+        ]}
+      />
+    </BarChart>
+  );
+}
+```
+
+Notes: the hand-rolled running total goes; `waterfallData` adds `waterfallStart`, `waterfallEnd`, `waterfallKind` and `waterfallColor` to each row. `dataKey={[low, high]}` → `baseKey` + `dataKey`; `<Cell fill>` → `colorKey` (default colours `--chart-positive`, `--chart-negative`, `--chart-line-primary`; pass `colors` to keep the old ones). A total row with a value sets the running total; one without shows it. The tooltip would show `waterfallEnd` (the running total), so `rows` shows the change. For plain range bars without totals, keep your own `low` / `high` keys: `<Bar baseKey="low" dataKey="high" />`. Recharts' other waterfall recipe — a transparent stacked base bar — maps the same way: drop the base bar and `stackId`.
