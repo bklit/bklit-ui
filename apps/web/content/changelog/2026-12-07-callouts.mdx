@@ -1,0 +1,32 @@
+---
+title: Callouts
+description: Pin a label to one data point with a leader line and a marker, like "Dec 2025 · 61M".
+date: 2026-12-07T22:00:00Z
+image: /changelog/2026-12-07-callouts.svg
+imageAlt: A rising line with a hollow square on one point and a leader line angling up to a short label bar
+tags: [line-chart, area-chart, bar-chart, composed-chart, studio, recharts]
+---
+
+Some points on a chart matter more than the rest: a launch, a record month, the latest figure. A tooltip only shows them on hover. A callout keeps them on screen: a short label tied to the point by a leader line, with a marker on the point.
+
+```tsx
+<ChartCallout x={new Date(2025, 11, 1)} dataKey="deployments" label="Dec 2025 · 61M" />
+```
+
+## Placing it
+
+Add `ChartCallout` inside a `LineChart`, `AreaChart`, `ComposedChart` or vertical `BarChart`, after your series. Give it `x` and a `dataKey`, and the marker snaps to that series. Pass `y` instead to place it at any value. On bar charts, `x` is the category, and the marker sits at the centre of the bar's top. Dual-axis charts take a `yAxisId`.
+
+## Shaping it
+
+`direction` sets where the label sits: up, down, left, right or one of the four diagonals. `length` sets the leader length, and `shelf` adds a short horizontal run after a diagonal. The marker can be a `square`, `circle`, `diamond` or `none`, hollow or `filled`. If a label would run past the left or right edge of the plot, it flips to the other side. Each part has a `data-slot` (`callout`, `callout-marker`, `callout-leader`, `callout-label`) so you can style it with CSS.
+
+## Studio and migration
+
+Line, area and composed charts have a **Callout** layer in Studio. Turn it on with the eye icon to set the position, label, direction, leader and marker. If you're coming from Recharts, `ChartCallout` replaces a `ReferenceDot` with a `Label`. In ECharts, the same idea is a `markPoint`.
+
+## Fixes
+
+A callout with a `dataKey` no longer counts as a series of its own. Before, it added a duplicate row to the tooltip and pushed bars off-centre.
+
+Install it with the `chart-callout` registry item. See the [callout docs](/docs/utility/callout).
