@@ -434,7 +434,7 @@ const BarInner = memo(function BarInner({
     for (let i = 0; i < data.length; i++) {
       const d = data[i] as Record<string, unknown>;
       const value = d[dataKey];
-      if (typeof value !== "number") {
+      if (typeof value !== "number" || !Number.isFinite(value)) {
         continue;
       }
 

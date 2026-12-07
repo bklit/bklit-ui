@@ -223,6 +223,33 @@ function extractBarConfigs(children: ReactNode): LineConfig[] {
   return configs;
 }
 
+interface OverlayDomainConfig {
+  keys: string[];
+  /** The Bar the overlay belongs to; `undefined` means the first Bar. */
+  barKey?: string;
+}
+
+interface BarDomainOverlay {
+  __barDomainKeys?: (props: unknown) => string[];
+  __barKey?: (props: unknown) => string | undefined;
+}
+
+/** Value keys from overlays like `BarWhisker` and `BarTick`, for the domain. */
+function extractOverlayDomainKeys(children: ReactNode): OverlayDomainConfig[] {
+  const configs: OverlayDomainConfig[] = [];
+  forEachChartChild(children, (child) => {
+    const childType = child.type as BarDomainOverlay;
+    if (typeof childType.__barDomainKeys !== "function") {
+      return;
+    }
+    configs.push({
+      keys: childType.__barDomainKeys(child.props),
+      barKey: childType.__barKey?.(child.props),
+    });
+  });
+  return configs;
+}
+
 interface ChartInnerProps {
   width: number;
   height: number;
@@ -290,6 +317,10 @@ const ChartCore = memo(function ChartCore({
 
   // Extract bar configs synchronously from children
   const lines = useMemo(() => extractBarConfigs(children), [children]);
+  const overlayDomains = useMemo(
+    () => extractOverlayDomainKeys(children),
+    [children]
+  );
   const effectiveLoadingFill =
     loadingFill ?? lines[0]?.stroke ?? "var(--foreground)";
 
@@ -332,8 +363,9 @@ const ChartCore = memo(function ChartCore({
   // Band width for bars - use prop if provided, otherwise use scale's bandwidth
   const bandWidth = barWidthProp ?? categoryScale.bandwidth();
 
-  // Range bars (`baseKey`) widen the domain to their base values too.
-  // Stacked charts ignore `baseKey`, so only their totals count.
+  // Range bars (`baseKey`) widen the domain to their base values too, as do
+  // overlays like `BarWhisker`. Stacked charts ignore both, so only their
+  // totals count.
   const domainKeys = useCallback(
     (dataKeys: string[]) => {
       if (stacked) {
@@ -342,9 +374,13 @@ const ChartCore = memo(function ChartCore({
       const baseKeys = lines.flatMap((line) =>
         line.baseKey && dataKeys.includes(line.dataKey) ? [line.baseKey] : []
       );
-      return [...dataKeys, ...baseKeys];
+      // Whiskers and ticks widen the domain of the Bar they sit on.
+      const overlayKeys = overlayDomains.flatMap(({ keys, barKey }) =>
+        dataKeys.includes(barKey ?? lines[0]?.dataKey ?? "") ? keys : []
+      );
+      return [...dataKeys, ...baseKeys, ...overlayKeys];
     },
-    [lines, stacked]
+    [lines, overlayDomains, stacked]
   );
 
   const valueExtents = useMemo(
