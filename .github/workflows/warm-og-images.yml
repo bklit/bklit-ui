@@ -1,0 +1,50 @@
+# Warm the Open Graph image cache after each production deploy.
+#
+# OG images are headless-Chrome captures that take 6–12 s cold. A new
+# deployment starts with a cold CDN, and crawlers (Facebook, LinkedIn) time
+# out before a cold capture finishes. This requests every og:image the site
+# advertises once, so they hit a warm cache. See
+# apps/web/scripts/warm-og-images.mjs.
+name: Warm OG images
+
+on:
+  # Vercel reports deployments to GitHub; run when bklit.com's goes live.
+  deployment_status:
+  workflow_dispatch:
+    inputs:
+      base_url:
+        description: "Site to warm"
+        required: false
+        default: "https://bklit.com"
+
+concurrency:
+  group: warm-og-images
+  cancel-in-progress: true
+
+jobs:
+  warm:
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      (github.event.deployment_status.state == 'success' &&
+       github.event.deployment.environment == 'Production – bklit-ui')
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      # The production alias moves to the new deployment around the time it
+      # reports success; give it a moment so we warm the new build.
+      - name: Wait for the alias
+        if: github.event_name == 'deployment_status'
+        run: sleep 45
+
+      - name: Warm
+        run: node apps/web/scripts/warm-og-images.mjs "${BASE_URL}"
+        env:
+          BASE_URL: ${{ inputs.base_url || 'https://bklit.com' }}

@@ -27,6 +27,8 @@ export interface OgShotConfig {
   tiles: number;
   tileWidth: number;
   gap: number;
+  compactPadding: number;
+  widePadding: number;
   // Focus (tilt-shift)
   focusAngle: number;
   focusCenter: number;
@@ -156,6 +158,22 @@ export const OG_SHOT_KNOBS: readonly OgShotKnob[] = [
     max: 80,
     step: 1,
     unit: "px",
+  },
+  {
+    key: "compactPadding",
+    label: "Compact padding (pie, ring…)",
+    group: "Layout",
+    min: 0.04,
+    max: 0.35,
+    step: 0.01,
+  },
+  {
+    key: "widePadding",
+    label: "Wide padding (gantt, sankey…)",
+    group: "Layout",
+    min: 0.02,
+    max: 0.25,
+    step: 0.01,
   },
   {
     key: "focusAngle",
@@ -297,6 +315,8 @@ export const OG_SHOT_DEFAULT: OgShotConfig = {
   tiles: 8,
   tileWidth: 520,
   gap: 28,
+  compactPadding: 0.2,
+  widePadding: 0.1,
   focusAngle: -34,
   focusCenter: 0.5,
   focusWidth: 0.28,
