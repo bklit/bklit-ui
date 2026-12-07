@@ -61,8 +61,16 @@ export interface BarProps {
   dataKey: string;
   /** Y-scale group id for vertical bars (Recharts `yAxisId`). Default: `"left"`. */
   yAxisId?: string | number;
+  /** Key in data for where each bar starts, making it a floating range bar
+   * from `baseKey` to `dataKey` instead of from zero (Recharts `[low, high]`
+   * bars, waterfalls). Rows without a numeric base start at zero. Ignored on
+   * stacked charts. */
+  baseKey?: string;
   /** Fill color for the bar. Can be a color, gradient url, or pattern url. Default: var(--chart-line-primary) */
   fill?: string;
+  /** Key in data holding a per-bar fill (Recharts `<Cell fill>`). Rows without
+   * a string there use `fill`. */
+  colorKey?: string;
   /** Color for tooltip dot. Use when fill is a gradient/pattern. Default: uses fill value */
   stroke?: string;
   /** Line cap style for bar ends: "round", "butt", or a number for custom radius. Default: "round" */
@@ -240,6 +248,8 @@ interface BarGeometry {
   height: number;
   rx: number;
   growOrigin: number;
+  /** Per-bar fill from `colorKey`. */
+  fill?: string;
   valueLabel?: string;
   labelX: number;
   labelY: number;
@@ -309,6 +319,8 @@ const StaticBar = memo(function StaticBar({
 const BarInner = memo(function BarInner({
   dataKey,
   yAxisId,
+  baseKey,
+  colorKey,
   fill = chartCssVars.linePrimary,
   lineCap = "round",
   animate = true,
@@ -417,6 +429,7 @@ const BarInner = memo(function BarInner({
     // - For stacked without gap: only apply to the last series
     const applyRounding = !stacked || stackGap > 0 || isLastSeries;
     const effectiveRx = applyRounding ? cornerRadius : 0;
+    const isRange = Boolean(baseKey) && !stacked;
 
     for (let i = 0; i < data.length; i++) {
       const d = data[i] as Record<string, unknown>;
@@ -427,6 +440,14 @@ const BarInner = memo(function BarInner({
 
       const categoryValue = barXAccessor(d);
       const bandPos = barScale(categoryValue) ?? 0;
+      // Range bars start at their own base; everything else at zero.
+      const base = isRange && baseKey ? d[baseKey] : undefined;
+      const basePos =
+        typeof base === "number" && Number.isFinite(base)
+          ? (scale(base) ?? undefined)
+          : undefined;
+      const baseX = basePos ?? zeroX;
+      const baseY = basePos ?? zeroY;
 
       let x = 0;
       let y = 0;
@@ -458,10 +479,10 @@ const BarInner = memo(function BarInner({
               ? startX + stackIndex * stackGap
               : startX - stackIndex * stackGap - barW;
         } else {
-          // Grow from the zero line in either direction (zeroX is 0 for
-          // non-negative data).
-          x = Math.min(valuePos, zeroX);
-          barW = Math.abs(valuePos - zeroX);
+          // Grow from the zero line (or the range base) in either direction
+          // (zeroX is 0 for non-negative data).
+          x = Math.min(valuePos, baseX);
+          barW = Math.abs(valuePos - baseX);
         }
         y = stacked
           ? bandPos
@@ -471,7 +492,7 @@ const BarInner = memo(function BarInner({
         // Measure from the zero line (not the plot floor) so negative
         // values grow downward. For non-negative data zeroY === innerHeight.
         const valuePos = scale(value) ?? 0;
-        barHeight = Math.abs(zeroY - valuePos);
+        barHeight = Math.abs(baseY - valuePos);
         barW = barWidth;
 
         if (stacked && stackOffsets) {
@@ -496,7 +517,7 @@ const BarInner = memo(function BarInner({
               ? offsetY - fullHeight - stackIndex * stackGap
               : offsetY + fullHeight + stackIndex * stackGap - barHeight;
         } else {
-          y = Math.min(valuePos, zeroY);
+          y = Math.min(valuePos, baseY);
         }
         x = stacked
           ? bandPos
@@ -510,7 +531,7 @@ const BarInner = memo(function BarInner({
         // which also skips trim for floored bars).
         let isFloored = false;
         if (
-          !stacked &&
+          !(stacked || isRange) &&
           minBarHeight > 0 &&
           value >= 0 &&
           barHeight < minBarHeight
@@ -527,6 +548,7 @@ const BarInner = memo(function BarInner({
         // short bars keep a positive height (matches bar-depth's clamp).
         if (
           perspective &&
+          !isRange &&
           value > 0 &&
           !isFloored &&
           (!stacked || isLastSeries)
@@ -570,17 +592,18 @@ const BarInner = memo(function BarInner({
         valueLabel = labelLayout.fits ? text : undefined;
       }
 
-      let growOrigin = zeroY;
+      let growOrigin = baseY;
       if (isHorizontal) {
         if (stacked) {
           // Grow from the segment's inner edge (towards zero).
           growOrigin = value < 0 ? x + barW : x;
         } else {
-          growOrigin = zeroX;
+          growOrigin = baseX;
         }
       } else if (stacked && value < 0) {
         growOrigin = y;
       }
+      const rowFill = colorKey ? d[colorKey] : undefined;
 
       result.push({
         // Use categoryValue as key since it's the unique identifier from data
@@ -592,6 +615,7 @@ const BarInner = memo(function BarInner({
         height: barHeight,
         rx: effectiveRx,
         growOrigin,
+        fill: typeof rowFill === "string" && rowFill ? rowFill : undefined,
         valueLabel,
         labelX,
         labelY,
@@ -604,7 +628,9 @@ const BarInner = memo(function BarInner({
     barScale,
     barWidth,
     barXAccessor,
+    baseKey,
     chartYScale,
+    colorKey,
     cornerRadius,
     data,
     dataKey,
@@ -643,7 +669,7 @@ const BarInner = memo(function BarInner({
               animationType={animationType}
               enterTransition={enterTransition}
               fadedOpacity={fadedOpacity}
-              fill={fill}
+              fill={bar.fill ?? fill}
               growOrigin={bar.growOrigin}
               height={bar.height}
               index={bar.index}
@@ -670,7 +696,7 @@ const BarInner = memo(function BarInner({
         // Static bar after animation completes
         return (
           <StaticBar
-            fill={fill}
+            fill={bar.fill ?? fill}
             geometry={bar}
             key={bar.key}
             opacity={isFaded ? fadedOpacity : 1}
