@@ -34,7 +34,7 @@ The user describes a concept loosely. Return the matching term in this format:
 
 ```
 **Crosshair** — A guide line that follows the pointer across the plot so you can read the exact x (and sometimes y) position.
-Bklit: `ChartTooltip showCrosshair` (on by default for line and area); `ChartCrosshair` adds a free y line with a value pill.
+Bklit: `ChartTooltip showCrosshair` (on by default for line and area); `ChartCrosshair` adds a free y line with a y-axis pill.
 ```
 
 If several terms could fit, list the best match first. Then give 1–2
@@ -66,7 +66,9 @@ alternates, each with a one-line note on how it differs.
    means different things across libraries (`range`, `layout`, `barGap`,
    `markers`, `Cell`, `padding`).
 5. **Disambiguate close terms.** When two terms compete, contrast them so the
-   user can pick. Common pairs: *Crosshair* vs *Tooltip*, *Reference area* vs
+   user can pick. Common pairs: *Crosshair* vs *Panel* vs *Tooltip* (line vs
+   box vs the whole hover readout), *Axis pill* vs *Data label*, *Ticker roll*
+   vs *Number roll*, *Reference area* vs
    *Range band*, *Trend line* vs *Projection*, *Grouped* vs *Stacked*,
    *Donut* vs *Ring* vs *Radial bar* vs *Gauge*, *Grid* vs *Background*,
    *Marker (event pin)* vs *Point marker (dot)*, *Data label* vs *Tooltip*,
@@ -98,10 +100,10 @@ a prop here is missing from the installed file, trust the file.
 User: "What's it called when hovering the chart shows a vertical line and the values at that date?"
 ```
 **Crosshair** — A guide line that follows the pointer across the plot so you can read the exact x (and sometimes y) position.
-Bklit: `ChartTooltip showCrosshair` (on by default for line and area); `ChartCrosshair` adds a free y line with a value pill.
+Bklit: `ChartTooltip showCrosshair` (on by default for line and area); `ChartCrosshair` adds a free y line with a y-axis pill.
 
 Often paired with:
-- **Tooltip**: the floating panel with the values. The crosshair is only the line.
+- **Panel**: the floating box with the values. The crosshair is only the line; the tooltip is the whole set.
 ```
 
 **Example 2: describing a shape**
@@ -257,9 +259,10 @@ Close alternate:
 
 ### Interaction
 
-- **Tooltip** — The floating panel that shows exact values for the hovered point. Bklit: `ChartTooltip` (`rows`, `content`); `HeatmapTooltip`, `SankeyTooltip`, `ChoroplethTooltip`.
-- **Crosshair** — A guide line that follows the pointer across the plot so you can read the exact x (and sometimes y) position. Bklit: `ChartTooltip showCrosshair` (on by default for line and area); `ChartCrosshair` adds a free y line with a value pill.
-- **Date pill** — The small label on the x axis that shows the hovered date. Bklit: `ChartTooltip showDatePill`.
+- **Tooltip** — The whole hover readout on a cartesian chart: the crosshair, the hover dots, the panel and the x-axis pill, each shown or hidden on its own. Bklit: `ChartTooltip` (`showCrosshair`, `showDots`, `showDatePill`; `rows` / `content` for the panel); `HeatmapTooltip`, `SankeyTooltip`, `ChoroplethTooltip`.
+- **Panel** — The floating box inside the tooltip: a header with the hovered date or category, a full-width separator, then one row per series (color dot, muted label, right-aligned value). Also called the tooltip box, card or popover. Bklit: `ChartTooltip rows` / `content`; `panelStyle` for the surface, `boxSpringConfig` / `damping` / `matchCrosshair` for how it follows.
+- **Crosshair** — A guide line that follows the pointer across the plot so you can read the exact x (and sometimes y) position. Bklit: `ChartTooltip showCrosshair` (on by default for line and area); `ChartCrosshair` adds a free y line with a y-axis pill.
+- **Axis pill** — A small capsule on an axis that labels where the crosshair is. Also called a label pill or date pill. The x-axis pill shows the hovered date, or the category on a bar chart; the y-axis pill shows the value under the cursor. Bklit: x-axis — `ChartTooltip showDatePill` (`datePillAnimation`, `datePillVariant`, `datePill` to replace its contents; the `date` in the prop names is historical); y-axis — `ChartCrosshair showValueLabel`.
 - **Hover dot** — The dot drawn on each series at the hovered x. Bklit: `ChartTooltip showDots`, `dotVariant="dot" | "ring"`.
 - **Nearest-point hover** — Hover snaps to the closest data point rather than needing an exact hit. In other libraries this is often called Voronoi or mesh. Bklit: built in. Time-series charts snap to the nearest x; jittered `ScatterChart` snaps to the nearest dot.
 - **Hover highlight** — The hovered series or segment is emphasized while the rest dims. Also called focus + context. Bklit: `Line showHighlight` + `highlight={{ span, dimOpacity, glow }}`; `Bar fadedOpacity`; `Scatter inactiveMode`.
@@ -278,6 +281,8 @@ Close alternate:
 - **Data transition** — Animating from old values to new ones when the data changes. Bklit: built in; `yDomainTween` animates the y axis.
 - **Skeleton** — A placeholder chart shown while data loads. Bklit: `status="loading"` on `LineChart` / `AreaChart` / `BarChart` / `HeatmapChart` / `ComposedChart`; standalone `*ChartLoading`.
 - **Shimmer** — A light sweep that moves across a loading placeholder. Bklit: `loadingStyle="pulse" | "sweep"` on `Line` / `Area`; `Grid shimmer`.
+- **Ticker roll** — The x-axis pill's label scrolls to the next one like a slot machine, month and year (or day) as separate columns, while the pill slides with the crosshair. Not NumberFlow. Bklit: `ChartTooltip datePillAnimation="roll"` (default; `"static"` swaps the label in place). Charts with more than 60 rows always use the static pill and it jumps between columns instead of sliding.
+- **Number roll** — The digits of a number spin to the new value. Bklit: NumberFlow, in `ChartCrosshair numberFlow` (the y-axis pill), `ChartStatFlow`, and the default `PieCenter` / `RingCenter` content.
 - **Reduced motion** — Turning animation down or off for users who ask the OS to reduce motion. Bklit: `animate={false}`; respect `prefers-reduced-motion` in the app.
 
 ### Radial geometry

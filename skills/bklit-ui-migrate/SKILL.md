@@ -166,7 +166,7 @@ The registry's legend item export is `LegendItem` (the docs' `LegendItemComponen
 
 1. Typecheck and lint after each file, then build: `npx tsc --noEmit` (or the project's `typecheck` script), the project's lint script, then `build`.
 2. Visual comparison: run the dev server and compare each converted chart with the original (screenshots before/after, light and dark mode). Check: series count and colours, labels in tooltip and legend, x labels/dates (UTC shift), y range, stacking, sizing, hover, empty state.
-3. Expected, acceptable differences to call out: bklit's enter animation, dashed/edge-faded grid, crosshair + date pill tooltip, fixed `"MMM d"` x labels, rounded bars by default.
+3. Expected, acceptable differences to call out: bklit's enter animation, dashed/edge-faded grid, crosshair + x-axis pill tooltip, fixed `"MMM d"` x labels, rounded bars by default.
 4. Re-run the detector and report what is left on Recharts and why.
 
 ## Finish

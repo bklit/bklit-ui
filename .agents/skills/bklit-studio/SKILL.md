@@ -21,6 +21,10 @@ Studio at **`/studio`** is the single development surface: full editor shell, co
 - Mentions Studio, `/studio`, registry preview, or chart controls
 - Work continues from a prior playground task → use Studio instead
 
+## Vocabulary first
+
+Translate the user's words for chart parts with **`skills/bklit-ui-vocabulary/SKILL.md`** before editing (e.g. "the pill" → x-axis pill `showDatePill` vs y-axis pill `ChartCrosshair`; "the box" → panel; the x-axis pill's ticker roll is not NumberFlow). If a term is ambiguous, ask.
+
 ## Quick start
 
 ```bash

@@ -236,7 +236,7 @@ Custom artwork: `<PatternTile id size={12} color>{<path d="…" fill="currentCol
 | "no crosshair line" | `showCrosshair={false}` (already the default on `BarChart` and jittered `ScatterChart`) |
 | "crosshair line on bars" | `showCrosshair` (opt in on `BarChart`) |
 | "dashed crosshair" | `indicatorDasharray="4,4"` |
-| "no date pill" | `showDatePill={false}` |
+| "no x-axis pill" / "no date pill" | `showDatePill={false}` |
 | "no dots" | `showDots={false}` |
 | "snappier / instant tooltip" | `damping={0}`; `matchCrosshair` to lock panel to crosshair spring |
 | "frosted / glass tooltip panel" | `panelStyle={{ backdropFilter: "blur(12px)" }}` + `backgroundColor="color-mix(in oklch, var(--popover) 70%, transparent)"` |

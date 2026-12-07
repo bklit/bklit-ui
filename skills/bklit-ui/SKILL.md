@@ -101,7 +101,7 @@ import { chartCssVars } from "@/components/charts/chart-context";
 - `ChartTooltip` `content` receives `({ point, index })`; `rows` returns `{ color, label, value }[]`.
 - `indicatorColor` is a string or `(point) => string`.
 - Custom crosshairs/indicators use `useChart()` — never global mouse listeners.
-- Finance-style horizontal crosshair + y-axis value pill: `ChartCrosshair` (`@bklit/chart-crosshair`) with `ChartTooltip showCrosshair={false}`; set `yAxisId` to the axis the pill reads.
+- Finance-style horizontal crosshair + y-axis pill: `ChartCrosshair` (`@bklit/chart-crosshair`) with `ChartTooltip showCrosshair={false}`; set `yAxisId` to the axis the pill reads.
 
 ### Sparklines (`@bklit/sparkline`)
 - `LineSparkline` / `AreaSparkline` / `BarSparkline` are **single elements** — `data` + `dataKey`, no children. Don't build sparklines from `LineChart` with hidden axes.
@@ -157,7 +157,7 @@ All items install with `npx shadcn@latest add @bklit/<item>`. For any `<item>`:
 
 ### Add-ons (most install automatically as dependencies)
 
-`grid`, `x-axis`, `y-axis` (not pulled in by line/area — add it for a value axis), `chart-tooltip`, `legend`, `markers`, `background`, `patterns`, `reference-area`, `projection-line`, `trend-line` (least-squares trend overlay for line/area/bar/composed), `weekends` (shade weekend spans on a date axis), `deadline` (due-date line + shaded region after it), `chart-crosshair` (free crosshair with a y-value pill), `brush` (time-range zoom strip for area / line), `band` (range / Bollinger band on `LineChart`; already in `line-chart`), `bar-depth` (3D/extruded bars on `BarChart`), `chart-stat-flow` (animated stat number used by pie/ring/gauge centers and stat cards). Internal plumbing items (`chart-context`, `chart-animation`, `chart-series`, `chart-utils`, `chart-parent-size`, `utils`, `shimmering-text`) come in automatically.
+`grid`, `x-axis`, `y-axis` (not pulled in by line/area — add it for a value axis), `chart-tooltip`, `legend`, `markers`, `background`, `patterns`, `reference-area`, `projection-line`, `trend-line` (least-squares trend overlay for line/area/bar/composed), `weekends` (shade weekend spans on a date axis), `deadline` (due-date line + shaded region after it), `chart-crosshair` (free crosshair with a y-axis pill), `brush` (time-range zoom strip for area / line), `band` (range / Bollinger band on `LineChart`; already in `line-chart`), `bar-depth` (3D/extruded bars on `BarChart`), `chart-stat-flow` (animated stat number used by pie/ring/gauge centers and stat cards). Internal plumbing items (`chart-context`, `chart-animation`, `chart-series`, `chart-utils`, `chart-parent-size`, `utils`, `shimmering-text`) come in automatically.
 
 **Brush:** `@bklit/brush` installs `ChartBrush` / `ChartBrushLayout` (time-range zoom strip for area and line charts, docs: `/docs/utility/brush`). See [overlays.md](./rules/overlays.md#brush--bklitbrush).
 

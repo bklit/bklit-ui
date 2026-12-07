@@ -31,7 +31,7 @@ const rows = data.map((d, i) => ({ ...d, date: new Date(2024, i, 1) }));
 
 ## Numeric x (`XAxis type="number"`) — needs-workaround
 
-The x scale is a time scale over `new Date(value)`. Numbers are treated as epoch ms, so **positions stay proportional** but `XAxis` labels, the date pill and the tooltip title render as dates. On `ScatterChart`, `formatXLabel={(d) => String(d.getTime())}` turns the axis labels back into the numbers (checked in the browser); the tooltip still needs the pattern below.
+The x scale is a time scale over `new Date(value)`. Numbers are treated as epoch ms, so **positions stay proportional** but `XAxis` labels, the x-axis pill and the panel title render as dates. On `ScatterChart`, `formatXLabel={(d) => String(d.getTime())}` turns the axis labels back into the numbers (checked in the browser); the tooltip still needs the pattern below.
 
 Incorrect:
 

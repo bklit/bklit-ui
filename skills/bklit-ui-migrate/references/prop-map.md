@@ -93,7 +93,7 @@ Defaults quoted are bklit source defaults. "—" means no equivalent: see `rules
 
 | Recharts | bklit | Notes |
 |---|---|---|
-| `<Tooltip />` | `<ChartTooltip />` | Crosshair, per-series dots, date pill, floating panel. |
+| `<Tooltip />` | `<ChartTooltip />` | Crosshair, per-series hover dots, x-axis pill, panel. |
 | `cursor={false}` | `showCrosshair={false}` | |
 | `cursor={{ stroke }}` | `indicatorColor` (string or `(point) => string`) | `indicatorDasharray` for dashes. |
 | `formatter`, series `name` | `rows={(point) => [{ color, label, value }]}` | `value: string \| number`. **Order rows like the series children** — row *i* also colours series *i*'s hover dot. |
