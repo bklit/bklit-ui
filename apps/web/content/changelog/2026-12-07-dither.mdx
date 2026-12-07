@@ -1,10 +1,10 @@
 ---
-title: Dither and callouts
-description: Fill charts with ordered dithering that fades out in square pixels, and pin labels to points.
+title: Dither
+description: Fill charts with ordered dithering that fades colour out in square pixels, like a gradient.
 date: 2026-12-07T23:00:00Z
 image: /changelog/2026-12-07-dither.svg
 imageAlt: A curved line over a grid of small squares that thin out toward a dashed baseline
-tags: [area-chart, bar-chart, pie-chart, ring-chart, line-chart, studio, recipes, recharts, fixes]
+tags: [area-chart, bar-chart, pie-chart, ring-chart, studio, recipes, fixes]
 ---
 
 A gradient fades colour out smoothly. Dither does it in square pixels: the fill breaks into a grid of cells that thin out like an old screen or an ASCII chart. Turn it on with one prop, and charts get a texture that still reads as data.
@@ -25,12 +25,8 @@ Every chart that takes a fill has a dither example in the gallery, from bars and
 
 Install it with the `dither` registry item.
 
-## Callouts
-
-`ChartCallout` ties a label to one data point with a leader line, and puts a square, circle or diamond marker on the point. Give it `x` and a `dataKey`, and it snaps to that series. Labels that would run past the edge of the plot flip to the other side. There's a **Callout** layer in Studio for line, area and composed charts, and Recharts `ReferenceDot` now maps to it.
-
 ## Fixes
 
-Pages with several pie or ring centre values no longer fail to hydrate. The animated number now starts as plain text on the first render, matching the server. A `ChartCallout` with a `dataKey` no longer counts as a series of its own, which had doubled tooltip rows and pushed bars off-centre.
+Pages with several pie or ring centre values no longer fail to hydrate. The animated number now starts as plain text on the first render, matching the server.
 
-See the [dither docs](/docs/utility/dither) and the [callout docs](/docs/utility/callout).
+See the [dither docs](/docs/utility/dither). Callouts shipped the same day, in [their own entry](/changelog/2026-12-07-callouts).
