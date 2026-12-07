@@ -170,8 +170,10 @@ function insetRect(
   rect: { x: number; y: number; width: number; height: number },
   inset: number
 ) {
+  // Only the box: callers spread this onto a <rect>, so passing the whole
+  // geometry through would leak its other fields (fill, index…) onto the DOM.
   if (inset === 0) {
-    return rect;
+    return { x: rect.x, y: rect.y, width: rect.width, height: rect.height };
   }
   return {
     x: rect.x + inset,
