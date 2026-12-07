@@ -199,6 +199,20 @@ import {
   SparklineSyncedExample,
   SparklineTableExample,
 } from "@/components/charts/sparkline-gallery-examples";
+import {
+  TemperatureRangeChart,
+  temperatureRangeCode,
+  temperatureRangeSnippet,
+  WaterfallCashflowChart,
+  WaterfallHorizontalChart,
+  WaterfallPnlChart,
+  waterfallCashflowCode,
+  waterfallCashflowSnippet,
+  waterfallHeadcountSnippet,
+  waterfallHorizontalCode,
+  waterfallPnlCode,
+  waterfallPnlRowsSnippet,
+} from "@/components/charts/waterfall/waterfall-examples";
 import { siteContainerClassName } from "@/components/design/site-chrome";
 import {
   buildLineChartDemoData,
@@ -2466,6 +2480,14 @@ function makeBarExamples(): ChartExample[] {
           <ChartTooltip />
         </BarExampleChart>
       ),
+    },
+    {
+      title: "Bar Chart - Range",
+      description:
+        "Floating bars from each month's low to its high with baseKey (Recharts [low, high] bars)",
+      code: temperatureRangeCode,
+      data: temperatureRangeSnippet,
+      render: () => <TemperatureRangeChart />,
     },
     {
       title: "Bar Chart - Lollipop",
@@ -7785,6 +7807,39 @@ const items = ganttLegendItems(config);
 </GanttChart>
 `;
 
+function makeWaterfallHero(): ChartExample {
+  return {
+    title: "Waterfall Chart - Profit & loss",
+    description:
+      "A month's P&L: an opening total, green gains, red costs and subtotals that drop back to zero, with the change and running total in the tooltip",
+    code: waterfallPnlCode,
+    data: waterfallPnlRowsSnippet,
+    render: () => <WaterfallPnlChart />,
+  };
+}
+
+function makeWaterfallExamples(): ChartExample[] {
+  return [
+    {
+      title: "Waterfall Chart - Cash flow",
+      description:
+        "Twelve months of net cash flow with custom colours, square ends and a year total",
+      code: waterfallCashflowCode,
+      data: waterfallCashflowSnippet,
+      render: () => <WaterfallCashflowChart />,
+    },
+    {
+      title: "Waterfall Chart - Horizontal",
+      description:
+        "Headcount from the start of the year to the end, team by team, on horizontal bars",
+      code: waterfallHorizontalCode,
+      data: waterfallHeadcountSnippet,
+      previewLayout: "cartesian",
+      render: () => <WaterfallHorizontalChart />,
+    },
+  ];
+}
+
 function makeGanttHero(): ChartExample {
   return {
     title: "Gantt Chart - Subscriptions",
@@ -9114,6 +9169,11 @@ const chartExamplesRegistry: Record<string, RegistryEntry> = {
     factory: makeGanttExamples,
     hero: makeGanttHero,
     previewLayout: "flush",
+  },
+  "waterfall-chart": {
+    factory: makeWaterfallExamples,
+    hero: makeWaterfallHero,
+    previewLayout: "time-series",
   },
   "gauge-chart": {
     factory: makeGaugeExamples,

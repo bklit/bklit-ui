@@ -150,6 +150,41 @@ function BarIllustration() {
   );
 }
 
+/** [bottom, top] of each waterfall step, in % of the plot height. */
+const WATERFALL_STEPS = [
+  [0, 58],
+  [58, 78],
+  [52, 78],
+  [36, 52],
+  [0, 36],
+  [36, 46],
+  [0, 46],
+] as const;
+
+function WaterfallIllustration() {
+  return (
+    <ThumbCard>
+      <ThumbPanel className="flex flex-col gap-4">
+        <ThumbHeader />
+        <div className="relative flex h-16 gap-1.5 border-muted-foreground/16 border-b">
+          {WATERFALL_STEPS.map(([bottom, top], i) => (
+            <div className="relative flex-1" key={`step-${bottom}-${top}`}>
+              <div
+                className={cn(
+                  "absolute inset-x-0 rounded-[3px]",
+                  i === 1 ? ACCENT_BG : "bg-muted-foreground/24",
+                  bottom === 0 && "bg-muted-foreground/40"
+                )}
+                style={{ bottom: `${bottom}%`, height: `${top - bottom}%` }}
+              />
+            </div>
+          ))}
+        </div>
+      </ThumbPanel>
+    </ThumbCard>
+  );
+}
+
 /** [open, close, high, low] in SVG y units (smaller = higher). */
 const CANDLES = [
   [42, 34, 30, 48],
@@ -1083,6 +1118,7 @@ export const chartIllustrations: Record<string, () => ReactNode> = {
   "scatter-chart": ScatterIllustration,
   sparkline: SparklineIllustration,
   "sunburst-chart": SunburstIllustration,
+  "waterfall-chart": WaterfallIllustration,
 };
 
 /**
