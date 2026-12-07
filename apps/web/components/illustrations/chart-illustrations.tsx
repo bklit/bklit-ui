@@ -438,6 +438,82 @@ function LiveLineIllustration() {
   );
 }
 
+const PARTICLE_LINE =
+  "M0 40C12 38 20 28 32 30S50 40 62 32S84 12 96 16S112 24 120 18";
+
+/** Particles still condensing onto the line: [x, y, r, opacity]. */
+const PARTICLES = [
+  [66, 29, 1.25, 0.88],
+  [69, 25, 1, 0.72],
+  [71, 30, 0.75, 0.5],
+  [74, 22, 1.25, 0.8],
+  [77, 26, 0.75, 0.44],
+  [79, 17, 1, 0.64],
+  [82, 22, 1.25, 0.56],
+  [85, 12, 0.75, 0.4],
+  [87, 18, 1, 0.6],
+  [90, 9, 1.25, 0.36],
+  [92, 21, 0.75, 0.32],
+  [95, 14, 1, 0.48],
+  [98, 6, 0.75, 0.24],
+  [100, 24, 1.25, 0.28],
+  [103, 13, 1, 0.36],
+  [106, 28, 0.75, 0.2],
+  [109, 8, 1, 0.2],
+  [112, 22, 1.25, 0.24],
+  [115, 32, 0.75, 0.14],
+  [118, 12, 1, 0.16],
+] as const;
+
+function ParticleLineIllustration() {
+  return (
+    <ThumbCard>
+      <ThumbPanel className="flex flex-col gap-4">
+        <ThumbHeader />
+        <ThumbSvg viewBox="0 0 120 50">
+          <defs>
+            <clipPath id="bk-ill-particle-drawn">
+              <rect height="50" width="66" />
+            </clipPath>
+            <radialGradient id="bk-ill-particle-glow">
+              <stop offset="0" stopColor="currentColor" stopOpacity={0.32} />
+              <stop offset="1" stopColor="currentColor" stopOpacity={0} />
+            </radialGradient>
+          </defs>
+          <path
+            d={PARTICLE_LINE}
+            stroke="currentColor"
+            strokeDasharray="1 3"
+            strokeLinecap="round"
+            strokeOpacity={0.16}
+          />
+          <g className="text-primary">
+            <path
+              clipPath="url(#bk-ill-particle-drawn)"
+              d={PARTICLE_LINE}
+              stroke="currentColor"
+              strokeLinecap="round"
+              strokeOpacity={0.88}
+              strokeWidth={1.5}
+            />
+            <circle cx="66" cy="29" fill="url(#bk-ill-particle-glow)" r="12" />
+            {PARTICLES.map(([cx, cy, r, opacity]) => (
+              <circle
+                cx={cx}
+                cy={cy}
+                fill="currentColor"
+                fillOpacity={opacity}
+                key={`${cx}-${cy}`}
+                r={r}
+              />
+            ))}
+          </g>
+        </ThumbSvg>
+      </ThumbPanel>
+    </ThumbCard>
+  );
+}
+
 /** Deterministic scatter: [x, y, r, opacity]. */
 const SCATTER = [
   [10, 40, 2.5, 0.3],
@@ -1149,6 +1225,7 @@ export const chartIllustrations: Record<string, () => ReactNode> = {
   "heatmap-chart": HeatmapIllustration,
   "line-chart": LineIllustration,
   "live-line-chart": LiveLineIllustration,
+  "particle-line": ParticleLineIllustration,
   "pie-chart": PieIllustration,
   "profit-loss-line": ProfitLossIllustration,
   "radar-chart": RadarIllustration,
