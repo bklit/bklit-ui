@@ -111,6 +111,20 @@
         "Does not invent a stackId prop on Bklit Area",
         "Answer is short and term-first"
       ]
+    },
+    {
+      "id": 10,
+      "prompt": "What's the chart with a box for the middle half of the data, a line at the median and little dots for the weird values? And how do I put a ± confidence interval on bars I already have?",
+      "expected_output": "Names the Box plot (box and whisker) and maps it to boxPlotData(rows) + <BarWhisker lowKey=\"boxMin\" highKey=\"boxMax\" outliersKey=\"boxOutliers\" /> + <Bar baseKey=\"boxQ1\" dataKey=\"boxQ3\" /> + <BarTick valueKey=\"boxMedian\" /> in a BarChart, naming the dots as outliers. Names Error bars for the interval and maps it to <BarWhisker lowKey=\"low\" highKey=\"high\" /> after the Bar, with low / high precomputed as absolute ends.",
+      "files": [],
+      "expectations": [
+        "Names **Box plot** (or box and whisker) and **Outliers** for the dots",
+        "Maps the box plot to boxPlotData + BarWhisker + Bar baseKey + BarTick",
+        "Names **Error bars** (or confidence interval) and maps them to BarWhisker lowKey / highKey",
+        "Says lowKey / highKey are the two ends (value − error, value + error), not the error itself",
+        "Does not say Bklit has no box plot or error bars, and does not offer Band as the answer for bars",
+        "Answer is short and term-first"
+      ]
     }
   ]
 }

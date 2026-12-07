@@ -37,6 +37,8 @@ Docs: `https://bklit.com/docs/components/<slug>`.
 | `Area` | `Area` | `@/components/charts/area-chart` (re-export) or `@/components/charts/area` | `fill`, `fillOpacity` (0.4), `gradientToOpacity` (0), `stroke`, `curve` (`curveMonotoneX`). |
 | `Bar` in `BarChart` | `Bar` | `@/components/charts/bar` | `fill`, `lineCap` (`"round"`), `groupGap` (4), `yAxisId`. `baseKey` for range bars (Recharts `dataKey={[low, high]}`), `colorKey` for per-bar colours. |
 | `Bar` + running totals (waterfall) | `Bar` + `waterfallData` | `@/components/charts/bar`, `@/components/charts/waterfall` | `waterfallData(rows)` adds `waterfallStart` / `waterfallEnd` / `waterfallKind` / `waterfallColor`; render `<Bar baseKey="waterfallStart" colorKey="waterfallColor" dataKey="waterfallEnd" />`. |
+| `ErrorBar` (in `Bar` in `BarChart`) | `BarWhisker` | `@/components/charts/bar-whisker` (installed with bar-chart) | `lowKey`, `highKey` (absolute ends, not offsets), `stroke` (`var(--chart-foreground)`), `strokeWidth` (1.5), `capWidth` (0.5 of the bar), `strokeDasharray`, `colorKey`. A sibling after the `Bar`, not a child. `barKey` picks the bar in grouped charts. Not drawn when `stacked`. |
+| Box plot (stacked transparent `Bar`s + `shape`s) | `boxPlotData` + `BarWhisker` + `Bar baseKey` + `BarTick` | `@/components/charts/box-plot`, `@/components/charts/bar-whisker`, `@/components/charts/bar` | `boxPlotData(rows, { valuesKey, whisker })` adds `boxMin` / `boxQ1` / `boxMedian` / `boxQ3` / `boxMax` / `boxMean` / `boxCount` / `boxOutliers`. `BarWhisker outliersKey` draws outlier dots. `BarTick valueKey` draws the median (or a mean / target) line. Docs: `/docs/components/box-plot-chart`. |
 | `Bar` in `ComposedChart` | `SeriesBar` | `@/components/charts/series-bar` | `fill`, `radius` (0), `fadedOpacity` (0.3). |
 | `Scatter` | `Scatter` | `@/components/charts/scatter-chart` (re-export) or `@/components/charts/scatter` | `dataKey` is the **y** key; `fill`, `radius` (5). Solid dots by default — rings opt-in via `strokeWidth` (0). Hover dims others to `inactiveOpacity` (0.3); `inactiveMode="blur"` adds blur. Overlapping points: root `jitter` (e.g. `jitter={{ x: 0.5 }}`). |
 | `Pie` | — (props move to `PieChart`) | — | `innerRadius`, `padAngle`, `cornerRadius`, `startAngle`, `endAngle` on `PieChart`. |
@@ -71,7 +73,7 @@ Docs: `https://bklit.com/docs/components/<slug>`.
 | `Brush` | `ChartBrush` + `ChartBrushLayout` | `@bklit/brush` | `@/components/charts/chart-brush`, `@/components/charts/chart-brush-layout` | Time-series area / line only. Wraps the chart instead of nesting inside it; see `rules/gaps.md`. |
 | `defs > linearGradient` | `Area` built-in gradient, or a gradient child + `fill="url(#id)"` | — | — | See `prop-map.md`. |
 | `LabelList` on `Bar` / `Area` | `showValue` on `Bar` / `Area` | — | — | Built-in value labels; see `rules/gaps.md`. |
-| `LabelList` (other series), `Label` (cartesian), `ErrorBar`, `Customized`, `ZAxis` | — | — | — | See `rules/gaps.md`. |
+| `LabelList` (other series), `Label` (cartesian), `ErrorBar` (on `Line` / `Scatter`), `Customized`, `ZAxis` | — | — | — | See `rules/gaps.md`. |
 
 ## shadcn wrapper (`components/ui/chart.tsx`)
 

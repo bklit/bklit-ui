@@ -35,16 +35,21 @@ export function collectNumericExtents(
   let minValue = Number.POSITIVE_INFINITY;
   let maxValue = Number.NEGATIVE_INFINITY;
 
+  const include = (v: unknown) => {
+    if (typeof v === "number" && Number.isFinite(v)) {
+      minValue = Math.min(minValue, v);
+      maxValue = Math.max(maxValue, v);
+    }
+  };
+
   for (const d of data) {
     for (const key of dataKeys) {
       const value = d[key];
-      if (typeof value === "number") {
-        if (value < minValue) {
-          minValue = value;
-        }
-        if (value > maxValue) {
-          maxValue = value;
-        }
+      // Arrays (e.g. box plot outliers) count each number in them.
+      if (Array.isArray(value)) {
+        value.forEach(include);
+      } else {
+        include(value);
       }
     }
   }

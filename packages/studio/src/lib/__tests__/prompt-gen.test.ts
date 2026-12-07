@@ -46,6 +46,16 @@ describe("generateStudioPrompt", () => {
     assert.ok(!prompt.includes("@bklit/waterfall-chart"));
   });
 
+  it("installs the box plot with the bar chart registry item", () => {
+    const state = studioChartDefaultState("box-plot-chart");
+    const prompt = generateStudioPrompt(state);
+    assert.ok(prompt.includes("npx shadcn@latest add @bklit/bar-chart"));
+    assert.ok(!prompt.includes("@bklit/box-plot-chart"));
+    assert.ok(
+      prompt.includes(generateStudioCode("box-plot-chart", state).code)
+    );
+  });
+
   it("installs profit/loss mode from its own registry item", () => {
     const prompt = generateStudioPrompt(
       studioChartDefaultState("profit-loss-line")

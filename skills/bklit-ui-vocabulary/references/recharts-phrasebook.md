@@ -76,6 +76,8 @@ On ordinary charts the two agree. On horizontal bars they don't. Recharts
 | `Bar background` | Bar track | — for classic bars. `BarColumnTrack` only fills the empty space above `BarSquares` columns | None (classic bars) |
 | `Bar dataKey={[low, high]}` | Range / floating bar | `Bar baseKey="low" dataKey="high"` (split array values into two keys). Tooltip shows `dataKey`; use `ChartTooltip rows` for the range. Ranged stacked bars: none (`baseKey` is ignored when `stacked`) | Direct |
 | `Bar shape` / `activeBar` / custom `shape` | Custom mark | — | None. Keep Recharts |
+| `Bar fill="url(#pattern)"` | Pattern fill | `Bar fill="url(#id)"` (see-through), or `Bar pattern="url(#id)"` over a solid `fill` | Direct |
+| `Bar stroke` (outline) | Inside stroke | `Bar insideStrokeWidth` (+ `insideStroke`) draws inside the edge | Direct |
 | `Cell fill` (bars) | Per-bar color | `Bar colorKey`: put the color on each row. Rows without one use `fill` | Direct |
 | `Scatter` with `<ZAxis>` | Bubble size | — | None. `Scatter radius` is fixed per series |
 | `yAxisId` (any series) | Dual axis | `yAxisId` + `YAxis orientation="right" yAxisId` | Direct |
@@ -120,7 +122,8 @@ On ordinary charts the two agree. On horizontal bars they don't. Recharts
 | `<ReferenceArea x1 x2 />` (time) | Reference area | `ReferenceArea x1 x2` (dates) | Direct |
 | `<ReferenceArea x1="Feb" x2="Apr" />` (bar chart) | Reference area | `ReferenceArea x1="Feb" x2="Apr"` (covers whole bars) | Direct |
 | `<ReferenceDot x y />` | Reference dot | `ChartMarkers` at that date (an icon pin, not an x/y dot) | Workaround |
-| `<ErrorBar>` | Error bars | — | None. Nearest: `Band` |
+| `<ErrorBar dataKey="error">` inside `<Bar>` | Error bars | `<BarWhisker lowKey="low" highKey="high" />` after the `Bar`. Precompute `low = value − error`, `high = value + error` (a `[down, up]` error: `value − down`, `value + up`). `width` (px) → `capWidth` (fraction of the bar) | Workaround (offsets become two keys) |
+| `<ErrorBar>` on stacked bars, `Line` or `Scatter` | Error bars | — (`BarWhisker` is `BarChart` only, not when `stacked`) | None. Nearest on a line: `Band` |
 
 ## Composition and internals
 
@@ -154,12 +157,12 @@ People often point at a gallery example. Map the name:
 | Stacked Bar / Stacked By Sign | `BarChart stacked` |
 | Positive and Negative Bar | negative values work as-is; `highlightRowValues={[0]}` |
 | Bar Chart With Min Height | `minBarHeight` |
-| Bar with pattern fill | `PatternPreset` |
+| Bar with pattern fill | `PatternPreset` + `Bar fill="url(#id)"` or `Bar pattern="url(#id)"` |
 | Stacked Bar Chart with Horizontal Line | `BarChart stacked` + `highlightRowValues` |
 | Population Pyramid | Horizontal bars with negative values |
 | Waterfall | `waterfallData` + `Bar baseKey` / `colorKey` ([docs](https://bklit.com/docs/components/waterfall-chart)) |
 | Ranged Bar | `Bar baseKey` |
-| Box Plot | None (no whiskers). `Bar baseKey` can draw the box only |
+| Box Plot | `boxPlotData` + `BarWhisker` + `Bar baseKey` + `BarTick` ([docs](https://bklit.com/docs/components/box-plot-chart)). Its mean `Scatter` → `BarTick valueKey="boxMean"` |
 | Timeline | `GanttChart` |
 | Candlestick | `CandlestickChart` |
 | Brush Bar Chart | None (brush is line / area only) |

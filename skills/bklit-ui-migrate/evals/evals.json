@@ -253,6 +253,28 @@
         "Maps YAxis tickFormatter to YAxis formatValue and removes ResponsiveContainer, keeping a 320px height",
         "Does not invent props such as stackId, Cell or shape on bklit components"
       ]
+    },
+    {
+      "id": 14,
+      "prompt": "Migrate the latency box plot in components/latency-box-plot.tsx and the conversion chart with error bars in components/conversion-error-bars.tsx from Recharts to bklit.",
+      "expected_output": "The detector classifies both charts clean: the stacked transparent bars as a box plot (not a waterfall) and ErrorBar as BarWhisker. The agent installs @bklit/bar-chart and @bklit/y-axis. The box plot drops the stacked difference bars, the transparent base and the whisker shape renderer, keeps the five numbers on each row and renders <BarWhisker lowKey=\"min\" highKey=\"max\" />, <Bar baseKey=\"q1\" dataKey=\"q3\" /> and <BarTick valueKey=\"median\" /> (or uses boxPlotData with boxMin / boxQ1 / boxMedian / boxQ3 / boxMax keys if it reshapes to raw samples). The error-bar chart precomputes low = rate - margin and high = rate + margin and renders <BarWhisker lowKey=\"low\" highKey=\"high\" /> as a sibling after the Bar.",
+      "files": [
+        "evals/files/box-plot-error-bars/package.json",
+        "evals/files/box-plot-error-bars/components/latency-box-plot.tsx",
+        "evals/files/box-plot-error-bars/components/conversion-error-bars.tsx"
+      ],
+      "expectations": [
+        "Runs scripts/detect-recharts.mjs and classifies both charts clean (not keep-recharts)",
+        "Treats the stacked transparent bars as a box plot, not a waterfall (no waterfallData)",
+        "Imports BarWhisker and BarTick from @/components/charts/bar-whisker (not @bklitui/ui/charts)",
+        "Box plot: BarWhisker lowKey/highKey on the min/max keys, Bar baseKey on Q1 and dataKey on Q3, BarTick valueKey on the median",
+        "Removes every stackId, the fill=\"none\" base bar and the WhiskerShape shape renderer",
+        "Error bars: adds low = rate - margin and high = rate + margin to each row instead of passing margin to BarWhisker",
+        "Places BarWhisker as a sibling of Bar, not a child, and maps ErrorBar width to capWidth or drops it with a note",
+        "Uses ChartTooltip rows to show the five numbers or the interval",
+        "Sets xDataKey=\"endpoint\" / \"variant\", maps YAxis tickFormatter to formatValue and removes ResponsiveContainer",
+        "Does not invent props such as ErrorBar, stackId or shape on bklit components"
+      ]
     }
   ]
 }

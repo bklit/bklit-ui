@@ -74,12 +74,25 @@ export {
   type SquareColumnLayout,
   topSquareCenterY,
 } from "./bar-squares-layout";
+export {
+  BarTick,
+  type BarTickProps,
+  BarWhisker,
+  type BarWhiskerProps,
+} from "./bar-whisker";
 export { BarXAxis, type BarXAxisProps } from "./bar-x-axis";
 export { BarYAxis, type BarYAxisProps } from "./bar-y-axis";
 export {
   type BollingerBandsOptions,
   withBollingerBands,
 } from "./bollinger";
+export {
+  type BoxPlotFields,
+  type BoxPlotOptions,
+  type BoxPlotRow,
+  boxPlotData,
+  boxPlotStats,
+} from "./box-plot";
 export { Candlestick, type CandlestickProps } from "./candlestick";
 export {
   CandlestickChart,

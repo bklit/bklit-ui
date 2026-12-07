@@ -1295,6 +1295,16 @@
           "target": "components/charts/waterfall.ts"
         },
         {
+          "path": "src/charts/box-plot.ts",
+          "type": "registry:lib",
+          "target": "components/charts/box-plot.ts"
+        },
+        {
+          "path": "src/charts/bar-whisker.tsx",
+          "type": "registry:component",
+          "target": "components/charts/bar-whisker.tsx"
+        },
+        {
           "path": "src/charts/bar-squares.tsx",
           "type": "registry:component",
           "target": "components/charts/bar-squares.tsx"

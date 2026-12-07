@@ -38,6 +38,7 @@ const STUDIO_Y_AXIS_CHART_PREFIX: Partial<Record<ChartSlug, string>> = {
   "candlestick-chart": "candlestick",
   "live-line-chart": "live-line",
   "waterfall-chart": "waterfall",
+  "box-plot-chart": "box-plot",
 };
 
 const CATALOG_CHART_WIDTH = 360;

@@ -42,11 +42,13 @@ export function isChartInRegistry(slug: string): boolean {
 }
 
 /**
- * Studio charts that ship inside another chart's registry item (a waterfall is
- * a `BarChart` with `waterfallData`, so it installs with `@bklit/bar-chart`).
+ * Studio charts that ship inside another chart's registry item (a waterfall or
+ * box plot is a `BarChart` with `waterfallData` / `boxPlotData`, so it installs
+ * with `@bklit/bar-chart`).
  */
 const REGISTRY_ITEM_FOR_CHART: Partial<Record<ChartSlug, ChartSlug>> = {
   "waterfall-chart": "bar-chart",
+  "box-plot-chart": "bar-chart",
 };
 
 /** Registry item that installs `slug` (usually `slug` itself). */

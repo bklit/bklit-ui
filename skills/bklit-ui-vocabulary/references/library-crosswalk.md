@@ -57,11 +57,11 @@ so prefer the user's installed version if it disagrees.
 | Chord | — | `Chord` | — | — | `d3.chord()` + `ribbon()` | — |
 | Choropleth | — | `Choropleth` | — | `geoShape` | `d3.geoPath()` | `ChoroplethChart` |
 | Sparkline | tiny `LineChart` | `Line` without axes | — | `lineY` `guides: false` | — | `LineSparkline` / `AreaSparkline` / `BarSparkline` |
-| Box plot | — | `BoxPlot` | — | `boxY` | — | — |
-| Bullet | — | `Bullet` | — | — | — | — |
+| Box plot | stacked `Bar`s + `shape` | `BoxPlot` | — | `boxY` | — | `boxPlotData` + `BarWhisker` + `Bar baseKey` + `BarTick` |
+| Bullet | — | `Bullet` | — | — | — | — (target tick: `BarTick`) |
 | Waterfall | range `Bar` | — | — | `waterfall` | running totals | `waterfallData` + `Bar baseKey colorKey` |
 | Bump | — | `Bump`, `AreaBump` | — | `rank` + `lineY` | `curveBumpX` | — |
-| Error bar | `ErrorBar` | — | — | `ruleX` + `tickY` | — | — (use `Band`) |
+| Error bar | `ErrorBar` | — | — | `ruleX` + `tickY` | — | `BarWhisker lowKey highKey` (bars); `Band` around a line |
 | Waffle | — | `Waffle` | — | `waffleY` | — | — |
 | Live / streaming | — | — | — | — | — | `LiveLineChart` |
 
@@ -79,6 +79,7 @@ so prefer the user's installed version if it disagrees.
 | Tooltip | `Tooltip` | `tooltip`, `sliceTooltip` | `tooltip` | `tooltip` | — | `ChartTooltip` |
 | Crosshair / cursor | `Tooltip cursor` | `enableCrosshair` | `primaryCursor` | `crosshair()` | — | `ChartTooltip showCrosshair`, `ChartCrosshair` |
 | Reference line | `ReferenceLine` | `markers` | — | `ruleY` / `ruleX` | `<line>` | `Grid highlightRowValues` (value), `ChartMarkers` (labelled event on a date), `Deadline fillType="none"` (date line), `ProjectionLine target` (goal) |
+| Per-bar tick (median, target) | `shape` / `ReferenceLine segment` | `BoxPlot` median, `Bullet` marker | — | `tickY` | `<line>` | `BarTick valueKey` |
 | Reference area | `ReferenceArea` | — | — | `rect` | `<rect>` | `ReferenceArea` |
 | Annotation | `ReferenceDot`, `Label` | `annotations` | — | `text`, `arrow` | d3-annotation | `ChartMarkers` |
 | Data label | `label`, `LabelList` | `enableLabel`, `enableArcLabels` | — | `text` | `<text>` | `Bar showValue`, `Area showValue` |

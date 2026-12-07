@@ -137,7 +137,46 @@ Still gaps:
 
 - **Ranged stacked bars** — `baseKey` is ignored when the chart is `stacked` (needs-workaround: unstack, or keep Recharts).
 - **Range bars or `Cell` in `ComposedChart`** — `SeriesBar` has neither prop. Use `BarChart` if x is categorical, or keep Recharts.
-- **Box plots** — no whisker mark. `baseKey` can draw the box (Q1 → Q3) but not the whiskers or outliers; keep Recharts unless the user accepts that.
+- **Error bars and box plots** — see the next section.
+
+## Box plots and `ErrorBar` — clean in `BarChart`
+
+These are **not** gaps any more. `BarWhisker` draws a line from `row[lowKey]` to `row[highKey]` on each bar, with caps and optional outlier dots. `BarTick` draws a line across each bar at `row[valueKey]`. `boxPlotData(rows)` turns raw samples into the box plot keys. All three come with `@bklit/bar-chart` (`@/components/charts/bar-whisker`, `@/components/charts/box-plot`).
+
+Incorrect:
+
+```tsx
+<Bar dataKey="rate"><ErrorBar dataKey="margin" /></Bar>   {/* no ErrorBar child */}
+<BarWhisker lowKey="margin" highKey="margin" />          {/* keys are ends, not offsets */}
+<Bar dataKey="min" fill="none" stackId="box" />          {/* no stacked box plot trick */}
+```
+
+Correct:
+
+```tsx
+// rows: { variant, rate, margin } -> add the ends first
+const data = rows.map((r) => ({ ...r, low: r.rate - r.margin, high: r.rate + r.margin }));
+<Bar dataKey="rate" />
+<BarWhisker lowKey="low" highKey="high" />              {/* after the Bar: drawn on top */}
+
+// rows: { endpoint, values: number[] }
+const data = boxPlotData(rows);
+<BarWhisker lowKey="boxMin" highKey="boxMax" outliersKey="boxOutliers" />  {/* before the Bar: behind the box */}
+<Bar baseKey="boxQ1" dataKey="boxQ3" lineCap={4} />
+<BarTick valueKey="boxMedian" />
+```
+
+- **Child order is paint order**: `BarWhisker` before the `Bar` tucks the line behind the box; after it draws over the bar.
+- **Five numbers already computed** (`min`, `q1`, `median`, `q3`, `max`) → skip `boxPlotData` and pass your keys. Drop the stacked difference bars and every whisker / median `shape`.
+- **Mean dot** (Recharts' `Scatter` + `ZAxis` in its box plot example) → `<BarTick valueKey="boxMean" strokeDasharray="3 2" />`. There is no dot mark.
+- **Tooltip**: shows `dataKey`'s value (Q3, or the bar value). Use `ChartTooltip rows` for the five numbers or the interval.
+- The value domain widens to whisker and tick keys and to outliers.
+
+Still gaps:
+
+- **`ErrorBar` on stacked bars** — `BarWhisker` and `BarTick` are not drawn when `stacked` (needs-workaround: unstack, or keep Recharts).
+- **`ErrorBar` or a box plot in `ComposedChart`** — `SeriesBar` has no whiskers. Rebuild as a `BarChart` if x is categorical (box plots always are).
+- **`ErrorBar` on `Line` / `Scatter`** — keep-recharts. Nearest: `Band lowerKey upperKey` around a line, which shades the interval instead of drawing whiskers.
 
 ## Fixed y domain / negative values — needs-workaround
 
@@ -273,11 +312,11 @@ Missing values are `null`, `undefined` or `NaN`. The tooltip leaves out the row 
 
 Only `BarChart` has `orientation`. Remember the inversion: Recharts `layout="vertical"` = bklit `orientation="horizontal"`.
 
-## Custom renderers: `shape`, `Customized`, `ErrorBar`, `ZAxis`, Sankey `node`/`link`, `activeShape` functions — keep-recharts
+## Custom renderers: `shape`, `Customized`, `ErrorBar` on lines / scatter, `ZAxis`, Sankey `node`/`link`, `activeShape` functions — keep-recharts
 
 Incorrect: passing `shape={<CustomBar />}` or `renderShape` to a bklit series.
 
-Correct: keep that chart on Recharts (or redesign with bklit's built-ins: `Bar lineCap`, `fill="url(#pattern)"`, `PieSlice hoverEffect`).
+Correct: keep that chart on Recharts (or redesign with bklit's built-ins: `Bar lineCap`, `Bar pattern="url(#pattern)"`, `PieSlice hoverEffect`). A `shape` that only draws box plot whiskers or a median line is not custom: see "Box plots and `ErrorBar`".
 
 ## Pie: nested rings / slice labels — needs-workaround
 

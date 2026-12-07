@@ -33,6 +33,12 @@ import type {
   StudioComponentTreeIcon,
   StudioControlGroup,
 } from "@/lib/types";
+import {
+  boxPlotBoxControlGroups,
+  boxPlotChartControlGroups,
+  boxPlotMedianControlGroups,
+  boxPlotWhiskerControlGroups,
+} from "./box-plot-studio";
 import { getStudioControlGroups } from "./control-groups";
 import {
   backgroundControlGroups,
@@ -966,6 +972,60 @@ export function resolveWaterfallComponents(): StudioComponentDefinition[] {
     ),
     chartTooltipNode(
       "waterfall",
+      expandFirstCollapsible(barChartTooltipControlGroups)
+    ),
+  ];
+}
+
+/** Box plot: whiskers, a Q1–Q3 range `<Bar>` and a median tick on a `BarChart`. */
+export function resolveBoxPlotComponents(
+  state: StudioUrlState
+): StudioComponentDefinition[] {
+  const chartId = "box-plot.chart";
+  const horizontal = state.barOrientation === "horizontal";
+  const yAxisNode = chartYAxisNode("box-plot", "left", "YAxis", true);
+  const layer = (
+    id: string,
+    label: string,
+    controlGroups: StudioControlGroup[]
+  ): StudioComponentDefinition => ({
+    id: `box-plot.${id}`,
+    label,
+    parentId: chartId,
+    kind: "series",
+    controlGroups,
+  });
+  return [
+    {
+      id: chartId,
+      label: "BarChart",
+      kind: "chart",
+      treeIcon: "layers",
+      controlGroups: boxPlotChartControlGroups,
+    },
+    horizontal ? gridNode("box-plot") : verticalBarGridNode("box-plot"),
+    layer("whiskers", "BarWhisker", boxPlotWhiskerControlGroups),
+    layer("box", "Bar", boxPlotBoxControlGroups),
+    layer("median", "BarTick", boxPlotMedianControlGroups),
+    horizontal
+      ? {
+          id: "box-plot.baryaxis",
+          label: "BarYAxis",
+          parentId: chartId,
+          kind: "chart",
+          controlGroups: expandFirstCollapsible(barYAxisControlGroups),
+        }
+      : {
+          ...yAxisNode,
+          controlGroups: expandFirstCollapsible(yAxisNode.controlGroups),
+        },
+    xAxisNode(
+      "box-plot",
+      expandFirstCollapsible(barXAxisControlGroups),
+      "BarXAxis"
+    ),
+    chartTooltipNode(
+      "box-plot",
       expandFirstCollapsible(barChartTooltipControlGroups)
     ),
   ];

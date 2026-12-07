@@ -1,0 +1,30 @@
+---
+title: Box plots, error bars and bar patterns
+description: Compare spreads with box plots, show confidence with error bars, and hatch bars like candlesticks.
+date: 2026-12-07T21:00:00Z
+image: /changelog/2026-12-07-box-plots.svg
+imageAlt: A row of outlined boxes with whiskers, median lines and small circles, two of them hatched with diagonal lines
+tags: [box-plot-chart, bar-chart, recharts, migration]
+---
+
+An average hides a lot. Two endpoints can share a mean response time while one of them is steady and the other has a long tail. The new box plot shows the whole spread: the middle half of the values, the median, the range and the outliers.
+
+## Box plots
+
+Give `boxPlotData` a row per group with all its samples, and it works out the quartiles, the median, the whisker ends and the outliers. Whiskers reach 1.5 box heights past the box by default, and anything further out becomes an outlier dot. Pass `whisker: "minmax"` to run them to the smallest and largest value instead.
+
+A box plot is a `BarChart` with three layers you can style one by one: a range `Bar` for the box, `BarWhisker` for the whiskers and outliers, and `BarTick` for the median. It works on horizontal charts and with several boxes per group.
+
+## Error bars and targets
+
+`BarWhisker` works on any bar chart. Put it after a `Bar` with `lowKey` and `highKey` to draw a confidence interval over each bar. `BarTick` draws a line across each bar at one value, so a dashed `BarTick` makes a target line.
+
+## Patterns on bars
+
+`Bar` now takes `pattern`. The pattern is drawn over a solid fill, the same way `Candlestick` draws its pattern bodies, so it never looks see-through. Add `insideStrokeWidth` for an outline just inside each bar. `colorKey` still colours each row under the pattern.
+
+## Studio and Recharts
+
+The box plot is in [Studio](/studio?chart=box-plot-chart) with controls for every layer. Recharts users can map `ErrorBar` to `BarWhisker` and the BoxPlot example to `boxPlotData`, and the migration skill now does both.
+
+See the [box plot docs](/docs/components/box-plot-chart), [whiskers and ticks](/docs/components/bar-chart#whiskers-and-ticks) and the [box plot gallery](/charts/box-plot-chart).
