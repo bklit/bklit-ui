@@ -1,0 +1,26 @@
+---
+title: Waterfall charts and range bars
+description: Show how a total builds up step by step, and float bars between a low and a high value.
+date: 2026-12-07T18:00:00Z
+image: /changelog/2026-12-07-waterfall-charts.svg
+imageAlt: Outlined blocks stepping up and down along a baseline, joined by dashed lines, with filled blocks rising from the baseline
+tags: [waterfall-chart, bar-chart, recharts, migration]
+---
+
+A P&L, a year of cash flow, headcount by team: some numbers only make sense as a series of changes. The new waterfall chart shows each change as a bar floating on the running total, so you can see where the money went.
+
+## Waterfall chart
+
+Pass your rows to `waterfallData` and it works out where each bar starts and ends, and whether it's a gain, a loss or a total. Gains are green, losses are red, and totals drop back to zero. Mark a row with `total: true` and give it a value to open with a starting balance, or leave the value out for a subtotal or closing balance. Pass `colors` to use your own palette.
+
+It's a `BarChart` underneath, so horizontal bars, animation, hover and the tooltip all work as usual. Pass `ChartTooltip rows` to show the change for each step next to the running total.
+
+## Range bars
+
+The waterfall is built on two new `Bar` props you can use on their own. With `baseKey`, a bar floats from one value to another instead of growing from zero. Use it for temperature ranges, price bands or schedules. With `colorKey`, each bar takes its fill from its row.
+
+## Coming from Recharts
+
+Recharts bars with a `[low, high]` value become `baseKey`. Per-bar `<Cell fill>` becomes `colorKey`, and the Waterfall example becomes `waterfallData`. The migration skill now converts all three.
+
+See the [waterfall chart docs](/docs/components/waterfall-chart), [range bars](/docs/components/bar-chart#range-bars) and the [waterfall gallery](/charts/waterfall-chart).
