@@ -695,7 +695,7 @@ const XAxisInner = memo(function XAxisInner({
     : null;
 
   return createPortal(
-    <div className="pointer-events-none absolute inset-0">
+    <div className="pointer-events-none absolute inset-0" data-slot="x-axis">
       {labelsToShow.map((item) => (
         <XAxisLabel
           animatePosition={xDomain == null}

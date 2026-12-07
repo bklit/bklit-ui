@@ -535,6 +535,7 @@ const ChartTooltipInner = memo(function ChartTooltipInner({
         <svg
           aria-hidden="true"
           className="pointer-events-none absolute inset-0 overflow-visible"
+          data-slot="tooltip-crosshair"
           height="100%"
           width="100%"
         >
@@ -566,6 +567,7 @@ const ChartTooltipInner = memo(function ChartTooltipInner({
         <svg
           aria-hidden="true"
           className="pointer-events-none absolute inset-0 overflow-visible"
+          data-slot="tooltip-dots"
           height="100%"
           width="100%"
         >
