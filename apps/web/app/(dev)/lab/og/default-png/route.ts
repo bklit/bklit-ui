@@ -4,8 +4,9 @@ import { NextResponse } from "next/server";
 import { captureOgCard } from "@/lib/og-capture";
 
 /**
- * Dev-only: capture the default card (`/og/site`, the saved `default` pick)
- * into the static `app/opengraph-image.png` and `app/twitter-image.png`.
+ * Dev-only: capture the home card (`/og/home`, the saved `home` pick) into
+ * the static site-wide default `app/opengraph-image.png` and
+ * `app/twitter-image.png` (also the README hero).
  * The site-wide og:image stays a plain file, so production never screenshots
  * it.
  *
@@ -21,7 +22,7 @@ export async function POST(request: Request) {
   if (process.env.NODE_ENV !== "development") {
     return NextResponse.json({ error: "Dev only" }, { status: 404 });
   }
-  const capture = await captureOgCard(request, "site:default", "wide");
+  const capture = await captureOgCard(request, "site:home", "wide");
   if (!capture.ok) {
     return capture;
   }

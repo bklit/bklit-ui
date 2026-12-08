@@ -45,8 +45,8 @@ function groups(): GalleryGroup[] {
         {
           id: "default",
           label: "Default",
-          usedOn: "Every page without its own card (static PNG)",
-          live: { wide: chartOgRenderPath("site:default") },
+          usedOn:
+            "Every page without its own card, README (static PNG of the home card)",
           image: { wide: "/opengraph-image.png" },
         },
       ],

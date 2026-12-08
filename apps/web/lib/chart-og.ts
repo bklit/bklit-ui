@@ -81,8 +81,8 @@ export function homeOgImagePath(format: ChartOgFormat = "wide"): string {
 
 /**
  * Internal render page the capture screenshots: `/og/charts/[chart]` for a
- * chart page, `/og/home` for the homepage, `/og/site` for the site-wide
- * default, `/og/changelog[/slug]` for changelog cards. Not linked, noindex, disallowed in
+ * chart page, `/og/home` for the homepage (and the site-wide default PNG),
+ * `/og/changelog[/slug]` for changelog cards. Not linked, noindex, disallowed in
  * robots.txt (`/og/`).
  */
 export function chartOgRenderPath(
@@ -92,8 +92,6 @@ export function chartOgRenderPath(
   let base = `/og/charts/${subject}`;
   if (subject === "home" || subject === "site:home") {
     base = "/og/home";
-  } else if (subject === "site:default") {
-    base = "/og/site";
   } else if (subject === "changelog") {
     base = "/og/changelog";
   } else if (subject.startsWith(CHANGELOG_SUBJECT_PREFIX)) {

@@ -21,6 +21,8 @@ import {
   OG_SHOT_SUBJECTS,
   type OgChangelogEntry,
   type OgShotSubject,
+  SITE_CHART_OPTIONS,
+  siteSubject,
 } from "@/components/og/og-shot-subjects";
 import { Button } from "@/components/ui/button";
 import { Slider } from "@/components/ui/slider";
@@ -58,7 +60,6 @@ const FIRST_SUBJECT: Record<OgShotKind, string> = {
   charts: "docs:dither",
   changelog: "changelog",
   home: "site:home",
-  default: "site:default",
 };
 
 /** Subject picker entries (id → label) for a kind. */
@@ -83,7 +84,7 @@ function subjectOptions(
   return [
     {
       id: FIRST_SUBJECT[kind],
-      label: kind === "home" ? "/" : "Every other page",
+      label: "/ (and the site-wide default)",
     },
   ];
 }
@@ -120,6 +121,96 @@ function formatValue(value: number, step: number, unit = "") {
   return `${value.toFixed(digits)}${unit}`;
 }
 
+const OPTION_GROUPS = [
+  ...new Set(SITE_CHART_OPTIONS.map((option) => option.group)),
+];
+
+/**
+ * Home / default tiles: tick charts to show them, in tick order; the first
+ * is the featured tile. Nothing ticked shows every option.
+ */
+function SiteChartPicker({
+  charts,
+  onChange,
+}: {
+  charts: string[];
+  onChange: (charts: string[]) => void;
+}) {
+  const toggle = (id: string) =>
+    onChange(
+      charts.includes(id) ? charts.filter((c) => c !== id) : [...charts, id]
+    );
+  const feature = (id: string) =>
+    onChange([id, ...charts.filter((c) => c !== id)]);
+  return (
+    <div className="flex flex-col gap-3 border-b pb-4">
+      <div className="flex items-center justify-between">
+        <h3 className="font-mono text-[11px] text-muted-foreground uppercase tracking-widest">
+          Charts ({charts.length || "all"})
+        </h3>
+        <div className="flex gap-2">
+          <Button
+            onClick={() => onChange(SITE_CHART_OPTIONS.map((o) => o.id))}
+            size="xs"
+            variant="ghost"
+          >
+            All
+          </Button>
+          <Button onClick={() => onChange([])} size="xs" variant="ghost">
+            Clear
+          </Button>
+        </div>
+      </div>
+      <p className="text-[11px] text-muted-foreground">
+        Tick order = tile order; ★ sets the featured tile. Neighbours past the
+        list repeat it.
+      </p>
+      {OPTION_GROUPS.map((group) => (
+        <div className="flex flex-col gap-1" key={group}>
+          <span className="text-[11px] text-muted-foreground/70">{group}</span>
+          {SITE_CHART_OPTIONS.filter((o) => o.group === group).map((option) => {
+            const index = charts.indexOf(option.id);
+            return (
+              <div className="flex items-center gap-2 text-xs" key={option.id}>
+                <input
+                  checked={index >= 0}
+                  className="accent-foreground"
+                  id={`chart-${option.id}`}
+                  onChange={() => toggle(option.id)}
+                  type="checkbox"
+                />
+                <label
+                  className="min-w-0 flex-1 cursor-pointer truncate"
+                  htmlFor={`chart-${option.id}`}
+                >
+                  {option.label}
+                </label>
+                {index >= 0 ? (
+                  <button
+                    aria-label={`Feature ${option.label}`}
+                    className={
+                      index === 0
+                        ? "text-amber-500"
+                        : "text-muted-foreground/50 hover:text-foreground"
+                    }
+                    onClick={() => feature(option.id)}
+                    type="button"
+                  >
+                    {index === 0 ? "★" : "☆"}
+                  </button>
+                ) : null}
+                <span className="w-5 text-right font-mono text-[10px] text-muted-foreground tabular-nums">
+                  {index >= 0 ? index + 1 : ""}
+                </span>
+              </div>
+            );
+          })}
+        </div>
+      ))}
+    </div>
+  );
+}
+
 export function OgLabClient({ changelog }: { changelog: OgChangelogEntry[] }) {
   const [kind, setKind] = useState<OgShotKind>("charts");
   const [config, setConfig] = useState<OgShotConfig>(OG_SHOT_PICKS.charts);
@@ -127,9 +218,13 @@ export function OgLabClient({ changelog }: { changelog: OgChangelogEntry[] }) {
   const [saved, setSaved] = useState<Saved[]>([]);
   const [status, setStatus] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  const siteKind = kind === "home";
   const subject = useMemo(
-    () => resolveSubject(subjectId, changelog),
-    [subjectId, changelog]
+    () =>
+      siteKind
+        ? siteSubject(config.charts)
+        : resolveSubject(subjectId, changelog),
+    [siteKind, config.charts, subjectId, changelog]
   );
   const options = useMemo(
     () => subjectOptions(kind, changelog),
@@ -179,11 +274,11 @@ export function OgLabClient({ changelog }: { changelog: OgChangelogEntry[] }) {
     }
   };
 
-  // Default card: save the pick, then capture `/og/site` into the static
+  // Home card: save the pick, then capture `/og/home` into the static
   // `app/opengraph-image.png` + `twitter-image.png`.
   const writeDefaultPng = async () => {
     setBusy(true);
-    setStatus("Saving pick and capturing /og/site…");
+    setStatus("Saving pick and capturing /og/home…");
     try {
       await save();
       const res = await fetch("/lab/og/default-png", { method: "POST" });
@@ -257,7 +352,7 @@ export function OgLabClient({ changelog }: { changelog: OgChangelogEntry[] }) {
           <Button disabled={busy} onClick={save} size="sm">
             Save {KINDS.find((k) => k.value === kind)?.label.toLowerCase()}
           </Button>
-          {kind === "default" ? (
+          {kind === "home" ? (
             <Button
               disabled={busy}
               onClick={writeDefaultPng}
@@ -312,6 +407,12 @@ export function OgLabClient({ changelog }: { changelog: OgChangelogEntry[] }) {
         </div>
 
         <aside className="flex max-h-[calc(100vh-140px)] min-w-[260px] flex-1 flex-col gap-4 overflow-y-auto pe-2">
+          {siteKind ? (
+            <SiteChartPicker
+              charts={config.charts}
+              onChange={(charts) => set("charts", charts)}
+            />
+          ) : null}
           {groups.map(([group, knobs]) => (
             <div
               className="flex flex-col gap-3 border-b pb-4 last:border-b-0"

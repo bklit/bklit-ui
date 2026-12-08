@@ -53,6 +53,11 @@ export interface OgShotConfig {
   headlineScrim: number;
   /** Changelog cover size inside its tile (covers carry wide margins). */
   illustrationScale: number;
+  /**
+   * Home / default tiles, in order (first = featured): `SITE_CHART_OPTIONS`
+   * ids. Empty shows every option.
+   */
+  charts: string[];
   // Chrome
   wordmark: boolean;
   pathLabel: boolean;
@@ -376,6 +381,7 @@ export const OG_SHOT_DEFAULT: OgShotConfig = {
   headlineWidth: 0.7,
   headlineScrim: 0.85,
   illustrationScale: 1,
+  charts: [],
   wordmark: true,
   pathLabel: true,
   headline: true,
@@ -414,6 +420,11 @@ export function sanitizeOgShot(input: unknown): OgShotConfig {
   }
   if (typeof raw.headline === "boolean") {
     out.headline = raw.headline;
+  }
+  if (Array.isArray(raw.charts)) {
+    out.charts = raw.charts
+      .filter((id): id is string => typeof id === "string")
+      .slice(0, 64);
   }
   return out;
 }

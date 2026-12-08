@@ -23,6 +23,7 @@ import {
   MarkersCompactDemo,
   MarkersDemo,
 } from "@/components/docs/markers-demo";
+import { HomeAreaChart } from "@/components/home-area-chart";
 import {
   HomeShowcaseChart,
   type HomeShowcaseId,
@@ -56,6 +57,8 @@ export interface OgShotHeadline {
 /** Examples that never tile well (interactive chrome that overflows a tile). */
 const EXCLUDED_TITLES = new Set(["Line Chart - Trio with Brush"]);
 const LOADING_TITLE = / - Loading\b/;
+/** "Area Chart - Interactive" → "Interactive" (picker labels). */
+const EXAMPLE_PREFIX = /^.* - /;
 
 /**
  * Featured example per chart page when the page's first example doesn't read
@@ -155,21 +158,15 @@ const showcaseExamples: FeaturedChartExample[] = SHOWCASE.map(
   ({ id, title, layout }) => ({
     title: `Showcase - ${title}`,
     previewLayout: layout,
-    render: () => <HomeShowcaseChart id={id} />,
+    // The area chart without its scripted cursor / drag-to-select demo.
+    render: () =>
+      id === "line" ? (
+        <HomeAreaChart aspectRatio="5 / 2" />
+      ) : (
+        <HomeShowcaseChart id={id} />
+      ),
   })
 );
-
-/** Headlines for the site cards; edit the copy here. */
-export const SITE_HEADLINES = {
-  home: {
-    eyebrow: "Open source · built with d3",
-    title: "React charts for shadcn/ui & React Native",
-  },
-  default: {
-    eyebrow: "Open source · built with d3",
-    title: "Beautiful React charts for shadcn/ui",
-  },
-} as const satisfies Record<string, OgShotHeadline>;
 
 /**
  * Site cards (home, default) fill a dense grid: the showcase first, then the
@@ -180,17 +177,72 @@ const siteExamples: FeaturedChartExample[] = [
   ...validChartSlugs.flatMap((slug) => chartSubject(slug).examples.slice(0, 1)),
 ];
 
-const SITE_SUBJECTS: OgShotSubject[] = (["home", "default"] as const).map(
-  (key) => ({
-    id: `site:${key}`,
-    label: key === "home" ? "Home" : "Default",
+export interface SiteChartOption {
+  /** Stored in the pick's `charts` list. */
+  id: string;
+  label: string;
+  group: string;
+  example: FeaturedChartExample;
+}
+
+/**
+ * Charts a site card can show: the homepage showcase, then the featured
+ * example of every chart and docs card (what their own OG images lead with).
+ */
+export const SITE_CHART_OPTIONS: SiteChartOption[] = [
+  ...SHOWCASE.map(({ id, title }, i) => ({
+    id: `showcase:${id}`,
+    label: title,
+    group: "Homepage showcase",
+    example: showcaseExamples[i] as FeaturedChartExample,
+  })),
+  ...[...validChartSlugs.map(chartSubject), ...DOCS_SUBJECTS].flatMap(
+    (subject) => {
+      const [example] = subject.examples;
+      return example
+        ? [
+            {
+              id: subject.id,
+              label: `${subject.label} · ${example.title.replace(EXAMPLE_PREFIX, "")}`,
+              group:
+                subject.section === "Charts"
+                  ? "Chart OG cards"
+                  : "Docs OG cards",
+              example,
+            },
+          ]
+        : [];
+    }
+  ),
+];
+
+/**
+ * The home card, also the site-wide default (no headline, only charts).
+ * `charts` picks and orders its tiles (first = featured; ids from
+ * `SITE_CHART_OPTIONS`); empty uses every option.
+ */
+export function siteSubject(charts: readonly string[] = []): OgShotSubject {
+  const chosen = charts
+    .map((id) => SITE_CHART_OPTIONS.find((option) => option.id === id))
+    .filter((option): option is SiteChartOption => option !== undefined);
+  const examples =
+    chosen.length > 0 ? chosen.map((option) => option.example) : siteExamples;
+  return {
+    id: "site:home",
+    label: "Home",
     path: "/",
     section: "Site",
-    examples: siteExamples,
-    headline: SITE_HEADLINES[key],
-    needsWorld: true,
-  })
-);
+    examples,
+    needsWorld:
+      chosen.length === 0 ||
+      chosen.some(
+        (o) =>
+          o.id === "showcase:choropleth" || o.id === "chart:choropleth-chart"
+      ),
+  };
+}
+
+const SITE_SUBJECTS: OgShotSubject[] = [siteSubject()];
 
 export const OG_SHOT_SUBJECTS: OgShotSubject[] = [
   ...validChartSlugs.map(chartSubject),
@@ -295,11 +347,13 @@ export function sidebarEntries(subject: OgShotSubject): string[] {
 
 /**
  * Neighbour tiles beyond the page's own examples come from other chart
- * pages, so short docs pages still fill the plane.
+ * pages, so short docs pages still fill the plane. Site cards (home,
+ * default) keep to their picked charts.
  */
 export function fillerExamples(subject: OgShotSubject): FeaturedChartExample[] {
   const own = subject.examples.slice(1);
-  if (own.length >= 6) {
+  // Site cards show exactly the charts their pick lists (repeating them).
+  if (own.length >= 6 || (subject.section === "Site" && own.length > 0)) {
     return own;
   }
   const extra = ["area-chart", "bar-chart", "line-chart", "pie-chart"]

@@ -35,5 +35,5 @@
   "headlineSize": 66,
   "headlineWidth": 0.62,
   "headlineScrim": 0.95,
-  "headline": true
+  "headline": false
 }

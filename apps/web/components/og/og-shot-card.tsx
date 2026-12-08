@@ -7,6 +7,7 @@ import {
   changelogSubject,
   getOgShotSubject,
   type OgChangelogEntry,
+  siteSubject,
 } from "@/components/og/og-shot-subjects";
 import type { ChartOgFormat } from "@/lib/chart-og";
 
@@ -22,13 +23,17 @@ export function OgShotCard({
   subjectId: string;
   format?: ChartOgFormat;
 }) {
-  return (
-    <OgShot
-      config={{ ...OG_SHOT_PICKS[ogShotKindOf(subjectId)], format }}
-      freeze
-      subject={getOgShotSubject(subjectId)}
-    />
+  const kind = ogShotKindOf(subjectId);
+  const config = OG_SHOT_PICKS[kind];
+  // Site cards show the charts their pick lists.
+  const subject = useMemo(
+    () =>
+      kind === "home"
+        ? siteSubject(config.charts)
+        : getOgShotSubject(subjectId),
+    [kind, config.charts, subjectId]
   );
+  return <OgShot config={{ ...config, format }} freeze subject={subject} />;
 }
 
 /**

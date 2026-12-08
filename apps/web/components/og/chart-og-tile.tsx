@@ -1,7 +1,13 @@
 "use client";
 
 import { StaticChartPreviewProvider } from "@bklitui/ui/charts";
-import { type ReactNode, useEffect, useRef, useState } from "react";
+import {
+  type CSSProperties,
+  type ReactNode,
+  useEffect,
+  useRef,
+  useState,
+} from "react";
 import type { ChartExamplePreviewLayout } from "@/components/charts/chart-example-preview";
 import { fetchWorldData } from "@/components/docs/use-world-data";
 import { BklitLogo } from "@/components/icons/bklit";
@@ -33,9 +39,88 @@ export const TILE_PADDING = 18;
 const TILE_COMPACT_PADDING = 40;
 /** Stretched charts get wider gutters for labels past the plot (live value badge). */
 const TILE_STRETCH_PADDING_X = 52;
+/**
+ * Narrowest panel a stretched chart lays out in. Smaller tiles (the dense
+ * home / default grid) render the chart on a virtual tile this wide, then
+ * zoom it down, so axis labels and gutters shrink with the plot instead of
+ * crowding it. Chart cards (480px tiles) sit above it and lay out 1:1.
+ */
+const STRETCH_MIN_WIDTH = 460;
 /** Frame `p-1` + panel border on each side. */
 export const TILE_CHROME = 10;
 const TILE_FIT_LIMITS: FitLimits = { maxZoom: 1.25, maxCompactScale: 2.5 };
+
+interface VirtualTile {
+  width: number;
+  height: number;
+  scale: number;
+}
+
+/**
+ * The virtual tile a stretched chart lays out on when its panel is narrower
+ * than `STRETCH_MIN_WIDTH` (null otherwise). Offset sizes are layout px, so
+ * the plane's scale doesn't skew them.
+ */
+function virtualStretchTile(
+  panel: HTMLElement | null | undefined
+): VirtualTile | null {
+  if (!panel || panel.offsetWidth <= 0) {
+    return null;
+  }
+  if (panel.offsetWidth >= STRETCH_MIN_WIDTH) {
+    return null;
+  }
+  const scale = panel.offsetWidth / STRETCH_MIN_WIDTH;
+  return {
+    width: STRETCH_MIN_WIDTH,
+    height: panel.offsetHeight / scale,
+    scale,
+  };
+}
+
+/**
+ * Fit a laid-out tile: zoom / scale to the box (design-width layouts), or
+ * widen a stretched chart's gutter by what it paints past its plot.
+ */
+async function fitContent(
+  box: HTMLElement,
+  content: HTMLElement,
+  {
+    layout,
+    width,
+    padding,
+    isCancelled,
+    setFit,
+    setStretchBleed,
+  }: {
+    layout: ChartExamplePreviewLayout;
+    width: number | null;
+    padding: number;
+    isCancelled: () => boolean;
+    setFit: (fit: ContentFit) => void;
+    setStretchBleed: (bleed: number) => void;
+  }
+) {
+  if (layout === "compact") {
+    await waitForSettledPaint(content);
+  }
+  if (isCancelled()) {
+    return;
+  }
+  if (width) {
+    setFit(measureFit(box, content, layout, width, TILE_FIT_LIMITS, padding));
+    await nextFrame();
+    return;
+  }
+  const overflow = measureStretchOverflow(box, content);
+  const bleed = Math.max(overflow.left, overflow.right);
+  if (bleed > 0) {
+    // Both sides, so the chart stays centred in its tile.
+    setStretchBleed(Math.ceil(bleed) + TILE_PADDING);
+    await nextFrame();
+    await nextFrame();
+  }
+}
 
 /**
  * A chart laid out (and zoomed / scaled) to fill its tile. Measures with
@@ -67,33 +152,31 @@ export function TileChart({
   const [fit, setFit] = useState<ContentFit>({});
   /** Extra gutter for stretched charts that paint past their plot. */
   const [stretchBleed, setStretchBleed] = useState(0);
+  /** Virtual tile for stretched charts in small tiles (`STRETCH_MIN_WIDTH`). */
+  const [virtual, setVirtual] = useState<VirtualTile | null>(null);
 
   useEffect(() => {
     let cancelled = false;
     (async () => {
+      if (width === null) {
+        setVirtual(virtualStretchTile(boxRef.current?.parentElement));
+      }
       await document.fonts.ready;
       await nextFrame();
       await nextFrame();
+      // Responsive charts re-measure (ResizeObserver) on the virtual tile.
+      await nextFrame();
       const box = boxRef.current;
       const content = contentRef.current;
-      if (layout === "compact" && content) {
-        await waitForSettledPaint(content);
-      }
-      if (width && box && content && !cancelled) {
-        setFit(
-          measureFit(box, content, layout, width, TILE_FIT_LIMITS, padding)
-        );
-        await nextFrame();
-      }
-      if (width === null && box && content && !cancelled) {
-        const overflow = measureStretchOverflow(box, content);
-        const bleed = Math.max(overflow.left, overflow.right);
-        if (bleed > 0) {
-          // Both sides, so the chart stays centred in its tile.
-          setStretchBleed(Math.ceil(bleed) + TILE_PADDING);
-          await nextFrame();
-          await nextFrame();
-        }
+      if (box && content && !cancelled) {
+        await fitContent(box, content, {
+          layout,
+          width,
+          padding,
+          isCancelled: () => cancelled,
+          setFit,
+          setStretchBleed,
+        });
       }
       if (!cancelled) {
         onReady();
@@ -108,11 +191,23 @@ export function TileChart({
     <div
       className="absolute inset-0 flex items-center justify-center"
       ref={boxRef}
-      style={{
-        padding,
-        paddingInline:
-          width === null ? TILE_STRETCH_PADDING_X + stretchBleed : undefined,
-      }}
+      style={
+        {
+          padding,
+          paddingInline:
+            width === null ? TILE_STRETCH_PADDING_X + stretchBleed : undefined,
+          ...(virtual
+            ? {
+                right: "auto",
+                bottom: "auto",
+                width: virtual.width,
+                height: virtual.height,
+                zoom: virtual.scale,
+                "--og-stretch-height": `${virtual.height - TILE_PADDING * 2}px`,
+              }
+            : null),
+        } as CSSProperties
+      }
     >
       <div
         className={cn(

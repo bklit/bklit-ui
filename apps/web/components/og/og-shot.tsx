@@ -261,7 +261,9 @@ export function OgShot({
       config.gap,
     ]
   );
-  const layoutKey = `${subject.id}|${config.mode}|${config.seed}|${config.tiles}|${config.tileWidth}|${config.gap}|${config.format}|${config.compactPadding}|${config.widePadding}`;
+  // Which charts sit in the tiles: a new pick must re-fit every tile.
+  const examplesKey = subject.examples.map((e) => e.title).join(",");
+  const layoutKey = `${subject.id}|${examplesKey}|${config.mode}|${config.seed}|${config.tiles}|${config.tileWidth}|${config.gap}|${config.format}|${config.compactPadding}|${config.widePadding}`;
   const cam = camera(config, size);
   const showHeadline = config.headline && subject.headline !== undefined;
   const [ready, setReady] = useState(false);
