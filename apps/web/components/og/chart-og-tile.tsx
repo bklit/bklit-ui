@@ -17,7 +17,7 @@ import { CHART_OG_CARD_ATTR } from "@/lib/chart-og";
 import { cn } from "@/lib/utils";
 
 /**
- * Pieces shared by the OG cards (`chart-og-card.tsx`, `home-og-card.tsx`):
+ * Pieces shared by the OG cards (`og-shot.tsx`, `home-og-card.tsx`):
  * a fitted chart tile, the wordmark, world-data warmup and loop freezing.
  */
 
@@ -169,7 +169,7 @@ export function OgWordmark({
         className="absolute inset-0"
         style={{
           backgroundImage:
-            "radial-gradient(ellipse 34% 30% at 0% 0%, var(--color-sidebar) 45%, transparent 100%)",
+            "radial-gradient(ellipse 34% 30% at 0% 0%, var(--sidebar) 45%, transparent 100%)",
         }}
       />
       <div

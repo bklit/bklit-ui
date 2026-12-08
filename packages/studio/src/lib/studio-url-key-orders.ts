@@ -658,6 +658,18 @@ export const STUDIO_STATE_KEY_ORDER = [
   "calloutLength",
   "calloutShelf",
   "calloutColor",
+  "dither",
+  "ditherCell",
+  "ditherGap",
+  "ditherGamma",
+  "ditherTint",
+  "ditherRelative",
+  "seriesDitherFlags",
+  "seriesDitherCells",
+  "seriesDitherGaps",
+  "seriesDitherGammas",
+  "seriesDitherTints",
+  "seriesDitherRelatives",
 ] as const satisfies readonly (keyof StudioUrlState)[];
 
 /** Frozen historical layout (cc7bc08 — first compressed-URL release). Decode-only. */

@@ -129,6 +129,7 @@ Renders a bar for each data point with configurable styling and animations.
 | `colorKey`      | `string`                      | -                           | Key in data holding a fill for each bar. Rows without one use `fill` |
 | `stroke`        | `string`                      | -                           | Tooltip dot color. Use when fill is a gradient/pattern  |
 | `pattern`       | `string`                      | -                           | Pattern drawn over the fill, e.g. `"url(#bar-pattern)"` from a `PatternPreset`. The fill stays solid underneath, like `Candlestick`'s pattern bodies. See [Patterns](#patterns) |
+| `dither`        | `boolean \| BarDitherOptions` | -                         | Dither each bar: solid at the value end, breaking into pixels toward the base, over a faint tint of `fill`. Replaces `pattern`. See [Dither](#dither) |
 | `insideStrokeWidth` | `number`                  | `0`                         | Width in px of an outline drawn just inside each bar's edge |
 | `insideStroke`  | `string`                      | row colour, then `stroke`, then `fill` | Color of the inside outline |
 | `lineCap`       | `"round" \| "butt" \| number` | `"round"`                   | Bar end cap style or custom radius                      |
@@ -721,6 +722,15 @@ Pass a `PatternPreset` id to `Bar pattern` to draw a pattern over each bar. The 
 ```tsx
 <PatternPreset id="bar-pattern" preset="diagonal-up" color="rgba(0,0,0,0.35)" scale={1.5} />
 <Bar dataKey="revenue" pattern="url(#bar-pattern)" insideStrokeWidth={1} />
+```
+
+## Dither
+
+Set `dither` on a `Bar` to fill each bar with ordered-dither pixels: solid at the value end, thinning toward the base. It works grouped, stacked, and horizontal, and grows with the bar animation. `from` and `to` set the density at each end. See [Dither](/docs/utility/dither) for all options.
+
+```tsx
+<Bar dataKey="builds" fill="var(--chart-1)" dither />
+<Bar dataKey="builds" fill="var(--chart-1)" dither={{ cell: 2, gap: 1, from: 1, to: 0.1 }} />
 ```
 
 ## Loading state

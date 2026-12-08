@@ -1,0 +1,32 @@
+---
+title: Dither
+description: Fill charts with ordered dithering that fades colour out in square pixels, like a gradient.
+date: 2026-12-07T23:00:00Z
+image: /changelog/2026-12-07-dither.svg
+imageAlt: A curved line over a grid of small squares that thin out toward a dashed baseline
+tags: [area-chart, bar-chart, pie-chart, ring-chart, studio, recipes, fixes]
+---
+
+A gradient fades colour out smoothly. Dither does it in square pixels: the fill breaks into a grid of cells that thin out like an old screen or an ASCII chart. Turn it on with one prop, and charts get a texture that still reads as data.
+
+```tsx
+<Area dataKey="deployments" dither />
+```
+
+## Areas and bars
+
+On `Area`, `dither` fills densely under the curve and thins to the baseline. On `Bar`, each bar is solid at its value end and fades toward zero. This works on grouped, stacked and horizontal bars. Pass an object instead of `true` to tune it: `cell` and `gap` set the pixel size, `gamma` sets how fast it fades, `matrix` picks a 4×4 or 8×8 Bayer pattern, and `tint` lays a faint solid layer underneath. Areas also take `relative`, and bars take `from` and `to`.
+
+## Any other fill
+
+For every other chart, render a `DitherPattern` and point a fill at it with `fill="url(#d-0)"`. There are four kinds: `flat`, `linear`, `radial` for pies and donuts, and `angular` for rings and comet tails. Rings now take a `fill`, so the arc can use a pattern while `color` still drives the glow and labels.
+
+Every chart that takes a fill has a dither example in the gallery, from bars and pies to funnels, sunbursts, gauges, heatmaps, maps and sankeys. There are four new recipes to start from: dithered deployments, dither bars, a pixel donut and comet rings. In Studio, area and bar series have a **Dither** section to turn it on and tune it.
+
+Install it with the `dither` registry item.
+
+## Fixes
+
+Pages with several pie or ring centre values no longer fail to hydrate. The animated number now starts as plain text on the first render, matching the server.
+
+See the [dither docs](/docs/utility/dither). Callouts shipped the same day, in [their own entry](/changelog/2026-12-07-callouts).

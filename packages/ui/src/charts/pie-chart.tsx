@@ -26,6 +26,7 @@ import {
   type PieData,
   PieProvider,
 } from "./pie-context";
+import { type PolarFrame, PolarFrameContext } from "./polar-frame-context";
 
 /** Default hover offset in pixels */
 export const DEFAULT_HOVER_OFFSET = 10;
@@ -367,59 +368,66 @@ const PieChartCore = memo(function PieChartCore({
 
   // Use CSS Grid stacking to layer SVG and HTML content
   // This avoids Safari's foreignObject rendering bugs
+  const polarFrame = useMemo<PolarFrame>(
+    () => ({ outerRadius, innerRadius, startAngle }),
+    [innerRadius, outerRadius, startAngle]
+  );
+
   return (
     <PieProvider value={contextValue}>
-      <div
-        className="grid"
-        style={{
-          gridTemplateColumns: "1fr",
-          gridTemplateRows: "1fr",
-          width: size,
-          height: size,
-        }}
-      >
-        {/* SVG layer with pie slices */}
-        <svg
-          aria-hidden="true"
-          height={size}
+      <PolarFrameContext.Provider value={polarFrame}>
+        <div
+          className="grid"
           style={{
-            gridArea: "1 / 1",
-            // No `paint` containment: it clips hover glow at the svg box.
-            contain: "layout style",
-            overflow: "visible",
+            gridTemplateColumns: "1fr",
+            gridTemplateRows: "1fr",
+            width: size,
+            height: size,
           }}
-          width={size}
         >
-          {/* Defs for patterns and gradients */}
-          {defsChildren.length > 0 && <defs>{defsChildren}</defs>}
-
-          <g transform={`translate(${center}, ${center})`}>
-            {scrubSlicePaths && scrubSliceFills
-              ? scrubSlicePaths.map((d, index) =>
-                  d ? (
-                    <path
-                      d={d}
-                      fill={scrubSliceFills[index]}
-                      key={data[index]?.label ?? index}
-                      pointerEvents="none"
-                    />
-                  ) : null
-                )
-              : null}
-            {svgChildren}
-          </g>
-        </svg>
-
-        {/* HTML layer with center content - stacked on top via grid */}
-        {centerChildren.length > 0 && (
-          <div
-            className="pointer-events-none flex items-center justify-center"
-            style={{ gridArea: "1 / 1" }}
+          {/* SVG layer with pie slices */}
+          <svg
+            aria-hidden="true"
+            height={size}
+            style={{
+              gridArea: "1 / 1",
+              // No `paint` containment: it clips hover glow at the svg box.
+              contain: "layout style",
+              overflow: "visible",
+            }}
+            width={size}
           >
-            {centerChildren}
-          </div>
-        )}
-      </div>
+            {/* Defs for patterns and gradients */}
+            {defsChildren.length > 0 && <defs>{defsChildren}</defs>}
+
+            <g transform={`translate(${center}, ${center})`}>
+              {scrubSlicePaths && scrubSliceFills
+                ? scrubSlicePaths.map((d, index) =>
+                    d ? (
+                      <path
+                        d={d}
+                        fill={scrubSliceFills[index]}
+                        key={data[index]?.label ?? index}
+                        pointerEvents="none"
+                      />
+                    ) : null
+                  )
+                : null}
+              {svgChildren}
+            </g>
+          </svg>
+
+          {/* HTML layer with center content - stacked on top via grid */}
+          {centerChildren.length > 0 && (
+            <div
+              className="pointer-events-none flex items-center justify-center"
+              style={{ gridArea: "1 / 1" }}
+            >
+              {centerChildren}
+            </div>
+          )}
+        </div>
+      </PolarFrameContext.Provider>
     </PieProvider>
   );
 }, pieChartCorePropsEqual);

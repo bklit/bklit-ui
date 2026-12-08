@@ -23,6 +23,7 @@ import {
 } from "./chart-child-passthrough";
 import {
   ChartProvider,
+  isNonSeriesChartChild,
   type LineConfig,
   type Margin,
   type TooltipData,
@@ -213,7 +214,8 @@ function extractLiveLineConfigs(children: ReactNode): LineConfig[] {
         : "";
     const props = child.props as LiveLineProps | undefined;
     if (
-      (name === "LiveLine" || (props && "dataKey" in props)) &&
+      (name === "LiveLine" ||
+        (props && "dataKey" in props && !isNonSeriesChartChild(child))) &&
       props?.dataKey
     ) {
       configs.push({

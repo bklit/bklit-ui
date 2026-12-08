@@ -1,8 +1,7 @@
-import { chartLabels } from "@bklitui/studio";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { isChartSlug, validChartSlugs } from "@/components/charts/chart-slugs";
-import { ChartOgCard } from "@/components/og/chart-og-card";
+import { OgShotCard } from "@/components/og/og-shot-card";
 
 /**
  * Internal render target for `/api/og/charts/[chart]?format=square`: the
@@ -29,7 +28,5 @@ export default async function ChartOgSquareRenderPage({ params }: PageProps) {
   if (!isChartSlug(chart)) {
     notFound();
   }
-  return (
-    <ChartOgCard format="square" label={chartLabels[chart]} slug={chart} />
-  );
+  return <OgShotCard format="square" subjectId={`chart:${chart}`} />;
 }

@@ -24,11 +24,13 @@ import { StudioEmbedPreview } from "@/components/docs/studio-embed-preview";
 import { TableOfContents } from "@/components/docs/toc";
 import { JsonLd } from "@/components/seo/json-ld";
 import { Frame, FramePanel } from "@/components/ui/frame";
+import { isOgDocsSlug } from "@/lib/chart-og";
 import {
   breadcrumbJsonLd,
   chartOgImages,
   pageMetadata,
   SITE_NAME,
+  docsOgImages as utilityOgImages,
 } from "@/lib/seo";
 import { isFileUrl } from "@/lib/site-nav-links";
 import { SITE_URL } from "@/lib/site-url";
@@ -189,6 +191,9 @@ function docsOgImages(slugs: string[], alt: string) {
   const [section, name] = slugs;
   if (section === "components" && name && isChartSlug(name)) {
     return chartOgImages(name, alt);
+  }
+  if (section === "utility" && name && isOgDocsSlug(name)) {
+    return utilityOgImages(name, alt);
   }
   return undefined;
 }

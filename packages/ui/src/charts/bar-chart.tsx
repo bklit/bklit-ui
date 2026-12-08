@@ -28,6 +28,7 @@ import {
 } from "./chart-child-passthrough";
 import {
   ChartProvider,
+  isNonSeriesChartChild,
   type LineConfig,
   type Margin,
   type TooltipData,
@@ -196,7 +197,7 @@ function extractBarConfigs(children: ReactNode): LineConfig[] {
         ? childType.displayName || childType.name || ""
         : "";
     // Trend overlays fit an existing series — not a bar series themselves.
-    if (componentName === "TrendLine") {
+    if (componentName === "TrendLine" || isNonSeriesChartChild(child)) {
       return;
     }
 

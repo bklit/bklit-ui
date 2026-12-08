@@ -17,6 +17,7 @@ const navBadgesByUrl: Record<string, NavBadgeKind> = {
   "/charts/waterfall-chart": "new",
   "/docs/components/waterfall-chart": "new",
   "/docs/utility/callout": "new",
+  "/docs/utility/dither": "new",
 };
 
 export function getNavBadge(url: string | undefined): NavBadgeKind | undefined {

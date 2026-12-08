@@ -20,7 +20,12 @@ import {
   stackAreaData,
 } from "./area-stack";
 import { AreaValueLabels } from "./area-value-labels";
-import { type LineConfig, type Margin, useStableMargin } from "./chart-context";
+import {
+  isNonSeriesChartChild,
+  type LineConfig,
+  type Margin,
+  useStableMargin,
+} from "./chart-context";
 import { useChartDataOverride } from "./chart-data-override";
 import { ChartLoadingLabel } from "./chart-loading-label";
 import { ParentSize } from "./chart-parent-size";
@@ -136,7 +141,8 @@ function extractAreaConfigs(children: ReactNode): (LineConfig & AreaProps)[] {
     const isSeriesOverlay =
       componentName === "TrendLine" ||
       componentName === "LineSeriesTerminalMarker" ||
-      componentName === "LineBackdrop";
+      componentName === "LineBackdrop" ||
+      isNonSeriesChartChild(child);
     const isAreaComponent =
       componentName === "Area" ||
       child.type === Area ||

@@ -13,6 +13,7 @@ import { cn } from "@/lib/utils";
 import { DEFAULT_CHART_ENTER_TRANSITION } from "./animation";
 import {
   defaultScatterColors,
+  isNonSeriesChartChild,
   type LineConfig,
   type Margin,
   useStableMargin,
@@ -85,7 +86,10 @@ function extractScatterConfigs(children: ReactNode): LineConfig[] {
     const isScatterComponent =
       componentName === "Scatter" ||
       child.type === Scatter ||
-      (props && typeof props.dataKey === "string" && props.dataKey.length > 0);
+      (props &&
+        typeof props.dataKey === "string" &&
+        props.dataKey.length > 0 &&
+        !isNonSeriesChartChild(child));
 
     if (isScatterComponent && props?.dataKey) {
       const seriesColor =

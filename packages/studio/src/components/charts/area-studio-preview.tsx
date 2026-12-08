@@ -48,6 +48,7 @@ import {
 } from "@/lib/studio-cartesian-layers";
 import { chartTooltipPropsFromState } from "@/lib/studio-chart-overlays";
 import { isStudioComponentVisible } from "@/lib/studio-component-visibility";
+import { studioDitherProp } from "@/lib/studio-dither-props";
 import { studioAreaLegendItems } from "@/lib/studio-legend-items";
 import type { StudioUrlState } from "@/lib/studio-parsers";
 import { getSeriesFillMode } from "@/lib/studio-series-design";
@@ -172,6 +173,7 @@ function renderMainAreas(
         <Area
           curve={curve}
           dataKey={key}
+          dither={studioDitherProp(state, idx, "area")}
           fadeBottom={fade.fadeBottom}
           fadeEdges={fade.fadeEdges}
           fadeValueLabels={state.areaFadeValueLabels}

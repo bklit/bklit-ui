@@ -1,7 +1,7 @@
 "use client";
 
 import NumberFlow from "@number-flow/react";
-import { type ReactNode, useEffect, useMemo, useState } from "react";
+import { type ReactNode, useMemo, useSyncExternalStore } from "react";
 import { cn } from "@/lib/utils";
 
 /** Subset of `Intl.NumberFormatOptions` supported by NumberFlow */
@@ -37,29 +37,42 @@ function formatStatValue(
   return `${prefix ?? ""}${formatted}${suffix ?? ""}`;
 }
 
-export function useNumberFlowElementReady(): boolean {
-  const [ready, setReady] = useState(
-    () =>
-      typeof customElements !== "undefined" &&
-      Boolean(customElements.get("number-flow-react"))
-  );
+const NUMBER_FLOW_TAG = "number-flow-react";
 
-  useEffect(() => {
-    if (ready) {
-      return;
+function subscribeNumberFlowElement(onChange: () => void) {
+  if (typeof customElements === "undefined") {
+    return () => undefined;
+  }
+  let cancelled = false;
+  customElements.whenDefined(NUMBER_FLOW_TAG).then(() => {
+    if (!cancelled) {
+      onChange();
     }
-    let cancelled = false;
-    customElements.whenDefined("number-flow-react").then(() => {
-      if (!cancelled) {
-        setReady(true);
-      }
-    });
-    return () => {
-      cancelled = true;
-    };
-  }, [ready]);
+  });
+  return () => {
+    cancelled = true;
+  };
+}
 
-  return ready;
+const getNumberFlowElementReady = () =>
+  typeof customElements !== "undefined" &&
+  Boolean(customElements.get(NUMBER_FLOW_TAG));
+
+/** The server never has the element, so hydration always starts from `false`. */
+const getNumberFlowElementReadyOnServer = () => false;
+
+/**
+ * Whether `<number-flow-react>` is registered. Hydration-safe: the first
+ * client render matches the server (plain text), then switches to NumberFlow.
+ * Reading `customElements` in initial state made pages with several
+ * server-rendered stat flows (pie / ring centres) fail to hydrate.
+ */
+export function useNumberFlowElementReady(): boolean {
+  return useSyncExternalStore(
+    subscribeNumberFlowElement,
+    getNumberFlowElementReady,
+    getNumberFlowElementReadyOnServer
+  );
 }
 
 export interface ChartStatFlowProps {

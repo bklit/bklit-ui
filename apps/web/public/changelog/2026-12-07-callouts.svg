@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" fill="#000" stroke="#000" stroke-linecap="round">
+  <g>
+    <path d="M220.0 680.0 L239.3 677.3 L258.7 674.5 L278.0 671.8 L297.3 669.2 L316.7 666.6 L336.0 664.3 L355.3 662.1 L374.7 660.1 L394.0 658.4 L413.3 657.0 L432.7 655.8 L452.0 654.9 L471.3 654.3 L490.7 653.9 L510.0 653.7 L529.3 653.6 L548.7 653.7 L568.0 653.9 L587.3 654.1 L606.7 654.3 L626.0 654.3 L645.3 654.2 L664.7 653.9 L684.0 653.3 L703.3 652.4 L722.7 651.1 L742.0 649.3 L761.3 647.1 L780.7 644.3 L800.0 641.0 L819.3 637.1 L838.7 632.7 L858.0 627.7 L877.3 622.1 L896.7 616.0 L916.0 609.4 L935.3 602.3 L954.7 594.7 L974.0 586.8 L993.3 578.5 L1012.7 569.9 L1032.0 561.1 L1051.3 552.1 L1070.7 543.0 L1090.0 533.8 L1109.3 524.7 L1128.7 515.6 L1148.0 506.6 L1167.3 497.7 L1186.7 489.0 L1206.0 480.5 L1225.3 472.2 L1244.7 464.2 L1264.0 456.3 L1283.3 448.7 L1302.7 441.2 L1322.0 433.9 L1341.3 426.8 L1360.7 419.7 L1380.0 412.6" fill="none" stroke-width="3" stroke-opacity="0.85" stroke-linejoin="round"/>
+    <line x1="220" y1="720" x2="1380" y2="720" stroke-width="2" stroke-opacity="0.25" stroke-dasharray="6 10"/>
+    <line x1="220" y1="560" x2="1380" y2="560" stroke-width="2" stroke-opacity="0.12" stroke-dasharray="2 12"/>
+    <line x1="220" y1="400" x2="1380" y2="400" stroke-width="2" stroke-opacity="0.12" stroke-dasharray="2 12"/>
+    <circle cx="452.0" cy="654.9" r="5" stroke="none" fill-opacity="0.25"/>
+    <circle cx="684.0" cy="653.3" r="5" stroke="none" fill-opacity="0.25"/>
+    <circle cx="1186.7" cy="489.0" r="5" stroke="none" fill-opacity="0.25"/>
+    <polyline points="927.6,594.5 797.6,464.5 707.6,464.5" fill="none" stroke-width="2.5" stroke-opacity="0.7"/>
+    <rect x="457.6" y="455.5" width="150" height="18" rx="9" stroke="none" fill-opacity="0.85"/>
+    <rect x="621.6" y="455.5" width="66" height="18" rx="9" stroke="none" fill-opacity="0.4"/>
+    <rect x="921.3" y="588.3" width="28" height="28" fill="none" stroke-width="3"/>
+    <rect x="1368.0" y="400.6" width="24" height="24" stroke="none"/>
+  </g>
+</svg>

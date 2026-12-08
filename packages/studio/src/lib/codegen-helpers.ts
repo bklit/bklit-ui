@@ -43,6 +43,7 @@ import {
   EMPTY_BAND_CODEGEN_PARTS,
 } from "./studio-band";
 import { isStudioComponentVisible } from "./studio-component-visibility";
+import { studioDitherCodegen } from "./studio-dither-props";
 import type { StudioUrlState } from "./studio-parsers";
 import {
   buildStudioProjectionPath,
@@ -834,7 +835,7 @@ export function cartesianCodegen(
           idx === 0 ? "" : ` fill="${SERIES_COLOR_BY_INDEX[idx]}"`;
         const seriesProps = seriesStrokePropsCodegen(state, idx);
         const curveName = curveImportName(getSeriesCurve(state, idx));
-        return `\n  <Area dataKey="${key}"${fillAttr} curve={${curveName}} fillOpacity={${getSeriesPipeValue(state, "fillOpacity", idx)}} strokeWidth={${getSeriesStrokeWidth(state, idx)}}${areaFadeCodegen(state, idx)} showLine={${getSeriesShowLine(state, idx)}} showHighlight={${getSeriesShowHighlight(state, idx)}}${seriesProps}${valueLabels} />`;
+        return `\n  <Area dataKey="${key}"${fillAttr} curve={${curveName}} fillOpacity={${getSeriesPipeValue(state, "fillOpacity", idx)}} strokeWidth={${getSeriesStrokeWidth(state, idx)}}${areaFadeCodegen(state, idx)} showLine={${getSeriesShowLine(state, idx)}} showHighlight={${getSeriesShowHighlight(state, idx)}}${seriesProps}${studioDitherCodegen(state, idx, "area")}${valueLabels} />`;
       })
       .join("");
   } else {
@@ -843,14 +844,14 @@ export function cartesianCodegen(
     const primarySeriesProps = seriesStrokePropsCodegen(state, 0);
     const primaryCurveName = curveImportName(getSeriesCurve(state, 0));
     const primary = primaryKey
-      ? `\n  ${patternCodegenBlock(state.pattern, { scale: getSeriesPipeValue(state, "patternScale", 0) })}\n  <PatternArea dataKey="${primaryKey}" fill="${fill}" curve={${primaryCurveName}} fillOpacity={${getSeriesPipeValue(state, "fillOpacity", 0)}}${areaFadeCodegen(state, 0)} />\n  <Area dataKey="${primaryKey}" fillOpacity={0} curve={${primaryCurveName}} strokeWidth={${getSeriesStrokeWidth(state, 0)}}${areaEdgeFadeCodegen(state, 0)} showLine={${getSeriesShowLine(state, 0)}} showHighlight={${getSeriesShowHighlight(state, 0)}}${primarySeriesProps}${valueLabels} />`
+      ? `\n  ${patternCodegenBlock(state.pattern, { scale: getSeriesPipeValue(state, "patternScale", 0) })}\n  <PatternArea dataKey="${primaryKey}" fill="${fill}" curve={${primaryCurveName}} fillOpacity={${getSeriesPipeValue(state, "fillOpacity", 0)}}${areaFadeCodegen(state, 0)} />\n  <Area dataKey="${primaryKey}" fillOpacity={0} curve={${primaryCurveName}} strokeWidth={${getSeriesStrokeWidth(state, 0)}}${areaEdgeFadeCodegen(state, 0)} showLine={${getSeriesShowLine(state, 0)}} showHighlight={${getSeriesShowHighlight(state, 0)}}${primarySeriesProps}${studioDitherCodegen(state, 0, "area")}${valueLabels} />`
       : "";
     const others = rest
       .map((key, idx) => {
         const seriesIndex = idx + 1;
         const seriesProps = seriesStrokePropsCodegen(state, seriesIndex);
         const curveName = curveImportName(getSeriesCurve(state, seriesIndex));
-        return `\n  <Area dataKey="${key}" fill="${SERIES_COLOR_BY_INDEX[seriesIndex]}" curve={${curveName}} fillOpacity={${getSeriesPipeValue(state, "fillOpacity", seriesIndex)}} strokeWidth={${getSeriesStrokeWidth(state, seriesIndex)}}${areaFadeCodegen(state, seriesIndex)} showLine={${getSeriesShowLine(state, seriesIndex)}} showHighlight={${getSeriesShowHighlight(state, seriesIndex)}}${seriesProps}${valueLabels} />`;
+        return `\n  <Area dataKey="${key}" fill="${SERIES_COLOR_BY_INDEX[seriesIndex]}" curve={${curveName}} fillOpacity={${getSeriesPipeValue(state, "fillOpacity", seriesIndex)}} strokeWidth={${getSeriesStrokeWidth(state, seriesIndex)}}${areaFadeCodegen(state, seriesIndex)} showLine={${getSeriesShowLine(state, seriesIndex)}} showHighlight={${getSeriesShowHighlight(state, seriesIndex)}}${seriesProps}${studioDitherCodegen(state, seriesIndex, "area")}${valueLabels} />`;
       })
       .join("");
     child = `${primary}${others}`;
@@ -1086,7 +1087,7 @@ function barReadyCodegen(
         return `\n  <BarLollipop dataKey="${key}" fill="${SERIES_COLOR_BY_INDEX[idx]}" groupGap={${state.groupGap}}${barLollipopPropsCodegen(state)} />`;
       }
       const fill = idx === 0 ? primaryFill : SERIES_COLOR_BY_INDEX[idx];
-      return `\n  <Bar dataKey="${key}" lineCap="${state.barLineCap}" fill="${fill}" fadedOpacity={${state.barFadedOpacity}} groupGap={${state.groupGap}}${stacked ? " stackGap={3}" : ""}${barValueLabelCodegen(state)} />`;
+      return `\n  <Bar dataKey="${key}" lineCap="${state.barLineCap}" fill="${fill}" fadedOpacity={${state.barFadedOpacity}} groupGap={${state.groupGap}}${stacked ? " stackGap={3}" : ""}${studioDitherCodegen(state, idx, "bar")}${barValueLabelCodegen(state)} />`;
     })
     .join("");
 
