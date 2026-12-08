@@ -522,6 +522,75 @@ export const deadlineControlGroups: StudioControlGroup[] = [
   ]),
 ];
 
+/** `<ChartCallout>` layer on date-axis charts (`<prefix>.callout`). */
+export const calloutControlGroups: StudioControlGroup[] = [
+  controlGroup("Point", [
+    {
+      type: "number",
+      key: "calloutPosition",
+      label: "Position",
+      min: 0,
+      max: 1,
+      step: 0.01,
+      format: { style: "percent" },
+    },
+    { type: "text", key: "calloutLabel", label: "Label" },
+    { type: "color", key: "calloutColor", label: "Color" },
+  ]),
+  controlGroup("Leader", [
+    {
+      type: "select",
+      key: "calloutDirection",
+      label: "Direction",
+      options: [
+        { value: "up-left", label: "Up left" },
+        { value: "up-right", label: "Up right" },
+        { value: "down-left", label: "Down left" },
+        { value: "down-right", label: "Down right" },
+        { value: "up", label: "Up" },
+        { value: "down", label: "Down" },
+        { value: "left", label: "Left" },
+        { value: "right", label: "Right" },
+      ],
+    },
+    {
+      type: "number",
+      key: "calloutLength",
+      label: "Length",
+      min: 8,
+      max: 80,
+      step: 1,
+    },
+    {
+      type: "number",
+      key: "calloutShelf",
+      label: "Shelf",
+      min: 0,
+      max: 60,
+      step: 1,
+    },
+  ]),
+  controlGroup("Marker", [
+    {
+      type: "select",
+      key: "calloutMarker",
+      label: "Shape",
+      options: [
+        { value: "square", label: "Square" },
+        { value: "circle", label: "Circle" },
+        { value: "diamond", label: "Diamond" },
+        { value: "none", label: "None" },
+      ],
+    },
+    {
+      type: "boolean",
+      key: "calloutFilled",
+      label: "Filled",
+      visibleWhen: { key: "calloutMarker", not: "none" },
+    },
+  ]),
+];
+
 const bandBollinger = { key: "bandMode", equals: "bollinger" } as const;
 const bandGap = { key: "bandMode", equals: "gap" } as const;
 /** Per-series bands take each series' color, so the color pickers hide. */
@@ -830,10 +899,74 @@ export const areaSeriesLineControlGroups: StudioControlGroup[] = [
     },
     { type: "boolean", key: "showLine", label: "Show line" },
     { type: "boolean", key: "showHighlight", label: "Highlight on hover" },
+    { type: "boolean", key: "connectNulls", label: "Connect nulls" },
   ]),
   seriesMarkersControlGroup,
   seriesDashTailControlGroup,
 ];
+
+const ditherOn = { key: "dither", truthy: true } as const;
+
+function ditherControlGroup(extra: StudioControl[] = []): StudioControlGroup {
+  return controlGroup("Dither", [
+    { type: "boolean", key: "dither", label: "Dither" },
+    {
+      type: "number",
+      key: "ditherCell",
+      label: "Cell",
+      min: 1,
+      max: 8,
+      step: 1,
+      unit: "px",
+      visibleWhen: ditherOn,
+    },
+    {
+      type: "number",
+      key: "ditherGap",
+      label: "Gap",
+      min: 0,
+      max: 2,
+      step: 0.5,
+      unit: "px",
+      visibleWhen: ditherOn,
+    },
+    {
+      type: "number",
+      key: "ditherGamma",
+      label: "Gamma",
+      min: 0.4,
+      max: 2.5,
+      step: 0.05,
+      visibleWhen: ditherOn,
+    },
+    {
+      type: "opacity",
+      key: "ditherTint",
+      label: "Tint",
+      min: 0,
+      max: 1,
+      step: 0.05,
+      color: "var(--chart-1)",
+      visibleWhen: ditherOn,
+    },
+    ...extra.map((control) => ({ ...control, visibleWhen: ditherOn })),
+  ]);
+}
+
+/** Per-series `<Area dither>` controls (scoped per series in the layer tree). */
+export const areaDitherControlGroup = ditherControlGroup([
+  {
+    type: "number",
+    key: "ditherRelative",
+    label: "Relative",
+    min: 0,
+    max: 1,
+    step: 0.05,
+  },
+]);
+
+/** Per-series `<Bar dither>` controls (scoped per series in the layer tree). */
+export const barDitherControlGroup = ditherControlGroup();
 
 /** Line + marker controls for each composed-chart overlay series (index ≥ 1). */
 export const composedOverlayLineControlGroups: StudioControlGroup[] = [
@@ -873,6 +1006,17 @@ export const areaChartControlGroups: StudioControlGroup[] = [
         { value: "ready", label: "Ready" },
         { value: "loading", label: "Loading" },
       ],
+    },
+    { type: "boolean", key: "areaStacked", label: "Stacked" },
+    {
+      type: "select",
+      key: "areaStackOffset",
+      label: "Stack offset",
+      options: [
+        { value: "none", label: "Values" },
+        { value: "expand", label: "Percent (expand)" },
+      ],
+      visibleWhen: { key: "areaStacked", truthy: true },
     },
     { type: "boolean", key: "areaShowValue", label: "Show values" },
     {
@@ -1117,7 +1261,19 @@ export const lineChartControlGroups: StudioControlGroup[] = [
       step: 0.5,
     },
     { type: "fadeEdges", key: "fadeEdges", label: "Fade edges" },
+    {
+      type: "select",
+      key: "lineStrokeDash",
+      label: "Dash",
+      options: [
+        { value: "solid", label: "Solid" },
+        { value: "dashed", label: "Dashed" },
+        { value: "dotted", label: "Dotted" },
+        { value: "dashDot", label: "Dash-dot" },
+      ],
+    },
     { type: "boolean", key: "showHighlight", label: "Highlight on hover" },
+    { type: "boolean", key: "connectNulls", label: "Connect nulls" },
   ]),
   seriesMarkersControlGroup,
   lineSeriesTerminalMarkerControlGroup,

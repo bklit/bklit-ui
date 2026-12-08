@@ -2,6 +2,9 @@
 
 Use this when the user knows a concept by another library's name. Find the
 row, then answer with the glossary term and the Bklit column.
+For Recharts specifically — every component, prop and gallery example, with
+whether the Bklit mapping is direct, a workaround or missing — see
+[recharts-phrasebook.md](./recharts-phrasebook.md).
 
 Columns:
 - **Recharts**: Recharts 3.
@@ -22,7 +25,7 @@ so prefer the user's installed version if it disagrees.
 |---|---|---|---|---|---|---|
 | Line | `LineChart` + `Line` | `Line` | `elementType: 'line'` | `lineY` | `d3.line()` | `LineChart` + `Line` |
 | Area | `AreaChart` + `Area` | `Line enableArea` | `elementType: 'area'` | `areaY` | `d3.area()` | `AreaChart` + `Area` |
-| Stacked area | `Area stackId` | `Line enableArea` + `yScale.stacked` | `stacked: true` | `areaY` + `stack()` | `d3.stack()` + `area()` | — |
+| Stacked area | `Area stackId` | `Line enableArea` + `yScale.stacked` | `stacked: true` | `areaY` + `stack()` | `d3.stack()` + `area()` | `AreaChart stacked` |
 | Streamgraph | `stackOffset="wiggle"` | `Stream` | `stackOffset` (d3 fn) | `stack({ offset: 'wiggle' })` | `stackOffsetWiggle` | — |
 | Bar / column | `BarChart` + `Bar` | `Bar` | `elementType: 'bar'` | `barY` | `scaleBand` + `<rect>` | `BarChart` + `Bar` |
 | Grouped bar | several `Bar`, no `stackId` | `groupMode="grouped"` | several bar series | `barY` with `z` | nested `scaleBand` | several `Bar` (default) |
@@ -54,11 +57,11 @@ so prefer the user's installed version if it disagrees.
 | Chord | — | `Chord` | — | — | `d3.chord()` + `ribbon()` | — |
 | Choropleth | — | `Choropleth` | — | `geoShape` | `d3.geoPath()` | `ChoroplethChart` |
 | Sparkline | tiny `LineChart` | `Line` without axes | — | `lineY` `guides: false` | — | `LineSparkline` / `AreaSparkline` / `BarSparkline` |
-| Box plot | — | `BoxPlot` | — | `boxY` | — | — |
-| Bullet | — | `Bullet` | — | — | — | — |
-| Waterfall | range `Bar` | — | — | `waterfall` | running totals | — |
+| Box plot | stacked `Bar`s + `shape` | `BoxPlot` | — | `boxY` | — | `boxPlotData` + `BarWhisker` + `Bar baseKey` + `BarTick` |
+| Bullet | — | `Bullet` | — | — | — | — (target tick: `BarTick`) |
+| Waterfall | range `Bar` | — | — | `waterfall` | running totals | `waterfallData` + `Bar baseKey colorKey` |
 | Bump | — | `Bump`, `AreaBump` | — | `rank` + `lineY` | `curveBumpX` | — |
-| Error bar | `ErrorBar` | — | — | `ruleX` + `tickY` | — | — (use `Band`) |
+| Error bar | `ErrorBar` | — | — | `ruleX` + `tickY` | — | `BarWhisker lowKey highKey` (bars); `Band` around a line |
 | Waffle | — | `Waffle` | — | `waffleY` | — | — |
 | Live / streaming | — | — | — | — | — | `LiveLineChart` |
 
@@ -75,9 +78,11 @@ so prefer the user's installed version if it disagrees.
 | Legend | `Legend` | `legends` | — | `colorLegend` | — | `Legend` |
 | Tooltip | `Tooltip` | `tooltip`, `sliceTooltip` | `tooltip` | `tooltip` | — | `ChartTooltip` |
 | Crosshair / cursor | `Tooltip cursor` | `enableCrosshair` | `primaryCursor` | `crosshair()` | — | `ChartTooltip showCrosshair`, `ChartCrosshair` |
-| Reference line | `ReferenceLine` | `markers` | — | `ruleY` / `ruleX` | `<line>` | `Grid highlightRowValues`, `ProjectionLine target`, `Deadline` |
+| Reference line | `ReferenceLine` | `markers` | — | `ruleY` / `ruleX` | `<line>` | `Grid highlightRowValues` (value), `ChartMarkers` (labelled event on a date), `Deadline fillType="none"` (date line), `ProjectionLine target` (goal) |
+| Per-bar tick (median, target) | `shape` / `ReferenceLine segment` | `BoxPlot` median, `Bullet` marker | — | `tickY` | `<line>` | `BarTick valueKey` |
 | Reference area | `ReferenceArea` | — | — | `rect` | `<rect>` | `ReferenceArea` |
-| Annotation | `ReferenceDot`, `Label` | `annotations` | — | `text`, `arrow` | d3-annotation | `ChartMarkers` |
+| Callout (point annotation) | `ReferenceDot` + `Label` | `annotations` | — | `text`, `arrow` | d3-annotation callout | `ChartCallout` |
+| Event marker (date annotation) | `ReferenceLine x label` | `markers` | — | `ruleX` + `text` | — | `ChartMarkers` |
 | Data label | `label`, `LabelList` | `enableLabel`, `enableArcLabels` | — | `text` | `<text>` | `Bar showValue`, `Area showValue` |
 | Series | one `<Line dataKey>` | `{ id, data }` / `keys` | `{ label, data }` | `z` channel | stack layer | one `<Line dataKey>` |
 | Data key / accessor | `dataKey` | `keys`, `indexBy`, `id`, `value` | `getValue` | channel | accessor fn | `dataKey`, `xDataKey` |
@@ -87,7 +92,9 @@ so prefer the user's installed version if it disagrees.
 | Band padding | `barCategoryGap`, `barGap` | `padding`, `innerPadding` | `innerBandPadding`… | band `padding` + `inset` | `paddingInner` / `paddingOuter` | `barGap` (fraction), `groupGap` (px) |
 | Baseline | `Area baseValue` | `areaBaselineValue` | — | `areaY` `y1` | `area.y0()` | fixed 0 |
 | Curve | `type="monotone"` | `curve="monotoneX"` | `curve` | `curve` | `curveMonotoneX`… | `curve={curveMonotoneX}` |
-| Stack offset | `stackOffset` | `offsetType` | `stackOffset` | `offset` | `stackOffset*` | — |
+| Missing values | `connectNulls` (default gaps) | — | — | — | `line.defined()` | `connectNulls` (default joins; `false` = gaps) |
+| Dashed line | `strokeDasharray` | — | — | — | `stroke-dasharray` attr | `Line strokeDasharray` |
+| Stack offset | `stackOffset` | `offsetType` | `stackOffset` | `offset` | `stackOffset*` | `AreaChart stackOffset="expand"` (only `"none"` / `"expand"`) |
 | Stack order | `reverseStackOrder` | `order` | `getSeriesOrder` | `order` | `stackOrder*` | child order |
 | Dual axis | `yAxisId` | — | several `secondaryAxes` | — | two scales | `yAxisId` + `YAxis orientation="right"` (`ComposedChart`) |
 
@@ -102,7 +109,7 @@ so prefer the user's installed version if it disagrees.
 | Palette | `fill` / `stroke`, `Cell` | `colors={{ scheme }}` | `defaultColors` | `color` scale | `d3-scale-chromatic` | `var(--chart-1…5)` |
 | Sequential / diverging | by hand | `colors.type` | — | `scaleSequential` | `scaleSequential` / `scaleDiverging` | `--chart-scale-01…05`, `--chart-positive` / `--chart-negative` |
 | Binned color | `scale="quantize"` | `type: 'quantize'` | — | `scaleQuantize` | `scaleQuantize` / `scaleThreshold` | `HeatmapChart levelStyles` |
-| Per-datum color | `Cell` | `colors` fn | `getDatumStyle` | `fill` channel | fill accessor | `BarSquares colorKey`, `BarLollipop colorKey`, one `PieSlice` each |
+| Per-datum color | `Cell` | `colors` fn | `getDatumStyle` | `fill` channel | fill accessor | `Bar colorKey`, `BarSquares colorKey`, `BarLollipop colorKey`, one `PieSlice` each |
 | Nearest-point hover | `Tooltip shared` | `useMesh`, `enableSlices` | `interactionMode: 'closest'` | `focus: 'nearest-x'` | `d3-delaunay` | built in |
 | Synced hover | `syncId` | — | — | linked selection | — | `hoveredIndex` / `onHoverChange` (legend ↔ radial); `useSparklineHover` |
 | Brush | `Brush` | — | `brush.onSelect` | `brushX` | `d3.brushX()` | `ChartBrushLayout` + `ChartBrush` (`@bklit/brush`) |
@@ -122,9 +129,9 @@ before you translate a word.
 - **barGap**: Recharts `barGap` is the **px gap between bars in a group**. Bklit `BarChart barGap` is a **fraction of the category slot**, closer to Recharts `barCategoryGap`. Bklit `ComposedChart barGap` is px.
 - **padding**: d3 band padding is a ratio. Nivo `padding` is a ratio, but `innerPadding` is px. RC3 `padding` is the **chart margin**. Bklit sparkline `padding` is also a margin.
 - **markers**: Nivo `markers` are **reference lines**. Bklit `ChartMarkers` are **event pins** with icons, and `showMarkers` draws **dots on every point**.
-- **Cell**: Recharts `Cell` is a **per-datum style override** inside `Pie` / `Bar` (in Bklit, one `PieSlice` per slice). TS1 `cell` is a **heatmap rectangle** (Bklit `HeatmapCells`).
+- **Cell**: Recharts `Cell` is a **per-datum style override** inside `Pie` / `Bar` (in Bklit, one `PieSlice` per slice, or `Bar colorKey` with the color on each row). TS1 `cell` is a **heatmap rectangle** (Bklit `HeatmapCells`).
 - **layers**: Nivo `layers` is an ordered list of built-in layer ids plus your own components. Recharts `Layer` is an SVG `<g>`. In Bklit, layering is **JSX child order**.
-- **dataKey**: Recharts `dataKey` may be a string or a function. Bklit `dataKey` is a **string**, always the y value; x comes from the root's `xDataKey`. RC3 uses `getValue` per axis.
+- **dataKey**: Recharts `dataKey` may be a string or a function. Bklit `dataKey` is a **string**, always the y value; x comes from the root's `xDataKey`. A Recharts `[low, high]` bar becomes two keys: `Bar baseKey="low" dataKey="high"`. RC3 uses `getValue` per axis.
 - **label**: an RC3 series `label` is the **series name**. Recharts `label` on a series turns on **data labels**. Nivo `label` is an accessor for label text.
 - **type**: Recharts `Line type` is the **curve**. Recharts `XAxis type` is number vs category. Nivo `xScale.type` is the **scale**.
 - **Band**: d3 `scaleBand` is a **category scale**. Bklit `Band` is a **range area** between two keys.

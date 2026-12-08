@@ -73,8 +73,12 @@ function resolveYPositions(
   yScale: ScaleLinear
 ): Record<string, number> {
   const yPositions: Record<string, number> = {};
-  const place = (key: string, yAxisId: string | number | undefined) => {
-    const value = d[key];
+  const place = (
+    key: string,
+    yAxisId: string | number | undefined,
+    valueKey = key
+  ) => {
+    const value = d[valueKey];
     if (typeof value === "number") {
       const axisScale = yScales[normalizeYAxisId(yAxisId)] ?? yScale;
       yPositions[key] = axisScale(value) ?? 0;
@@ -88,7 +92,9 @@ function resolveYPositions(
   }
   // Lines last so they win when a band edge shares a line's key.
   for (const line of lines) {
-    place(line.dataKey, line.yAxisId);
+    if (typeof d[line.dataKey] === "number") {
+      place(line.dataKey, line.yAxisId, line.plotKey ?? line.dataKey);
+    }
   }
   return yPositions;
 }

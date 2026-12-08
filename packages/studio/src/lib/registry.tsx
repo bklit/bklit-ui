@@ -20,6 +20,7 @@ import {
 import type { ReactElement, ReactNode } from "react";
 import { validChartSlugs } from "@/chart-slugs";
 import { AreaStudioPreview } from "@/components/charts/area-studio-preview";
+import { BoxPlotStudioPreview } from "@/components/charts/box-plot-studio-preview";
 import { CandlestickStudioPreview } from "@/components/charts/candlestick-studio-preview";
 import { ChoroplethStudioPreview } from "@/components/charts/choropleth-studio";
 import { FunnelStudioPreview } from "@/components/charts/funnel-studio-preview";
@@ -35,6 +36,7 @@ import { RadialStudioPreview } from "@/components/charts/radial-studio-preview";
 import { RingStudioPreview } from "@/components/charts/ring-studio-preview";
 import { SankeyStudioPreview } from "@/components/charts/sankey-studio-preview";
 import { SparklineStudioPreview } from "@/components/charts/sparkline-studio-preview";
+import { studioCalloutLayer } from "@/components/charts/studio-callout-layer";
 import { StudioCartesianFill } from "@/components/charts/studio-chart-layout";
 import {
   StudioChartShell,
@@ -51,8 +53,10 @@ import {
 import { StudioReferenceAreaLayer } from "@/components/charts/studio-reference-area-layer";
 import { StudioTrendLineLayer } from "@/components/charts/studio-trend-line-layer";
 import { SunburstStudioPreview } from "@/components/charts/sunburst-studio-preview";
+import { WaterfallStudioPreview } from "@/components/charts/waterfall-studio-preview";
 import { fadeEdgesPropValue } from "@/components/controls/fade-edges-picker";
 import { isBarLollipopVariant, isBarShapeVariant } from "./bar-shape-variant";
+import { boxPlotChartControlGroups, boxPlotCodegen } from "./box-plot-studio";
 import {
   getStudioCssRevealPropsForPreview,
   motionSliceFromState,
@@ -150,6 +154,7 @@ import { isStudioComponentVisible } from "./studio-component-visibility";
 import {
   resolveAreaComponents,
   resolveBarComponents,
+  resolveBoxPlotComponents,
   resolveCandlestickComponents,
   resolveChoroplethComponents,
   resolveComposedComponents,
@@ -166,7 +171,9 @@ import {
   resolveScatterComponents,
   resolveSparklineComponents,
   resolveSunburstComponents,
+  resolveWaterfallComponents,
 } from "./studio-components";
+import { studioDitherProp } from "./studio-dither-props";
 import { studioCartesianLegendItems } from "./studio-legend-items";
 import type { StudioUrlState } from "./studio-parsers";
 import {
@@ -186,6 +193,10 @@ import {
 import { HORIZONTAL_BAR_TREND_LINE_DATA_KEY } from "./studio-trend-line-props";
 import type { ChartSlug, StudioChartConfig } from "./types";
 import { chartLabels } from "./types";
+import {
+  waterfallChartControlGroups,
+  waterfallCodegen,
+} from "./waterfall-studio";
 
 const gaugeConfig: StudioChartConfig = {
   slug: "gauge-chart",
@@ -496,6 +507,7 @@ const barConfig: StudioChartConfig = {
           seriesVisible(idx) ? (
             <Bar
               dataKey={key}
+              dither={studioDitherProp(state, idx, "bar")}
               fadedOpacity={state.barFadedOpacity}
               fill={seriesFillAt(idx)}
               groupGap={state.groupGap}
@@ -761,6 +773,7 @@ const composedConfig: StudioChartConfig = {
                     )
                   : []
             )}
+            {studioCalloutLayer(state, "composed", data, STUDIO_SERIES_KEYS[0])}
             <StudioTrendLineLayer
               componentId="composed.trend-line"
               state={state}
@@ -1026,6 +1039,28 @@ const ganttConfig: StudioChartConfig = {
     ),
 };
 
+const waterfallConfig: StudioChartConfig = {
+  slug: "waterfall-chart",
+  label: chartLabels["waterfall-chart"],
+  motionPanel: true,
+  controls: [],
+  controlGroups: waterfallChartControlGroups,
+  resolveComponents: resolveWaterfallComponents,
+  render: (state, ctx) => <WaterfallStudioPreview ctx={ctx} state={state} />,
+  generateCode: (state) => waterfallCodegen(state),
+};
+
+const boxPlotConfig: StudioChartConfig = {
+  slug: "box-plot-chart",
+  label: chartLabels["box-plot-chart"],
+  motionPanel: true,
+  controls: [],
+  controlGroups: boxPlotChartControlGroups,
+  resolveComponents: resolveBoxPlotComponents,
+  render: (state, ctx) => <BoxPlotStudioPreview ctx={ctx} state={state} />,
+  generateCode: (state) => boxPlotCodegen(state),
+};
+
 const heatmapConfig: StudioChartConfig = {
   slug: "heatmap-chart",
   label: chartLabels["heatmap-chart"],
@@ -1065,6 +1100,8 @@ export const studioRegistry: Record<ChartSlug, StudioChartConfig> = {
   "candlestick-chart": candlestickConfig,
   "funnel-chart": funnelConfig,
   "gantt-chart": ganttConfig,
+  "waterfall-chart": waterfallConfig,
+  "box-plot-chart": boxPlotConfig,
   "sunburst-chart": sunburstConfig,
   "live-line-chart": liveLineConfig,
   "choropleth-chart": choroplethConfig,

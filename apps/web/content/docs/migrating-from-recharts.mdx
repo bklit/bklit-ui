@@ -71,17 +71,30 @@ If your dates live under another key, pass it with `xDataKey`.
 | `ResponsiveContainer` | — | Remove it. Set `aspectRatio` on the chart, or give the parent a size |
 | `LineChart`, `AreaChart` | `LineChart`, `AreaChart` | Same `data` prop |
 | `BarChart` | `BarChart` | Category key via `xDataKey` (default `"name"`) |
-| `BarChart layout="vertical"` | `BarChart orientation="horizontal"` | |
+| `BarChart layout="vertical"` | `BarChart orientation="horizontal"` | Reference props keep their roles: `x1`/`x2` are categories and `y1`/`y2` are values, so swap Recharts' `x` and `y` |
 | `ComposedChart` | `ComposedChart` | Use `SeriesBar` for bars on a time axis |
-| `Line dataKey stroke` | `Line dataKey stroke` | No `dot={false}` needed: dots only show on hover |
+| `Line dataKey stroke` | `Line dataKey stroke` | No `dot={false}` needed: dots only show on hover. `strokeDasharray` carries over |
 | `Area dataKey fill` | `Area dataKey fill` | Gradient fill by default; tune with `fillOpacity` |
 | `Bar dataKey fill radius` | `Bar dataKey fill lineCap` | `lineCap="round"` or a radius in pixels |
 | `Bar stackId` | `BarChart stacked` | Stacking is set on the chart |
+| `Bar dataKey={[low, high]}` | `Bar baseKey="low" dataKey="high"` | A floating bar from `low` to `high`. Put the two values in separate keys. Not on stacked charts. See [Range bars](/docs/components/bar-chart#range-bars) |
+| `Cell fill` inside `Bar` | `Bar colorKey` | Put each bar's color on its row and pass `colorKey="color"` |
+| Waterfall (an invisible stacked bar, or `[low, high]` plus `Cell`) | `waterfallData` + `Bar baseKey colorKey` | `waterfallData(rows)` works out the running totals. See [Waterfall Chart](/docs/components/waterfall-chart) |
+| `ErrorBar dataKey` inside `Bar` | `BarWhisker lowKey highKey` after the `Bar` | Recharts reads the error; Bklit reads the two ends. Add `low = value - error` and `high = value + error` to each row. Not on stacked charts. See [Whiskers and ticks](/docs/components/bar-chart#whiskers-and-ticks) |
+| Box plot (stacked transparent bars with whisker `shape`s) | `boxPlotData` + `BarWhisker` + `Bar baseKey` + `BarTick` | `boxPlotData(rows)` works out the quartiles, whiskers and outliers from raw samples. See [Box Plot Chart](/docs/components/box-plot-chart) |
+| `Bar fill="url(#pattern)"` | `Bar fill` or `Bar pattern` | `pattern` draws over a solid `fill`, so the bar never looks see-through |
+| `Area stackId` | `AreaChart stacked` | Areas stack in child order, first at the bottom |
+| `AreaChart stackOffset="expand"` | `AreaChart stacked stackOffset="expand"` | Each day fills 0–1. Format the axis with `YAxis formatValue` |
+| `connectNulls` | `connectNulls` | Bklit joins across missing values by default. Add `connectNulls={false}` to keep Recharts' gaps |
 | `CartesianGrid` | `Grid` | `horizontal` / `vertical` props |
-| `XAxis`, `YAxis` | `XAxis`, `YAxis` | In bar charts: `BarXAxis`, `BarYAxis` |
+| `XAxis`, `YAxis` | `XAxis`, `YAxis` | In bar charts: `BarXAxis`, `BarYAxis`. On horizontal bars, `BarYAxis` holds the categories and `BarXAxis` the values |
 | `Tooltip` | `ChartTooltip` | Format values with `rows`, or replace it with `content` |
 | `Legend` | `Legend` | Rendered next to the chart. See [Legend](/docs/utility/legend) |
-| `ReferenceArea` | `ReferenceArea` | See [Reference Area](/docs/utility/reference-area) |
+| `ReferenceArea` | `ReferenceArea` | On bar charts `x1`/`x2` take category labels. See [Reference Area](/docs/utility/reference-area) |
+| `ReferenceLine x={date}` | `ChartMarkers` or `Deadline` | An event with a label → [Markers](/docs/utility/markers); a plain vertical line → [Deadline](/docs/utility/deadline) with `fillType="none"` |
+| `ReferenceLine y={value}` | `Grid highlightRowValues` | A line at a value. See [Grid](/docs/utility/grid), or draw your own with [useChart](/docs/utility/use-chart) |
+| `ReferenceLine x="Mar"` on a bar chart | `ReferenceArea x1="Mar" x2="Mar"` | Shades that bar. Dates on date categories work with `ChartMarkers` and `Deadline` too |
+| `ReferenceDot` | `ChartCallout` | A marker on the point with a leader line and label. See [Callout](/docs/utility/callout) |
 | `Brush` | `ChartBrush` | See [Brush](/docs/utility/brush) |
 | `PieChart`, `Pie`, `Cell` | `PieChart`, `PieSlice` | One `PieSlice` per data item; `innerRadius` on `PieChart` makes a donut |
 | `ScatterChart`, `RadarChart`, `FunnelChart`, `Sankey` | `ScatterChart`, `RadarChart`, `FunnelChart`, `SankeyChart` | See each chart's docs page |
@@ -146,6 +159,31 @@ If you used shadcn/ui charts, you can also delete `components/ui/chart.tsx` once
 </BarChart>
 ```
 
+### Stacked area chart
+
+```tsx
+// Recharts
+<AreaChart data={data} stackOffset="expand">
+  <YAxis tickFormatter={(v) => `${v * 100}%`} />
+  <Area dataKey="organic" stackId="1" fill="#2563eb" />
+  <Area dataKey="paid" stackId="1" fill="#a855f7" />
+</AreaChart>
+```
+
+```tsx
+// Bklit UI
+<AreaChart data={data} stacked stackOffset="expand">
+  <Grid horizontal />
+  <Area dataKey="organic" fill="var(--chart-1)" />
+  <Area dataKey="paid" fill="var(--chart-2)" />
+  <YAxis formatValue={(v) => `${Math.round(v * 100)}%`} />
+  <XAxis />
+  <ChartTooltip />
+</AreaChart>
+```
+
+Drop `stackOffset` for a plain stacked area. The tooltip shows each series' own value, not the running total.
+
 ### Donut chart
 
 ```tsx
@@ -197,6 +235,10 @@ Line, area and composed charts need `Date` objects on the x axis. Convert string
 ### The chart is too tall or too short
 
 Bklit charts size from their parent's width. Set `aspectRatio` (for example `"3 / 1"`), or give the chart a fixed height with `style`.
+
+### My line joins across missing days instead of leaving a gap
+
+Recharts leaves a gap at `null` values unless you set `connectNulls`; Bklit joins across them by default. Add `connectNulls={false}` to each `Line` or `Area` to keep the gaps.
 
 ### My colours didn't carry over
 

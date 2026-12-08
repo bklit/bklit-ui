@@ -7,6 +7,7 @@ import { studioChartHref } from "@bklitui/studio";
 import { AreaChart, Area, Grid, XAxis, ChartTooltip, ChartBrush, ChartBrushLayout, PatternArea } from "@bklitui/ui/charts";
 import { AreaChartBrushDemo } from "@/components/docs/area-chart-brush-demo";
 import { AreaChartPatternDemo } from "@/components/docs/area-chart-pattern-demo";
+import { AreaGapsDemo, PercentAreaDemo, StackedAreaDemo } from "@/components/docs/stacked-area-demo";
 import { AreaChartYDomainDemo } from "@/components/docs/area-chart-y-domain-demo";
 import { AreaTooltipDemo } from "@/components/docs/area-tooltip-demo";
 import { DateHighlightsAreaDemo } from "@/components/docs/date-highlights-demo";
@@ -112,6 +113,8 @@ The root component that provides context to all children. It shares the same pro
 | `aspectRatio` | `string` | `"2 / 1"` | CSS aspect ratio |
 | `className` | `string` | `""` | Additional CSS class |
 | `style` | `CSSProperties` | — | Inline container styles (e.g. fixed height for a brush strip) |
+| `stacked` | `boolean` | `false` | Stack the areas in child order (first child at the bottom). Negative values stack down from zero. See [Stacked areas](#stacked-areas) |
+| `stackOffset` | `"none" \| "expand"` | `"none"` | With `stacked`, `"expand"` scales each row so the stack fills 0–1 (percent area chart) |
 
 ### Area
 
@@ -133,6 +136,7 @@ Renders a filled area on the chart with a gradient fill.
 | `fadeEdges` | `boolean \| "left" \| "right" \| { left?: number; right?: number }` | `false` | Fade the fill (and line) at the left/right edges. The object form sets each side's fade size as % of the plot width (0–50, `0` = off); `true` / `"left"` / `"right"` use 15% |
 | `fadeBottom` | `number` | — | Fade the fill out over the bottom N% of the area height (0–100; `100` = full-height fade, `0` = flat). Replaces `gradientToOpacity` / `gradientSpan` when set |
 | `showMarkers` | `boolean` | `false` | Render scatter-style ring markers at each point |
+| `connectNulls` | `boolean` | `true` | Join across rows whose value is missing (`null`, `undefined`, `NaN`). `false` leaves a gap. See [Missing values](#missing-values) |
 | `loadingStroke` | `string` | `var(--foreground)` | Pulse stroke color while chart is loading |
 | `loadingStrokeOpacity` | `number` | `0.5` | Pulse stroke opacity while chart is loading |
 | `markers` | `SeriesPointMarkerStyle` | — | Marker styling (same options as [`Scatter`](/docs/components/scatter-chart)) |
@@ -142,6 +146,7 @@ Renders a filled area on the chart with a gradient fill.
 | `valueLabelFormatter` | `(value: number) => string` | English integers | Label text |
 | `valueLabelColor` | `string` | series stroke | Label color |
 | `fadeValueLabels` | `boolean` | `false` | Apply this series' `fadeEdges` to its labels |
+| `dither` | `boolean \| AreaDitherOptions` | — | Dither the fill: dense under the curve, breaking into pixels toward the baseline, over a faint tint (`tint` replaces `fillOpacity`). See [Dither](#dither) |
 
 ### PatternArea
 
@@ -246,6 +251,66 @@ Renders the tooltip with crosshair, dots, and content box.
 | `content` | `(props) => ReactNode` | - | Custom content renderer |
 | `rows` | `(point) => TooltipRow[]` | - | Custom row generator |
 | `dateLabels` | `string[]` | — | Date-pill text per data row (pair with `XAxis` `labels`) |
+
+## Stacked areas
+
+Set `stacked` on `AreaChart` to stack its areas. They stack in child order, so the first `Area` sits at the bottom. Positive values stack up from zero and negative values stack down. Tooltip rows and value labels still show each series' own value; the dots and markers sit on each layer's top edge.
+
+<ComponentShowcase
+  code={`<AreaChart data={data} stacked>
+  <Grid horizontal />
+  <Area dataKey="organic" fill="var(--chart-1)" fillOpacity={0.55} />
+  <Area dataKey="paid" fill="var(--chart-2)" fillOpacity={0.55} />
+  <Area dataKey="referral" fill="var(--chart-3)" fillOpacity={0.55} />
+  <YAxis />
+  <XAxis />
+  <ChartTooltip />
+</AreaChart>`}
+>
+  <StackedAreaDemo />
+</ComponentShowcase>
+
+Add `stackOffset="expand"` for a percent area chart: each row is scaled so the stack fills 0–1. The y-axis then runs from 0 to 1, so format it with `YAxis formatValue`.
+
+<ComponentShowcase
+  code={`<AreaChart data={data} stacked stackOffset="expand">
+  <Grid horizontal />
+  <Area dataKey="organic" fill="var(--chart-1)" fillOpacity={0.55} />
+  <Area dataKey="paid" fill="var(--chart-2)" fillOpacity={0.55} />
+  <Area dataKey="referral" fill="var(--chart-3)" fillOpacity={0.55} />
+  <YAxis formatValue={(v) => \`\${Math.round(v * 100)}%\`} />
+  <XAxis />
+  <ChartTooltip />
+</AreaChart>`}
+>
+  <PercentAreaDemo />
+</ComponentShowcase>
+
+Series on different `yAxisId`s stack separately. A missing value counts as `0` in the stack.
+
+## Dither
+
+Set `dither` on an `Area` to fill it with ordered-dither pixels: solid under the curve, thinning toward the baseline. Pass options to tune the cell size, density, and tint. It works on stacked areas. See [Dither](/docs/utility/dither) for all options.
+
+```tsx
+<Area dataKey="deployments" dither />
+<Area dataKey="deployments" dither={{ cell: 2, relative: 1, tint: 0.15 }} />
+```
+
+## Missing values
+
+By default an area joins across rows whose value is `null`, `undefined` or `NaN`. Set `connectNulls={false}` to leave a gap there instead. The tooltip shows no row or dot for a series with no value at the hovered point.
+
+<ComponentShowcase
+  code={`<AreaChart data={data}>
+  <Grid horizontal />
+  <Area dataKey="visitors" connectNulls={false} fill="var(--chart-1)" />
+  <XAxis />
+  <ChartTooltip />
+</AreaChart>`}
+>
+  <AreaGapsDemo />
+</ComponentShowcase>
 
 ## Weekends and deadlines
 

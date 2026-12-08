@@ -22,6 +22,8 @@ export type RingLineCap = "round" | "butt";
 export interface RingProps {
   index: number;
   color?: string;
+  /** Progress-arc fill (`url(#…)` for patterns). Default: the ring data's `fill`, then `color` */
+  fill?: string;
   animate?: boolean;
   showGlow?: boolean;
   lineCap?: RingLineCap;
@@ -60,6 +62,7 @@ function RingProgressPath({
 export const Ring = memo(function Ring({
   index,
   color: colorProp,
+  fill: fillProp,
   animate = true,
   showGlow = true,
   lineCap = "round",
@@ -137,6 +140,7 @@ export const Ring = memo(function Ring({
 
   const { innerRadius, outerRadius } = getRingRadii(index);
   const color = colorProp || getColor(index);
+  const progressFill = fillProp ?? ringData.fill ?? color;
 
   const isHovered = hoveredIndex === index;
   const isFaded = hoveredIndex !== null && hoveredIndex !== index;
@@ -214,7 +218,7 @@ export const Ring = memo(function Ring({
           }}
         >
           <path d={bgPath} fill={ringCssVars.ringBackground} />
-          {progressPath ? <path d={progressPath} fill={color} /> : null}
+          {progressPath ? <path d={progressPath} fill={progressFill} /> : null}
         </m.g>
       </g>
     );
@@ -254,7 +258,7 @@ export const Ring = memo(function Ring({
         <path d={bgPath} fill={ringCssVars.ringBackground} />
         <RingProgressPath
           animatedProgressPath={animatedProgressPath}
-          color={color}
+          color={progressFill}
           progressComplete={progressComplete}
           progressPath={progressPath}
         />

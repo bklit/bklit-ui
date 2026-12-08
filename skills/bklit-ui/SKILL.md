@@ -54,6 +54,7 @@ There is no barrel for component items — import each export from the file that
 | `area-chart` | `AreaChart`, `Area` |
 | `bar-chart` / `bar` / `bar-x-axis` / `bar-y-axis` | `BarChart` / `Bar` / `BarXAxis` / `BarYAxis` |
 | `bar-lollipop` · `bar-squares` | `BarLollipop` · `BarSquares`, `BarColumnTrack` (installed by `@bklit/bar-chart`) |
+| `bar-whisker` · `box-plot` · `waterfall` | `BarWhisker`, `BarTick` · `boxPlotData`, `boxPlotStats` · `waterfallData` (installed by `@bklit/bar-chart`) |
 | `sparkline` | `LineSparkline`, `AreaSparkline`, `BarSparkline`, `useSparklineHover` |
 | `composed-chart` / `series-bar` | `ComposedChart` / `SeriesBar` (+ `Line`, `Area` from their charts) |
 | `scatter-chart` | `ScatterChart`, `Scatter` |
@@ -72,6 +73,7 @@ There is no barrel for component items — import each export from the file that
 | `weekends` · `deadline` | `Weekends` · `Deadline` (date-axis shading and due-date marker) |
 | `tooltip` · `legend` · `markers` · `patterns` | folder `index.ts` (`ChartTooltip`, `Legend*`, `ChartMarkers`, deprecated `PatternLines` etc.) |
 | `pattern-preset` · `pattern-tile` | `PatternPreset`, `renderPatternPreset`, `PATTERN_PRESETS` · `PatternTile` (installed by `@bklit/patterns`) |
+| `dither` | `DitherPattern` (ordered-dither fill for `fill="url(#id)"`). `Area dither` and `Bar dither` ship with `area-chart` / `bar-chart` |
 | `chart-context` | `chartCssVars`, `useChart`, `TooltipData` |
 
 ```tsx
@@ -100,7 +102,7 @@ import { chartCssVars } from "@/components/charts/chart-context";
 - `ChartTooltip` `content` receives `({ point, index })`; `rows` returns `{ color, label, value }[]`.
 - `indicatorColor` is a string or `(point) => string`.
 - Custom crosshairs/indicators use `useChart()` — never global mouse listeners.
-- Finance-style horizontal crosshair + y-axis value pill: `ChartCrosshair` (`@bklit/chart-crosshair`) with `ChartTooltip showCrosshair={false}`; set `yAxisId` to the axis the pill reads.
+- Finance-style horizontal crosshair + y-axis pill: `ChartCrosshair` (`@bklit/chart-crosshair`) with `ChartTooltip showCrosshair={false}`; set `yAxisId` to the axis the pill reads.
 
 ### Sparklines (`@bklit/sparkline`)
 - `LineSparkline` / `AreaSparkline` / `BarSparkline` are **single elements** — `data` + `dataKey`, no children. Don't build sparklines from `LineChart` with hidden axes.
@@ -135,9 +137,9 @@ All items install with `npx shadcn@latest add @bklit/<item>`. For any `<item>`:
 | Item | Use when |
 |---|---|
 | `line-chart` | Time series, multi-line trends, markers, dashed tails |
-| `area-chart` | Trends with filled regions, gradient/pattern fills |
+| `area-chart` | Trends with filled regions, gradient/pattern fills, dithered fills (`Area dither`) |
 | `sparkline` | Tiny inline line / area / bar trends for table cells, KPI and stat cards, dense grids — no axes, grid or tooltip; read the hovered value with `useSparklineHover` |
-| `bar-chart` | Category comparisons; grouped, stacked, horizontal, square-column bars |
+| `bar-chart` | Category comparisons; grouped, stacked, horizontal, square-column bars; range bars (`Bar baseKey`), per-bar colours (`Bar colorKey`), waterfalls (`waterfallData`, docs `/docs/components/waterfall-chart`), box plots (`boxPlotData` + `BarWhisker` + `BarTick`, docs `/docs/components/box-plot-chart`), error bars (`BarWhisker`), hatched bars (`Bar pattern`), dithered bars (`Bar dither`) |
 | `composed-chart` | Bars + lines/areas on one date axis, dual Y axes |
 | `live-line-chart` | Streaming / real-time values (`{ time: unixSeconds, value }`) |
 | `scatter-chart` | Point clouds over time, multiple series |
@@ -156,7 +158,7 @@ All items install with `npx shadcn@latest add @bklit/<item>`. For any `<item>`:
 
 ### Add-ons (most install automatically as dependencies)
 
-`grid`, `x-axis`, `y-axis` (not pulled in by line/area — add it for a value axis), `chart-tooltip`, `legend`, `markers`, `background`, `patterns`, `reference-area`, `projection-line`, `trend-line` (least-squares trend overlay for line/area/bar/composed), `weekends` (shade weekend spans on a date axis), `deadline` (due-date line + shaded region after it), `chart-crosshair` (free crosshair with a y-value pill), `brush` (time-range zoom strip for area / line), `band` (range / Bollinger band on `LineChart`; already in `line-chart`), `bar-depth` (3D/extruded bars on `BarChart`), `chart-stat-flow` (animated stat number used by pie/ring/gauge centers and stat cards). Internal plumbing items (`chart-context`, `chart-animation`, `chart-series`, `chart-utils`, `chart-parent-size`, `utils`, `shimmering-text`) come in automatically.
+`grid`, `x-axis`, `y-axis` (not pulled in by line/area — add it for a value axis), `chart-tooltip`, `legend`, `markers`, `background`, `patterns`, `dither` (`DitherPattern`: pixel-fade fills for pies, rings and any `fill="url(#id)"`), `reference-area`, `projection-line`, `trend-line` (least-squares trend overlay for line/area/bar/composed), `weekends` (shade weekend spans on a date axis), `deadline` (due-date line + shaded region after it), `chart-crosshair` (free crosshair with a y-axis pill), `brush` (time-range zoom strip for area / line), `band` (range / Bollinger band on `LineChart`; already in `line-chart`), `bar-depth` (3D/extruded bars on `BarChart`), `chart-stat-flow` (animated stat number used by pie/ring/gauge centers and stat cards). Internal plumbing items (`chart-context`, `chart-animation`, `chart-series`, `chart-utils`, `chart-parent-size`, `utils`, `shimmering-text`) come in automatically.
 
 **Brush:** `@bklit/brush` installs `ChartBrush` / `ChartBrushLayout` (time-range zoom strip for area and line charts, docs: `/docs/utility/brush`). See [overlays.md](./rules/overlays.md#brush--bklitbrush).
 

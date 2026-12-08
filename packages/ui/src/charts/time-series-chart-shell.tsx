@@ -501,6 +501,13 @@ export const TimeSeriesChartInner = memo(function TimeSeriesChartCore({
 
   const renderData = useMemo(() => {
     const valueKeys = lines.map((line) => line.dataKey);
+    for (const line of lines) {
+      for (const key of [line.plotKey, line.baseKey]) {
+        if (key && !valueKeys.includes(key)) {
+          valueKeys.push(key);
+        }
+      }
+    }
     for (const keys of Object.values(bandKeysByAxisId)) {
       for (const key of keys) {
         if (!valueKeys.includes(key)) {

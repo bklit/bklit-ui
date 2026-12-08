@@ -11,6 +11,7 @@ import { cn } from "@/lib/utils";
 const chartTypes = [
   { label: "Area Chart", slug: "area-chart" },
   { label: "Bar Chart", slug: "bar-chart" },
+  { label: "Box Plot Chart", slug: "box-plot-chart" },
   { label: "Candlestick Chart", slug: "candlestick-chart" },
   { label: "Choropleth Chart", slug: "choropleth-chart" },
   { label: "Composed Chart", slug: "composed-chart" },
@@ -28,6 +29,7 @@ const chartTypes = [
   { label: "Sankey Chart", slug: "sankey-chart" },
   { label: "Sparkline", slug: "sparkline" },
   { label: "Sunburst Chart", slug: "sunburst-chart" },
+  { label: "Waterfall Chart", slug: "waterfall-chart" },
 ] as const;
 
 export function ChartNav() {

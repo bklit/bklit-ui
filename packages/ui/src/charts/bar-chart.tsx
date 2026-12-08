@@ -28,6 +28,7 @@ import {
 } from "./chart-child-passthrough";
 import {
   ChartProvider,
+  isNonSeriesChartChild,
   type LineConfig,
   type Margin,
   type TooltipData,
@@ -195,7 +196,7 @@ function extractBarConfigs(children: ReactNode): LineConfig[] {
         ? childType.displayName || childType.name || ""
         : "";
     // Trend overlays fit an existing series — not a bar series themselves.
-    if (componentName === "TrendLine") {
+    if (componentName === "TrendLine" || isNonSeriesChartChild(child)) {
       return;
     }
 
@@ -215,10 +216,38 @@ function extractBarConfigs(children: ReactNode): LineConfig[] {
         stroke: dotColor,
         strokeWidth: 0,
         yAxisId: props.yAxisId,
+        baseKey: props.baseKey,
       });
     }
   });
 
+  return configs;
+}
+
+interface OverlayDomainConfig {
+  keys: string[];
+  /** The Bar the overlay belongs to; `undefined` means the first Bar. */
+  barKey?: string;
+}
+
+interface BarDomainOverlay {
+  __barDomainKeys?: (props: unknown) => string[];
+  __barKey?: (props: unknown) => string | undefined;
+}
+
+/** Value keys from overlays like `BarWhisker` and `BarTick`, for the domain. */
+function extractOverlayDomainKeys(children: ReactNode): OverlayDomainConfig[] {
+  const configs: OverlayDomainConfig[] = [];
+  forEachChartChild(children, (child) => {
+    const childType = child.type as BarDomainOverlay;
+    if (typeof childType.__barDomainKeys !== "function") {
+      return;
+    }
+    configs.push({
+      keys: childType.__barDomainKeys(child.props),
+      barKey: childType.__barKey?.(child.props),
+    });
+  });
   return configs;
 }
 
@@ -289,6 +318,10 @@ const ChartCore = memo(function ChartCore({
 
   // Extract bar configs synchronously from children
   const lines = useMemo(() => extractBarConfigs(children), [children]);
+  const overlayDomains = useMemo(
+    () => extractOverlayDomainKeys(children),
+    [children]
+  );
   const effectiveLoadingFill =
     loadingFill ?? lines[0]?.stroke ?? "var(--foreground)";
 
@@ -331,14 +364,34 @@ const ChartCore = memo(function ChartCore({
   // Band width for bars - use prop if provided, otherwise use scale's bandwidth
   const bandWidth = barWidthProp ?? categoryScale.bandwidth();
 
+  // Range bars (`baseKey`) widen the domain to their base values too, as do
+  // overlays like `BarWhisker`. Stacked charts ignore both, so only their
+  // totals count.
+  const domainKeys = useCallback(
+    (dataKeys: string[]) => {
+      if (stacked) {
+        return dataKeys;
+      }
+      const baseKeys = lines.flatMap((line) =>
+        line.baseKey && dataKeys.includes(line.dataKey) ? [line.baseKey] : []
+      );
+      // Whiskers and ticks widen the domain of the Bar they sit on.
+      const overlayKeys = overlayDomains.flatMap(({ keys, barKey }) =>
+        dataKeys.includes(barKey ?? lines[0]?.dataKey ?? "") ? keys : []
+      );
+      return [...dataKeys, ...baseKeys, ...overlayKeys];
+    },
+    [lines, overlayDomains, stacked]
+  );
+
   const valueExtents = useMemo(
     () =>
       collectBarValueExtents(
         data,
-        lines.map((line) => line.dataKey),
+        domainKeys(lines.map((line) => line.dataKey)),
         stacked
       ),
-    [data, lines, stacked]
+    [data, domainKeys, lines, stacked]
   );
 
   // Value scale (linear) - for the value axis. Always includes zero so bars
@@ -360,9 +413,11 @@ const ChartCore = memo(function ChartCore({
       data,
       innerHeight,
       resolveDomain: (dataKeys) =>
-        resolveBarValueDomain(collectBarValueExtents(data, dataKeys, stacked)),
+        resolveBarValueDomain(
+          collectBarValueExtents(data, domainKeys(dataKeys), stacked)
+        ),
     });
-  }, [data, innerHeight, isHorizontal, lines, stacked, valueScale]);
+  }, [data, domainKeys, innerHeight, isHorizontal, lines, stacked, valueScale]);
 
   const primaryYScale = getPrimaryYScale(yScales, valueScale);
 

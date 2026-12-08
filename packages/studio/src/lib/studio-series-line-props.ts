@@ -3,6 +3,7 @@ import { clampStudioSeriesCount } from "@/lib/demo-data";
 import {
   COMPOSED_SERIES_TYPES,
   type ComposedSeriesType,
+  LINE_STROKE_DASH_IDS,
   type StudioUrlState,
 } from "@/lib/studio-parsers";
 import {
@@ -201,6 +202,12 @@ const SERIES_PIPE_FIELDS = {
   fadeRight: { pipeKey: "seriesFadeRights", kind: "number" },
   fadeBottom: { pipeKey: "seriesFadeBottoms", kind: "number" },
   patternScale: { pipeKey: "seriesPatternScales", kind: "number" },
+  dither: { pipeKey: "seriesDitherFlags", kind: "boolean" },
+  ditherCell: { pipeKey: "seriesDitherCells", kind: "number" },
+  ditherGap: { pipeKey: "seriesDitherGaps", kind: "number" },
+  ditherGamma: { pipeKey: "seriesDitherGammas", kind: "number" },
+  ditherTint: { pipeKey: "seriesDitherTints", kind: "number" },
+  ditherRelative: { pipeKey: "seriesDitherRelatives", kind: "number" },
   scatterRadius: { pipeKey: "seriesScatterRadii", kind: "number" },
   scatterShowRings: { pipeKey: "seriesScatterRingsFlags", kind: "boolean" },
   scatterRingGap: { pipeKey: "seriesScatterRingGaps", kind: "number" },
@@ -214,6 +221,12 @@ const SERIES_PIPE_FIELDS = {
     values: ["round", "butt"],
   },
   ringShowGlow: { pipeKey: "seriesRingGlowFlags", kind: "boolean" },
+  connectNulls: { pipeKey: "seriesConnectNullsFlags", kind: "boolean" },
+  lineStrokeDash: {
+    pipeKey: "seriesLineStrokeDashes",
+    kind: "string",
+    values: LINE_STROKE_DASH_IDS,
+  },
 } as const satisfies Partial<Record<keyof StudioUrlState, SeriesPipeField>>;
 
 export type SeriesPipeBaseKey = keyof typeof SERIES_PIPE_FIELDS;

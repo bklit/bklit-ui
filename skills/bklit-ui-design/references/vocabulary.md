@@ -109,6 +109,8 @@ Docs: `https://bklit.com/docs/utility/patterns`.
 | "honeycomb", "hexagon background", "hex grid" | **No preset.** | See recipes.md "Honeycomb background (custom)" — a custom `Pattern` tile (hexagon tiles aren't square, so not `PatternTile`). Don't use the deprecated `PatternHexagons`. |
 | "wavy", "waves texture", "squiggle" | **No preset.** | Draw a wave path in a `<PatternTile id size>` (paint with `currentColor`) + `fill="url(#id)"` on a series; no fading Background equivalent. |
 | "texture on the bars", "hatched bars", "striped bars" | `<PatternPreset id="p" preset="diagonal-up" color="var(--chart-1)" scale={1.5} />` + `<Bar fill="url(#p)" stroke="var(--chart-1)" lineCap={4} />` | Gallery "Bar Chart - Pattern". `stroke` on Bar = tooltip dot color. |
+| "hatched over a solid bar", "texture that isn't see-through", "patterned box" | `<PatternPreset id="p" preset="diagonal-up" color="rgba(0,0,0,0.35)" scale={1.5} />` + `<Bar fill="var(--chart-1)" pattern="url(#p)" />` | `pattern` draws over the solid `fill` (like `Candlestick bodyPatternPositive`); `fill="url(#p)"` alone is see-through. |
+| "outline inside the bar", "inner border", "keyline" | `<Bar insideStrokeWidth={1} />` (+ `insideStroke`) | Drawn inside the edge, so bars keep their size. Colour defaults to the row's `colorKey`, then `stroke`, then `fill`. |
 | "hatched area", "striped fill under the line" | `<PatternPreset id="a" preset="diagonal-up" color="var(--chart-1)" />` + `<PatternArea dataKey="v" fill="url(#a)" />` + `<Area dataKey="v" fillOpacity={0} />` | Gallery "Area Chart - Pattern". `Area fill="url(#a)"` also works (stroke falls back to `--chart-line-primary`, no edge fade). |
 | "patterned pie / donut", "accessible print-friendly pie" | `PatternPreset` per slice + `<PieSlice fill="url(#id)" />` | Vary `preset`: `diagonal-up`, `horizontal`, `vertical`, `diagonal-down` (or mix families: `dots`, `checkerboard-sm`). Needs `@bklit/patterns`. |
 | "patterned heatmap levels" | `levelStyles={[{ color, fillMode: "pattern", pattern: "diagonal-up", patternColor: "var(--chart-scale-pattern-color)" }, ...]}` | `HeatmapLevelStyle` also has `patternScale`, `patternStrokeWidth`, `patternOpacity`. |
@@ -150,7 +152,15 @@ Custom artwork: `<PatternTile id size={12} color>{<path d="…" fill="currentCol
 | "squircle bars", "rounded square blocks", "pixel/LED/segmented bars", "stacked dots column" | `BarSquares` with `squareRadius={0.5}` | `squareRadius` = fraction of square size: 0 flat, 0.25 default, 0.5 circle. Pair with `BarChart squareSnap={{ squareGap: 3, groupGap: 4 }}`. Recipe: "Squircle ring bars". |
 | "segmented with a ghost track", "empty slots", "track behind bars" | `<BarColumnTrack fill="url(#track)" opacity={0.65} squareGap={3} squareRadius={0.5} groupGap={4} />` | Defaults: `fill="var(--chart-grid)"`, `opacity={0.3}`, `squareRadius={0.25}`. Hides while a bar is hovered. |
 | "gradient squares", "heat-coloured column" | `<BarSquares useGradient gradientStops={[{ offset: 0, color: "var(--chart-1)" }, …, { offset: 100, color: "var(--chart-5)" }]} />` | `offset` is 0–100. |
-| "each column its own colour" | `<BarSquares colorKey="color" />` | Datum string at `colorKey` solid-fills that column. Plain `Bar` has no per-datum colour. |
+| "each bar its own colour", "colour per bar" | `<Bar colorKey="color" />` | Fill from the row's `color` string; rows without one use `fill`. Pair with `ChartTooltip dotColor={(p) => String(p.color)}`. |
+| "each column its own colour" (segmented) | `<BarSquares colorKey="color" />` | Datum string at `colorKey` solid-fills that column. |
+| "floating bars", "range bars", "low to high bars" | `<Bar baseKey="low" dataKey="high" />` | Bar spans `low` → `high`. Ignored when `stacked`. Tooltip shows `high`; use `ChartTooltip rows` for the range. |
+| "waterfall", "bridge chart", "running total bars" | `waterfallData(rows)` + `<Bar baseKey="waterfallStart" colorKey="waterfallColor" dataKey="waterfallEnd" />` | Gains `--chart-positive`, losses `--chart-negative`, totals `--chart-line-primary`; `colors` option to override. Docs: `/docs/components/waterfall-chart`. |
+| "box plot", "box and whisker", "quartiles", "distribution per category" | `const data = boxPlotData(rows)` (rows hold `values: number[]`) + `<BarWhisker lowKey="boxMin" highKey="boxMax" outliersKey="boxOutliers" />` + `<Bar baseKey="boxQ1" dataKey="boxQ3" lineCap={4} />` + `<BarTick valueKey="boxMedian" />` | Whisker **before** Bar sits behind the box. `whisker: "minmax"` for full-range whiskers, no outliers. Docs: `/docs/components/box-plot-chart`. |
+| "error bars", "confidence interval on bars", "± margin", "uncertainty whiskers" | `<Bar dataKey="rate" />` + `<BarWhisker lowKey="low" highKey="high" />` | Keys are absolute ends: precompute `value − error` / `value + error`. Defaults: `stroke` `var(--chart-foreground)`, `strokeWidth` 1.5, `capWidth` 0.5 of the bar. Not drawn when `stacked`. |
+| "dashed whiskers" | `<BarWhisker strokeDasharray="4 3" />` | Dashes the line, not the caps. |
+| "outlier dots", "solid outliers" | `BarWhisker outliersKey="boxOutliers"` (+ `outlierFill="currentColor"` for solid, `outlierRadius`) | Hollow (chart background fill) by default; `currentColor` follows `colorKey`. |
+| "median line", "mean line on each bar", "target tick", "target marker per bar" | `<BarTick valueKey="boxMedian" />` (target: `strokeDasharray="3 2" stroke="var(--chart-foreground)"`) | Default stroke is the chart background so it cuts across a filled bar; `width` is a fraction of the bar. One value for the whole chart → `Grid highlightRowValues`. |
 | "3D bars", "isometric", "glass blocks", "glassy", "extruded" | `<BarDepthBack dataKey color />` + `<Bar perspective />` + `<BarDepthFront dataKey />` | Back **before** Bar, Front **after**. Recipe: "3D glass bars". |
 | "no shadow under 3D bars" | `<BarDepthProvider groundShadow={0}>` around `<BarChart>` | Default 0.26. Provider wraps the chart, not inside it. |
 | "3D stacked" | `BarDepthProvider segmentsAccessor={(d) => [{ value, color }, …]}` + `<BarChart stacked>` | Gallery "Bar Chart - 3D Stacked". |
@@ -226,7 +236,7 @@ Custom artwork: `<PatternTile id size={12} color>{<path d="…" fill="currentCol
 | "no crosshair line" | `showCrosshair={false}` (already the default on `BarChart` and jittered `ScatterChart`) |
 | "crosshair line on bars" | `showCrosshair` (opt in on `BarChart`) |
 | "dashed crosshair" | `indicatorDasharray="4,4"` |
-| "no date pill" | `showDatePill={false}` |
+| "no x-axis pill" / "no date pill" | `showDatePill={false}` |
 | "no dots" | `showDots={false}` |
 | "snappier / instant tooltip" | `damping={0}`; `matchCrosshair` to lock panel to crosshair spring |
 | "frosted / glass tooltip panel" | `panelStyle={{ backdropFilter: "blur(12px)" }}` + `backgroundColor="color-mix(in oklch, var(--popover) 70%, transparent)"` |
@@ -325,8 +335,8 @@ Ring tracks use `--border`.
 - Hexagon / honeycomb / wave **`Background` presets** — only the 29 presets above (plus `none`). Compose manually.
 - Glow / neon on `Area` or `Bar` — glow exists on `Line` (`glow`), `PieSlice`, `Ring`, `RadarArea` (`showGlow`), `Gauge` and `ChoroplethMarker` (`glow`).
 - `stroke="url(#gradient)"` on `Line` while `fadeEdges` is on — set `fadeEdges={false}`, or use `strokeGradient`, which composes with the fade.
-- True stacked areas — `Area` has no stack prop; the gallery "Stacked" example overlaps translucent areas.
-- Per-bar colours on plain `Bar` — use `BarSquares colorKey`, `BarDepthBack colorAccessor`, or separate series.
+- Several area stack groups, or stacking areas inside `ComposedChart` — `AreaChart stacked` stacks every `Area` on an axis (child order); `stackOffset="expand"` is the only offset besides the default.
+- Range bars, whiskers or ticks on a `stacked` chart — `baseKey` is ignored and `BarWhisker` / `BarTick` draw nothing. Error bars on `Line` / `Scatter` — use a `Band` instead.
 - `BarSquares` / `BarColumnTrack` / `BarLollipop` in horizontal or stacked bar charts — they render nothing.
 - Value labels on `Line`, `Scatter` or `SeriesBar` — no prop; use the tooltip or a custom SVG layer reading `useChart()`. (`Bar` and `Area` have `showValue`; see "Value labels".)
 - Segment selection (`SegmentBackground`) — not shipped in the public registry items. (Brush zoom ships as `@bklit/brush`.)

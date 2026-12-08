@@ -38,14 +38,28 @@ import { LineChart, Line, Grid, ReferenceArea, ChartTooltip, XAxis } from "@bkli
 
 Omit `y1` or `y2` to extend the band to the top or bottom of the plot. Use `axisLabelColor` to tint Y-axis tick labels whose values fall inside the band.
 
+### On bar charts
+
+In a `BarChart`, `x1` and `x2` select **categories**: pass a label (`x1="Feb" x2="Apr"`), or a `Date` when the categories are dates. The area covers whole bars, so `x1="Mar" x2="Mar"` shades a single bar. `y1` and `y2` stay values.
+
+The roles don't change with `orientation="horizontal"`. There, `y1` / `y2` draw a vertical strip across the value axis and `x1` / `x2` shade a band of rows. See [reference lines and areas on the bar chart](/docs/components/bar-chart#reference-lines-and-areas).
+
+```tsx
+<BarChart data={data}>
+  <ReferenceArea x1="Feb" x2="Apr" />
+  <Bar dataKey="revenue" />
+  <BarXAxis />
+</BarChart>
+```
+
 ## Props
 
 | Prop | Type | Default | Description |
 |------|------|---------|-------------|
 | `y1` | `number` | — | Lower Y data bound (extends to plot top when omitted) |
 | `y2` | `number` | — | Upper Y data bound (extends to plot bottom when omitted) |
-| `x1` | `Date \| number` | — | Starting X data coordinate (extends to plot left when omitted) |
-| `x2` | `Date \| number` | — | Ending X data coordinate (extends to plot right when omitted) |
+| `x1` | `Date \| number \| string` | — | Starting X data coordinate (extends to plot left when omitted). On a `BarChart`, a category label or a date |
+| `x2` | `Date \| number \| string` | — | Ending X data coordinate (extends to plot right when omitted). On a `BarChart`, a category label or a date |
 | `yAxisId` | `string \| number` | `"left"` | Y-scale group id |
 | `fill` | `string` | muted mix on `--chart-foreground-muted` | Solid fill when `pattern` is `"none"` |
 | `fillOpacity` | `number` | `1` | Fill opacity |

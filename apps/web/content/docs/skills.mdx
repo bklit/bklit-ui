@@ -119,9 +119,9 @@ A dependency-free script, `detect-recharts.mjs`, lists every chart that uses Rec
 
 Each chart is classified as:
 
-- **Clean**: a direct Bklit equivalent, such as line, area, bar, pie, radar, funnel, or sankey charts, or a tiny chart that becomes a `LineSparkline`, `AreaSparkline`, or `BarSparkline`.
-- **Needs a workaround**: for example numeric x values on a line chart, stacked areas, a fixed y domain, or a tooltip on a sparkline (sparklines show the hovered value through `useSparklineHover` instead). The agent asks before converting these.
-- **Keep on Recharts or TanStack Charts**: no Bklit equivalent yet, such as `Treemap` or `ErrorBar`, or TanStack marks like `dot`, `cell`, or `text`.
+- **Clean**: a direct Bklit equivalent, such as line, area, bar, pie, radar, funnel, or sankey charts, range bars, waterfalls, box plots and error bars on bars, or a tiny chart that becomes a `LineSparkline`, `AreaSparkline`, or `BarSparkline`.
+- **Needs a workaround**: for example numeric x values on a line chart, more than one stack group in a chart, a fixed y domain, or a tooltip on a sparkline (sparklines show the hovered value through `useSparklineHover` instead). The agent asks before converting these.
+- **Keep on Recharts or TanStack Charts**: no Bklit equivalent yet, such as `Treemap` or `ErrorBar` on a line, or TanStack marks like `dot`, `cell`, or `text`.
 
 TanStack Charts coverage focuses on what Bklit supports: sparklines map closely, while full `lineY`, `areaY`, and `barY` charts map to line, area, and bar charts at a high level and need a manual check of scales and axes.
 
@@ -138,17 +138,21 @@ Describe a chart, a part of a chart or a behavior, and the skill names it, then 
 | You say | The term | In Bklit |
 |---------|----------|----------|
 | "The line that follows my mouse" | Crosshair | `ChartTooltip showCrosshair`, `ChartCrosshair` |
+| "The little label on the axis under my cursor" | Axis pill | `ChartTooltip showDatePill` (x-axis), `ChartCrosshair` (y-axis) |
 | "A thin stick with a dot on top" | Lollipop chart | `BarLollipop` |
 | "The shaded min/max range around the line" | Range band | `Band upperKey lowerKey` |
 | "The strip that marks the normal range" | Reference area | `ReferenceArea y1 y2` |
 | "Bars around a clock face" | Radial bar chart | `RadialChart` + `RadialBar` |
 | "Where the forecast reaches the goal" | Goal crossing | `ProjectionLine target` |
+| "A box with a line at the median and dots for odd values" | Box plot | `boxPlotData` + `BarWhisker` + `Bar baseKey` + `BarTick` |
 
-The glossary covers chart types, anatomy, scales and axes, marks, stacking, color, reference and annotation, interaction, motion and loading, and radial geometry. When a chart has no Bklit component, such as a treemap, box plot or stacked area, the skill says so plainly and suggests the nearest option.
+The glossary covers chart types, anatomy, scales and axes, marks, stacking, color, reference and annotation, interaction, motion and loading, and radial geometry. When a chart has no Bklit component, such as a treemap, bullet chart or streamgraph, the skill says so plainly and suggests the nearest option.
 
 ### Coming from another library
 
 A crosswalk maps the terms used by Recharts, Nivo, TanStack React Charts, TanStack Charts (`@tanstack/charts`) and d3 to Bklit. You can ask for a chart in the words you already know — "a Bklit bar chart with Nivo's `groupMode="stacked"` and `enableLabel`" — and the agent translates them to `BarChart stacked` and `Bar showValue` before it builds. It also flags false friends, where the same word means different things. For example, Recharts `layout="vertical"` means horizontal bars, a d3 scale's `range` is pixels rather than a value band, and Recharts `barGap` is pixels while Bklit's is a fraction.
+
+For Recharts there is a full phrasebook: every Recharts component, prop and gallery example ("the Waterfall example", `connectNulls`, a `ReferenceLine` on horizontal bars) mapped to Bklit, marked direct, workaround or missing. It also covers the one rule that trips people up: Recharts names overlay props by screen axis, Bklit by role, so on horizontal bars a Recharts `ReferenceLine x={100}` becomes `Grid highlightRowValues={[100]}`.
 
 ## Learn more
 

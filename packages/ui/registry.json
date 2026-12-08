@@ -463,6 +463,16 @@
           "path": "src/charts/reference-area-registration-context.tsx",
           "type": "registry:component",
           "target": "components/charts/reference-area-registration-context.tsx"
+        },
+        {
+          "path": "src/charts/date-ranges.ts",
+          "type": "registry:component",
+          "target": "components/charts/date-ranges.ts"
+        },
+        {
+          "path": "src/charts/use-category-slots.ts",
+          "type": "registry:component",
+          "target": "components/charts/use-category-slots.ts"
         }
       ]
     },
@@ -567,6 +577,35 @@
           "path": "src/charts/use-category-slots.ts",
           "type": "registry:component",
           "target": "components/charts/use-category-slots.ts"
+        }
+      ]
+    },
+    {
+      "name": "chart-callout",
+      "type": "registry:component",
+      "title": "Chart Callout",
+      "description": "Label tied to one data point by a leader line, with a square, circle, or diamond marker",
+      "registryDependencies": [
+        "@bklit/chart-context"
+      ],
+      "dependencies": [
+        "motion"
+      ],
+      "files": [
+        {
+          "path": "src/charts/chart-callout.tsx",
+          "type": "registry:component",
+          "target": "components/charts/chart-callout.tsx"
+        },
+        {
+          "path": "src/charts/chart-callout-geometry.ts",
+          "type": "registry:component",
+          "target": "components/charts/chart-callout-geometry.ts"
+        },
+        {
+          "path": "src/charts/date-ranges.ts",
+          "type": "registry:component",
+          "target": "components/charts/date-ranges.ts"
         }
       ]
     },
@@ -733,6 +772,37 @@
           "path": "src/charts/patterns/LICENSE-visx-pattern",
           "type": "registry:file",
           "target": "components/charts/patterns/LICENSE-visx-pattern"
+        }
+      ]
+    },
+    {
+      "name": "dither",
+      "type": "registry:component",
+      "title": "Dither",
+      "description": "Ordered-dither fills: a DitherPattern for any chart fill (flat, linear, radial, angular) plus the shared Bayer helpers behind Area and Bar dither",
+      "registryDependencies": [
+        "@bklit/chart-context"
+      ],
+      "files": [
+        {
+          "path": "src/charts/dither/dither-core.ts",
+          "type": "registry:component",
+          "target": "components/charts/dither/dither-core.ts"
+        },
+        {
+          "path": "src/charts/dither/dither-pattern.tsx",
+          "type": "registry:component",
+          "target": "components/charts/dither/dither-pattern.tsx"
+        },
+        {
+          "path": "src/charts/dither/index.ts",
+          "type": "registry:component",
+          "target": "components/charts/dither/index.ts"
+        },
+        {
+          "path": "src/charts/polar-frame-context.ts",
+          "type": "registry:component",
+          "target": "components/charts/polar-frame-context.ts"
         }
       ]
     },
@@ -1034,6 +1104,16 @@
           "path": "src/charts/markers/index.ts",
           "type": "registry:component",
           "target": "components/charts/markers/index.ts"
+        },
+        {
+          "path": "src/charts/date-ranges.ts",
+          "type": "registry:component",
+          "target": "components/charts/date-ranges.ts"
+        },
+        {
+          "path": "src/charts/use-category-slots.ts",
+          "type": "registry:component",
+          "target": "components/charts/use-category-slots.ts"
         }
       ],
       "dependencies": [
@@ -1066,6 +1146,11 @@
           "path": "src/charts/area-chart.tsx",
           "type": "registry:component",
           "target": "components/charts/area-chart.tsx"
+        },
+        {
+          "path": "src/charts/area-stack.ts",
+          "type": "registry:lib",
+          "target": "components/charts/area-stack.ts"
         },
         {
           "path": "src/charts/time-series-chart-shell.tsx",
@@ -1146,6 +1231,11 @@
           "path": "src/charts/area-value-label-layout.ts",
           "type": "registry:component",
           "target": "components/charts/area-value-label-layout.ts"
+        },
+        {
+          "path": "src/charts/dither/dither-core.ts",
+          "type": "registry:component",
+          "target": "components/charts/dither/dither-core.ts"
         }
       ]
     },
@@ -1265,6 +1355,21 @@
           "target": "components/charts/bar-value-label-layout.ts"
         },
         {
+          "path": "src/charts/waterfall.ts",
+          "type": "registry:lib",
+          "target": "components/charts/waterfall.ts"
+        },
+        {
+          "path": "src/charts/box-plot.ts",
+          "type": "registry:lib",
+          "target": "components/charts/box-plot.ts"
+        },
+        {
+          "path": "src/charts/bar-whisker.tsx",
+          "type": "registry:component",
+          "target": "components/charts/bar-whisker.tsx"
+        },
+        {
           "path": "src/charts/bar-squares.tsx",
           "type": "registry:component",
           "target": "components/charts/bar-squares.tsx"
@@ -1323,6 +1428,11 @@
           "path": "src/charts/bar-chart-loading.tsx",
           "type": "registry:component",
           "target": "components/charts/bar-chart-loading.tsx"
+        },
+        {
+          "path": "src/charts/dither/dither-core.ts",
+          "type": "registry:component",
+          "target": "components/charts/dither/dither-core.ts"
         }
       ]
     },
@@ -1779,6 +1889,11 @@
           "path": "src/charts/chart-center-typography.ts",
           "type": "registry:component",
           "target": "components/charts/chart-center-typography.ts"
+        },
+        {
+          "path": "src/charts/polar-frame-context.ts",
+          "type": "registry:component",
+          "target": "components/charts/polar-frame-context.ts"
         }
       ]
     },
@@ -1895,6 +2010,11 @@
           "path": "src/charts/chart-center-typography.ts",
           "type": "registry:component",
           "target": "components/charts/chart-center-typography.ts"
+        },
+        {
+          "path": "src/charts/polar-frame-context.ts",
+          "type": "registry:component",
+          "target": "components/charts/polar-frame-context.ts"
         }
       ]
     },

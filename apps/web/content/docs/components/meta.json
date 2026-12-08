@@ -3,6 +3,7 @@
   "pages": [
     "area-chart",
     "bar-chart",
+    "box-plot-chart",
     "candlestick-chart",
     "choropleth-chart",
     "composed-chart",
@@ -21,6 +22,7 @@
     "scatter-chart",
     "sankey-chart",
     "sparkline",
-    "sunburst-chart"
+    "sunburst-chart",
+    "waterfall-chart"
   ]
 }

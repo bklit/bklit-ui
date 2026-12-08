@@ -10,6 +10,7 @@ import {
   XAxis,
 } from "@bklitui/ui/charts";
 import { useMemo } from "react";
+import { studioCalloutLayer } from "@/components/charts/studio-callout-layer";
 import { StudioCartesianFill } from "@/components/charts/studio-chart-layout";
 import {
   StudioChartShell,
@@ -47,6 +48,7 @@ import {
 } from "@/lib/studio-cartesian-layers";
 import { chartTooltipPropsFromState } from "@/lib/studio-chart-overlays";
 import { isStudioComponentVisible } from "@/lib/studio-component-visibility";
+import { studioDitherProp } from "@/lib/studio-dither-props";
 import { studioAreaLegendItems } from "@/lib/studio-legend-items";
 import type { StudioUrlState } from "@/lib/studio-parsers";
 import { getSeriesFillMode } from "@/lib/studio-series-design";
@@ -70,6 +72,15 @@ export function studioAreaFadeProps(
     },
     fadeBottom: getSeriesPipeValue(state, "fadeBottom", seriesIndex),
   };
+}
+
+/** Percent stacks (`stackOffset="expand"`) span 0–1 — label the axis as %. */
+function isAreaPercentStack(state: StudioUrlState) {
+  return state.areaStacked && state.areaStackOffset === "expand";
+}
+
+function formatStackPercent(value: number) {
+  return `${Math.round(value * 100)}%`;
 }
 
 function renderBrushStripAreas(
@@ -162,6 +173,7 @@ function renderMainAreas(
         <Area
           curve={curve}
           dataKey={key}
+          dither={studioDitherProp(state, idx, "area")}
           fadeBottom={fade.fadeBottom}
           fadeEdges={fade.fadeEdges}
           fadeValueLabels={state.areaFadeValueLabels}
@@ -283,6 +295,8 @@ export function AreaStudioPreview({
               loadingLabel={studioLoadingLabel(state, "area.loading-label")}
               margin={margin}
               onPhaseChange={ctx.reportOgPhase}
+              stacked={state.areaStacked}
+              stackOffset={state.areaStackOffset}
               status={state.areaChartState}
               style={{ aspectRatio: "unset", height: "100%" }}
               tweenYDomainOnXDomainChange={brushVisible}
@@ -308,6 +322,14 @@ export function AreaStudioPreview({
                 isLoading,
                 seriesCount,
               })}
+              {isLoading
+                ? null
+                : studioCalloutLayer(
+                    state,
+                    "area",
+                    data,
+                    STUDIO_SERIES_KEYS[0]
+                  )}
               {isLoading ? null : (
                 <StudioTrendLineLayer
                   componentId="area.trend-line"
@@ -316,7 +338,13 @@ export function AreaStudioPreview({
               )}
               {isLoading ? null : (
                 <>
-                  <StudioChartYAxisLayers chartPrefix="area" state={state} />
+                  <StudioChartYAxisLayers
+                    chartPrefix="area"
+                    formatValue={
+                      isAreaPercentStack(state) ? formatStackPercent : undefined
+                    }
+                    state={state}
+                  />
                   <StudioVisibleLayer componentId="area.xaxis" state={state}>
                     <XAxis {...xAxisPropsFromState(state)} />
                   </StudioVisibleLayer>

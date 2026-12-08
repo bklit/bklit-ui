@@ -1,5 +1,8 @@
 import { buildArcs } from "@bklitui/ui/charts";
-import { isBarShapeVariant } from "@/lib/bar-shape-variant";
+import {
+  isBarLollipopVariant,
+  isBarShapeVariant,
+} from "@/lib/bar-shape-variant";
 import {
   clampStudioSeriesCount,
   funnelData,
@@ -33,6 +36,12 @@ import type {
   StudioComponentTreeIcon,
   StudioControlGroup,
 } from "@/lib/types";
+import {
+  boxPlotBoxControlGroups,
+  boxPlotChartControlGroups,
+  boxPlotMedianControlGroups,
+  boxPlotWhiskerControlGroups,
+} from "./box-plot-studio";
 import { getStudioControlGroups } from "./control-groups";
 import {
   backgroundControlGroups,
@@ -40,12 +49,15 @@ import {
 } from "./pattern-control-groups";
 import {
   areaChartControlGroups,
+  areaDitherControlGroup,
   areaSeriesLineControlGroups,
   bandControlGroups,
   barChartControlGroups,
   barChartTooltipControlGroups,
+  barDitherControlGroup,
   barXAxisControlGroups,
   barYAxisControlGroups,
+  calloutControlGroups,
   candlestickChartControlGroups,
   candlestickChartTooltipControlGroups,
   choroplethChartControlGroups,
@@ -123,6 +135,10 @@ import {
   isPerSeriesLineControlKey,
 } from "./studio-series-line-props";
 import { trendLineSeriesOptions } from "./studio-trend-line-props";
+import {
+  waterfallBarsControlGroups,
+  waterfallChartControlGroups,
+} from "./waterfall-studio";
 
 const DESIGN_SERIES_LABEL_PREFIX = /^Series \d+ · /;
 
@@ -262,8 +278,8 @@ const GRID_COLUMN_CONTROL_KEYS = new Set<string>([
   "gridHideVerticalEdgeLines",
 ]);
 
-function verticalBarGridNode(): StudioComponentDefinition {
-  const node = gridNode("bar");
+function verticalBarGridNode(chartPrefix = "bar"): StudioComponentDefinition {
+  const node = gridNode(chartPrefix);
   return {
     ...node,
     controlGroups: node.controlGroups.map((group) => ({
@@ -312,6 +328,16 @@ function deadlineNode(chartPrefix: string): StudioComponentDefinition {
     parentId: `${chartPrefix}.chart`,
     kind: "chart",
     controlGroups: deadlineControlGroups,
+  };
+}
+
+function calloutNode(chartPrefix: string): StudioComponentDefinition {
+  return {
+    id: `${chartPrefix}.callout`,
+    label: "Callout",
+    parentId: `${chartPrefix}.chart`,
+    kind: "chart",
+    controlGroups: calloutControlGroups,
   };
 }
 
@@ -753,6 +779,7 @@ export function resolveAreaComponents(
     referenceAreaNode("area"),
     weekendsNode("area"),
     deadlineNode("area"),
+    calloutNode("area"),
     trendLineNode("area", state),
   ];
 
@@ -762,6 +789,7 @@ export function resolveAreaComponents(
       controlGroups.push(...seriesScopedControlGroups([design], index));
     }
     controlGroups.push(
+      ...seriesScopedControlGroups([areaDitherControlGroup], index),
       seriesYAxisControlGroup(index),
       ...seriesScopedControlGroups(areaSeriesLineControlGroups, index)
     );
@@ -873,6 +901,19 @@ export function resolveBarComponents(
     if (index === 0 && designSettings) {
       controlGroups.push(designSettings);
     }
+    // Dither applies to plain `<Bar>` series (not lollipop / squares layouts).
+    const lollipopActive =
+      isBarLollipopVariant(state) &&
+      !horizontal &&
+      !(seriesCount > 1 && state.barSeriesMode === "stacked");
+    if (!(isShapeVariant || lollipopActive)) {
+      controlGroups.push(
+        ...seriesScopedControlGroups(
+          [{ ...barDitherControlGroup, collapsible: true }],
+          index
+        )
+      );
+    }
     if (!horizontal) {
       controlGroups.push(seriesYAxisControlGroup(index, true));
     }
@@ -929,6 +970,96 @@ export function resolveBarComponents(
   );
 
   return components;
+}
+
+/** Waterfall: one `<Bar>` range series on a `BarChart`. */
+export function resolveWaterfallComponents(): StudioComponentDefinition[] {
+  const chartId = "waterfall.chart";
+  const yAxisNode = chartYAxisNode("waterfall", "left", "YAxis", true);
+  return [
+    {
+      id: chartId,
+      label: "BarChart",
+      kind: "chart",
+      treeIcon: "layers",
+      controlGroups: waterfallChartControlGroups,
+    },
+    verticalBarGridNode("waterfall"),
+    {
+      id: "waterfall.bars",
+      label: "Bar",
+      parentId: chartId,
+      kind: "series",
+      controlGroups: waterfallBarsControlGroups,
+    },
+    {
+      ...yAxisNode,
+      controlGroups: expandFirstCollapsible(yAxisNode.controlGroups),
+    },
+    xAxisNode(
+      "waterfall",
+      expandFirstCollapsible(barXAxisControlGroups),
+      "BarXAxis"
+    ),
+    chartTooltipNode(
+      "waterfall",
+      expandFirstCollapsible(barChartTooltipControlGroups)
+    ),
+  ];
+}
+
+/** Box plot: whiskers, a Q1–Q3 range `<Bar>` and a median tick on a `BarChart`. */
+export function resolveBoxPlotComponents(
+  state: StudioUrlState
+): StudioComponentDefinition[] {
+  const chartId = "box-plot.chart";
+  const horizontal = state.barOrientation === "horizontal";
+  const yAxisNode = chartYAxisNode("box-plot", "left", "YAxis", true);
+  const layer = (
+    id: string,
+    label: string,
+    controlGroups: StudioControlGroup[]
+  ): StudioComponentDefinition => ({
+    id: `box-plot.${id}`,
+    label,
+    parentId: chartId,
+    kind: "series",
+    controlGroups,
+  });
+  return [
+    {
+      id: chartId,
+      label: "BarChart",
+      kind: "chart",
+      treeIcon: "layers",
+      controlGroups: boxPlotChartControlGroups,
+    },
+    horizontal ? gridNode("box-plot") : verticalBarGridNode("box-plot"),
+    layer("whiskers", "BarWhisker", boxPlotWhiskerControlGroups),
+    layer("box", "Bar", boxPlotBoxControlGroups),
+    layer("median", "BarTick", boxPlotMedianControlGroups),
+    horizontal
+      ? {
+          id: "box-plot.baryaxis",
+          label: "BarYAxis",
+          parentId: chartId,
+          kind: "chart",
+          controlGroups: expandFirstCollapsible(barYAxisControlGroups),
+        }
+      : {
+          ...yAxisNode,
+          controlGroups: expandFirstCollapsible(yAxisNode.controlGroups),
+        },
+    xAxisNode(
+      "box-plot",
+      expandFirstCollapsible(barXAxisControlGroups),
+      "BarXAxis"
+    ),
+    chartTooltipNode(
+      "box-plot",
+      expandFirstCollapsible(barChartTooltipControlGroups)
+    ),
+  ];
 }
 
 const COMPOSED_SERIES_TYPE_LABELS: Record<ComposedSeriesType, string> = {
@@ -1049,6 +1180,7 @@ export function resolveComposedComponents(
     referenceAreaNode("composed"),
     weekendsNode("composed"),
     deadlineNode("composed"),
+    calloutNode("composed"),
     trendLineNode("composed", state),
   ];
 
@@ -1430,6 +1562,7 @@ export function resolveLineComponents(
     referenceAreaNode("line"),
     weekendsNode("line"),
     deadlineNode("line"),
+    calloutNode("line"),
     bandNode("line"),
     trendLineNode("line", state),
   ];

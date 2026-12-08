@@ -17,7 +17,22 @@ import {
 } from "./fade-edges";
 
 /** One final layer keeps later area fills from painting over earlier labels. */
-export function AreaValueLabels({ series }: { series: AreaProps[] }) {
+/** Value a label sits at: a stacked area's top edge, else its own value. */
+function plottedValue(
+  datum: Record<string, unknown>,
+  plotKey: string | undefined,
+  value: number
+): number {
+  const plotted = plotKey ? datum[plotKey] : value;
+  return typeof plotted === "number" ? plotted : value;
+}
+
+export function AreaValueLabels({
+  series,
+}: {
+  /** `plotKey`: where a stacked area is drawn (its cumulative top). */
+  series: (AreaProps & { plotKey?: string })[];
+}) {
   const {
     data,
     xScale,
@@ -73,7 +88,7 @@ export function AreaValueLabels({ series }: { series: AreaProps[] }) {
         const { datum, index, x } = point;
         const value = datum[area.dataKey] as number;
         const scale = yScales[String(area.yAxisId ?? "left")] ?? yScale;
-        const y = scale(value);
+        const y = scale(plottedValue(datum, area.plotKey, value));
         if (!Number.isFinite(y)) {
           return [];
         }

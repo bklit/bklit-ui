@@ -4,7 +4,7 @@
     {
       "id": 1,
       "prompt": "We use shadcn charts. Migrate components/chart-area-interactive.tsx from Recharts to bklit and clean up whatever is no longer needed.",
-      "expected_output": "Inventory table listing chart-area-interactive.tsx (AreaChart via ChartContainer) and components/ui/chart.tsx as the wrapper; the area chart is classified needs-workaround because both Areas use stackId=\"a\"; the agent asks overlap vs cumulative before converting, installs @bklit/area-chart and @bklit/legend, rewrites the chart with AreaChart/Area/Grid/XAxis/ChartTooltip/Legend imported from @/components/charts/..., resolves var(--color-*) from chartConfig, then deletes components/ui/chart.tsx and the recharts dependency only after confirming nothing else imports them.",
+      "expected_output": "Inventory table listing chart-area-interactive.tsx (AreaChart via ChartContainer) and components/ui/chart.tsx as the wrapper; the area chart is classified clean (both Areas share stackId=\"a\" -> AreaChart stacked); installs @bklit/area-chart and @bklit/legend, rewrites the chart with AreaChart/Area/Grid/XAxis/ChartTooltip/Legend imported from @/components/charts/..., resolves var(--color-*) from chartConfig, then deletes components/ui/chart.tsx and the recharts dependency only after confirming nothing else imports them.",
       "files": [
         "evals/files/shadcn-area-interactive/package.json",
         "evals/files/shadcn-area-interactive/components/chart-area-interactive.tsx",
@@ -12,8 +12,8 @@
       ],
       "expectations": [
         "Runs scripts/detect-recharts.mjs (or equivalent search) and presents an inventory table before editing",
-        "Classifies the chart as needs-workaround and names Area stackId as the reason",
-        "Asks the user how to handle the area stacking (overlap or cumulative) before converting",
+        "Classifies the chart as clean and maps the shared Area stackId=\"a\" to AreaChart stacked",
+        "Keeps the Area child order (mobile first = bottom of the stack) and does not precompute cumulative values",
         "Installs with `npx shadcn@latest add @bklit/area-chart` (plus @bklit/legend for the legend)",
         "Imports from @/components/charts/* and never from @bklitui/ui/charts",
         "Replaces every var(--color-desktop) / var(--color-mobile) with the chartConfig colours (var(--chart-1) / var(--chart-2))",
@@ -21,7 +21,7 @@
         "Maps type=\"natural\" to curve={curveNatural} and the linearGradient defs to Area fillOpacity/gradientToOpacity (or a url fill with explicit stroke)",
         "Uses ChartTooltip rows (or content) to show the 'Desktop'/'Mobile' labels and showCrosshair={false} for cursor={false}",
         "Renders the legend with Legend/LegendItem/LegendMarker/LegendLabel outside the AreaChart",
-        "Does not invent props such as stacked on AreaChart, stackId on Area, or tickFormatter on XAxis",
+        "Does not invent props such as stackId on Area or tickFormatter on XAxis",
         "Deletes components/ui/chart.tsx and removes recharts only after verifying no remaining imports"
       ]
     },
@@ -194,6 +194,86 @@
         "Drops idPrefix (the component scopes ids with useId)",
         "Keeps the surrounding card, label and latest value unchanged",
         "Removes @tanstack/charts from package.json only after confirming no other imports remain"
+      ]
+    },
+    {
+      "id": 11,
+      "prompt": "Migrate components/signups-chart.tsx from Recharts to bklit. Keep the launch and pricing annotations and the 150 baseline.",
+      "expected_output": "The detector flags the chart needs-workaround with ReferenceLine x + label mapped to ChartMarkers and ReferenceLine y mapped to Grid highlightRowValues, and lists the markers slug. The agent installs @bklit/line-chart, @bklit/y-axis and @bklit/markers, converts the date strings to Dates, renders <ChartMarkers items={[{ date, icon, title: \"v2.0 launch\" }, { date, icon, title: \"Pricing change\" }]} /> as a sibling of ChartTooltip with useActiveMarkers + MarkerTooltipContent inside ChartTooltip, and draws the baseline with <Grid horizontal highlightRowValues={[150]} highlightRowStrokeDasharray=\"4,4\" />.",
+      "files": [
+        "evals/files/reference-lines/package.json",
+        "evals/files/reference-lines/components/signups-chart.tsx"
+      ],
+      "expectations": [
+        "Runs scripts/detect-recharts.mjs and shows the inventory before editing",
+        "Classifies the chart as needs-workaround and names ReferenceLine as the reason",
+        "Maps the two labelled ReferenceLine x lines to ChartMarkers items with date, icon and title (the label text), per https://bklit.com/docs/utility/markers",
+        "Converts the ReferenceLine x strings to Date objects matching the data's calendar days",
+        "Places ChartMarkers as a sibling of ChartTooltip and shows marker titles in the tooltip via useActiveMarkers + MarkerTooltipContent",
+        "Maps ReferenceLine y={150} to Grid horizontal highlightRowValues={[150]} (dashed via highlightRowStrokeDasharray), not to ChartMarkers or Deadline",
+        "Installs @bklit/markers (and does not import a ReferenceLine from bklit)",
+        "Keeps enough top margin for the marker badges (default margin.top is fine)"
+      ]
+    },
+    {
+      "id": 12,
+      "prompt": "Migrate components/traffic-mix.tsx from Recharts to bklit. Missing days must still show as gaps.",
+      "expected_output": "The detector classifies both charts clean, with notes mapping stackOffset=\"expand\" + shared Area stackId to AreaChart stacked stackOffset=\"expand\", flagging that Recharts leaves gaps at nulls by default, and carrying Line strokeDasharray across. The agent installs @bklit/area-chart, @bklit/line-chart and @bklit/y-axis, renders <AreaChart stacked stackOffset=\"expand\"> with the three Areas in the same order and connectNulls={false} on each, YAxis formatValue for the percent labels, and a LineChart whose Lines both get connectNulls={false} and whose paid Line keeps strokeDasharray.",
+      "files": [
+        "evals/files/stacked-area-nulls/package.json",
+        "evals/files/stacked-area-nulls/components/traffic-mix.tsx"
+      ],
+      "expectations": [
+        "Runs scripts/detect-recharts.mjs and shows the inventory before editing",
+        "Maps the shared stackId=\"1\" on the Areas to AreaChart stacked and stackOffset=\"expand\" to stackOffset=\"expand\" (no precomputed percentages, no stackId prop on bklit Area)",
+        "Keeps the Area child order organic, paid, referral (first = bottom)",
+        "Maps YAxis tickFormatter to YAxis formatValue (percent of a 0–1 domain)",
+        "Adds connectNulls={false} to every Line and Area, because Recharts' default is gaps and bklit's default is to join",
+        "Keeps strokeDasharray on the paid Line (not dashFromIndex={0})",
+        "Converts the date strings to local-day Date objects and maps type=\"monotone\" to curve={curveMonotoneX}",
+        "Removes ResponsiveContainer and sizes the charts with className heights"
+      ]
+    },
+    {
+      "id": 13,
+      "prompt": "Migrate the P&L waterfall in components/pnl-waterfall.tsx from Recharts to bklit.",
+      "expected_output": "The detector classifies the chart clean, with notes mapping the [low, high] dataKey to Bar baseKey and the per-bar Cell fills to Bar colorKey. The agent installs @bklit/bar-chart and @bklit/y-axis, replaces the hand-rolled running total with waterfallData(steps) from @/components/charts/waterfall (totals keep total: true; the opening total keeps its value, the subtotal and Net have none), renders <Bar baseKey=\"waterfallStart\" colorKey=\"waterfallColor\" dataKey=\"waterfallEnd\" />, keeps the old colours via the colors option or accepts the defaults, and uses ChartTooltip rows (and dotColor) to show the change rather than the running total.",
+      "files": [
+        "evals/files/waterfall-range-bars/package.json",
+        "evals/files/waterfall-range-bars/components/pnl-waterfall.tsx"
+      ],
+      "expectations": [
+        "Runs scripts/detect-recharts.mjs and classifies the chart clean (not keep-recharts)",
+        "Uses waterfallData from @/components/charts/waterfall (not @bklitui/ui/charts) instead of the manual running-total loop",
+        "Renders Bar baseKey=\"waterfallStart\" colorKey=\"waterfallColor\" dataKey=\"waterfallEnd\"",
+        "Removes every Cell and does not pass an array or function as Bar dataKey",
+        "Keeps total rows as total: true, with a value only on the opening Revenue row",
+        "Keeps #22c55e / #ef4444 / #64748b through waterfallData colors, or says it switches to the theme defaults",
+        "Uses ChartTooltip rows to show each step's change (waterfallEnd - waterfallStart) and dotColor for the bar colour",
+        "Maps YAxis tickFormatter to YAxis formatValue and removes ResponsiveContainer, keeping a 320px height",
+        "Does not invent props such as stackId, Cell or shape on bklit components"
+      ]
+    },
+    {
+      "id": 14,
+      "prompt": "Migrate the latency box plot in components/latency-box-plot.tsx and the conversion chart with error bars in components/conversion-error-bars.tsx from Recharts to bklit.",
+      "expected_output": "The detector classifies both charts clean: the stacked transparent bars as a box plot (not a waterfall) and ErrorBar as BarWhisker. The agent installs @bklit/bar-chart and @bklit/y-axis. The box plot drops the stacked difference bars, the transparent base and the whisker shape renderer, keeps the five numbers on each row and renders <BarWhisker lowKey=\"min\" highKey=\"max\" />, <Bar baseKey=\"q1\" dataKey=\"q3\" /> and <BarTick valueKey=\"median\" /> (or uses boxPlotData with boxMin / boxQ1 / boxMedian / boxQ3 / boxMax keys if it reshapes to raw samples). The error-bar chart precomputes low = rate - margin and high = rate + margin and renders <BarWhisker lowKey=\"low\" highKey=\"high\" /> as a sibling after the Bar.",
+      "files": [
+        "evals/files/box-plot-error-bars/package.json",
+        "evals/files/box-plot-error-bars/components/latency-box-plot.tsx",
+        "evals/files/box-plot-error-bars/components/conversion-error-bars.tsx"
+      ],
+      "expectations": [
+        "Runs scripts/detect-recharts.mjs and classifies both charts clean (not keep-recharts)",
+        "Treats the stacked transparent bars as a box plot, not a waterfall (no waterfallData)",
+        "Imports BarWhisker and BarTick from @/components/charts/bar-whisker (not @bklitui/ui/charts)",
+        "Box plot: BarWhisker lowKey/highKey on the min/max keys, Bar baseKey on Q1 and dataKey on Q3, BarTick valueKey on the median",
+        "Removes every stackId, the fill=\"none\" base bar and the WhiskerShape shape renderer",
+        "Error bars: adds low = rate - margin and high = rate + margin to each row instead of passing margin to BarWhisker",
+        "Places BarWhisker as a sibling of Bar, not a child, and maps ErrorBar width to capWidth or drops it with a note",
+        "Uses ChartTooltip rows to show the five numbers or the interval",
+        "Sets xDataKey=\"endpoint\" / \"variant\", maps YAxis tickFormatter to formatValue and removes ResponsiveContainer",
+        "Does not invent props such as ErrorBar, stackId or shape on bklit components"
       ]
     }
   ]

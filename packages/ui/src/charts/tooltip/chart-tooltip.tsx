@@ -438,13 +438,11 @@ const ChartTooltipInner = memo(function ChartTooltipInner({
     }
 
     // Default: generate rows from registered lines, then `<Band>` ranges.
-    // With nearest-point hover (jittered scatter) a row may hold only some
-    // series — skip the rest.
-    const rowLines = nearestPointHover
-      ? lines.filter(
-          (line) => typeof tooltipData.point[line.dataKey] === "number"
-        )
-      : lines;
+    // Series with no value at this point (a `null` gap, or a series a
+    // nearest-point scatter row doesn't hold) get no row.
+    const rowLines = lines.filter((line) =>
+      Number.isFinite(tooltipData.point[line.dataKey])
+    );
     const rows: TooltipRow[] = rowLines.map((line) => ({
       color: line.stroke,
       label: line.dataKey,
@@ -537,6 +535,7 @@ const ChartTooltipInner = memo(function ChartTooltipInner({
         <svg
           aria-hidden="true"
           className="pointer-events-none absolute inset-0 overflow-visible"
+          data-slot="tooltip-crosshair"
           height="100%"
           width="100%"
         >
@@ -568,6 +567,7 @@ const ChartTooltipInner = memo(function ChartTooltipInner({
         <svg
           aria-hidden="true"
           className="pointer-events-none absolute inset-0 overflow-visible"
+          data-slot="tooltip-dots"
           height="100%"
           width="100%"
         >
@@ -595,27 +595,34 @@ const ChartTooltipInner = memo(function ChartTooltipInner({
                     y={activePoint.y}
                   />
                 )
-              : lines.map((line, index) => (
-                  <TooltipDot
-                    animate={!discreteInteraction}
-                    color={resolveDotColor(line, index)}
-                    cornerRadiusFraction={
-                      dotVariant === "ring" ? dotRadiusFraction : undefined
-                    }
-                    haloBlur={dotHaloBlur}
-                    haloOpacity={dotHaloOpacity}
-                    haloScale={dotHaloScale}
-                    key={line.dataKey}
-                    size={resolvedDotSize}
-                    springConfig={springConfig}
-                    strokeColor={chartCssVars.background}
-                    strokeWidth={dotStrokeWidth}
-                    variant={dotVariant}
-                    visible={visible}
-                    x={tooltipData?.xPositions?.[line.dataKey] ?? x}
-                    y={tooltipData?.yPositions[line.dataKey] ?? 0}
-                  />
-                ))}
+              : lines.map((line, index) => {
+                  const lineY = tooltipData?.yPositions[line.dataKey];
+                  // No value here (a gap): no dot, rather than one at the top.
+                  if (lineY === undefined) {
+                    return null;
+                  }
+                  return (
+                    <TooltipDot
+                      animate={!discreteInteraction}
+                      color={resolveDotColor(line, index)}
+                      cornerRadiusFraction={
+                        dotVariant === "ring" ? dotRadiusFraction : undefined
+                      }
+                      haloBlur={dotHaloBlur}
+                      haloOpacity={dotHaloOpacity}
+                      haloScale={dotHaloScale}
+                      key={line.dataKey}
+                      size={resolvedDotSize}
+                      springConfig={springConfig}
+                      strokeColor={chartCssVars.background}
+                      strokeWidth={dotStrokeWidth}
+                      variant={dotVariant}
+                      visible={visible}
+                      x={tooltipData?.xPositions?.[line.dataKey] ?? x}
+                      y={lineY}
+                    />
+                  );
+                })}
             {bandDots.map((dot) => {
               const y = tooltipData?.yPositions[dot.key];
               if (y == null) {

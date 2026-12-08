@@ -1,0 +1,273 @@
+---
+title: Dither
+description: Ordered (Bayer) dithering as a chart fill — colour that breaks into square pixels, like a gradient fading out
+---
+
+import {
+  DitherBarDemo,
+  DitherDonutDemo,
+  DitherFlatTonesDemo,
+  DitherHeroDemo,
+  DitherHorizontalBarDemo,
+  DitherPieDemo,
+  DitherRingsDemo,
+  DitherStackedAreaDemo,
+} from "@/components/docs/dither-demo";
+
+<ComponentPreview registryName="dither">
+  <DitherHeroDemo />
+</ComponentPreview>
+
+## Installation
+
+<InstallationTabs name="dither" />
+
+`Area dither` and `Bar dither` ship with the area and bar chart. Install `dither` for `DitherPattern`.
+
+## Usage
+
+A **dither** is a fill made of square cells. Each cell is on or off, and an ordered (Bayer) matrix decides which. Dense regions read as solid colour; sparse regions break into pixels. The result looks like a gradient fading out, in 1-bit.
+
+### Area and Bar
+
+`Area` and `Bar` take a `dither` prop. Pass `true` for the defaults or an object to tune it.
+
+```tsx
+import { Area, AreaChart, Bar, BarChart } from "@bklitui/ui/charts";
+
+<AreaChart data={data}>
+  <Area dataKey="deployments" dither />
+</AreaChart>
+
+<BarChart data={data} xDataKey="month">
+  <Bar dataKey="builds" fill="var(--chart-1)" dither={{ cell: 2 }} />
+</BarChart>
+```
+
+On an area, the dither is dense under the curve and thins toward the baseline. A faint solid tint sits underneath (`tint`), which replaces `fillOpacity`. Stacked areas work.
+
+On a bar, each bar is solid at its value end and thins toward its base. It works grouped, stacked, horizontal, and with rounded caps, and it grows with the bar animation. `dither` replaces `pattern`.
+
+### DitherPattern
+
+For every other chart, use `DitherPattern`. It renders SVG `<pattern>` definitions, like [`PatternPreset`](/docs/utility/patterns). Put it inside the chart's children, give it an `id`, and reference it with `fill="url(#id)"`.
+
+```tsx
+import { DitherPattern, PieChart, PieSlice } from "@bklitui/ui/charts";
+
+const fills = data.map((d, i) => ({ ...d, fill: `url(#pie-dither-${i})` }));
+
+<PieChart data={fills}>
+  <DitherPattern
+    id="pie-dither"
+    kind="radial"
+    colors={["var(--chart-1)", "var(--chart-2)", "var(--chart-3)"]}
+  />
+  {fills.map((d, i) => (
+    <PieSlice index={i} key={d.label} />
+  ))}
+</PieChart>
+```
+
+`kind` sets how density changes across the shape:
+
+- `flat` — one tone everywhere (`from`).
+- `linear` — a ramp across the plot, in `direction`. The default.
+- `radial` — a ramp from the centre out. For pies, donuts, sunbursts, and gauges.
+- `angular` — a ramp around the circle. For rings and radial bars.
+
+Pass `colors` to get one pattern per colour from the same dither. Ids get an index suffix: `pie-dither-0`, `pie-dither-1`, and so on.
+
+`radial` and `angular` read the radius, inner radius, and start angle from `PieChart` and `RingChart`. For other polar charts, pass `radius`.
+
+Pattern ids are global to the document. If the same chart can render more than once on a page, build the id with `useId()`.
+
+### Which charts take a fill url
+
+Any `fill` that accepts `url(#…)` takes a `DitherPattern`: `Bar fill` and `colorKey`, [`PatternArea`](/docs/components/area-chart#patternarea) `fill`, `PieSlice fill` and `PieData fill`, `Ring fill` and `RingData fill`, `BarSquares fill`, `BarColumnTrack fill`, and any SVG you render as a chart child.
+
+## Props
+
+### dither (Area and Bar)
+
+`dither` takes `true` or an options object.
+
+| Prop | Type | Default | Description |
+|------|------|---------|-------------|
+| `color` | `string` | series colour | Ink colour of the cells |
+| `cell` | `number` | `3` | Cell pitch in px |
+| `gap` | `number` | `0` | Gap between cells in px |
+| `gamma` | `number` | `1` | Exponent on density. Above 1 thins the dither, below 1 thickens it |
+| `matrix` | `4 \| 8` | `8` | Bayer matrix size. `8` gives smoother ramps, `4` a chunkier grid |
+| `tint` | `number` | `0.1` | Opacity of the solid fill under the dither (0–1) |
+
+`Area dither` also takes:
+
+| Prop | Type | Default | Description |
+|------|------|---------|-------------|
+| `relative` | `number` | `0.35` | `0`: density follows height in the plot, so tall regions are dense and the low tail sparse. `1`: density follows depth under the curve, so it is always solid right under the line |
+
+`Bar dither` also takes:
+
+| Prop | Type | Default | Description |
+|------|------|---------|-------------|
+| `from` | `number` | `1` | Density at the value end (0–1) |
+| `to` | `number` | `0` | Density at the base (0–1) |
+
+The types are exported as `AreaDitherOptions` and `BarDitherOptions`.
+
+### DitherPattern
+
+| Prop | Type | Default | Description |
+|------|------|---------|-------------|
+| `id` | `string` | required | Pattern id. Reference it as `fill="url(#id)"`. With `colors`, ids are `${id}-0`, `${id}-1`, … |
+| `kind` | `"flat" \| "linear" \| "radial" \| "angular"` | `"linear"` | How density changes across the shape |
+| `color` | `string` | `currentColor` | Ink colour |
+| `colors` | `string[]` | — | One pattern per colour, sharing the same dither |
+| `from` | `number` | `1` linear, `0` radial / angular, `0.5` flat | Density at the start of the ramp: the top (linear `"down"`), the centre (radial), `startAngle` (angular). For `flat`, the tone |
+| `to` | `number` | `0` linear, `1` radial / angular | Density at the end of the ramp |
+| `direction` | `"down" \| "up" \| "right" \| "left"` | `"down"` | `linear` only. The way the ramp runs; `"down"` is dense at the top |
+| `radius` | `number` | from `PieChart` / `RingChart` | `radial` / `angular`. Outer radius in px |
+| `innerRadius` | `number` | chart's inner radius, else `0` | `radial` only. Where the ramp starts, in px |
+| `startAngle` | `number` | chart's start angle, else `0` | `angular` only. Ramp start in radians (0 = 12 o'clock, clockwise) |
+| `span` | `number` | `2π` | `angular` only. Ramp length in radians. Past it, the pattern is empty |
+| `width` | `number` | plot width | `linear` only. Frame width in px |
+| `height` | `number` | plot height | `linear` only. Frame height in px |
+| `cell` | `number` | `3` | Cell pitch in px |
+| `gap` | `number` | `0` | Gap between cells in px |
+| `gamma` | `number` | `1` | Exponent on density. Above 1 thins the dither, below 1 thickens it |
+| `matrix` | `4 \| 8` | `8` | Bayer matrix size |
+
+Each `<pattern>` has `data-slot="dither-pattern"`. The area layer is `data-slot="area-dither"` and bar patterns are `data-slot="bar-dither"`.
+
+## Examples
+
+### Stacked area
+
+Set `relative: 1` so each layer is solid right under its own edge.
+
+<ComponentShowcase code={`<AreaChart data={data} stacked>
+  <Grid horizontal />
+  <Area dataKey="organic" fill="var(--chart-1)" dither={{ cell: 2, relative: 1 }} />
+  <Area dataKey="paid" fill="var(--chart-2)" dither={{ cell: 2, relative: 1 }} />
+  <Area dataKey="referral" fill="var(--chart-3)" dither={{ cell: 2, relative: 1 }} />
+  <XAxis />
+  <ChartTooltip />
+</AreaChart>`}>
+  <DitherStackedAreaDemo />
+</ComponentShowcase>
+
+### Stacked bars
+
+<ComponentShowcase code={`<BarChart data={data} xDataKey="month" stacked>
+  <Grid horizontal />
+  <Bar dataKey="builds" fill="var(--chart-1)" lineCap="butt" dither={{ cell: 2 }} />
+  <Bar dataKey="previews" fill="var(--chart-2)" lineCap="butt" dither={{ cell: 2 }} />
+  <BarXAxis />
+  <ChartTooltip showCrosshair={false} />
+</BarChart>`}>
+  <DitherBarDemo />
+</ComponentShowcase>
+
+### Horizontal bars
+
+The dense end follows the value end, so horizontal bars are solid on the right. `gap` leaves space between cells.
+
+<ComponentShowcase code={`<BarChart data={data} xDataKey="region" orientation="horizontal" margin={{ left: 80 }}>
+  <Grid horizontal={false} vertical />
+  <Bar dataKey="requests" fill="var(--chart-3)" lineCap={4} dither={{ cell: 3, gap: 1 }} />
+  <BarYAxis />
+  <BarXAxis />
+  <ChartTooltip showCrosshair={false} />
+</BarChart>`}>
+  <DitherHorizontalBarDemo />
+</ComponentShowcase>
+
+### Pie
+
+A `radial` dither is sparse at the centre and solid at the edge.
+
+<ComponentShowcase code={`const fills = data.map((d, i) => ({ ...d, fill: \`url(#pie-dither-\${i})\` }));
+
+<PieChart data={fills} size={280}>
+  <DitherPattern
+    id="pie-dither"
+    kind="radial"
+    colors={["var(--chart-1)", "var(--chart-2)", "var(--chart-3)", "var(--chart-4)"]}
+  />
+  {fills.map((d, i) => (
+    <PieSlice index={i} key={d.label} />
+  ))}
+</PieChart>`}>
+  <DitherPieDemo />
+</ComponentShowcase>
+
+### Donut
+
+The ramp starts at the donut's inner radius. Flip `from` and `to` to make the inner edge solid.
+
+<ComponentShowcase code={`<PieChart data={fills} innerRadius={80} padAngle={0.02} size={280}>
+  <DitherPattern
+    id="donut-dither"
+    kind="radial"
+    from={1}
+    to={0.15}
+    cell={2}
+    colors={["var(--chart-1)", "var(--chart-2)", "var(--chart-3)", "var(--chart-4)"]}
+  />
+  {fills.map((d, i) => (
+    <PieSlice index={i} key={d.label} />
+  ))}
+  <PieCenter defaultLabel="Functions" />
+</PieChart>`}>
+  <DitherDonutDemo />
+</ComponentShowcase>
+
+### Rings
+
+An `angular` dither ramps around the circle. Give each ring its own `DitherPattern` with `span` set to the ring's arc, and every ring fades in from its start and ends solid at its head, like a comet tail. `Ring color` still drives the glow, labels, and tooltips.
+
+<ComponentShowcase code={`const fills = rings.map((r, i) => ({ ...r, fill: \`url(#ring-dither-\${i})\` }));
+
+<RingChart data={fills} size={300}>
+  {rings.map((r, i) => (
+    <DitherPattern
+      key={r.label}
+      id={\`ring-dither-\${i}\`}
+      kind="angular"
+      color={r.color}
+      cell={2}
+      span={(2 * Math.PI * r.value) / r.maxValue}
+    />
+  ))}
+  {fills.map((r, i) => (
+    <Ring index={i} key={r.label} />
+  ))}
+  <RingCenter defaultLabel="Deploys" />
+</RingChart>`}>
+  <DitherRingsDemo />
+</ComponentShowcase>
+
+### Flat tones
+
+`kind="flat"` paints one density everywhere. Use several with different `from` values for a one-colour palette.
+
+<ComponentShowcase code={`<PieChart data={fills} padAngle={0.03} size={280}>
+  {[1, 0.7, 0.45, 0.25].map((tone, i) => (
+    <DitherPattern key={tone} id={\`tone-\${i}\`} kind="flat" from={tone} color="var(--chart-1)" />
+  ))}
+  {fills.map((d, i) => (
+    <PieSlice index={i} key={d.label} />
+  ))}
+</PieChart>`}>
+  <DitherFlatTonesDemo />
+</ComponentShowcase>
+
+## Accessibility and performance
+
+- Every lit cell is a square in one SVG path, so the cell count grows with the filled area. Keep `cell` at 2 or more on large charts. `cell={1}` on a full-width chart draws a lot of squares.
+- `Area` and `Bar` rebuild their dither when the data or size changes. `DitherPattern` tiles where it can (flat, and across a linear ramp), so its path stays small.
+- Dither is decorative. Sparse regions are hard to read, so keep a tooltip, legend, or labels for the values.
+- Low-density regions can drop below useful contrast. Keep the default `tint`, or raise it, when the fill needs to read as a shape.
+
+See [Patterns](/docs/utility/patterns) for line, dot, and grid presets.

@@ -12,6 +12,12 @@ const navBadgesByUrl: Record<string, NavBadgeKind> = {
   "/docs/components/particle-line": "new",
   "/docs/react-native": "beta",
   "/recipes": "new",
+  "/charts/box-plot-chart": "new",
+  "/docs/components/box-plot-chart": "new",
+  "/charts/waterfall-chart": "new",
+  "/docs/components/waterfall-chart": "new",
+  "/docs/utility/callout": "new",
+  "/docs/utility/dither": "new",
 };
 
 export function getNavBadge(url: string | undefined): NavBadgeKind | undefined {

@@ -36,7 +36,7 @@ import { LineChart, Line, XAxis, ChartTooltip } from "@bklitui/ui/charts";
 | `tickMode` | `"data" \| "domain"` | `"data"` | `"data"` snaps labels to data rows (aligned with crosshair); `"domain"` uses even calendar spacing |
 | `labels` | `string[]` | chart `dateLabels` | Labels aligned with data rows, used for ticks and for matching the hovered row |
 | `hoverEffect` | `"auto" \| "fade" \| "highlight" \| "none"` | `"auto"` | How labels react to the crosshair — see [Hover effects](#hover-effects) |
-| `tickerHalfWidth` | `number` | `50` | `"fade"`: half the date pill's width (px). Labels inside it hide, then fade back in over 20px |
+| `tickerHalfWidth` | `number` | `50` | `"fade"`: half the x-axis pill's width (px). Labels inside it hide, then fade back in over 20px |
 | `activeLabelColor` | `string` | `var(--chart-indicator-color)` | `"highlight"`: color of the label for the hovered row |
 | `nearbyLabelColor` | `string` | `activeLabelColor` | `"highlight"`: color nearby labels blend toward |
 | `highlightRadius` | `number` | `80` | `"highlight"`: distance (px) from the crosshair over which nearby labels blend. `0` = only the active label |
@@ -48,13 +48,13 @@ While you hover, `XAxis` reacts to the crosshair in one of three ways:
 
 | `hoverEffect` | What happens |
 |---------------|--------------|
-| `"fade"` | Labels under the [date pill](/docs/utility/tooltip#date-pill) hide and fade back in beside it, so the pill never overlaps text |
+| `"fade"` | Labels under the [x-axis pill](/docs/utility/tooltip#x-axis-pill) hide and fade back in beside it, so the pill never overlaps text |
 | `"highlight"` | Labels stay visible and change color: the label for the hovered row takes `activeLabelColor`, labels within `highlightRadius` px blend toward `nearbyLabelColor` by distance |
 | `"none"` | Labels never change |
 
-The default, `"auto"`, picks for you: **`"fade"` while a `ChartTooltip` shows its date pill, `"highlight"` when it doesn't** (`showDatePill={false}`, or no `ChartTooltip`). You only need `hoverEffect` to force one or the other.
+The default, `"auto"`, picks for you: **`"fade"` while a `ChartTooltip` shows its x-axis pill, `"highlight"` when it doesn't** (`showDatePill={false}`, or no `ChartTooltip`). You only need `hoverEffect` to force one or the other.
 
-### Highlight (no date pill)
+### Highlight (no x-axis pill)
 
 <ComponentShowcase code={`<LineChart data={data}>
   <Grid horizontal />
@@ -97,7 +97,7 @@ If you restyle the pill to be wider or narrower than the default, set `tickerHal
 ## Behavior
 
 - **Data-aligned labels**: By default, XAxis picks evenly spaced data rows for tick labels so crosshair and tooltip line up with the axis. Use `tickMode="domain"` for calendar-even spacing when alignment is not needed.
-- **Hover reaction**: Fades under the date pill, or highlights near the crosshair when there's no pill — see [Hover effects](#hover-effects). Only labels whose opacity or color changes re-render on pointer move.
+- **Hover reaction**: Fades under the x-axis pill, or highlights near the crosshair when there's no pill — see [Hover effects](#hover-effects). Only labels whose opacity or color changes re-render on pointer move.
 - **Client-side only**: Renders via portal after mount to avoid SSR issues.
 
 ## Theming

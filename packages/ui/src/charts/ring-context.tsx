@@ -42,6 +42,11 @@ export interface RingData {
   maxValue: number;
   /** Optional color override - falls back to palette */
   color?: string;
+  /**
+   * Progress-arc fill override, e.g. `url(#id)` from a `DitherPattern` or
+   * `PatternPreset`. `color` still drives the glow, labels, and tooltips.
+   */
+  fill?: string;
 }
 
 /**

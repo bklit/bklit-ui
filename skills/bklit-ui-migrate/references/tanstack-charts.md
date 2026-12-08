@@ -51,7 +51,7 @@ Map the marks to a bklit root and series, then read `component-map.md` / `prop-m
 | TanStack Charts | bklit | Notes |
 |---|---|---|
 | `lineY(rows, { x, y })` | `LineChart data xDataKey` + `<Line dataKey={y}>` | Time x only: `x` values must be `Date`s (or ISO / epoch ms). Categorical x (`scalePoint`) → map to dates or use `BarChart`. |
-| `areaY(rows, { x, y })` | `AreaChart` + `<Area dataKey>` | Same x rule. No area stacking. |
+| `areaY(rows, { x, y })` | `AreaChart` + `<Area dataKey>` | Same x rule. Stacked areas (`stack()`) → `AreaChart stacked`; normalised (`offset: "normalize"`) → `stackOffset="expand"`. |
 | `barY(rows, { x, y })` | `BarChart xDataKey={x}` + `<Bar dataKey={y}>` + `BarXAxis` | Categorical x. |
 | `barX(rows, { x, y })` | `BarChart orientation="horizontal" xDataKey={y}` + `BarYAxis` | The category is TanStack's `y` channel. |
 | `barY` + `lineY` on one date axis | `ComposedChart` + `SeriesBar` + `Line` | |

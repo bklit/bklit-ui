@@ -31,7 +31,7 @@ const rows = data.map((d, i) => ({ ...d, date: new Date(2024, i, 1) }));
 
 ## Numeric x (`XAxis type="number"`) — needs-workaround
 
-The x scale is a time scale over `new Date(value)`. Numbers are treated as epoch ms, so **positions stay proportional** but `XAxis` labels, the date pill and the tooltip title render as dates.
+The x scale is a time scale over `new Date(value)`. Numbers are treated as epoch ms, so **positions stay proportional** but `XAxis` labels, the x-axis pill and the panel title render as dates. On `ScatterChart`, `formatXLabel={(d) => String(d.getTime())}` turns the axis labels back into the numbers (checked in the browser); the tooltip still needs the pattern below.
 
 Incorrect:
 
@@ -84,39 +84,99 @@ export function HeightWeight() {
 
 Recharts `<Scatter data={…}>` per-series arrays must be merged into the root `data` (one row per x with one key per series). Bubble size (`ZAxis`) is not supported → keep Recharts. If the user needs a real numeric axis with ticks, keep Recharts.
 
-## Area stacking (`stackId` on `Area`) and percent stacking (`stackOffset="expand"`) — needs-workaround
+## Area stacking beyond one stack per axis — needs-workaround
+
+Plain area stacking maps directly: every `<Area stackId="a">` → `AreaChart stacked`, and `stackOffset="expand"` → `stackOffset="expand"` (see `prop-map.md`). What is still missing:
+
+- **Several stack groups** (`stackId="a"` + `stackId="b"` on the same axis). `stacked` stacks **every** `Area` on an axis in child order. Areas on different `yAxisId`s stack separately, which covers two groups only when they also use two axes.
+- **Stacking inside `ComposedChart`**. Only `AreaChart` has `stacked`; `ComposedChart stacked` stacks `SeriesBar`s, not `Area`s.
+- **`stackOffset="wiggle"` / `"silhouette"`** (streamgraph). Only `"none"` and `"expand"`.
+- **Mixed stacked and unstacked areas** in one chart (an `Area` without `stackId` next to stacked ones).
 
 Incorrect:
 
 ```tsx
-<AreaChart data={rows} stacked>              {/* AreaChart has no `stacked` */}
-<Area dataKey="mobile" stackId="a" />          {/* no stackId on Area */}
-```
-
-Correct — ask the user which they prefer:
-
-1. **Overlap** (simplest): drop `stackId`; each area sits on the baseline. Changes how the top series reads.
-2. **Cumulative**: precompute running totals in stacking order and draw the topmost total first, so lower bands paint over it. Keep the raw values for the tooltip:
-
-```tsx
-const rows = data.map((d) => ({ ...d, stackTop: d.mobile + d.desktop }));
-<AreaChart data={rows}>
-  <Area dataKey="stackTop" fill="var(--chart-1)" />
-  <Area dataKey="mobile" fill="var(--chart-2)" />
-  <ChartTooltip rows={(p) => [
-    { color: "var(--chart-1)", label: "Desktop", value: Number(p.desktop) },
-    { color: "var(--chart-2)", label: "Mobile", value: Number(p.mobile) },
-  ]} />
+<AreaChart data={rows} stacked>
+  <Area dataKey="a" stackId="1" />
+  <Area dataKey="b" stackId="2" />   {/* stackId is not a bklit prop — both stack together */}
 </AreaChart>
 ```
 
-For `stackOffset="expand"` also divide each running total by the row total × 100 first. Bars stack natively (`BarChart stacked`).
+Correct: ask the user. Either stack everything (one group), put each group on its own `yAxisId`, split into two charts, or keep Recharts. For an unstacked overlay line on top of a stack, precompute it and draw it with `ComposedChart` + `Line` in a second chart, or keep Recharts.
 
 ## Multiple bar stack groups — needs-workaround
 
 Incorrect: `<Bar stackId="a" />` + `<Bar stackId="b" />` mapped to `stacked` (it stacks **everything**), or inventing `stackGroup`.
 
 Correct: one `BarChart stacked` per group side by side, a grouped (unstacked) chart, or keep Recharts.
+
+## Range bars, waterfalls, per-bar `Cell` colours — clean in `BarChart`
+
+These are **not** gaps any more. `Bar baseKey` draws a floating bar from `row[baseKey]` to `row[dataKey]`; `Bar colorKey` reads a per-bar fill from the row (rows without a string there use `fill`).
+
+Incorrect:
+
+```tsx
+<Bar dataKey={["low", "high"]} />          {/* dataKey is one key */}
+<Bar dataKey="v">{rows.map((r) => <Cell fill={r.fill} />)}</Bar>  {/* no Cell children */}
+```
+
+Correct:
+
+```tsx
+<Bar baseKey="low" dataKey="high" />       {/* rows without a numeric base start at 0 */}
+<Bar colorKey="fill" dataKey="v" />        {/* colour lives on the row */}
+```
+
+- **`dataKey` returning `[lo, hi]`, or rows holding a `[lo, hi]` array** → split it into two keys on each row, then `baseKey` + `dataKey`.
+- **Waterfall** (running totals, an invisible stacked "base" bar, or `[low, high]` + `Cell`) → `waterfallData(rows, { valueKey, totalKey, colors })` from `@/components/charts/waterfall` (installed with `@bklit/bar-chart`) + `<Bar baseKey="waterfallStart" colorKey="waterfallColor" dataKey="waterfallEnd" />`. Drop the transparent base bar and the `stackId`. Totals are rows with `total: true`: with a value they set the running total, without one they show it.
+- **Tooltip**: shows `dataKey`'s value (the high end, or the running total). Use `ChartTooltip rows` for the range or the change, and `dotColor` to match per-bar colours.
+- Horizontal (`orientation="horizontal"`) works too.
+
+Still gaps:
+
+- **Ranged stacked bars** — `baseKey` is ignored when the chart is `stacked` (needs-workaround: unstack, or keep Recharts).
+- **Range bars or `Cell` in `ComposedChart`** — `SeriesBar` has neither prop. Use `BarChart` if x is categorical, or keep Recharts.
+- **Error bars and box plots** — see the next section.
+
+## Box plots and `ErrorBar` — clean in `BarChart`
+
+These are **not** gaps any more. `BarWhisker` draws a line from `row[lowKey]` to `row[highKey]` on each bar, with caps and optional outlier dots. `BarTick` draws a line across each bar at `row[valueKey]`. `boxPlotData(rows)` turns raw samples into the box plot keys. All three come with `@bklit/bar-chart` (`@/components/charts/bar-whisker`, `@/components/charts/box-plot`).
+
+Incorrect:
+
+```tsx
+<Bar dataKey="rate"><ErrorBar dataKey="margin" /></Bar>   {/* no ErrorBar child */}
+<BarWhisker lowKey="margin" highKey="margin" />          {/* keys are ends, not offsets */}
+<Bar dataKey="min" fill="none" stackId="box" />          {/* no stacked box plot trick */}
+```
+
+Correct:
+
+```tsx
+// rows: { variant, rate, margin } -> add the ends first
+const data = rows.map((r) => ({ ...r, low: r.rate - r.margin, high: r.rate + r.margin }));
+<Bar dataKey="rate" />
+<BarWhisker lowKey="low" highKey="high" />              {/* after the Bar: drawn on top */}
+
+// rows: { endpoint, values: number[] }
+const data = boxPlotData(rows);
+<BarWhisker lowKey="boxMin" highKey="boxMax" outliersKey="boxOutliers" />  {/* before the Bar: behind the box */}
+<Bar baseKey="boxQ1" dataKey="boxQ3" lineCap={4} />
+<BarTick valueKey="boxMedian" />
+```
+
+- **Child order is paint order**: `BarWhisker` before the `Bar` tucks the line behind the box; after it draws over the bar.
+- **Five numbers already computed** (`min`, `q1`, `median`, `q3`, `max`) → skip `boxPlotData` and pass your keys. Drop the stacked difference bars and every whisker / median `shape`.
+- **Mean dot** (Recharts' `Scatter` + `ZAxis` in its box plot example) → `<BarTick valueKey="boxMean" strokeDasharray="3 2" />`. There is no dot mark.
+- **Tooltip**: shows `dataKey`'s value (Q3, or the bar value). Use `ChartTooltip rows` for the five numbers or the interval.
+- The value domain widens to whisker and tick keys and to outliers.
+
+Still gaps:
+
+- **`ErrorBar` on stacked bars** — `BarWhisker` and `BarTick` are not drawn when `stacked` (needs-workaround: unstack, or keep Recharts).
+- **`ErrorBar` or a box plot in `ComposedChart`** — `SeriesBar` has no whiskers. Rebuild as a `BarChart` if x is categorical (box plots always are).
+- **`ErrorBar` on `Line` / `Scatter`** — keep-recharts. Nearest: `Band lowerKey upperKey` around a line, which shades the interval instead of drawing whiskers.
 
 ## Fixed y domain / negative values — needs-workaround
 
@@ -181,28 +241,82 @@ Recharts `startIndex` / `endIndex` have no direct prop; start with the full rang
 
 Incorrect: `<ReferenceLine y={0} />` imported from bklit (no such export).
 
-Correct:
+Pick the replacement by axis and by what the line means. Docs: [Callout](https://bklit.com/docs/utility/callout), [Markers](https://bklit.com/docs/utility/markers), [Deadline](https://bklit.com/docs/utility/deadline), [Grid](https://bklit.com/docs/utility/grid).
 
-- Horizontal line at `y = v` → `<Grid horizontal highlightRowValues={[v]} />` — a solid full-width line at any `v` (style with `highlightRowStroke`, `highlightRowStrokeDasharray`, …; requires `horizontal`, so add `strokeOpacity={0}` if the chart had no grid). No label: put the label in the heading or legend. For a band, `<ReferenceArea y1={a} y2={b} />` (`@bklit/reference-area`).
-- Vertical line at a date → `<Deadline date={d} fillType="none" label="…" />` (`@bklit/deadline`; drop `fillType` to also shade the time after it), or `ChartMarkers` (`@bklit/markers`) with `{ date, icon, title }` for an icon pin.
-- Goal line that a forecast should reach → `ProjectionLine target={v}` (rings the crossing point; `showGuides` adds dashed verticals).
-- `ReferenceDot` → `ChartMarkers` at that date (an icon marker with a guide line, not a dot at `(x, y)`).
+| Recharts | Bklit | Slug |
+|---|---|---|
+| `ReferenceLine x={date} label="Launch"` (an **event** on the time axis) | `ChartMarkers items={[{ date, icon, title: "Launch" }]}` — icon badge above the plot, dashed guide line, title in the tooltip via `useActiveMarkers` + `MarkerTooltipContent` | `markers` |
+| `ReferenceLine x={date}` as a **plain line** (optionally with a text label) | `Deadline date={d} fillType="none" label="…" color="…"` — keeps the label as text beside the line; `strokeDasharray`, `strokeWidth`, `strokeOpacity` (default 0.5) map across. Pass `color` (default is red `--chart-negative`). Also works on `BarChart` with date categories (`dateKey`) | `deadline` |
+| `ReferenceLine` / `ReferenceArea` on a `BarChart` | See **On `BarChart`** below — bklit keeps `x` = category and `y` = value in both orientations | `markers`, `reference-area` |
+| `ReferenceLine y={v}` (no label) | `Grid horizontal highlightRowValues={[v]}` — style with `highlightRowStroke`, `highlightRowStrokeDasharray`, `highlightRowStrokeWidth`; add `strokeOpacity={0}` if the chart had no grid | `grid` |
+| `ReferenceLine y={v}` used as a **goal** a forecast should reach | `ProjectionLine target={v}` (rings the crossing; `showGuides` adds dashed verticals) | `projection-line` |
+| `ReferenceLine y={v} label="Target"`, `segment`, or custom `label` content | A small custom layer with `useChart` (below) | — |
+| `ReferenceDot x y` (with or without a `Label`) | `ChartCallout x={x} y={y} label="…"` — marker on the point, leader line, label. Use `dataKey` instead of `y` to snap to a series. `label` is required; without one in the original, ask or use the formatted value | `chart-callout` |
+
+Choosing between markers and a line for `x`: if the original has a `label` naming an event (release, incident, campaign) or several lines on different dates, use `ChartMarkers` — that is what the Markers page is for. If it marks a boundary (today, cut-off, due date), use `Deadline fillType="none"`. `ChartMarkers` requires `icon`; ask the user or default to a small glyph/emoji. Markers sit above the plot, so keep `margin.top` ≥ `size / 2 + 8`.
+
+Custom layer (the Markers docs' "Simple custom marker" pattern). `useChartStable()` (or `useChart()` if you need hover state) gives `xScale`, `yScale`, `innerWidth`, `innerHeight`; set `__isPostOverlay = true` so content in the margin isn't clipped, and keep `pointerEvents: "none"`:
+
+```tsx
+import { chartCssVars, useChartStable } from "@/components/charts/chart-context";
+
+function ValueLine({ value, label }: { value: number; label?: string }) {
+  const { yScale, innerWidth } = useChartStable();
+  const y = yScale(value) ?? 0;
+  return (
+    <g style={{ pointerEvents: "none" }}>
+      <line x1={0} x2={innerWidth} y1={y} y2={y} stroke={chartCssVars.foregroundMuted} strokeDasharray="4,4" />
+      {label ? (
+        <text x={innerWidth} y={y - 4} textAnchor="end" fontSize={11} fill={chartCssVars.foregroundMuted}>
+          {label}
+        </text>
+      ) : null}
+    </g>
+  );
+}
+ValueLine.__isPostOverlay = true;
+```
+
+**On `BarChart`.** Bklit names the props by role, not by screen axis: `x1`/`x2` are always **categories** (labels like `"Feb"`, or dates on date categories) and `y1`/`y2`/`highlightRowValues` are always **values**. So nothing gets swapped when the bars turn horizontal. Recharts names the screen axis instead, so with `layout="vertical"` (horizontal bars) its `x` props are values and its `y` props are categories, and you swap them when you map:
+
+| Recharts | Vertical bars (`BarChart`) | Horizontal bars (`layout="vertical"` → `orientation="horizontal"`) |
+|---|---|---|
+| Value line | `ReferenceLine y={v}` → `Grid highlightRowValues={[v]}` | `ReferenceLine x={v}` → `Grid highlightRowValues={[v]}` (drawn vertically; works with `horizontal={false} vertical`) |
+| Value band | `ReferenceArea y1 y2` → `ReferenceArea y1 y2` | `ReferenceArea x1 x2` → `ReferenceArea y1 y2` |
+| Category range | `ReferenceArea x1="Feb" x2="Apr"` → `ReferenceArea x1="Feb" x2="Apr"` (covers whole bars) | `ReferenceArea y1="Feb" y2="Apr"` → `ReferenceArea x1="Feb" x2="Apr"` |
+| One category | `ReferenceLine x="Mar"` → `ReferenceArea x1="Mar" x2="Mar"` (shades that bar's slot), or a custom layer for a thin line at `barScale("Mar") + bandWidth / 2` | `ReferenceLine y="Mar"` → `ReferenceArea x1="Mar" x2="Mar"` |
+| Event on a date category | `ReferenceLine x="2024-01-03" label` → `ChartMarkers` (centred on that bar; needs date categories) | — (markers are skipped on horizontal bars) |
+| Date boundary | `Deadline date fillType="none"` (date categories; sits on the slot's leading edge) | — |
+| Value axis | `YAxis` | `XAxis type="number"` → `BarXAxis` (`numTicks`, `formatValue`); `YAxis` renders nothing here |
+
+`ChartMarkers` and `Deadline` match date categories by calendar day and skip plain categories (`"Jan"`). Markers need `margin.top` room just as on time charts.
 
 `ReferenceArea` itself maps cleanly (`x1`, `x2`, `y1`, `y2`).
 
-## Null values / `connectNulls` — needs-workaround
+## Null values / `connectNulls` — mind the default
 
-Non-numeric values plot at 0 (a spike to the baseline). Filter those rows, interpolate, or keep Recharts if gaps must be visible.
+`Line` and `Area` take `connectNulls` (the same prop name), but the **defaults differ**: Recharts defaults to `false` (a gap at every `null`), bklit defaults to `true` (the curve joins across it).
+
+Incorrect: dropping the prop on a Recharts chart that never set it. The gaps disappear and the curve joins across missing data.
+
+Correct:
+
+| Recharts | bklit |
+|----------|-------|
+| no `connectNulls` (gaps) | `connectNulls={false}` on every `Line` / `Area` whose data has `null`s |
+| `connectNulls` / `connectNulls={true}` | drop the prop (default) |
+
+Missing values are `null`, `undefined` or `NaN`. The tooltip leaves out the row and dot of a series with no value at the hovered point. On a stacked `AreaChart` a missing value counts as 0 for the series stacked above it. When joining, the default `curveNatural` can overshoot; `curveMonotoneX` keeps the join between the neighbours.
 
 ## `layout="vertical"` on Line / Area / Composed — keep-recharts
 
 Only `BarChart` has `orientation`. Remember the inversion: Recharts `layout="vertical"` = bklit `orientation="horizontal"`.
 
-## Custom renderers: `shape`, `Customized`, `ErrorBar`, `ZAxis`, Sankey `node`/`link`, `activeShape` functions — keep-recharts
+## Custom renderers: `shape`, `Customized`, `ErrorBar` on lines / scatter, `ZAxis`, Sankey `node`/`link`, `activeShape` functions — keep-recharts
 
 Incorrect: passing `shape={<CustomBar />}` or `renderShape` to a bklit series.
 
-Correct: keep that chart on Recharts (or redesign with bklit's built-ins: `Bar lineCap`, `fill="url(#pattern)"`, `PieSlice hoverEffect`).
+Correct: keep that chart on Recharts (or redesign with bklit's built-ins: `Bar lineCap`, `Bar pattern="url(#pattern)"`, `PieSlice hoverEffect`). A `shape` that only draws box plot whiskers or a median line is not custom: see "Box plots and `ErrorBar`".
 
 ## Pie: nested rings / slice labels — needs-workaround
 

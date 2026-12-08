@@ -103,6 +103,14 @@ export interface LineConfig {
   strokeWidth: number;
   /** Scale group id (Recharts `yAxisId`). Default: `"left"`. */
   yAxisId?: string | number;
+  /**
+   * Key the series is plotted at when it differs from `dataKey` — e.g. the
+   * cumulative top of a stacked area. Drives the y-domain, tooltip dots and
+   * markers; `dataKey` stays the value shown in tooltips and labels.
+   */
+  plotKey?: string;
+  /** Key of the series' lower edge (stacked areas). Default: the zero line. */
+  baseKey?: string;
 }
 
 /** Y-domain and tooltip inputs collected from a `<Band>` child. */
@@ -692,6 +700,20 @@ export function useChart(): ChartContextValue {
   // fine for consumers using this merged hook; they explicitly opted in to
   // re-rendering on hover.
   return { ...stable, ...hover };
+}
+
+/**
+ * Chart children that take a `dataKey` to read a series but aren't series
+ * themselves (e.g. `ChartCallout`) set `__chartNonSeries = true`, so charts
+ * that treat any `dataKey` child as a series skip them.
+ */
+export function isNonSeriesChartChild(child: { type: unknown }): boolean {
+  if (typeof child.type !== "function") {
+    return false;
+  }
+  return Boolean(
+    (child.type as { __chartNonSeries?: boolean }).__chartNonSeries
+  );
 }
 
 export default ChartStableContext;

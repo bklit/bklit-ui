@@ -1,6 +1,6 @@
 # Tooltips
 
-`ChartTooltip` (`@/components/charts/tooltip`, item `@bklit/chart-tooltip`) is a child of a cartesian root (`LineChart`, `AreaChart`, `BarChart`, `ComposedChart`, `ScatterChart`, `CandlestickChart`, `LiveLineChart`). It renders the crosshair, series dots, the date pill, and the floating panel. Pie/ring/heatmap/sankey/choropleth have their own tooltips or center stats.
+`ChartTooltip` (`@/components/charts/tooltip`, item `@bklit/chart-tooltip`) is a child of a cartesian root (`LineChart`, `AreaChart`, `BarChart`, `ComposedChart`, `ScatterChart`, `CandlestickChart`, `LiveLineChart`). It renders four parts: the crosshair, hover dots, the panel, and the x-axis pill (props `showDatePill` / `datePill*`; it shows the category on bar charts). `ChartCrosshair` adds an optional y-axis pill. Use these names — see `bklit-ui-vocabulary`. Pie/ring/heatmap/sankey/choropleth have their own tooltips or center stats.
 
 ## Default
 
@@ -46,9 +46,9 @@
 | `panelStyle`, `className` | `CSSProperties`, `string` | — |
 | `children` | `ReactNode` | rendered below rows (e.g. marker content) |
 
-## Date pill and `XAxis` labels
+## X-axis pill and `XAxis` labels
 
-The date pill is a built-in `motion` roll (`DateTicker`), **not** NumberFlow — NumberFlow is only `ChartCrosshair numberFlow` and pie/ring/radial/gauge centers.
+The x-axis pill's ticker roll is a built-in `motion` animation (`DateTicker`), **not** NumberFlow — NumberFlow is only the `ChartCrosshair numberFlow` y-axis pill and pie/ring/radial/gauge centers. Above 60 rows the pill is always static and jumps between columns.
 
 ```tsx
 <ChartTooltip showDatePill={false} />                // off
@@ -60,11 +60,11 @@ Glass-menu feel: `<ChartTooltip datePillVariant="glass" datePillVelocity />`. Gl
 
 The default surface sets light and dark colors (`bg-zinc-900 … dark:bg-zinc-100 dark:text-zinc-900`), so override both. The pill element has `data-slot="date-pill"`.
 
-`XAxis hoverEffect` (default `"auto"`): `"fade"` hides labels under the pill; `"highlight"` recolors the hovered row's label (`activeLabelColor`, default `var(--chart-indicator-color)`) and blends labels within `highlightRadius` (80px) toward `nearbyLabelColor`; `"none"` leaves them alone. `"auto"` fades while a date pill is shown and highlights when it isn't. Set `tickerHalfWidth` to half a restyled pill's width so the fade zone matches.
+`XAxis hoverEffect` (default `"auto"`): `"fade"` hides labels under the pill; `"highlight"` recolors the hovered row's label (`activeLabelColor`, default `var(--chart-indicator-color)`) and blends labels within `highlightRadius` (80px) toward `nearbyLabelColor`; `"none"` leaves them alone. `"auto"` fades while an x-axis pill is shown and highlights when it isn't. Set `tickerHalfWidth` to half a restyled pill's width so the fade zone matches.
 
 ## Horizontal crosshair (`ChartCrosshair`)
 
-`ChartCrosshair` (`@/components/charts/chart-crosshair`, item `@bklit/chart-crosshair`) draws a horizontal line at the cursor's y with the axis value in a pill (styled like the date pill), plus a vertical line on the hovered column. Use it for finance-style charts (price + volume, scatter). Pair with `ChartTooltip showCrosshair={false}` so the vertical line isn't drawn twice. A `YAxis` with the same `yAxisId` fades the ticks under the pill automatically.
+`ChartCrosshair` (`@/components/charts/chart-crosshair`, item `@bklit/chart-crosshair`) draws a horizontal line at the cursor's y with the axis value in a y-axis pill (styled like the x-axis pill), plus a vertical line on the hovered column. Use it for finance-style charts (price + volume, scatter). Pair with `ChartTooltip showCrosshair={false}` so the vertical line isn't drawn twice. A `YAxis` with the same `yAxisId` fades the ticks under the pill automatically.
 
 ```tsx
 <ComposedChart data={ohlcv} margin={{ right: 72 }}>

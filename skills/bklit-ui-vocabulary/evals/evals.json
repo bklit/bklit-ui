@@ -28,13 +28,13 @@
     {
       "id": 3,
       "prompt": "I'm coming from Recharts. I use <ResponsiveContainer>, stackId on my <Area>s, and layout=\"vertical\" on a BarChart. What are the Bklit equivalents?",
-      "expected_output": "Responsive container: built in, no wrapper. Stacked area: no Bklit equivalent (overlapping translucent Areas or cumulative values). layout=\"vertical\" is a false friend: it means horizontal bars, so BarChart orientation=\"horizontal\" + BarYAxis.",
+      "expected_output": "Responsive container: built in, no wrapper. Stacked area: AreaChart stacked on the root (no per-series stackId; Areas stack in child order). layout=\"vertical\" is a false friend: it means horizontal bars, so BarChart orientation=\"horizontal\" + BarYAxis.",
       "files": [],
       "expectations": [
         "Says Bklit charts size to their parent automatically, so no ResponsiveContainer wrapper is needed",
-        "States plainly that stacked areas have no Bklit equivalent and offers the nearest option",
+        "Maps stackId on the Areas to `AreaChart stacked` (a root prop; Areas stack in child order)",
         "Flags Recharts layout=\"vertical\" as meaning horizontal bars and maps it to `orientation=\"horizontal\"`",
-        "Does not invent a `stackId` or `stacked` prop on `Area`"
+        "Does not invent a `stackId` or `stacked` prop on `Area` itself"
       ]
     },
     {
@@ -70,6 +70,108 @@
         "Maps Nivo `padding` to `barGap` (a 0–1 fraction) and `borderRadius` to `Bar lineCap={4}`",
         "Maps `enableLabel` to `Bar showValue`",
         "Does not add a responsive wrapper component and does not copy Nivo prop names onto Bklit components"
+      ]
+    },
+    {
+      "id": 7,
+      "prompt": "In Recharts I have <BarChart layout=\"vertical\"> with <ReferenceLine x={100} /> and <ReferenceArea y1=\"Feb\" y2=\"Apr\" />. How do I say that in Bklit?",
+      "expected_output": "Translates layout=\"vertical\" to BarChart orientation=\"horizontal\", ReferenceLine x={100} to Grid highlightRowValues={[100]} (a value, drawn vertically), and ReferenceArea y1/y2 categories to ReferenceArea x1=\"Feb\" x2=\"Apr\", explaining that Bklit names props by role rather than screen axis.",
+      "files": [],
+      "expectations": [
+        "Maps layout=\"vertical\" to orientation=\"horizontal\" and notes the inverted naming",
+        "Maps the value ReferenceLine x={100} to Grid highlightRowValues={[100]}, not to ChartMarkers or Deadline",
+        "Swaps the ReferenceArea axes: Recharts y1/y2 categories become Bklit x1=\"Feb\" x2=\"Apr\"",
+        "Explains the role rule (x = category, y = value) in one sentence",
+        "Does not invent a Bklit ReferenceLine component"
+      ]
+    },
+    {
+      "id": 8,
+      "prompt": "Can I do the Recharts Waterfall example and connectNulls={false} in Bklit?",
+      "expected_output": "Maps the Recharts Waterfall example to waterfallData(rows) plus <Bar baseKey=\"waterfallStart\" colorKey=\"waterfallColor\" dataKey=\"waterfallEnd\" /> in a BarChart (the [low, high] dataKey becomes baseKey + dataKey, Cell fills become colorKey), and says connectNulls={false} maps directly to Line connectNulls={false} (Bklit's default is to join, Recharts' default is gaps).",
+      "files": [],
+      "expectations": [
+        "Maps the Waterfall example to waterfallData + Bar baseKey=\"waterfallStart\" colorKey=\"waterfallColor\" dataKey=\"waterfallEnd\" (or names baseKey and colorKey as the range-bar and per-bar-colour props)",
+        "Does not say the Waterfall example has no Bklit equivalent",
+        "Maps connectNulls={false} to Line connectNulls={false} and notes that Bklit joins by default while Recharts leaves gaps",
+        "Does not invent other props (no array dataKey, no Cell children on Bar)",
+        "Answer is short and term-first"
+      ]
+    },
+    {
+      "id": 9,
+      "prompt": "I have a Recharts PercentAreaChart: three <Area stackId=\"1\"> and stackOffset=\"expand\", plus a dashed <Line strokeDasharray=\"5 5\" />. What are those in Bklit?",
+      "expected_output": "Names the terms first (percent / normalized stacked area, dashed line), then maps stackId on every Area to AreaChart stacked and stackOffset=\"expand\" to stackOffset=\"expand\" on the same root (0–1 domain, YAxis formatValue for percent labels), and strokeDasharray to Line strokeDasharray. Notes that Bklit has no per-series stackId, so the Areas stack in child order.",
+      "files": [],
+      "expectations": [
+        "Leads with the terms (normalized / percent stacked area, dashed line)",
+        "Maps Area stackId to AreaChart stacked and stackOffset=\"expand\" to AreaChart stackOffset=\"expand\"",
+        "Mentions formatting the 0–1 axis with YAxis formatValue",
+        "Maps Line strokeDasharray to Line strokeDasharray (not dashFromIndex={0})",
+        "Does not invent a stackId prop on Bklit Area",
+        "Answer is short and term-first"
+      ]
+    },
+    {
+      "id": 10,
+      "prompt": "What's the chart with a box for the middle half of the data, a line at the median and little dots for the weird values? And how do I put a ± confidence interval on bars I already have?",
+      "expected_output": "Names the Box plot (box and whisker) and maps it to boxPlotData(rows) + <BarWhisker lowKey=\"boxMin\" highKey=\"boxMax\" outliersKey=\"boxOutliers\" /> + <Bar baseKey=\"boxQ1\" dataKey=\"boxQ3\" /> + <BarTick valueKey=\"boxMedian\" /> in a BarChart, naming the dots as outliers. Names Error bars for the interval and maps it to <BarWhisker lowKey=\"low\" highKey=\"high\" /> after the Bar, with low / high precomputed as absolute ends.",
+      "files": [],
+      "expectations": [
+        "Names **Box plot** (or box and whisker) and **Outliers** for the dots",
+        "Maps the box plot to boxPlotData + BarWhisker + Bar baseKey + BarTick",
+        "Names **Error bars** (or confidence interval) and maps them to BarWhisker lowKey / highKey",
+        "Says lowKey / highKey are the two ends (value − error, value + error), not the error itself",
+        "Does not say Bklit has no box plot or error bars, and does not offer Band as the answer for bars",
+        "Answer is short and term-first"
+      ]
+    },
+    {
+      "id": 11,
+      "prompt": "When I hover my area chart there's a line, a floating box with the numbers, and a little white capsule under the line on the bottom axis. What are those three called, and how do I restyle just the capsule?",
+      "expected_output": "Crosshair (the line), Panel (the floating box), X-axis pill (the capsule). All three belong to ChartTooltip; the capsule is styled with datePillClassName / datePillStyle / datePillVariant, or replaced with datePill.",
+      "files": [],
+      "expectations": [
+        "Names **Crosshair**, **Panel** and **Axis pill** (x-axis pill) for the three parts",
+        "Says all three are parts of `ChartTooltip`, which is the whole tooltip",
+        "Points to `datePillClassName`, `datePillStyle` or `datePillVariant` (or `datePill` to replace it) for the capsule",
+        "Does not call the capsule a value pill or send the user to `ChartCrosshair`"
+      ]
+    },
+    {
+      "id": 12,
+      "prompt": "I want the label pill on the x axis to animate with NumberFlow like on the Bklit area chart demo. Mine just swaps the text and jumps. It has 126 monthly points.",
+      "expected_output": "The x-axis pill doesn't use NumberFlow; its animation is the ticker roll (datePillAnimation=\"roll\", the default). Above 60 rows ChartTooltip switches to the static pill that jumps, so trim or aggregate to 60 rows or fewer. NumberFlow is the number roll used by the ChartCrosshair y-axis pill.",
+      "files": [],
+      "expectations": [
+        "Identifies the part as the x-axis pill (`ChartTooltip showDatePill`)",
+        "Says its animation is the **ticker roll** (`datePillAnimation=\"roll\"`), not NumberFlow",
+        "Names the 60-row threshold as the reason it swaps and jumps",
+        "Does not suggest adding `ChartCrosshair numberFlow` or a custom NumberFlow `datePill` as the fix"
+      ]
+    },
+    {
+      "id": 13,
+      "prompt": "How do I put a little square on the December point of my area chart with a line going up to a label like \"Dec 2025 · 61M\"? Like Vercel's deployments chart.",
+      "expected_output": "That's a callout: ChartCallout with x={new Date(2025, 11, 1)}, dataKey for the series, and label=\"Dec 2025 · 61M\". The default is a hollow square marker with an up-left leader; leave margin.top room. ChartMarkers is for icons on a date, not labels on a value.",
+      "files": [],
+      "expectations": [
+        "Names the part a **callout** and uses `ChartCallout`",
+        "Passes `x` as the date and `dataKey` (or `y`) to place the marker on the point",
+        "Mentions `marker=\"square\"` is the default (or sets it) and `direction` controls where the label goes",
+        "Does not suggest `ChartMarkers` or a custom `useChart` layer as the answer"
+      ]
+    },
+    {
+      "id": 14,
+      "prompt": "How do I make my area chart fill look pixelated, like the colour breaks up into little squares as it fades down to the bottom? Kind of a retro 1-bit look.",
+      "expected_output": "That's a dither (ordered / Bayer dither). Set `dither` on the Area: `<Area dataKey=\"…\" dither />`, or pass options like `{ cell: 2, gamma, tint, relative }`. For pies, rings and other fills use `DitherPattern` with `fill=\"url(#id)\"`. A PatternPreset is a repeating texture at one density, not a fade.",
+      "files": [],
+      "expectations": [
+        "Names the effect a **dither** (ordered / Bayer dither)",
+        "Uses `Area dither` (true or an options object) as the answer",
+        "If it covers other charts, points to `DitherPattern` + `fill=\"url(#id)\"`, not `DitherPattern` for the area itself",
+        "Does not suggest `PatternPreset` / `PatternArea` or a custom gradient as the fix"
       ]
     }
   ]

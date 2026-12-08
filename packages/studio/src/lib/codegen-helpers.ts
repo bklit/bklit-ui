@@ -32,7 +32,10 @@ import {
   motionTransitionCodegen,
 } from "./motion-codegen";
 import { patternCodegenBlock } from "./patterns";
-import { seriesStrokePropsCodegen } from "./series-stroke-props";
+import {
+  seriesStrokeDasharrayCodegen,
+  seriesStrokePropsCodegen,
+} from "./series-stroke-props";
 import {
   bandCodegenParts,
   bandDataCodegenImport,
@@ -40,6 +43,7 @@ import {
   EMPTY_BAND_CODEGEN_PARTS,
 } from "./studio-band";
 import { isStudioComponentVisible } from "./studio-component-visibility";
+import { studioDitherCodegen } from "./studio-dither-props";
 import type { StudioUrlState } from "./studio-parsers";
 import {
   buildStudioProjectionPath,
@@ -288,7 +292,7 @@ export function xAxisPropsCodegen(state: StudioUrlState): string {
   return props.length > 0 ? ` ${props.join(" ")}` : "";
 }
 
-function barXAxisPropsCodegen(state: StudioUrlState): string {
+export function barXAxisPropsCodegen(state: StudioUrlState): string {
   const props: string[] = [];
   if (state.barXAxisShowAllLabels) {
     props.push("showAllLabels");
@@ -519,6 +523,44 @@ function deadlineCodegenBlock(state: StudioUrlState, chartPrefix: string) {
   return `\n  <Deadline${parts.join("")} />`;
 }
 
+/** `<ChartCallout />` on the primary series; goes after the series. */
+export function calloutCodegenBlock(
+  state: StudioUrlState,
+  chartPrefix: string,
+  dataKey: string | undefined
+): string {
+  if (!(dataKey && isStudioComponentVisible(state, `${chartPrefix}.callout`))) {
+    return "";
+  }
+  const points = clampStudioPointCount(state.dataPoints);
+  const position = Math.min(1, Math.max(0, state.calloutPosition));
+  const day = Math.round(position * (points - 1)) + 1;
+  const parts = [
+    ` x={new Date(2024, 0, ${day})}`,
+    ` dataKey="${dataKey}"`,
+    ` label="${state.calloutLabel.replace(/"/g, '\\"')}"`,
+  ];
+  if (state.calloutDirection !== "up-left") {
+    parts.push(` direction="${state.calloutDirection}"`);
+  }
+  if (state.calloutMarker !== "square") {
+    parts.push(` marker="${state.calloutMarker}"`);
+  }
+  if (state.calloutFilled && state.calloutMarker !== "none") {
+    parts.push(" filled");
+  }
+  if (state.calloutLength !== 28) {
+    parts.push(` length={${state.calloutLength}}`);
+  }
+  if (state.calloutShelf !== 0) {
+    parts.push(` shelf={${state.calloutShelf}}`);
+  }
+  if (state.calloutColor !== "var(--foreground)") {
+    parts.push(` color="${state.calloutColor}"`);
+  }
+  return `\n  <ChartCallout${parts.join("")} />`;
+}
+
 /** `<Weekends />` + `<Deadline />` blocks and their imports for date-axis charts. */
 export function dateHighlightsCodegen(
   state: StudioUrlState,
@@ -685,7 +727,7 @@ function lineSeriesCodegen(state: StudioUrlState, keys: string[]): string {
         idx === 0 ? "" : ` stroke="${SERIES_COLOR_BY_INDEX[idx]}"`;
       const seriesProps = seriesStrokePropsCodegen(state, idx);
       const curveName = curveImportName(getSeriesCurve(state, idx));
-      return `\n  <Line dataKey="${key}"${strokeAttr} curve={${curveName}} strokeWidth={${getSeriesStrokeWidth(state, idx)}} ${fadeEdgesCodegen(getSeriesFadeEdges(state, idx))} showHighlight={${getSeriesShowHighlight(state, idx)}}${seriesProps} />`;
+      return `\n  <Line dataKey="${key}"${strokeAttr} curve={${curveName}} strokeWidth={${getSeriesStrokeWidth(state, idx)}} ${fadeEdgesCodegen(getSeriesFadeEdges(state, idx))} showHighlight={${getSeriesShowHighlight(state, idx)}}${seriesStrokeDasharrayCodegen(state, idx)}${seriesProps} />`;
     })
     .join("");
 }
@@ -720,7 +762,7 @@ function areaValueLabelCodegen(state: StudioUrlState): string {
 }
 
 /** `<Bar>` value-label props — only emitted when labels are enabled; defaults omitted. */
-function barValueLabelCodegen(state: StudioUrlState): string {
+export function barValueLabelCodegen(state: StudioUrlState): string {
   if (!state.barShowValue) {
     return "";
   }
@@ -755,6 +797,24 @@ function areaFadeCodegen(state: StudioUrlState, seriesIndex: number): string {
   return `${areaEdgeFadeCodegen(state, seriesIndex)} fadeBottom={${getSeriesPipeValue(state, "fadeBottom", seriesIndex)}}`;
 }
 
+/** `AreaChart stacked` / `stackOffset` props and the percent y-axis for expand. */
+function areaStackCodegen(
+  chartType: "AreaChart" | "LineChart",
+  state: StudioUrlState
+): { chartProps: string; yAxisBlock: string } {
+  if (chartType !== "AreaChart" || !state.areaStacked) {
+    return { chartProps: "", yAxisBlock: "" };
+  }
+  if (state.areaStackOffset !== "expand") {
+    return { chartProps: " stacked", yAxisBlock: "" };
+  }
+  return {
+    chartProps: ' stacked stackOffset="expand"',
+    yAxisBlock:
+      '\n  <YAxis formatValue={(value) => Math.round(value * 100) + "%"} />',
+  };
+}
+
 export function cartesianCodegen(
   chartType: "AreaChart" | "LineChart",
   state: StudioUrlState
@@ -775,7 +835,7 @@ export function cartesianCodegen(
           idx === 0 ? "" : ` fill="${SERIES_COLOR_BY_INDEX[idx]}"`;
         const seriesProps = seriesStrokePropsCodegen(state, idx);
         const curveName = curveImportName(getSeriesCurve(state, idx));
-        return `\n  <Area dataKey="${key}"${fillAttr} curve={${curveName}} fillOpacity={${getSeriesPipeValue(state, "fillOpacity", idx)}} strokeWidth={${getSeriesStrokeWidth(state, idx)}}${areaFadeCodegen(state, idx)} showLine={${getSeriesShowLine(state, idx)}} showHighlight={${getSeriesShowHighlight(state, idx)}}${seriesProps}${valueLabels} />`;
+        return `\n  <Area dataKey="${key}"${fillAttr} curve={${curveName}} fillOpacity={${getSeriesPipeValue(state, "fillOpacity", idx)}} strokeWidth={${getSeriesStrokeWidth(state, idx)}}${areaFadeCodegen(state, idx)} showLine={${getSeriesShowLine(state, idx)}} showHighlight={${getSeriesShowHighlight(state, idx)}}${seriesProps}${studioDitherCodegen(state, idx, "area")}${valueLabels} />`;
       })
       .join("");
   } else {
@@ -784,14 +844,14 @@ export function cartesianCodegen(
     const primarySeriesProps = seriesStrokePropsCodegen(state, 0);
     const primaryCurveName = curveImportName(getSeriesCurve(state, 0));
     const primary = primaryKey
-      ? `\n  ${patternCodegenBlock(state.pattern, { scale: getSeriesPipeValue(state, "patternScale", 0) })}\n  <PatternArea dataKey="${primaryKey}" fill="${fill}" curve={${primaryCurveName}} fillOpacity={${getSeriesPipeValue(state, "fillOpacity", 0)}}${areaFadeCodegen(state, 0)} />\n  <Area dataKey="${primaryKey}" fillOpacity={0} curve={${primaryCurveName}} strokeWidth={${getSeriesStrokeWidth(state, 0)}}${areaEdgeFadeCodegen(state, 0)} showLine={${getSeriesShowLine(state, 0)}} showHighlight={${getSeriesShowHighlight(state, 0)}}${primarySeriesProps}${valueLabels} />`
+      ? `\n  ${patternCodegenBlock(state.pattern, { scale: getSeriesPipeValue(state, "patternScale", 0) })}\n  <PatternArea dataKey="${primaryKey}" fill="${fill}" curve={${primaryCurveName}} fillOpacity={${getSeriesPipeValue(state, "fillOpacity", 0)}}${areaFadeCodegen(state, 0)} />\n  <Area dataKey="${primaryKey}" fillOpacity={0} curve={${primaryCurveName}} strokeWidth={${getSeriesStrokeWidth(state, 0)}}${areaEdgeFadeCodegen(state, 0)} showLine={${getSeriesShowLine(state, 0)}} showHighlight={${getSeriesShowHighlight(state, 0)}}${primarySeriesProps}${studioDitherCodegen(state, 0, "area")}${valueLabels} />`
       : "";
     const others = rest
       .map((key, idx) => {
         const seriesIndex = idx + 1;
         const seriesProps = seriesStrokePropsCodegen(state, seriesIndex);
         const curveName = curveImportName(getSeriesCurve(state, seriesIndex));
-        return `\n  <Area dataKey="${key}" fill="${SERIES_COLOR_BY_INDEX[seriesIndex]}" curve={${curveName}} fillOpacity={${getSeriesPipeValue(state, "fillOpacity", seriesIndex)}} strokeWidth={${getSeriesStrokeWidth(state, seriesIndex)}}${areaFadeCodegen(state, seriesIndex)} showLine={${getSeriesShowLine(state, seriesIndex)}} showHighlight={${getSeriesShowHighlight(state, seriesIndex)}}${seriesProps}${valueLabels} />`;
+        return `\n  <Area dataKey="${key}" fill="${SERIES_COLOR_BY_INDEX[seriesIndex]}" curve={${curveName}} fillOpacity={${getSeriesPipeValue(state, "fillOpacity", seriesIndex)}} strokeWidth={${getSeriesStrokeWidth(state, seriesIndex)}}${areaFadeCodegen(state, seriesIndex)} showLine={${getSeriesShowLine(state, seriesIndex)}} showHighlight={${getSeriesShowHighlight(state, seriesIndex)}}${seriesProps}${studioDitherCodegen(state, seriesIndex, "area")}${valueLabels} />`;
       })
       .join("");
     child = `${primary}${others}`;
@@ -805,8 +865,12 @@ export function cartesianCodegen(
   const referenceAreaBlock = referenceAreaCodegenBlock(state, chartPrefix);
   const trendLineBlock = trendLineCodegenBlock(state, chartPrefix);
   const dateHighlights = dateHighlightsCodegen(state, chartPrefix);
+  const calloutBlock = calloutCodegenBlock(state, chartPrefix, keys[0]);
 
   const chartImports = [chartType, "XAxis", "ChartTooltip"];
+  if (calloutBlock) {
+    chartImports.push("ChartCallout");
+  }
   if (gridVisible) {
     chartImports.push("Grid");
   }
@@ -836,11 +900,15 @@ export function cartesianCodegen(
 
   const projectionBlock =
     chartType === "LineChart" ? projectionCodegenBlock(state) : "";
+  const stack = areaStackCodegen(chartType, state);
+  if (stack.yAxisBlock) {
+    chartImports.push("YAxis");
+  }
 
   return `import { ${chartImports.join(", ")} } from "@bklitui/ui/charts";
 ${curveImports}
 
-<${chartType} data={${band.dataVar}}${anim}>${backgroundBlock}${gridBlock}${referenceAreaBlock}${dateHighlights.block}${band.block}${child}${trendLineBlock}${projectionBlock}
+<${chartType} data={${band.dataVar}}${stack.chartProps}${anim}>${backgroundBlock}${gridBlock}${referenceAreaBlock}${dateHighlights.block}${band.block}${child}${calloutBlock}${trendLineBlock}${projectionBlock}${stack.yAxisBlock}
   <XAxis${xAxisPropsCodegen(state)} />
   <ChartTooltip />
 </${chartType}>`;
@@ -1019,7 +1087,7 @@ function barReadyCodegen(
         return `\n  <BarLollipop dataKey="${key}" fill="${SERIES_COLOR_BY_INDEX[idx]}" groupGap={${state.groupGap}}${barLollipopPropsCodegen(state)} />`;
       }
       const fill = idx === 0 ? primaryFill : SERIES_COLOR_BY_INDEX[idx];
-      return `\n  <Bar dataKey="${key}" lineCap="${state.barLineCap}" fill="${fill}" fadedOpacity={${state.barFadedOpacity}} groupGap={${state.groupGap}}${stacked ? " stackGap={3}" : ""}${barValueLabelCodegen(state)} />`;
+      return `\n  <Bar dataKey="${key}" lineCap="${state.barLineCap}" fill="${fill}" fadedOpacity={${state.barFadedOpacity}} groupGap={${state.groupGap}}${stacked ? " stackGap={3}" : ""}${studioDitherCodegen(state, idx, "bar")}${barValueLabelCodegen(state)} />`;
     })
     .join("");
 
@@ -1141,6 +1209,7 @@ export function composedCodegen(state: StudioUrlState) {
   const referenceAreaBlock = referenceAreaCodegenBlock(state, "composed");
   const trendLineBlock = trendLineCodegenBlock(state, "composed");
   const dateHighlights = dateHighlightsCodegen(state, "composed");
+  const calloutBlock = calloutCodegenBlock(state, "composed", keys[0]);
   const dateHighlightsImport = dateHighlights.imports
     .map((name) => `, ${name}`)
     .join("");
@@ -1157,11 +1226,11 @@ export function composedCodegen(state: StudioUrlState) {
   const curveImports = curveImportLine(state, curvedIndices);
 
   return {
-    code: `import { ComposedChart${seriesImports}, XAxis, ChartTooltip${gridImport}${backgroundImport}${referenceAreaImport}${dateHighlightsImport}${trendLineImport}${barPattern ? ", PatternPreset" : ""} } from "@bklitui/ui/charts";
+    code: `import { ComposedChart${seriesImports}, XAxis, ChartTooltip${gridImport}${backgroundImport}${referenceAreaImport}${dateHighlightsImport}${trendLineImport}${calloutBlock ? ", ChartCallout" : ""}${barPattern ? ", PatternPreset" : ""} } from "@bklitui/ui/charts";
 ${curveImports}
 
 <ComposedChart data={chartData}${chartProps}
-  ${cssRevealAnimationCodegen(state.animationDuration, motionSliceFromState(state))}>${backgroundBlock}${gridBlock}${referenceAreaBlock}${dateHighlights.block}${barPattern}${seriesBlock}${trendLineBlock}
+  ${cssRevealAnimationCodegen(state.animationDuration, motionSliceFromState(state))}>${backgroundBlock}${gridBlock}${referenceAreaBlock}${dateHighlights.block}${barPattern}${seriesBlock}${calloutBlock}${trendLineBlock}
   <XAxis${xAxisPropsCodegen(state)} />
   <ChartTooltip />
 </ComposedChart>`,

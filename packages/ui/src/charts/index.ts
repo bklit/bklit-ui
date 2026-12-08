@@ -6,12 +6,19 @@ export {
   DEFAULT_CHART_ENTER_TRANSITION,
 } from "./animation";
 // Area chart components
-export { Area, type AreaProps } from "./area";
+export { Area, type AreaDitherOptions, type AreaProps } from "./area";
 export { AreaChart, type AreaChartProps } from "./area-chart";
 export {
   AreaChartLoading,
   type AreaChartLoadingProps,
 } from "./area-chart-loading";
+export {
+  type AreaStackKeys,
+  type AreaStackOffset,
+  type AreaStackSeries,
+  areaStackKeys,
+  stackAreaData,
+} from "./area-stack";
 // Shared chart elements
 export {
   Background,
@@ -31,6 +38,7 @@ export { type BandConfig, extractBandConfigs } from "./band-config";
 export {
   Bar,
   type BarAnimationType,
+  type BarDitherOptions,
   type BarLineCap,
   type BarProps,
 } from "./bar";
@@ -67,12 +75,25 @@ export {
   type SquareColumnLayout,
   topSquareCenterY,
 } from "./bar-squares-layout";
+export {
+  BarTick,
+  type BarTickProps,
+  BarWhisker,
+  type BarWhiskerProps,
+} from "./bar-whisker";
 export { BarXAxis, type BarXAxisProps } from "./bar-x-axis";
 export { BarYAxis, type BarYAxisProps } from "./bar-y-axis";
 export {
   type BollingerBandsOptions,
   withBollingerBands,
 } from "./bollinger";
+export {
+  type BoxPlotFields,
+  type BoxPlotOptions,
+  type BoxPlotRow,
+  boxPlotData,
+  boxPlotStats,
+} from "./box-plot";
 export { Candlestick, type CandlestickProps } from "./candlestick";
 export {
   CandlestickChart,
@@ -100,6 +121,12 @@ export {
   type ChartBrushTrackOverlayProps,
   type ChartBrushTrackOverlayStyle,
 } from "./chart-brush-track-overlay";
+export {
+  ChartCallout,
+  type ChartCalloutDirection,
+  type ChartCalloutMarker,
+  type ChartCalloutProps,
+} from "./chart-callout";
 export {
   chartCenterContainerClassName,
   chartCenterLabelClassName,
@@ -232,6 +259,8 @@ export {
   type DeadlineFillType,
   type DeadlineProps,
 } from "./deadline";
+// Dither fills
+export * from "./dither";
 // Line chart components
 export type { StrokeGradient, StrokeGradientStop } from "./fade-edges";
 // Funnel chart components
@@ -994,6 +1023,14 @@ export {
   PatternLines,
   PatternWaves,
 } from "./visx-pattern";
+export {
+  WATERFALL_COLORS,
+  type WaterfallFields,
+  type WaterfallKind,
+  type WaterfallOptions,
+  type WaterfallRow,
+  waterfallData,
+} from "./waterfall";
 export {
   Weekends,
   type WeekendsFillType,

@@ -31,6 +31,25 @@ import {
 import type { ChartSlug } from "./types";
 
 /** How a series renders inside the Studio composed chart. */
+
+/** Whole-line dash presets (`Line strokeDasharray`). */
+export const LINE_STROKE_DASH_IDS = [
+  "solid",
+  "dashed",
+  "dotted",
+  "dashDot",
+] as const;
+export type LineStrokeDashId = (typeof LINE_STROKE_DASH_IDS)[number];
+export const LINE_STROKE_DASH_ARRAYS: Record<
+  LineStrokeDashId,
+  string | undefined
+> = {
+  solid: undefined,
+  dashed: "5 5",
+  dotted: "1 5",
+  dashDot: "12 4 2 4",
+};
+
 export const COMPOSED_SERIES_TYPES = [
   "bar",
   "line",
@@ -92,6 +111,16 @@ export const studioSearchParams = {
   areaValueLabelMinCount: parseAsInteger.withDefault(2),
   areaValueLabelMaxCount: parseAsInteger.withDefault(5),
   areaFadeValueLabels: parseAsBoolean.withDefault(false),
+  areaStacked: parseAsBoolean.withDefault(false),
+  areaStackOffset: parseAsStringLiteral([
+    "none",
+    "expand",
+  ] as const).withDefault("none"),
+  connectNulls: parseAsBoolean.withDefault(true),
+  seriesConnectNullsFlags: parseAsString.withDefault(""),
+  lineStrokeDash:
+    parseAsStringLiteral(LINE_STROKE_DASH_IDS).withDefault("solid"),
+  seriesLineStrokeDashes: parseAsString.withDefault(""),
   fillOpacity: parseAsFloat.withDefault(0.3),
   strokeWidth: parseAsFloat.withDefault(2),
   pattern: parseAsPatternPreset.withDefault("none"),
@@ -555,6 +584,41 @@ export const studioSearchParams = {
     "solid"
   ),
   deadlineLabel: parseAsString.withDefault("Due"),
+  /** Callout point as a fraction (0–1) of the data's date range, snapped to a row. */
+  calloutPosition: parseAsFloat.withDefault(0.4),
+  calloutLabel: parseAsString.withDefault("Launch"),
+  calloutDirection: parseAsStringLiteral([
+    "up-left",
+    "up-right",
+    "down-left",
+    "down-right",
+    "up",
+    "down",
+    "left",
+    "right",
+  ]).withDefault("up-left"),
+  calloutMarker: parseAsStringLiteral([
+    "square",
+    "circle",
+    "diamond",
+    "none",
+  ]).withDefault("square"),
+  calloutFilled: parseAsBoolean.withDefault(false),
+  calloutLength: parseAsFloat.withDefault(28),
+  calloutShelf: parseAsFloat.withDefault(0),
+  calloutColor: parseAsString.withDefault("var(--foreground)"),
+  dither: parseAsBoolean.withDefault(false),
+  ditherCell: parseAsFloat.withDefault(3),
+  ditherGap: parseAsFloat.withDefault(0),
+  ditherGamma: parseAsFloat.withDefault(1),
+  ditherTint: parseAsFloat.withDefault(0.1),
+  ditherRelative: parseAsFloat.withDefault(0.35),
+  seriesDitherFlags: parseAsString.withDefault(""),
+  seriesDitherCells: parseAsString.withDefault(""),
+  seriesDitherGaps: parseAsString.withDefault(""),
+  seriesDitherGammas: parseAsString.withDefault(""),
+  seriesDitherTints: parseAsString.withDefault(""),
+  seriesDitherRelatives: parseAsString.withDefault(""),
   showTooltipDatePill: parseAsBoolean.withDefault(true),
   tooltipDatePillAnimation: parseAsStringLiteral([
     "roll",
@@ -975,6 +1039,29 @@ export const studioSearchParams = {
   ganttTooltipPill: parseAsBoolean.withDefault(true),
   ganttTooltipBubble: parseAsBoolean.withDefault(true),
   ganttTooltipAnimate: parseAsBoolean.withDefault(true),
+  waterfallIncreaseColor: parseAsString.withDefault("var(--chart-positive)"),
+  waterfallDecreaseColor: parseAsString.withDefault("var(--chart-negative)"),
+  waterfallTotalColor: parseAsString.withDefault("var(--chart-line-primary)"),
+  boxPlotFill: parseAsString.withDefault("var(--chart-1)"),
+  boxPlotRowColors: parseAsBoolean.withDefault(false),
+  boxPlotPattern: parseAsPatternPreset.withDefault("none"),
+  boxPlotPatternColor: parseAsString.withDefault("rgba(0,0,0,0.35)"),
+  boxPlotInsideStrokeWidth: parseAsFloat.withDefault(1),
+  boxPlotRadius: parseAsFloat.withDefault(4),
+  boxPlotWhiskerRule: parseAsStringLiteral(["iqr", "minmax"]).withDefault(
+    "iqr"
+  ),
+  boxPlotWhiskerColor: parseAsString.withDefault("var(--chart-foreground)"),
+  boxPlotWhiskerStrokeWidth: parseAsFloat.withDefault(1.5),
+  boxPlotWhiskerCapWidth: parseAsFloat.withDefault(0.5),
+  boxPlotWhiskerDashed: parseAsBoolean.withDefault(false),
+  boxPlotShowOutliers: parseAsBoolean.withDefault(true),
+  boxPlotOutlierRadius: parseAsFloat.withDefault(3),
+  boxPlotOutliersFilled: parseAsBoolean.withDefault(false),
+  boxPlotMedianColor: parseAsString.withDefault("var(--chart-background)"),
+  boxPlotMedianStrokeWidth: parseAsFloat.withDefault(2),
+  boxPlotMedianWidth: parseAsFloat.withDefault(1),
+  boxPlotMedianDashed: parseAsBoolean.withDefault(false),
 };
 
 export interface StudioUrlState {
@@ -1014,6 +1101,16 @@ export interface StudioUrlState {
   areaValueLabelMinCount: number;
   areaValueLabelMaxCount: number;
   areaFadeValueLabels: boolean;
+  /** `AreaChart stacked`. */
+  areaStacked: boolean;
+  /** `AreaChart stackOffset` (only with `areaStacked`). */
+  areaStackOffset: "none" | "expand";
+  /** `Line` / `Area` `connectNulls` (chart-level default; per-series pipe below). */
+  connectNulls: boolean;
+  seriesConnectNullsFlags: string;
+  /** Whole-line dash preset → `Line strokeDasharray`. */
+  lineStrokeDash: LineStrokeDashId;
+  seriesLineStrokeDashes: string;
   fillOpacity: number;
   strokeWidth: number;
   pattern: PatternPresetId;
@@ -1329,6 +1426,46 @@ export interface StudioUrlState {
   deadlineStrokeWidth: number;
   deadlineStrokeStyle: "solid" | "dashed";
   deadlineLabel: string;
+  calloutPosition: number;
+  calloutLabel: string;
+  calloutDirection:
+    | "up-left"
+    | "up-right"
+    | "down-left"
+    | "down-right"
+    | "up"
+    | "down"
+    | "left"
+    | "right";
+  calloutMarker: "square" | "circle" | "diamond" | "none";
+  calloutFilled: boolean;
+  calloutLength: number;
+  calloutShelf: number;
+  calloutColor: string;
+  /** `<Area dither>` / `<Bar dither>` on (chart-level; per-series in `seriesDitherFlags`). */
+  dither: boolean;
+  /** Dither cell pitch in px. */
+  ditherCell: number;
+  /** Gap between dither cells in px. */
+  ditherGap: number;
+  /** Dither density exponent. */
+  ditherGamma: number;
+  /** Opacity of the solid tint under the dither (0–1). */
+  ditherTint: number;
+  /** Area only: 0 = density by plot height, 1 = by depth under the curve. */
+  ditherRelative: number;
+  /** Pipe-encoded per-series `dither` overrides. */
+  seriesDitherFlags: string;
+  /** Pipe-encoded per-series `ditherCell` overrides. */
+  seriesDitherCells: string;
+  /** Pipe-encoded per-series `ditherGap` overrides. */
+  seriesDitherGaps: string;
+  /** Pipe-encoded per-series `ditherGamma` overrides. */
+  seriesDitherGammas: string;
+  /** Pipe-encoded per-series `ditherTint` overrides. */
+  seriesDitherTints: string;
+  /** Pipe-encoded per-series `ditherRelative` overrides. */
+  seriesDitherRelatives: string;
   showTooltipDatePill: boolean;
   /** `<ChartTooltip datePillAnimation>` */
   tooltipDatePillAnimation: "roll" | "static";
@@ -1653,6 +1790,48 @@ export interface StudioUrlState {
   ganttTooltipBubble: boolean;
   /** Gantt tooltip easing. */
   ganttTooltipAnimate: boolean;
+  /** Waterfall increase bar fill (`waterfallData` colors.increase). */
+  waterfallIncreaseColor: string;
+  /** Waterfall decrease bar fill (`waterfallData` colors.decrease). */
+  waterfallDecreaseColor: string;
+  /** Waterfall total bar fill (`waterfallData` colors.total). */
+  waterfallTotalColor: string;
+  /** Box plot box (`Bar`) fill. */
+  boxPlotFill: string;
+  /** Box plot: colour each row from a `color` field (`colorKey` on every layer). */
+  boxPlotRowColors: boolean;
+  /** Box plot box pattern (`PatternPreset` drawn over the fill); `none` = solid. */
+  boxPlotPattern: PatternPresetId;
+  /** Box plot pattern artwork colour. */
+  boxPlotPatternColor: string;
+  /** Box plot `Bar insideStrokeWidth` (0 = none). */
+  boxPlotInsideStrokeWidth: number;
+  /** Box plot corner radius (`Bar lineCap` in px). */
+  boxPlotRadius: number;
+  /** Box plot whisker rule: `iqr` = 1.5 × IQR (Tukey), `minmax` = full range. */
+  boxPlotWhiskerRule: "iqr" | "minmax";
+  /** Box plot `BarWhisker stroke`. */
+  boxPlotWhiskerColor: string;
+  /** Box plot `BarWhisker strokeWidth`. */
+  boxPlotWhiskerStrokeWidth: number;
+  /** Box plot `BarWhisker capWidth` (fraction of bar width; 0 hides caps). */
+  boxPlotWhiskerCapWidth: number;
+  /** Box plot dashed whisker line. */
+  boxPlotWhiskerDashed: boolean;
+  /** Box plot outlier dots (`BarWhisker outliersKey`). */
+  boxPlotShowOutliers: boolean;
+  /** Box plot `BarWhisker outlierRadius`. */
+  boxPlotOutlierRadius: number;
+  /** Box plot solid outlier dots (filled with the whisker colour). */
+  boxPlotOutliersFilled: boolean;
+  /** Box plot median `BarTick stroke`. */
+  boxPlotMedianColor: string;
+  /** Box plot median `BarTick strokeWidth`. */
+  boxPlotMedianStrokeWidth: number;
+  /** Box plot median `BarTick width` (fraction of bar width). */
+  boxPlotMedianWidth: number;
+  /** Box plot dashed median tick. */
+  boxPlotMedianDashed: boolean;
 }
 
 /** Full default state for chart switches (nuqs used `null` to clear keys; in-memory state needs real defaults). */
@@ -1701,6 +1880,12 @@ export function defaultStudioState(
     areaValueLabelMinCount: 2,
     areaValueLabelMaxCount: 5,
     areaFadeValueLabels: false,
+    areaStacked: false,
+    areaStackOffset: "none",
+    connectNulls: true,
+    seriesConnectNullsFlags: "",
+    lineStrokeDash: "solid",
+    seriesLineStrokeDashes: "",
     fillOpacity: 0.3,
     strokeWidth: 2,
     pattern: "none",
@@ -2016,6 +2201,26 @@ export function defaultStudioState(
     deadlineStrokeWidth: 1,
     deadlineStrokeStyle: "solid",
     deadlineLabel: "Due",
+    calloutPosition: 0.4,
+    calloutLabel: "Launch",
+    calloutDirection: "up-left",
+    calloutMarker: "square",
+    calloutFilled: false,
+    calloutLength: 28,
+    calloutShelf: 0,
+    calloutColor: "var(--foreground)",
+    dither: false,
+    ditherCell: 3,
+    ditherGap: 0,
+    ditherGamma: 1,
+    ditherTint: 0.1,
+    ditherRelative: 0.35,
+    seriesDitherFlags: "",
+    seriesDitherCells: "",
+    seriesDitherGaps: "",
+    seriesDitherGammas: "",
+    seriesDitherTints: "",
+    seriesDitherRelatives: "",
     showTooltipDatePill: true,
     tooltipDatePillAnimation: "roll",
     tooltipDatePillVariant: "solid",
@@ -2281,6 +2486,27 @@ export function defaultStudioState(
     ganttTooltipPill: true,
     ganttTooltipBubble: true,
     ganttTooltipAnimate: true,
+    waterfallIncreaseColor: "var(--chart-positive)",
+    waterfallDecreaseColor: "var(--chart-negative)",
+    waterfallTotalColor: "var(--chart-line-primary)",
+    boxPlotFill: "var(--chart-1)",
+    boxPlotRowColors: false,
+    boxPlotPattern: "none",
+    boxPlotPatternColor: "rgba(0,0,0,0.35)",
+    boxPlotInsideStrokeWidth: 1,
+    boxPlotRadius: 4,
+    boxPlotWhiskerRule: "iqr",
+    boxPlotWhiskerColor: "var(--chart-foreground)",
+    boxPlotWhiskerStrokeWidth: 1.5,
+    boxPlotWhiskerCapWidth: 0.5,
+    boxPlotWhiskerDashed: false,
+    boxPlotShowOutliers: true,
+    boxPlotOutlierRadius: 3,
+    boxPlotOutliersFilled: false,
+    boxPlotMedianColor: "var(--chart-background)",
+    boxPlotMedianStrokeWidth: 2,
+    boxPlotMedianWidth: 1,
+    boxPlotMedianDashed: false,
     ...overrides,
   };
 }

@@ -280,7 +280,7 @@ Or build anything from the hooks. `useGantt()` exposes `config`, `rows`, `scale`
 
 ## Hover
 
-`GanttTooltip` is bklit's standard hover, made of the same parts as `ChartTooltip`: a crosshair line (`TooltipIndicator`), a rolling date pill (`DateTicker`) on the bottom axis, and a bubble (`TooltipBox`) beside the hovered row. Ticks on the bottom axis fade out near the pill, as on the other charts. Turn the pill off (`showDatePill={false}`) and the axis highlights the hovered day's tick instead (see the [plot-only](#plot-only) example). Pass `content` for your own bubble:
+`GanttTooltip` is bklit's standard hover, made of the same parts as `ChartTooltip`: a crosshair line (`TooltipIndicator`), a rolling x-axis pill (`DateTicker`) on the bottom axis, and a panel (`TooltipBox`, toggled with `showBubble`) beside the hovered row. Ticks on the bottom axis fade out near the pill, as on the other charts. Turn the pill off (`showDatePill={false}`) and the axis highlights the hovered day's tick instead (see the [plot-only](#plot-only) example). Pass `content` for your own panel:
 
 ```tsx
 <GanttTooltip<Customer>
@@ -421,7 +421,7 @@ Other `div` props (`className`, `style`, `aria-*`) pass through to the root.
 | `position` | `"top" \| "bottom"` | `"bottom"` | Top hosts the month row and the Today chip |
 | `tiers` | `("month" \| "week" \| "day")[]` | top `["month"]`, bottom `["week", "day"]` | Tick tiers (density-faded) |
 | `formatLabel` | `(date, tier) => string` | — | Custom tick text |
-| `hoverEffect` | `"auto" \| "fade" \| "highlight" \| "none"` | `"auto"` | Same as `XAxis`. `fade` hides labels under and near the date pill. `highlight` lights the hovered day's label (shown even when its tier is faded) and blends nearby labels. `auto` = `fade` with a date pill, else `highlight` (bottom axis) |
+| `hoverEffect` | `"auto" \| "fade" \| "highlight" \| "none"` | `"auto"` | Same as `XAxis`. `fade` hides labels under and near the x-axis pill. `highlight` lights the hovered day's label (shown even when its tier is faded) and blends nearby labels. `auto` = `fade` with an x-axis pill, else `highlight` (bottom axis) |
 | `tickerHalfWidth` | `number` | `50` | `fade`: half the pill width, px |
 | `activeLabelColor` / `nearbyLabelColor` | `string` | `var(--chart-indicator-color)` | `highlight` colours |
 | `highlightRadius` | `number` | `80` | `highlight`: blend distance, px |

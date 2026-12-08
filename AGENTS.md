@@ -6,6 +6,8 @@ This repo uses **Agent Skills** in `.agents/skills/` for monorepo-specific workf
 
 **Always read and follow `.agents/skills/bklit-studio/SKILL.md` first.**
 
+**Name chart parts with `skills/bklit-ui-vocabulary/SKILL.md`.** Before acting on a request about a part of a chart ("the pill", "the box on hover", "the line that follows the mouse"), map the user's words to the glossary term and its prop. If two terms could fit, ask rather than guess. Tooltip anatomy: **crosshair**, **hover dots**, **panel**, **x-axis pill** (`ChartTooltip`); optional **y-axis pill** (`ChartCrosshair`). When the team settles a new term, add it to the glossary and its evals.
+
 Develop and preview charts in **Studio** at **http://localhost:3000/studio** (`pnpm dev` from repo root). Use `?chart=<slug>` for a specific chart (slugs in `packages/studio/src/chart-slugs.ts`).
 
 The local **`/playground`** route is **deprecated** (redirects to Studio). Do not scaffold `apps/web/app/playground/` or `apps/web/components/playground/` for new work.

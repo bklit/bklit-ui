@@ -13,6 +13,7 @@ import {
   XAxis,
 } from "@bklitui/ui/charts";
 import { Fragment, useMemo } from "react";
+import { studioCalloutLayer } from "@/components/charts/studio-callout-layer";
 import { StudioCartesianFill } from "@/components/charts/studio-chart-layout";
 import {
   StudioChartShell,
@@ -39,7 +40,10 @@ import {
 } from "@/lib/demo-data";
 import { getLineSeriesYAxisId } from "@/lib/line-series-y-axis";
 import type { StudioRenderContext } from "@/lib/render-context";
-import { seriesStrokePropsFromState } from "@/lib/series-stroke-props";
+import {
+  seriesStrokeDasharrayFromState,
+  seriesStrokePropsFromState,
+} from "@/lib/series-stroke-props";
 import {
   isStudioBandVisible,
   studioBandMiddleProps,
@@ -150,6 +154,7 @@ function renderBrushStripLines(
         key={`brush-line-${key}`}
         showHighlight={false}
         stroke={getEffectiveSeriesColor(state, idx)}
+        strokeDasharray={seriesStrokeDasharrayFromState(state, idx)}
         strokeWidth={getSeriesStrokeWidth(state, idx)}
         yAxisId={getLineSeriesYAxisId(state, idx)}
         {...seriesStrokePropsFromState(state, options.dataLength, idx)}
@@ -198,6 +203,7 @@ function renderMainLines(
         loading={studioCartesianSeriesLoadingProp(isPrimary)}
         showHighlight={getSeriesShowHighlight(state, idx)}
         stroke={getEffectiveSeriesColor(state, idx)}
+        strokeDasharray={seriesStrokeDasharrayFromState(state, idx)}
         strokeWidth={getSeriesStrokeWidth(state, idx)}
         yAxisId={getLineSeriesYAxisId(state, idx)}
         {...seriesStrokePropsFromState(state, options.dataLength, idx)}
@@ -465,6 +471,14 @@ export function LineChartStudioStandardPreview({
                 dataLength: data.length,
                 seriesCount,
               })}
+              {isLoading
+                ? null
+                : studioCalloutLayer(
+                    state,
+                    "line",
+                    data,
+                    STUDIO_SERIES_KEYS[0]
+                  )}
               {isLoading ? null : (
                 <StudioTrendLineLayer
                   componentId="line.trend-line"

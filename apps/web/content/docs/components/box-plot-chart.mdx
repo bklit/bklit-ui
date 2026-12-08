@@ -1,0 +1,137 @@
+---
+title: Box Plot Chart
+description: A React box plot built on the bar chart, with quartile boxes, median lines, whiskers, outliers, patterns and per-row colours
+---
+
+import { BoxPlotLatencyChart } from "@/components/charts/box-plot/box-plot-examples";
+
+<ComponentPreview registryName="bar-chart">
+  <BoxPlotLatencyChart />
+</ComponentPreview>
+
+Use a box plot to compare how values are spread across groups: response times per endpoint, scores per class, prices per region. Each box runs from the first quartile to the third, the line across it is the median, the whiskers show the rest of the range, and dots mark outliers.
+
+A box plot is a `BarChart` with three layers. The `boxPlotData` helper works out the numbers from your raw samples.
+
+## Installation
+
+The box plot ships with the bar chart.
+
+<InstallationTabs name="bar-chart" dependencies={["motion"]} />
+
+## Usage
+
+```tsx
+import {
+  Bar,
+  BarChart,
+  BarTick,
+  BarWhisker,
+  BarXAxis,
+  boxPlotData,
+  ChartTooltip,
+  Grid,
+  YAxis,
+} from "@bklitui/ui/charts";
+
+const rows = [
+  { endpoint: "/login", values: [118, 96, 141, 102, 248] },
+  { endpoint: "/search", values: [231, 305, 198, 274, 620] },
+  // one row per box, with every sample in `values`
+];
+
+const data = boxPlotData(rows);
+
+const summary = [
+  ["Max", "boxMax"],
+  ["Q3", "boxQ3"],
+  ["Median", "boxMedian"],
+  ["Q1", "boxQ1"],
+  ["Min", "boxMin"],
+] as const;
+
+export default function LatencyBoxPlot() {
+  return (
+    <BarChart
+      data={data}
+      margin={{ top: 16, right: 8, bottom: 40, left: 56 }}
+      xDataKey="endpoint"
+    >
+      <Grid horizontal />
+      <BarWhisker highKey="boxMax" lowKey="boxMin" outliersKey="boxOutliers" />
+      <Bar baseKey="boxQ1" dataKey="boxQ3" lineCap={4} />
+      <BarTick valueKey="boxMedian" />
+      <YAxis formatValue={(v) => `${v} ms`} />
+      <BarXAxis />
+      <ChartTooltip
+        rows={(p) =>
+          summary.map(([label, key]) => ({
+            color: "var(--chart-line-primary)",
+            label,
+            value: `${Math.round(Number(p[key]))} ms`,
+          }))
+        }
+      />
+    </BarChart>
+  );
+}
+```
+
+Children draw in order. The whisker comes first so the box covers the part of the line inside it, and the median tick comes last so it sits on top of the box.
+
+## boxPlotData
+
+`boxPlotData(rows, options)` returns your rows with these fields added:
+
+| Field | Type | Description |
+|-------|------|-------------|
+| `boxMin` | `number` | Lower whisker end |
+| `boxQ1` | `number` | First quartile: the bottom of the box |
+| `boxMedian` | `number` | Median |
+| `boxQ3` | `number` | Third quartile: the top of the box |
+| `boxMax` | `number` | Upper whisker end |
+| `boxMean` | `number` | Mean of the samples |
+| `boxCount` | `number` | Number of samples |
+| `boxOutliers` | `number[]` | Samples beyond the whiskers |
+
+Your own fields are kept, so the tooltip and `colorKey` can still read them. Values that aren't finite numbers are skipped.
+
+| Option | Type | Default | Description |
+|--------|------|---------|-------------|
+| `valuesKey` | `string` | `"values"` | Key holding each row's samples |
+| `whisker` | `number \| "minmax"` | `1.5` | How far the whiskers reach, in box heights (IQRs) past the box. Samples beyond that are outliers. `"minmax"` runs the whiskers to the smallest and largest sample, with no outliers |
+
+Quartiles use linear interpolation, the same method as d3 and R's default. Already have the five numbers? Skip `boxPlotData` and point the components at your own keys. `boxPlotStats(samples, whisker)` returns the fields for a single set of samples.
+
+## Components
+
+The box plot uses the bar chart's components:
+
+| Layer | Component | Keys |
+|-------|-----------|------|
+| Box | [`Bar`](/docs/components/bar-chart#bar) | `baseKey="boxQ1" dataKey="boxQ3"` |
+| Whiskers and outliers | [`BarWhisker`](/docs/components/bar-chart#barwhisker) | `lowKey="boxMin" highKey="boxMax" outliersKey="boxOutliers"` |
+| Median | [`BarTick`](/docs/components/bar-chart#bartick) | `valueKey="boxMedian"` |
+
+Use `orientation="horizontal"` on `BarChart` with `BarYAxis` for horizontal boxes. Box plots don't stack.
+
+### Styling
+
+Every layer can be styled on its own:
+
+- **Box:** `fill`, `colorKey` for a colour per row, `pattern` for a hatch over the fill, `insideStrokeWidth` for an inner outline, `lineCap` for the corners.
+- **Whiskers:** `stroke`, `colorKey`, `strokeWidth`, `strokeDasharray`, and `capWidth` (`0` hides the caps).
+- **Outliers:** `outlierRadius`, and `outlierFill`. Dots are hollow by default; `"currentColor"` fills each one with its row's whisker colour.
+- **Median:** `stroke`, `strokeWidth`, `strokeDasharray`, and `width` as a share of the box.
+
+### Grouped box plots
+
+For two or more boxes per group, add a `Bar`, `BarWhisker` and `BarTick` per series. Pass each overlay the `barKey` of its box so they line up, and give everything the same `groupGap`. See the grouped example in the [gallery](/charts/box-plot-chart).
+
+## Coming from Recharts
+
+Recharts has no box plot component. Its BoxPlot example stacks invisible bars and draws the whiskers with custom shapes. In Bklit, `boxPlotData` works out the numbers, a range `Bar` draws the box, `BarWhisker` draws the whiskers and outliers, and `BarTick` draws the median. For `ErrorBar`, see [error bars](/docs/components/bar-chart#whiskers-and-ticks) and [migrating from Recharts](/docs/migrating-from-recharts).
+
+## Gallery
+
+More examples, including row colours, horizontal boxes and grouped boxes, live on the [box plot gallery](/charts/box-plot-chart). You can also build one in [Studio](/studio?chart=box-plot-chart).

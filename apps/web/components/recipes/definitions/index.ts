@@ -13,6 +13,12 @@ import {
 import { customIndicators } from "./custom-indicators";
 import { axisSpotlight, glassDatePill } from "./date-pill-recipes";
 import { diamondMarkers } from "./diamond-markers";
+import {
+  cometRings,
+  ditherBars,
+  ditheredDeployments,
+  pixelDonut,
+} from "./dither-recipes";
 import { dotMatrix } from "./dot-matrix";
 import { eventMarkers } from "./event-markers";
 import {
@@ -65,6 +71,8 @@ export const recipes: Recipe[] = [
   gradientGlow,
   particleReveal,
   monochrome,
+  ditheredDeployments,
+  ditherBars,
   squircleBars,
   lollipopPnl,
   quietSparkline,
@@ -90,6 +98,8 @@ export const recipes: Recipe[] = [
   patternedSlices,
   linkedLegend,
   tickRing,
+  pixelDonut,
+  cometRings,
   activityClockCard,
   storageUsageCard,
   seasonalTemperatureCard,

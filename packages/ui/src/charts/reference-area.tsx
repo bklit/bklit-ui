@@ -6,9 +6,11 @@ import { chartCssVars, useChartStable, useYScale } from "./chart-context";
 import { type PatternPresetId, renderPatternPreset } from "./pattern-preset";
 import {
   computeReferenceAreaRect,
+  type ReferenceAreaBand,
   type ReferenceAreaIfOverflow,
 } from "./reference-area-geometry";
 import { useReferenceAreaRegistration } from "./reference-area-registration-context";
+import { slotIndexForBound, useCategorySlots } from "./use-category-slots";
 import { normalizeYAxisId } from "./y-axis-scales";
 import { isReferenceAreaVisiblePhase } from "./y-domain-utils";
 
@@ -22,10 +24,14 @@ export interface ReferenceAreaProps {
   y1?: number;
   /** Upper Y data bound (extends to plot bottom when omitted). */
   y2?: number;
-  /** Starting X data coordinate (extends to plot left when omitted). */
-  x1?: Date | number;
+  /**
+   * Starting X data coordinate (extends to plot left when omitted). On a
+   * `BarChart`, a category label (`"Feb"`) or a date; the area covers whole
+   * bars, and on horizontal bars it spans rows instead of columns.
+   */
+  x1?: Date | number | string;
   /** Ending X data coordinate (extends to plot right when omitted). */
-  x2?: Date | number;
+  x2?: Date | number | string;
   /** Y-scale group id. Default: `"left"`. */
   yAxisId?: string | number;
   /** Solid fill when `pattern` is `"none"`. */
@@ -80,6 +86,18 @@ function bracketMarkerPath(
   return `M ${centerX - half} ${edgeY} L ${centerX + half} ${edgeY} L ${centerX} ${edgeY - size} Z`;
 }
 
+/** Bracket pointing into a band whose edges are vertical (horizontal bars). */
+function sideBracketMarkerPath(
+  centerY: number,
+  edgeX: number,
+  size: number,
+  direction: "right" | "left"
+): string {
+  const half = size / 2;
+  const tipX = direction === "right" ? edgeX + size : edgeX - size;
+  return `M ${edgeX} ${centerY - half} L ${edgeX} ${centerY + half} L ${tipX} ${centerY} Z`;
+}
+
 export function ReferenceArea({
   y1,
   y2,
@@ -113,6 +131,27 @@ export function ReferenceArea({
   const { innerWidth, innerHeight, xScale, chartPhase, enterTransition } =
     useChartStable();
   const yScale = useYScale(yAxisId);
+  // Bar charts: resolve x1/x2 against category slots instead of a time scale.
+  const slots = useCategorySlots();
+  const band = useMemo<ReferenceAreaBand | undefined>(() => {
+    if (!slots) {
+      return undefined;
+    }
+    return {
+      axis: slots.axis,
+      resolveCategory: (value, edge) => {
+        const index = slotIndexForBound(slots, value, edge);
+        if (index < 0) {
+          return null;
+        }
+        const start = slots.slotStart(index);
+        return edge === "start" ? start : start + slots.step;
+      },
+    };
+  }, [slots]);
+  // Horizontal bars put the value axis along x: the band's value edges are
+  // vertical lines and its fade runs top-to-bottom.
+  const transposed = band?.axis === "y";
   const uniqueId = useId().replace(/:/g, "");
   const registration = useReferenceAreaRegistration();
 
@@ -145,8 +184,9 @@ export function ReferenceArea({
         ifOverflow,
         xScale,
         yScale,
+        band,
       }),
-    [innerWidth, innerHeight, x1, x2, y1, y2, ifOverflow, xScale, yScale]
+    [innerWidth, innerHeight, x1, x2, y1, y2, ifOverflow, xScale, yScale, band]
   );
 
   const usesPattern = pattern !== "none";
@@ -190,6 +230,16 @@ export function ReferenceArea({
   const topEdgeY = y;
   const bottomEdgeY = y + height;
   const centerX = x + width / 2;
+  const centerY = y + height / 2;
+  const edgeLines = transposed
+    ? [
+        { key: "start", x1: x, x2: x, y1: y, y2: y + height },
+        { key: "end", x1: x + width, x2: x + width, y1: y, y2: y + height },
+      ]
+    : [
+        { key: "start", x1: x, x2: x + width, y1: topEdgeY, y2: topEdgeY },
+        { key: "end", x1: x, x2: x + width, y1: bottomEdgeY, y2: bottomEdgeY },
+      ];
   const visible = isReferenceAreaVisiblePhase(chartPhase);
   const fadeTransition =
     enterTransition && typeof enterTransition === "object"
@@ -208,7 +258,13 @@ export function ReferenceArea({
     >
       {edgeMask ? (
         <defs>
-          <linearGradient id={hGradientId} x1="0%" x2="100%" y1="0%" y2="0%">
+          <linearGradient
+            id={hGradientId}
+            x1="0%"
+            x2={transposed ? "0%" : "100%"}
+            y1="0%"
+            y2={transposed ? "100%" : "0%"}
+          >
             <stop offset="0%" style={{ stopColor: "white", stopOpacity: 0 }} />
             <stop
               offset={`${fadeEdge}%`}
@@ -245,26 +301,32 @@ export function ReferenceArea({
         y={y}
       />
       <g mask={edgeMask}>
-        <line
-          stroke={stroke}
-          strokeDasharray={lineDash}
-          strokeWidth={strokeWidth}
-          x1={x}
-          x2={x + width}
-          y1={topEdgeY}
-          y2={topEdgeY}
-        />
-        <line
-          stroke={stroke}
-          strokeDasharray={lineDash}
-          strokeWidth={strokeWidth}
-          x1={x}
-          x2={x + width}
-          y1={bottomEdgeY}
-          y2={bottomEdgeY}
-        />
+        {edgeLines.map((line) => (
+          <line
+            key={line.key}
+            stroke={stroke}
+            strokeDasharray={lineDash}
+            strokeWidth={strokeWidth}
+            x1={line.x1}
+            x2={line.x2}
+            y1={line.y1}
+            y2={line.y2}
+          />
+        ))}
       </g>
-      {showMarkers ? (
+      {showMarkers && transposed ? (
+        <>
+          <path
+            d={sideBracketMarkerPath(centerY, x, markerSize, "right")}
+            fill={markerColor}
+          />
+          <path
+            d={sideBracketMarkerPath(centerY, x + width, markerSize, "left")}
+            fill={markerColor}
+          />
+        </>
+      ) : null}
+      {showMarkers && !transposed ? (
         <>
           <path
             d={bracketMarkerPath(centerX, topEdgeY, markerSize, "down")}

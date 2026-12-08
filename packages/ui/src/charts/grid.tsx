@@ -36,7 +36,10 @@ export interface GridProps {
   strokeWidth?: number;
   /** Grid line dash array. Default: "4,4" for dashed lines */
   strokeDasharray?: string;
-  /** Horizontal row values rendered with alternate styling (e.g. zero baseline). */
+  /**
+   * Values drawn as emphasized lines (e.g. `[0]` for a zero baseline). On a
+   * horizontal `BarChart` these are vertical lines along the value axis.
+   */
   highlightRowValues?: number[];
   /** Stroke for highlighted rows. Default: var(--chart-foreground-muted) */
   highlightRowStroke?: string;
@@ -140,7 +143,7 @@ export function Grid({
   // For bar charts, determine which scale to use for grid lines
   // Horizontal bar charts: vertical grid should use yScale (value scale)
   // Vertical bar charts: horizontal grid uses yScale (value scale)
-  const isHorizontalBarChart = orientation === "horizontal" && barScale;
+  const isHorizontalBarChart = orientation === "horizontal" && barScale != null;
 
   // For vertical grid lines in horizontal bar charts, use yScale (the value scale)
   // For time-based charts, use xScale
@@ -270,11 +273,16 @@ export function Grid({
           ) : null}
         </g>
       )}
-      {horizontal && highlightRowValues && highlightRowValues.length > 0 ? (
+      {/* Value highlights. Horizontal bar charts put the value axis along x,
+          so the highlight is a vertical line — drawn even with
+          `horizontal={false}`, the usual grid setup for those charts. */}
+      {(horizontal || isHorizontalBarChart) &&
+      highlightRowValues &&
+      highlightRowValues.length > 0 ? (
         <g className="chart-grid-highlight-rows">
           {highlightRowValues.map((value) => {
-            const y = yScale(value);
-            if (y == null || !Number.isFinite(y)) {
+            const position = yScale(value);
+            if (position == null || !Number.isFinite(position)) {
               return null;
             }
 
@@ -285,10 +293,10 @@ export function Grid({
                 strokeDasharray={highlightRowStrokeDasharray}
                 strokeOpacity={highlightRowStrokeOpacity}
                 strokeWidth={highlightRowStrokeWidth}
-                x1={0}
-                x2={innerWidth}
-                y1={y}
-                y2={y}
+                x1={isHorizontalBarChart ? position : 0}
+                x2={isHorizontalBarChart ? position : innerWidth}
+                y1={isHorizontalBarChart ? 0 : position}
+                y2={isHorizontalBarChart ? innerHeight : position}
               />
             );
           })}

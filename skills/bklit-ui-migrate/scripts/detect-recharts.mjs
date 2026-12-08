@@ -139,6 +139,10 @@ const SPARKLINE_CURVES = new Set(["linear", "monotone", "natural", "step"]);
 const RE_STYLE_SIZE = /\b(maxWidth|maxHeight|width|height)\s*:\s*["']?(\d+)/g;
 const RE_TW_HEIGHT = /(?:^|\s)h-(?:\[(\d+)px\]|(\d+(?:\.5)?))(?=\s|$)/;
 const RE_NUMBER = /^\d+(?:\.\d+)?$/;
+/** `{[…]}` or an arrow returning `[…]`: a Recharts range-bar dataKey. */
+const RE_RANGE_DATA_KEY = /^\{\s*\[|=>\s*\[/;
+/** Stacked-bar keys that give away a hand-built box plot. */
+const RE_BOX_KEY = /whisker|median|quartile|(?:^|_)q[13]$|box|iqr/i;
 
 // ---------------------------------------------------------- TanStack Charts
 
@@ -449,7 +453,10 @@ function classifyChart(root, inner) {
     if (RANK[to] > RANK[level]) {
       level = to;
     }
-    reasons.push(`${to}: ${why}`);
+    const reason = `${to}: ${why}`;
+    if (!reasons.includes(reason)) {
+      reasons.push(reason);
+    }
   };
   const byName = (name) => inner.filter((t) => t.component === name);
   const has = (name) => byName(name).length > 0;
@@ -487,10 +494,17 @@ function classifyChart(root, inner) {
     );
   }
   if (rootAttrs.stackOffset) {
-    raise(
-      WORKAROUND,
-      `stackOffset=${unquote(rootAttrs.stackOffset)}: pre-normalise data (e.g. to percentages) before rendering`
-    );
+    const offset = unquote(rootAttrs.stackOffset);
+    if (offset === "expand" && root.component === "AreaChart") {
+      notes.push(
+        'stackOffset="expand" -> AreaChart stacked stackOffset="expand" (0–1; format YAxis with formatValue)'
+      );
+    } else if (offset !== "none") {
+      raise(
+        WORKAROUND,
+        `stackOffset=${offset}: bklit only has stackOffset="expand" on AreaChart — pre-normalise data (e.g. to percentages) before rendering`
+      );
+    }
   }
 
   // X axis shape
@@ -572,12 +586,49 @@ function classifyChart(root, inner) {
       "series `name` -> ChartTooltip rows() labels / Legend items (default tooltip label is the dataKey)"
     );
   }
-  const areaStack = byName("Area").filter((t) => t.attrs.stackId);
+  const areas = byName("Area");
+  const areaStack = areas.filter((t) => t.attrs.stackId);
   if (areaStack.length > 0) {
-    raise(
-      WORKAROUND,
-      "Area stackId: bklit areas do not stack — overlap them or pre-compute cumulative values"
+    const areaStackIds = new Set(
+      areaStack.map((t) => unquote(t.attrs.stackId))
     );
+    if (root.component !== "AreaChart") {
+      raise(
+        WORKAROUND,
+        `Area stackId in ${root.component}: only AreaChart stacks areas — switch to AreaChart or overlap them`
+      );
+    } else if (areaStackIds.size > 1) {
+      raise(
+        WORKAROUND,
+        `${areaStackIds.size} different Area stackIds: AreaChart stacked has one stack per y-axis (no named stack groups)`
+      );
+    } else if (areaStack.length < areas.length) {
+      raise(
+        WORKAROUND,
+        "some Areas have no stackId: AreaChart stacked stacks every Area (no unstacked overlay areas)"
+      );
+    } else {
+      notes.push("Area stackId -> AreaChart stacked");
+    }
+  }
+  const nullableSeries = [...byName("Line"), ...areas];
+  // Bare `connectNulls` parses as "true"; `connectNulls={false}` keeps gaps.
+  const connects = (t) =>
+    t.attrs.connectNulls === "true" || t.attrs.connectNulls === "{true}";
+  if (nullableSeries.length > 0) {
+    if (nullableSeries.some((t) => !connects(t))) {
+      notes.push(
+        "Line/Area without connectNulls: Recharts leaves gaps at null values, bklit joins by default -> add connectNulls={false} if the data can contain nulls"
+      );
+    }
+    if (nullableSeries.some(connects)) {
+      notes.push(
+        "connectNulls -> drop it (bklit joins across nulls by default)"
+      );
+    }
+  }
+  if (byName("Line").some((t) => t.attrs.strokeDasharray)) {
+    notes.push("Line strokeDasharray -> same prop (whole line dashed)");
   }
   const barStackIds = new Set(
     byName("Bar")
@@ -596,7 +647,105 @@ function classifyChart(root, inner) {
       `${barStackIds.size} different Bar stackIds: bklit has one stack per chart (no named stack groups)`
     );
   }
-  if (series.some((t) => t.attrs.shape)) {
+  // `dataKey={["low", "high"]}` or `dataKey={(d) => [d.low, d.high]}`: a range bar.
+  const rangeBars = byName("Bar").filter((t) =>
+    RE_RANGE_DATA_KEY.test(t.attrs.dataKey ?? "")
+  );
+  const barCells = has("Cell") && has("Bar");
+  const invisibleBase = byName("Bar").some(
+    (t) =>
+      t.attrs.stackId &&
+      (["transparent", "none"].includes(unquote(t.attrs.fill)) ||
+        unquote(t.attrs.fillOpacity) === "0")
+  );
+  // Recharts' box plot recipe: a transparent stacked base, then stacked
+  // whisker / box / median bars (often with `shape` renderers for the lines).
+  const boxPlot =
+    invisibleBase &&
+    byName("Bar").some((t) => RE_BOX_KEY.test(unquote(t.attrs.dataKey) ?? ""));
+  if (invisibleBase) {
+    // The stack is a layout trick, not real stacking: drop that note.
+    const stackNote = notes.findIndex((n) => n.startsWith("Bar stackId ->"));
+    if (stackNote !== -1) {
+      notes.splice(stackNote, 1);
+    }
+  }
+  if (boxPlot) {
+    const boxNote =
+      'stacked transparent bars look like a box plot -> drop the stack; boxPlotData(rows) (raw samples) or your own stat keys + <BarWhisker lowKey="boxMin" highKey="boxMax" outliersKey="boxOutliers" /> <Bar baseKey="boxQ1" dataKey="boxQ3" /> <BarTick valueKey="boxMedian" /> in a BarChart (precomputed stats: lowKey="min" highKey="max", baseKey="q1" dataKey="q3", valueKey="median")';
+    if (root.component === "BarChart") {
+      notes.push(boxNote);
+    } else {
+      raise(
+        WORKAROUND,
+        `box plot in ${root.component}: rebuild it as a BarChart (categorical x). ${boxNote}. A mean Scatter -> BarTick valueKey="boxMean" strokeDasharray; ZAxis goes`
+      );
+    }
+  }
+  const errorBars = byName("ErrorBar");
+  if (errorBars.length > 0) {
+    const errorNote =
+      'ErrorBar dataKey -> BarWhisker lowKey="low" highKey="high" after the Bar: precompute low = value - error, high = value + error (or [down, up] -> value - down, value + up); width (px) -> capWidth (fraction of the bar)';
+    if (root.component === "BarChart") {
+      if (barStackIds.size > 0 && !boxPlot) {
+        raise(
+          WORKAROUND,
+          "ErrorBar on stacked bars: BarWhisker is not drawn on stacked charts"
+        );
+      } else {
+        notes.push(errorNote);
+      }
+    } else if (root.component === "ComposedChart") {
+      raise(
+        WORKAROUND,
+        `ErrorBar in ComposedChart: SeriesBar has no whiskers — use BarChart if x is categorical. ${errorNote}`
+      );
+    } else {
+      raise(
+        KEEP,
+        `ErrorBar on ${root.component} has no bklit equivalent (BarWhisker is BarChart only; nearest: Band around a line)`
+      );
+    }
+  }
+  if (root.component === "ComposedChart") {
+    if ((rangeBars.length > 0 || barCells) && !boxPlot) {
+      raise(
+        WORKAROUND,
+        "range bars / per-bar Cell colours in ComposedChart: SeriesBar has neither — use BarChart (Bar baseKey / colorKey) if x is categorical, or keep Recharts"
+      );
+    }
+  } else if (root.component === "BarChart") {
+    if (rangeBars.length > 0) {
+      if (barStackIds.size > 0) {
+        raise(
+          WORKAROUND,
+          "ranged stacked bars: Bar baseKey is ignored when the chart is stacked"
+        );
+      } else {
+        notes.push(
+          'Bar dataKey={[low, high]} -> Bar baseKey="low" dataKey="high" (tooltip shows dataKey; use ChartTooltip rows for the range). Waterfall: waterfallData(rows)'
+        );
+      }
+    }
+    if (invisibleBase && !boxPlot) {
+      notes.push(
+        'transparent stacked Bar looks like a waterfall base -> drop it and stackId; use waterfallData(rows) + Bar baseKey="waterfallStart" colorKey="waterfallColor" dataKey="waterfallEnd"'
+      );
+    }
+    if (barCells) {
+      notes.push(
+        'Cell fill inside Bar -> put the colour on each row and pass Bar colorKey="color"'
+      );
+    }
+  }
+  if (boxPlot) {
+    // In the box plot recipe `shape` draws the whisker, cap and median lines.
+    if (series.some((t) => t.attrs.shape)) {
+      notes.push(
+        "box plot `shape` renderers (whiskers, caps, median) -> BarWhisker and BarTick; check none draws anything else"
+      );
+    }
+  } else if (series.some((t) => t.attrs.shape)) {
     raise(KEEP, "custom `shape` renderer on a series has no bklit equivalent");
   }
   if (series.some((t) => t.attrs.label)) {
@@ -630,20 +779,15 @@ function classifyChart(root, inner) {
       "LabelList: use showValue on Bar / Area (no value labels on Line / Scatter; use Legend / PieCenter there)",
     ],
     Label: [WORKAROUND, "Label: no in-SVG labels in bklit charts"],
-    ErrorBar: [KEEP, "ErrorBar has no bklit equivalent"],
     Customized: [KEEP, "Customized renderer has no bklit equivalent"],
     ZAxis: [KEEP, "ZAxis (bubble size) has no bklit equivalent"],
     Brush: [
       WORKAROUND,
       "Brush -> @bklit/brush (ChartBrush + ChartBrushLayout); time x only, restructure into ChartBrushLayout with a mini chart",
     ],
-    ReferenceLine: [
-      WORKAROUND,
-      "ReferenceLine -> Grid highlightRowValues (horizontal y) or a thin ReferenceArea",
-    ],
     ReferenceDot: [
       WORKAROUND,
-      "ReferenceDot -> ChartMarkers (date-anchored icon markers, not an (x, y) dot)",
+      "ReferenceDot -> @bklit/chart-callout (ChartCallout x + y or dataKey; label is required — fold in a <Label> child)",
     ],
   };
   const isRadial =
@@ -659,15 +803,69 @@ function classifyChart(root, inner) {
     if (isRadial && name === "Label") {
       continue;
     }
+    if (boxPlot && name === "ZAxis") {
+      // Sizes the mean dot in Recharts' box plot recipe.
+      continue;
+    }
     if (has(name)) {
       raise(to, why);
     }
   }
   if (has("ReferenceArea")) {
     slugs.add("reference-area");
+    if (root.component === "BarChart" && layout === "vertical") {
+      notes.push(
+        "ReferenceArea on horizontal bars: swap axes — Recharts x1/x2 (values) -> y1/y2, y1/y2 (categories) -> x1/x2"
+      );
+    }
   }
   if (has("ReferenceDot")) {
-    slugs.add("markers");
+    slugs.add("chart-callout");
+  }
+  for (const line of byName("ReferenceLine")) {
+    const { x, y, label, segment } = line.attrs;
+    if (root.component === "BarChart" && layout === "vertical") {
+      raise(
+        WORKAROUND,
+        x === undefined
+          ? 'ReferenceLine y (category) on horizontal bars -> ReferenceArea x1="<cat>" x2="<cat>" (bklit x = category, y = value)'
+          : "ReferenceLine x (value) on horizontal bars -> Grid highlightRowValues={[v]} (drawn vertically)"
+      );
+    } else if (segment) {
+      raise(
+        WORKAROUND,
+        "ReferenceLine segment -> custom useChartStable layer (see rules/gaps.md)"
+      );
+    } else if (x !== undefined) {
+      if (root.component === "BarChart") {
+        slugs.add("reference-area");
+        raise(
+          WORKAROUND,
+          'ReferenceLine x on BarChart -> ReferenceArea x1="<cat>" x2="<cat>" (shades the bar), ChartMarkers / Deadline fillType="none" on date categories'
+        );
+      } else if (label) {
+        slugs.add("markers");
+        raise(
+          WORKAROUND,
+          'ReferenceLine x + label -> ChartMarkers { date, icon, title } (https://bklit.com/docs/utility/markers); or Deadline fillType="none" label for a plain line'
+        );
+      } else {
+        slugs.add("deadline");
+        raise(
+          WORKAROUND,
+          'ReferenceLine x -> Deadline date fillType="none" (pass color; default is red)'
+        );
+      }
+    } else if (y === undefined) {
+      raise(WORKAROUND, "ReferenceLine -> see rules/gaps.md");
+    } else {
+      raise(
+        WORKAROUND,
+        label
+          ? "ReferenceLine y + label -> custom useChartStable layer (Grid highlightRowValues has no label)"
+          : "ReferenceLine y -> Grid horizontal highlightRowValues={[v]}"
+      );
+    }
   }
   if (has("Legend")) {
     slugs.add("legend");
@@ -732,14 +930,28 @@ function classifyChart(root, inner) {
   if (root.component === "FunnelChart") {
     notes.push("Funnel rows -> FunnelChart data: { label, value, color? }[]");
   }
-  if (root.component === "ComposedChart") {
+  if (root.component === "ComposedChart" && !boxPlot) {
     notes.push("Bar inside ComposedChart -> SeriesBar");
+  }
+  if (boxPlot && root.component !== "BarChart") {
+    // The box plot moves to BarChart: retarget advice about the old root.
+    const xNote = notes.findIndex((n) => n.startsWith('set xDataKey="'));
+    if (xNote !== -1) {
+      const key = notes[xNote].split('"')[1];
+      notes.splice(
+        xNote,
+        1,
+        ...(key === "name" ? [] : [`set xDataKey="${key}" on BarChart`])
+      );
+    }
+    slugs.delete(target.slug);
+    slugs.add("bar-chart");
   }
 
   return {
     type: root.component,
     line: root.line,
-    bklitTarget: target.bklit,
+    bklitTarget: boxPlot ? "BarChart" : target.bklit,
     slugs: [...slugs],
     classification: level,
     reasons,

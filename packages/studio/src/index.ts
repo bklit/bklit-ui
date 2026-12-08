@@ -68,6 +68,7 @@ export {
   openInV0Href,
   REGISTRY_ORIGIN,
   REGISTRY_UNRELEASED_CHARTS,
+  registryItemForChart,
   registryJsonUrlForName,
   registryV0ExampleJsonUrl,
   STUDIO_EMBED_PATH,

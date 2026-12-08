@@ -8,6 +8,7 @@ import {
   useChart,
   useChartPortalContainer,
   useChartStable,
+  useYScale,
 } from "./chart-context";
 import {
   type ChartLabelCount,
@@ -21,6 +22,30 @@ export interface BarXAxisProps {
   showAllLabels?: boolean;
   /** Maximum number of labels to show. Supports responsive breakpoints. */
   maxLabels?: ChartLabelCount;
+  /**
+   * Horizontal bars only (`orientation="horizontal"`), where this axis shows
+   * values instead of categories: approximate tick count for `scale.ticks()`.
+   * Default: 5
+   */
+  numTicks?: number;
+  /** Horizontal bars only: format large numbers (1000 → "1k"). Default: true */
+  formatLargeNumbers?: boolean;
+  /** Horizontal bars only: custom tick formatter. Overrides `formatLargeNumbers`. */
+  formatValue?: (value: number) => string;
+}
+
+function formatValueLabel(
+  value: number,
+  formatLargeNumbers: boolean,
+  formatValue?: (value: number) => string
+): string {
+  if (formatValue) {
+    return formatValue(value);
+  }
+  if (formatLargeNumbers && value >= 1000) {
+    return `${Number((value / 1000).toFixed(1))}k`;
+  }
+  return String(value);
 }
 
 interface BarXAxisLabelProps {
@@ -93,6 +118,9 @@ const BarXAxisInner = memo(function BarXAxisInner({
   tickerHalfWidth = 50,
   showAllLabels = false,
   maxLabels = 12,
+  numTicks = 5,
+  formatLargeNumbers = true,
+  formatValue,
   container,
 }: BarXAxisProps & { container: HTMLDivElement }) {
   const {
@@ -103,7 +131,12 @@ const BarXAxisInner = memo(function BarXAxisInner({
     barXAccessor,
     data,
     width,
+    orientation,
   } = useChart();
+  // Horizontal bars: categories sit on BarYAxis and the bottom axis is the
+  // value scale (which runs along x there).
+  const isHorizontal = orientation === "horizontal";
+  const valueScale = useYScale();
 
   const resolvedMaxLabels = useMemo(
     () => resolveResponsiveChartLabelCount(maxLabels, width, 12),
@@ -112,6 +145,12 @@ const BarXAxisInner = memo(function BarXAxisInner({
 
   // Generate labels for each bar
   const labelsToShow = useMemo(() => {
+    if (isHorizontal) {
+      return valueScale.ticks(numTicks).map((value) => ({
+        label: formatValueLabel(value, formatLargeNumbers, formatValue),
+        x: valueScale(value) + margin.left,
+      }));
+    }
     if (!(barScale && bandWidth && barXAccessor)) {
       return [];
     }
@@ -140,9 +179,16 @@ const BarXAxisInner = memo(function BarXAxisInner({
     margin.left,
     showAllLabels,
     resolvedMaxLabels,
+    isHorizontal,
+    valueScale,
+    numTicks,
+    formatLargeNumbers,
+    formatValue,
   ]);
 
-  const isHovering = tooltipData !== null;
+  // The hover fade clears room for a category ticker under the crosshair;
+  // value ticks on horizontal bars have no ticker to make room for.
+  const isHovering = !isHorizontal && tooltipData !== null;
   const crosshairX = tooltipData ? tooltipData.x + margin.left : null;
 
   return createPortal(
