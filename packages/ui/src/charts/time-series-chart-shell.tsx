@@ -691,17 +691,16 @@ export const TimeSeriesChartInner = memo(function TimeSeriesChartCore({
     [registerReferenceArea, unregisterReferenceArea]
   );
 
+  // Every mounted ReferenceArea registers itself, direct children included,
+  // so the registered list already covers the extracted one. Extraction is
+  // only the fallback for the first render, before any area has registered.
   const extractedReferenceAreas = useReferenceAreaConfigs(children);
 
   const referenceAreas = useMemo(() => {
-    const registered = [...registeredReferenceAreas.values()];
-    if (registered.length === 0) {
-      return extractedReferenceAreas;
+    if (registeredReferenceAreas.size > 0) {
+      return [...registeredReferenceAreas.values()];
     }
-    if (extractedReferenceAreas.length === 0) {
-      return registered;
-    }
-    return [...extractedReferenceAreas, ...registered];
+    return extractedReferenceAreas;
   }, [extractedReferenceAreas, registeredReferenceAreas]);
 
   const contextValue = useMemo<ChartStableContextValue>(
