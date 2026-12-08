@@ -89,6 +89,10 @@ export const metadata: Metadata = {
       "max-video-preview": -1,
     },
   },
+  // Bing Webmaster Tools site ownership (also feeds ChatGPT search / Copilot).
+  verification: {
+    other: { "msvalidate.01": "B06F6857255A102B30613BB414FFFF3F" },
+  },
   openGraph: {
     title: SITE_TITLE,
     description: SITE_DESCRIPTION,
