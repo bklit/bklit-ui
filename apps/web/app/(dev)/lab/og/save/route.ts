@@ -2,13 +2,15 @@ import { mkdir, readdir, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { NextResponse } from "next/server";
 import { sanitizeOgShot } from "@/components/og/og-shot-config";
+import { isOgShotKind, OG_SHOT_KINDS } from "@/components/og/og-shot-presets";
 
 /**
  * Dev-only store for the OG shot lab.
  *
  * GET                       → { saved: { file, subject, config }[] } newest first
- * POST { subject, config }  → writes `_saved/<timestamp>.json` and the pick
- *                             `components/og/og-shot.config.json`
+ * POST { kind, subject, config } → writes `_saved/<timestamp>.json` and the
+ *                             kind's pick (`components/og/og-shot.*.json`,
+ *                             `og-shot-presets.ts`; `charts` when absent)
  */
 
 export const dynamic = "force-dynamic";
@@ -21,12 +23,7 @@ const SAVED_DIR = path.join(
   "og",
   "_saved"
 );
-const PICK_FILE = path.join(
-  process.cwd(),
-  "components",
-  "og",
-  "og-shot.config.json"
-);
+const PICK_DIR = path.join(process.cwd(), "components", "og");
 const STAMP_CHARS = /[:.]/g;
 
 function devOnly() {
@@ -68,9 +65,12 @@ export async function POST(request: Request) {
     return blocked;
   }
   const body = (await request.json().catch(() => null)) as {
+    kind?: unknown;
     subject?: unknown;
     config?: unknown;
   } | null;
+  const kind = isOgShotKind(body?.kind) ? body.kind : "charts";
+  const pickFile = OG_SHOT_KINDS.find((k) => k.value === kind)?.file as string;
   const config = sanitizeOgShot(body?.config);
   const subject = typeof body?.subject === "string" ? body.subject : null;
   const file = `${new Date().toISOString().replace(STAMP_CHARS, "-")}.json`;
@@ -79,12 +79,15 @@ export async function POST(request: Request) {
     path.join(SAVED_DIR, file),
     `${JSON.stringify({ subject, config }, null, 2)}\n`
   );
-  await writeFile(PICK_FILE, `${JSON.stringify(config, null, 2)}\n`);
+  await writeFile(
+    path.join(PICK_DIR, pickFile),
+    `${JSON.stringify(config, null, 2)}\n`
+  );
   return NextResponse.json({
     file,
     paths: [
       `apps/web/app/(dev)/lab/og/_saved/${file}`,
-      "apps/web/components/og/og-shot.config.json",
+      `apps/web/components/og/${pickFile}`,
     ],
   });
 }

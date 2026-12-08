@@ -2,7 +2,7 @@ import type { ChartExamplePreviewLayout } from "@/components/charts/chart-exampl
 import { CHART_OG_CARD_ATTR } from "@/lib/chart-og";
 
 /**
- * Helpers for the OG cards (`og-shot.tsx`, `home-og-card.tsx`): motion
+ * Helpers for the OG cards (`og-shot.tsx`): motion
  * freezing and the logic that fits a chart into a tile.
  */
 
@@ -59,12 +59,45 @@ function isPainted(paint: string) {
   );
 }
 
-/** Union of the visible SVG marks under `root`, in viewport px. */
-function paintedGraphicsRect(root: HTMLElement) {
+/** Visible HTML text outside SVGs (legends, centre labels), as rects. */
+function htmlTextRects(root: HTMLElement): DOMRect[] {
+  const rects: DOMRect[] = [];
+  const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+  while (walker.nextNode()) {
+    const node = walker.currentNode;
+    const parent = node.parentElement;
+    if (!(parent && node.textContent?.trim()) || parent.closest("svg")) {
+      continue;
+    }
+    const style = getComputedStyle(parent);
+    if (style.visibility === "hidden" || style.display === "none") {
+      continue;
+    }
+    const range = document.createRange();
+    range.selectNodeContents(node);
+    rects.push(range.getBoundingClientRect());
+  }
+  return rects;
+}
+
+/**
+ * Union of the visible SVG marks and HTML text (legends) under `root`, in
+ * viewport px.
+ */
+export function paintedGraphicsRect(root: HTMLElement) {
   let left = Number.POSITIVE_INFINITY;
   let top = Number.POSITIVE_INFINITY;
   let right = Number.NEGATIVE_INFINITY;
   let bottom = Number.NEGATIVE_INFINITY;
+  for (const rect of htmlTextRects(root)) {
+    if (rect.width === 0 && rect.height === 0) {
+      continue;
+    }
+    left = Math.min(left, rect.left);
+    top = Math.min(top, rect.top);
+    right = Math.max(right, rect.right);
+    bottom = Math.max(bottom, rect.bottom);
+  }
   for (const element of root.querySelectorAll(GRAPHIC_SELECTOR)) {
     if (element.closest("defs, clipPath, mask, pattern, marker")) {
       continue;
@@ -92,6 +125,28 @@ function paintedGraphicsRect(root: HTMLElement) {
   return { left, top, width: right - left, height: bottom - top };
 }
 
+/**
+ * How far (CSS px, per side) a stretched chart paints past its box: marks
+ * drawn outside the plot with `overflow: visible` (the live line's value
+ * badge). Its gutter grows by this much so nothing clips at the tile edge.
+ */
+export function measureStretchOverflow(
+  box: HTMLElement,
+  content: HTMLElement
+): { left: number; right: number } {
+  const painted = paintedGraphicsRect(content);
+  if (!painted || box.offsetWidth <= 0) {
+    return { left: 0, right: 0 };
+  }
+  const boxRect = box.getBoundingClientRect();
+  const ancestorScale = boxRect.width / box.offsetWidth;
+  return {
+    left: Math.max(0, boxRect.left - painted.left) / ancestorScale,
+    right:
+      Math.max(0, painted.left + painted.width - boxRect.right) / ancestorScale,
+  };
+}
+
 export interface ContentFit {
   zoom?: number;
   transform?: string;
@@ -115,25 +170,32 @@ export function measureFit(
   limits: FitLimits,
   padding: number
 ): ContentFit {
+  // Client rects include any ancestor scale (the OG shot plane is
+  // `scale(zoom)` while tiles fit); divide it out so every number below is in
+  // the content's own CSS px, like `width` and `offsetHeight`.
   const boxRect = box.getBoundingClientRect();
-  const boxWidth = boxRect.width - padding * 2;
-  const boxHeight = boxRect.height - padding * 2;
+  const ancestorScale =
+    box.offsetWidth > 0 ? boxRect.width / box.offsetWidth : 1;
+  const boxWidth = box.offsetWidth - padding * 2;
+  const boxHeight = box.offsetHeight - padding * 2;
 
   const painted = layout === "compact" ? paintedGraphicsRect(content) : null;
   if (painted) {
     const scale = Math.min(
-      boxWidth / painted.width,
-      boxHeight / painted.height,
+      boxWidth / (painted.width / ancestorScale),
+      boxHeight / (painted.height / ancestorScale),
       limits.maxCompactScale
     );
     const contentRect = content.getBoundingClientRect();
     const centerX = painted.left + painted.width / 2;
     const centerY = painted.top + painted.height / 2;
-    const shiftX = boxRect.left + boxRect.width / 2 - centerX;
-    const shiftY = boxRect.top + boxRect.height / 2 - centerY;
+    const shiftX = (boxRect.left + boxRect.width / 2 - centerX) / ancestorScale;
+    const shiftY = (boxRect.top + boxRect.height / 2 - centerY) / ancestorScale;
+    const originX = (centerX - contentRect.left) / ancestorScale;
+    const originY = (centerY - contentRect.top) / ancestorScale;
     return {
       transform: `translate(${shiftX}px, ${shiftY}px) scale(${scale})`,
-      transformOrigin: `${centerX - contentRect.left}px ${centerY - contentRect.top}px`,
+      transformOrigin: `${originX}px ${originY}px`,
     };
   }
 

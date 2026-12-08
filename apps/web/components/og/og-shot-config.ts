@@ -47,9 +47,21 @@ export interface OgShotConfig {
   vignette: number;
   grain: number;
   grainScale: number;
+  // Headline (cards whose subject has one: changelog, home, default)
+  headlineSize: number;
+  headlineWidth: number;
+  headlineScrim: number;
+  /** Changelog cover size inside its tile (covers carry wide margins). */
+  illustrationScale: number;
+  /**
+   * Home / default tiles, in order (first = featured): `SITE_CHART_OPTIONS`
+   * ids. Empty shows every option.
+   */
+  charts: string[];
   // Chrome
   wordmark: boolean;
   pathLabel: boolean;
+  headline: boolean;
 }
 
 export interface OgShotKnob {
@@ -138,14 +150,14 @@ export const OG_SHOT_KNOBS: readonly OgShotKnob[] = [
     label: "Neighbours",
     group: "Layout",
     min: 0,
-    max: 16,
+    max: 48,
     step: 1,
   },
   {
     key: "tileWidth",
     label: "Tile width",
     group: "Layout",
-    min: 320,
+    min: 200,
     max: 760,
     step: 10,
     unit: "px",
@@ -298,6 +310,39 @@ export const OG_SHOT_KNOBS: readonly OgShotKnob[] = [
     max: 2.5,
     step: 0.05,
   },
+  {
+    key: "headlineSize",
+    label: "Title size",
+    group: "Headline",
+    min: 36,
+    max: 110,
+    step: 1,
+    unit: "px",
+  },
+  {
+    key: "headlineWidth",
+    label: "Title width",
+    group: "Headline",
+    min: 0.4,
+    max: 0.95,
+    step: 0.01,
+  },
+  {
+    key: "headlineScrim",
+    label: "Scrim",
+    group: "Headline",
+    min: 0,
+    max: 1,
+    step: 0.01,
+  },
+  {
+    key: "illustrationScale",
+    label: "Illustration scale (changelog)",
+    group: "Headline",
+    min: 0.6,
+    max: 1.8,
+    step: 0.01,
+  },
 ];
 
 export const OG_SHOT_DEFAULT: OgShotConfig = {
@@ -315,8 +360,8 @@ export const OG_SHOT_DEFAULT: OgShotConfig = {
   tiles: 8,
   tileWidth: 520,
   gap: 28,
-  compactPadding: 0.2,
-  widePadding: 0.1,
+  compactPadding: 0.14,
+  widePadding: 0.07,
   focusAngle: -34,
   focusCenter: 0.5,
   focusWidth: 0.28,
@@ -332,8 +377,14 @@ export const OG_SHOT_DEFAULT: OgShotConfig = {
   vignette: 0.55,
   grain: 0.12,
   grainScale: 1,
+  headlineSize: 64,
+  headlineWidth: 0.7,
+  headlineScrim: 0.85,
+  illustrationScale: 1,
+  charts: [],
   wordmark: true,
   pathLabel: true,
+  headline: true,
 };
 
 /** Coerce anything (saved JSON, a hand-edited file) into a valid config. */
@@ -366,6 +417,14 @@ export function sanitizeOgShot(input: unknown): OgShotConfig {
   }
   if (typeof raw.pathLabel === "boolean") {
     out.pathLabel = raw.pathLabel;
+  }
+  if (typeof raw.headline === "boolean") {
+    out.headline = raw.headline;
+  }
+  if (Array.isArray(raw.charts)) {
+    out.charts = raw.charts
+      .filter((id): id is string => typeof id === "string")
+      .slice(0, 64);
   }
   return out;
 }
