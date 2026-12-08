@@ -146,6 +146,57 @@ export function measureFit(
   };
 }
 
+/** How long the painted marks must hold still before a compact chart is measured. */
+const SETTLE_WINDOW_MS = 300;
+/** Upper bound on the wait, so a chart that never settles still renders. */
+const SETTLE_TIMEOUT_MS = 4000;
+
+function sameRect(
+  a: ReturnType<typeof paintedGraphicsRect>,
+  b: ReturnType<typeof paintedGraphicsRect>
+) {
+  return (
+    a != null &&
+    b != null &&
+    Math.abs(a.left - b.left) <= 1 &&
+    Math.abs(a.top - b.top) <= 1 &&
+    Math.abs(a.width - b.width) <= 1 &&
+    Math.abs(a.height - b.height) <= 1
+  );
+}
+
+/**
+ * Resolves once the painted SVG marks under `root` stop changing for
+ * `SETTLE_WINDOW_MS`. Compact charts (ring, sunburst, radar) grow their marks
+ * in on mount with JS-driven motion that `freezeMotionCss` can't stop, so
+ * measuring them on the first frames fits a fraction of the final chart (the
+ * ring's centre label alone) and the settled chart overflows its tile.
+ */
+export async function waitForSettledPaint(root: HTMLElement): Promise<void> {
+  const start = performance.now();
+  const samples: {
+    time: number;
+    rect: ReturnType<typeof paintedGraphicsRect>;
+  }[] = [];
+  while (performance.now() - start < SETTLE_TIMEOUT_MS) {
+    await nextFrame();
+    const time = performance.now();
+    const rect = paintedGraphicsRect(root);
+    samples.push({ time, rect });
+    // Oldest sample still inside the window; settled when it matches now and
+    // every sample since does too.
+    const windowStart = samples.findIndex(
+      (sample) => time - sample.time <= SETTLE_WINDOW_MS
+    );
+    if (windowStart > 0 && samples[windowStart - 1]) {
+      const recent = samples.slice(windowStart - 1);
+      if (recent.every((sample) => sameRect(sample.rect, rect))) {
+        return;
+      }
+    }
+  }
+}
+
 export function nextFrame() {
   return new Promise<void>((resolve) => {
     requestAnimationFrame(() => resolve());
