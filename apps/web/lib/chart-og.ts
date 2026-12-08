@@ -1,10 +1,15 @@
 /**
  * Shared constants for the chart Open Graph images.
  *
- * `/api/og/charts/[chart]`, `/api/og/docs/[slug]` and `/api/og/home`
- * screenshot internal render pages (`/og/charts/[chart]`, `/og/docs/[slug]`,
- * `/og/home`) in headless Chrome. Chart and docs cards are the "product shot"
- * (`components/og/og-shot.tsx`, tuned in `/lab/og`).
+ * Every card is a screenshot of an internal render page (`/og/charts/[chart]`,
+ * `/og/docs/[slug]`, `/og/home`, `/og/changelog[/slug]`). Chart and docs cards
+ * are the "product shot" (`components/og/og-shot.tsx`, tuned in `/lab/og`).
+ *
+ * In production the screenshots are static PNGs: CI captures them after each
+ * deploy (`scripts/generate-og-images.mjs`), uploads them to Vercel Blob and
+ * `/og-images/*` rewrites to the store (`next.config.mjs`). Without
+ * `OG_IMAGES_BASE_URL` (local dev, previews) og:image falls back to the
+ * on-demand headless Chrome routes under `/api/og/`.
  */
 
 /**
@@ -39,12 +44,41 @@ function withFormat(base: string, format: ChartOgFormat): string {
   return format === "square" ? `${base}&format=square` : base;
 }
 
+/**
+ * Public path of the CI-generated cards. `/og-images/v{version}/{key}.png` is
+ * the screenshot of `/og/{key}`, stored in Blob at `og/v{version}/{key}.png`.
+ * The version in the path means a `CHART_OG_VERSION` bump leaves every card
+ * missing, so the next deploy regenerates them all.
+ */
+export const OG_IMAGES_PATH = "/og-images";
+
+/** Whether og:image points at the CI-generated static cards. */
+function staticOgImages(): boolean {
+  return Boolean(process.env.OG_IMAGES_BASE_URL);
+}
+
+/**
+ * og:image URL for render page `/og/{key}`: the static card when configured,
+ * else the on-demand capture route. Only wide cards are generated (square
+ * cards aren't advertised in metadata), so `square` always uses the route.
+ */
+function ogImageUrl(
+  key: string,
+  apiPath: string,
+  format: ChartOgFormat
+): string {
+  if (format === "wide" && staticOgImages()) {
+    return `${OG_IMAGES_PATH}/v${CHART_OG_VERSION}/${key}.png`;
+  }
+  return withFormat(`${apiPath}?v=${CHART_OG_VERSION}`, format);
+}
+
 /** `/charts/[chart]` og:image URL. */
 export function chartOgImagePath(
   slug: string,
   format: ChartOgFormat = "wide"
 ): string {
-  return withFormat(`/api/og/charts/${slug}?v=${CHART_OG_VERSION}`, format);
+  return ogImageUrl(`charts/${slug}`, `/api/og/charts/${slug}`, format);
 }
 
 /**
@@ -71,12 +105,12 @@ export function docsOgImagePath(
   slug: OgDocsSlug,
   format: ChartOgFormat = "wide"
 ): string {
-  return withFormat(`/api/og/docs/${slug}?v=${CHART_OG_VERSION}`, format);
+  return ogImageUrl(`docs/${slug}`, `/api/og/docs/${slug}`, format);
 }
 
 /** Homepage og:image URL. */
 export function homeOgImagePath(format: ChartOgFormat = "wide"): string {
-  return withFormat(`/api/og/home?v=${CHART_OG_VERSION}`, format);
+  return ogImageUrl("home", "/api/og/home", format);
 }
 
 /**
@@ -112,6 +146,6 @@ export function changelogOgSubject(slug?: string): string {
  * its title (`/api/og/changelog/[slug]`), or the index card.
  */
 export function changelogOgImagePath(slug?: string): string {
-  const base = slug ? `/api/og/changelog/${slug}` : "/api/og/changelog";
-  return `${base}?v=${CHART_OG_VERSION}`;
+  const key = slug ? `changelog/${slug}` : "changelog";
+  return ogImageUrl(key, `/api/og/${key}`, "wide");
 }

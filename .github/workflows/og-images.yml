@@ -1,0 +1,93 @@
+# Generate the static Open Graph cards after each production deploy.
+#
+# og:image points at /og-images/v{version}/{key}.png, rewritten to Vercel Blob
+# (apps/web/lib/chart-og.ts, apps/web/next.config.mjs). This screenshots the
+# live /og/{key} render pages in the runner's Chrome and uploads the PNGs, so
+# no headless Chrome runs on Vercel. See apps/web/scripts/generate-og-images.mjs.
+#
+# - Every production deploy: only cards missing from the store (new chart,
+#   docs page or changelog post; a CHART_OG_VERSION bump makes all missing).
+# - Merged PR labelled `og-generate`, or a manual run with "all": recapture
+#   every card (a chart's look changed but the version didn't).
+#
+# Needs the BLOB_READ_WRITE_TOKEN repo secret, and OG_IMAGES_BASE_URL set on
+# the Vercel project (else the site still uses /api/og and this is a no-op).
+name: OG images
+
+on:
+  # Vercel reports deployments to GitHub; run when bklit.com's goes live.
+  deployment_status:
+  workflow_dispatch:
+    inputs:
+      all:
+        description: "Recapture every card, not just missing ones"
+        type: boolean
+        default: false
+      base_url:
+        description: "Site to capture"
+        required: false
+        default: "https://bklit.com"
+
+concurrency:
+  group: og-images
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+  pull-requests: read
+
+jobs:
+  generate:
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      (github.event.deployment_status.state == 'success' &&
+       github.event.deployment.environment == 'Production – bklit-ui')
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: pnpm
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile --filter web
+
+      # Full recapture when asked, or when the deployed commit came from a PR
+      # labelled `og-generate`.
+      - name: Choose mode
+        id: mode
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SHA: ${{ github.event.deployment.sha }}
+          INPUT_ALL: ${{ inputs.all }}
+        run: |
+          flag=""
+          if [ "$INPUT_ALL" = "true" ]; then
+            flag="--all"
+          elif [ -n "$SHA" ]; then
+            labels=$(gh api "repos/$GITHUB_REPOSITORY/commits/$SHA/pulls" \
+              --jq '[.[].labels[].name] | join(",")' || true)
+            echo "PR labels: ${labels:-none}"
+            case ",$labels," in *,og-generate,*) flag="--all" ;; esac
+          fi
+          echo "flag=$flag" >> "$GITHUB_OUTPUT"
+
+      # The production alias moves to the new deployment around the time it
+      # reports success; wait so we capture the new build.
+      - name: Wait for the alias
+        if: github.event_name == 'deployment_status'
+        run: sleep 45
+
+      - name: Generate
+        run: node apps/web/scripts/generate-og-images.mjs ${{ steps.mode.outputs.flag }} "${BASE_URL}"
+        env:
+          BASE_URL: ${{ inputs.base_url || 'https://bklit.com' }}
+          BLOB_READ_WRITE_TOKEN: ${{ secrets.BLOB_READ_WRITE_TOKEN }}

@@ -2,6 +2,14 @@ import { createMDX } from "fumadocs-mdx/next";
 
 const withMDX = createMDX();
 
+/**
+ * Vercel Blob store holding the CI-generated OG cards
+ * (`scripts/generate-og-images.mjs`), e.g.
+ * `https://<store>.public.blob.vercel-storage.com`. When set, og:image points
+ * at `/og-images/*` (see `lib/chart-og.ts`), proxied here to the store.
+ */
+const ogImagesBaseUrl = process.env.OG_IMAGES_BASE_URL?.replace(/\/$/, "");
+
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   reactStrictMode: true,
@@ -14,6 +22,17 @@ const nextConfig = {
     // Keeps dev/prod from pulling the entire charts package per MDX page.
     optimizePackageImports: ["@bklitui/ui", "@bklitui/ui/charts"],
     viewTransition: true,
+  },
+  async rewrites() {
+    if (!ogImagesBaseUrl) {
+      return [];
+    }
+    return [
+      {
+        source: "/og-images/:path*",
+        destination: `${ogImagesBaseUrl}/og/:path*`,
+      },
+    ];
   },
   async headers() {
     // Internal OG render surfaces: never index or follow (also disallowed in

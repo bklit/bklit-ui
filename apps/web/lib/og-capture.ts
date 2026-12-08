@@ -36,14 +36,38 @@ const CARD_SELECTOR = `[${CHART_OG_CARD_ATTR}]`;
 const READY_SELECTOR = `[${CHART_OG_CARD_ATTR}][${CHART_OG_READY_ATTR}="true"]`;
 
 let worldDataBody: string | undefined;
-let sharedBrowser: Browser | undefined;
+/**
+ * One Chrome per instance, shared by concurrent requests. Held as a promise so
+ * concurrent cold requests share a single launch instead of each starting (and
+ * leaking) their own.
+ */
+let sharedBrowser: Promise<Browser> | undefined;
 
 async function getSharedBrowser(): Promise<Browser> {
-  if (sharedBrowser?.connected) {
-    return sharedBrowser;
+  const current = await sharedBrowser?.catch(() => undefined);
+  if (current?.connected) {
+    return current;
   }
-  sharedBrowser = await launchStudioOgBrowser();
-  return sharedBrowser;
+  const launching = launchStudioOgBrowser();
+  sharedBrowser = launching;
+  launching.catch(() => {
+    if (sharedBrowser === launching) {
+      sharedBrowser = undefined;
+    }
+  });
+  return await launching;
+}
+
+/**
+ * Drop Chrome only once it has died (crash, OOM). Closing a live shared
+ * browser would kill every other capture in flight on this instance.
+ */
+async function discardBrowserIfDead() {
+  const browser = await sharedBrowser?.catch(() => undefined);
+  if (browser && !browser.connected) {
+    sharedBrowser = undefined;
+    await browser.close().catch(() => undefined);
+  }
 }
 
 /**
@@ -200,11 +224,7 @@ export async function captureOgCard(
     });
   } catch (error) {
     console.error(`OG capture failed (${subject}, ${format}):`, error);
-    // A wedged Chrome (crashed renderer, hung page) would fail every request
-    // this instance serves; drop it so the next capture launches fresh.
-    const browser = sharedBrowser;
-    sharedBrowser = undefined;
-    await browser?.close().catch(() => undefined);
+    await discardBrowserIfDead();
     return ogErrorResponse(
       503,
       "og_render_failed",
