@@ -102,6 +102,7 @@ export const KNOWN_TOP_LEVEL_SEGMENTS: ReadonlySet<string> = new Set([
   "sitemap.xml",
   "twitter-image.png",
   // public/
+  "cff20d1eef50466da9ae9910beded120.txt", // IndexNow key (scripts/indexnow.mjs)
   "fonts",
   "img",
   "r",
