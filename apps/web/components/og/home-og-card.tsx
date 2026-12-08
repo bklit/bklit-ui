@@ -182,7 +182,7 @@ export function HomeOgCard({
   return (
     <div
       aria-label={label}
-      className="relative isolate overflow-hidden bg-sidebar text-foreground"
+      className="dark relative isolate overflow-hidden bg-sidebar text-foreground [color-scheme:dark]"
       ref={cardRef}
       role="img"
       {...{
@@ -207,7 +207,7 @@ export function HomeOgCard({
           style={{ left: size.width + 100, top: 0 }}
         >
           {HOME_CHARTS.map(({ id, layout }, index) => (
-            <Frame key={id} style={tileStyle}>
+            <Frame data-og-example={id} key={id} style={tileStyle}>
               <FramePanel
                 className="flex-1 overflow-hidden p-0"
                 ref={(node) => {
@@ -274,7 +274,7 @@ export function HomeOgCard({
         className="absolute inset-0"
         style={{
           backgroundImage:
-            "radial-gradient(ellipse 100% 120% at 15% 15%, transparent 35%, var(--color-sidebar) 100%), linear-gradient(to bottom right, transparent 35%, color-mix(in oklab, var(--color-sidebar) 70%, transparent) 100%)",
+            "radial-gradient(ellipse 100% 120% at 15% 15%, transparent 35%, var(--sidebar) 100%), linear-gradient(to bottom right, transparent 35%, color-mix(in oklab, var(--sidebar) 70%, transparent) 100%)",
         }}
       />
 

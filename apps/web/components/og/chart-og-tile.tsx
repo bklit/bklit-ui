@@ -10,6 +10,7 @@ import {
   designWidth,
   type FitLimits,
   measureFit,
+  measureStretchOverflow,
   nextFrame,
   stretchClassName,
   waitForSettledPaint,
@@ -64,6 +65,8 @@ export function TileChart({
   const boxRef = useRef<HTMLDivElement>(null);
   const contentRef = useRef<HTMLDivElement>(null);
   const [fit, setFit] = useState<ContentFit>({});
+  /** Extra gutter for stretched charts that paint past their plot. */
+  const [stretchBleed, setStretchBleed] = useState(0);
 
   useEffect(() => {
     let cancelled = false;
@@ -82,6 +85,16 @@ export function TileChart({
         );
         await nextFrame();
       }
+      if (width === null && box && content && !cancelled) {
+        const overflow = measureStretchOverflow(box, content);
+        const bleed = Math.max(overflow.left, overflow.right);
+        if (bleed > 0) {
+          // Both sides, so the chart stays centred in its tile.
+          setStretchBleed(Math.ceil(bleed) + TILE_PADDING);
+          await nextFrame();
+          await nextFrame();
+        }
+      }
       if (!cancelled) {
         onReady();
       }
@@ -97,7 +110,8 @@ export function TileChart({
       ref={boxRef}
       style={{
         padding,
-        paddingInline: width === null ? TILE_STRETCH_PADDING_X : undefined,
+        paddingInline:
+          width === null ? TILE_STRETCH_PADDING_X + stretchBleed : undefined,
       }}
     >
       <div

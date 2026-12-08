@@ -448,7 +448,10 @@ function Plane({
         transform: tilted
           ? `scale(${config.zoom}) rotateX(${cam.rotateX}deg) rotateZ(${cam.rotateZ}deg)`
           : `scale(${config.zoom})`,
-        visibility: tilted ? "visible" : "hidden",
+        // Opacity, not visibility: compact tiles fit to their painted marks,
+        // and `visibility: hidden` would read as unpainted to every child.
+        // Unset once tilted, as opacity < 1 would flatten the 3D plane.
+        opacity: tilted ? undefined : 0,
       }}
     >
       {config.mode === "floor" ? (
@@ -513,6 +516,7 @@ function Plane({
                 tile.featured &&
                   "shadow-[0_60px_140px_-30px_rgb(0_0_0/0.95)] ring-1 ring-foreground/14"
               )}
+              data-og-example={tile.example.title}
               key={tile.key}
               style={
                 {
