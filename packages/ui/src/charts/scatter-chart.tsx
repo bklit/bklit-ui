@@ -15,6 +15,7 @@ import {
   defaultScatterColors,
   type LineConfig,
   type Margin,
+  useStableMargin,
 } from "./chart-context";
 import { useChartDataOverride } from "./chart-data-override";
 import { useElementSize } from "./chart-parent-size";
@@ -136,7 +137,16 @@ function ChartInner({
   formatXLabel,
   onPhaseChange,
 }: ChartInnerProps) {
-  const lines = useMemo(() => extractScatterConfigs(children), [children]);
+  // Keyed by a string signature so new `children` identities (every parent
+  // render) keep the same `lines` reference and skip the scale work.
+  const linesSignature = useMemo(
+    () => JSON.stringify(extractScatterConfigs(children)),
+    [children]
+  );
+  const lines = useMemo(
+    () => JSON.parse(linesSignature) as LineConfig[],
+    [linesSignature]
+  );
 
   return (
     <ScatterChartInner
@@ -179,7 +189,7 @@ export function ScatterChart({
     data: dataProp,
   });
   const containerRef = useRef<HTMLDivElement>(null);
-  const margin = { ...DEFAULT_MARGIN, ...marginProp };
+  const margin = useStableMargin({ ...DEFAULT_MARGIN, ...marginProp });
   const { width, height } = useElementSize(containerRef, 10);
   // Memo on primitives so inline `jitter={{ ... }}` objects stay stable.
   const resolvedJitter = resolveScatterJitterConfig(jitterProp);

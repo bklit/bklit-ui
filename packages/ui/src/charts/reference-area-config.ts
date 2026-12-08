@@ -3,6 +3,7 @@ import {
   isValidElement,
   type ReactElement,
   type ReactNode,
+  useMemo,
 } from "react";
 import { normalizeYAxisId } from "./y-axis-scales";
 
@@ -89,4 +90,22 @@ export function parseReferenceAreaConfigsSignature(
       ? Number(value)
       : value
   ) as ReferenceAreaConfig[];
+}
+
+/**
+ * {@link extractReferenceAreaConfigs}, keyed by a string signature so new
+ * `children` identities (every parent render) keep the same array reference
+ * for the chart context.
+ */
+export function useReferenceAreaConfigs(
+  children: ReactNode
+): ReferenceAreaConfig[] {
+  const signature = useMemo(
+    () => referenceAreaConfigsSignature(extractReferenceAreaConfigs(children)),
+    [children]
+  );
+  return useMemo(
+    () => parseReferenceAreaConfigsSignature(signature),
+    [signature]
+  );
 }

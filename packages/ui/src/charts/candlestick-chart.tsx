@@ -25,7 +25,12 @@ import {
   renderableChartChild,
   resolveChartChildElement,
 } from "./chart-child-passthrough";
-import { ChartProvider, type LineConfig, type Margin } from "./chart-context";
+import {
+  ChartProvider,
+  type LineConfig,
+  type Margin,
+  useStableMargin,
+} from "./chart-context";
 import { useChartDataOverride } from "./chart-data-override";
 import { shortDateFmt } from "./chart-formatters";
 import { ParentSize } from "./chart-parent-size";
@@ -34,7 +39,7 @@ import {
   decimateOhlcData,
   maxRenderPointsForWidth,
 } from "./decimate-time-series";
-import { extractReferenceAreaConfigs } from "./reference-area-config";
+import { useReferenceAreaConfigs } from "./reference-area-config";
 import { useChartInteraction } from "./use-chart-interaction";
 import { wrapSingleYScale } from "./y-axis-scales";
 
@@ -287,10 +292,7 @@ const ChartCore = memo(function ChartCore({
     }
   });
 
-  const referenceAreas = useMemo(
-    () => extractReferenceAreaConfigs(children),
-    [children]
-  );
+  const referenceAreas = useReferenceAreaConfigs(children);
 
   const contextValue = useMemo(
     () => ({
@@ -427,7 +429,7 @@ export function CandlestickChart({
     data: dataProp,
   });
   const containerRef = useRef<HTMLDivElement>(null);
-  const margin = { ...DEFAULT_MARGIN, ...marginProp };
+  const margin = useStableMargin({ ...DEFAULT_MARGIN, ...marginProp });
   const dataAsRecords = data as unknown as Record<string, unknown>[];
 
   return (

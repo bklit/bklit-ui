@@ -66,10 +66,8 @@ import {
   type ProjectionLineConfig,
 } from "./projection-config";
 import {
-  extractReferenceAreaConfigs,
-  parseReferenceAreaConfigsSignature,
   type ReferenceAreaConfig,
-  referenceAreaConfigsSignature,
+  useReferenceAreaConfigs,
 } from "./reference-area-config";
 import { ReferenceAreaRegistrationContext } from "./reference-area-registration-context";
 import {
@@ -693,16 +691,7 @@ export const TimeSeriesChartInner = memo(function TimeSeriesChartCore({
     [registerReferenceArea, unregisterReferenceArea]
   );
 
-  // Keyed by a string signature (same pattern as `bandConfigs`) so new
-  // `children` identities keep the same reference for the chart context.
-  const extractedReferenceAreasSignature = useMemo(
-    () => referenceAreaConfigsSignature(extractReferenceAreaConfigs(children)),
-    [children]
-  );
-  const extractedReferenceAreas = useMemo(
-    () => parseReferenceAreaConfigsSignature(extractedReferenceAreasSignature),
-    [extractedReferenceAreasSignature]
-  );
+  const extractedReferenceAreas = useReferenceAreaConfigs(children);
 
   const referenceAreas = useMemo(() => {
     const registered = [...registeredReferenceAreas.values()];
