@@ -1,0 +1,44 @@
+# Tell IndexNow search engines (Bing, Yandex, …) which pages changed after
+# each production deploy, so they recrawl them now. Bing's index also feeds
+# Copilot and ChatGPT search. See apps/web/scripts/indexnow.mjs.
+name: IndexNow
+
+on:
+  # Vercel reports deployments to GitHub; run when bklit.com's goes live.
+  deployment_status:
+  workflow_dispatch:
+    inputs:
+      all:
+        description: "Submit every sitemap URL, not just recent changes"
+        type: boolean
+        default: false
+
+concurrency:
+  group: indexnow
+  cancel-in-progress: true
+
+jobs:
+  submit:
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      (github.event.deployment_status.state == 'success' &&
+       github.event.deployment.environment == 'Production – bklit-ui')
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      # The production alias moves to the new deployment around the time it
+      # reports success; wait so the sitemap reflects the new build.
+      - name: Wait for the alias
+        if: github.event_name == 'deployment_status'
+        run: sleep 45
+
+      - name: Submit
+        run: node apps/web/scripts/indexnow.mjs ${{ inputs.all && '--all' || '' }}
