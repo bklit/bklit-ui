@@ -32,6 +32,7 @@ import {
   type LineConfig,
   type Margin,
   type TooltipData,
+  useStableMargin,
 } from "./chart-context";
 import { useChartDataOverride } from "./chart-data-override";
 import { isGradientDefComponent, isPatternDefComponent } from "./chart-defs";
@@ -45,7 +46,7 @@ import {
 } from "./chart-phase";
 import { BarLoadingSkeleton } from "./loading-sweep";
 import { localPoint } from "./local-point";
-import { extractReferenceAreaConfigs } from "./reference-area-config";
+import { useReferenceAreaConfigs } from "./reference-area-config";
 import { useScheduledTooltip } from "./use-scheduled-tooltip";
 import {
   buildYScalesForLines,
@@ -316,11 +317,24 @@ const ChartCore = memo(function ChartCore({
 
   const isHorizontal = orientation === "horizontal";
 
-  // Extract bar configs synchronously from children
-  const lines = useMemo(() => extractBarConfigs(children), [children]);
-  const overlayDomains = useMemo(
-    () => extractOverlayDomainKeys(children),
+  // Bar and overlay configs, keyed by a string signature so new `children`
+  // identities (every parent render) keep the same references and skip the
+  // domain and scale work.
+  const linesSignature = useMemo(
+    () => JSON.stringify(extractBarConfigs(children)),
     [children]
+  );
+  const lines = useMemo(
+    () => JSON.parse(linesSignature) as LineConfig[],
+    [linesSignature]
+  );
+  const overlayDomainsSignature = useMemo(
+    () => JSON.stringify(extractOverlayDomainKeys(children)),
+    [children]
+  );
+  const overlayDomains = useMemo(
+    () => JSON.parse(overlayDomainsSignature) as OverlayDomainConfig[],
+    [overlayDomainsSignature]
   );
   const effectiveLoadingFill =
     loadingFill ?? lines[0]?.stroke ?? "var(--foreground)";
@@ -670,10 +684,7 @@ const ChartCore = memo(function ChartCore({
     ? partitionBarChartLayers(children)
     : memoLayers;
 
-  const referenceAreas = useMemo(
-    () => extractReferenceAreaConfigs(children),
-    [children]
-  );
+  const referenceAreas = useReferenceAreaConfigs(children);
 
   const contextValue = {
     ...DEFAULT_CHART_LIFECYCLE,
@@ -791,7 +802,7 @@ export function BarChart({
     data: dataProp,
   });
   const containerRef = useRef<HTMLDivElement>(null);
-  const margin = { ...DEFAULT_MARGIN, ...marginProp };
+  const margin = useStableMargin({ ...DEFAULT_MARGIN, ...marginProp });
 
   return (
     <LazyMotion features={domAnimation}>
