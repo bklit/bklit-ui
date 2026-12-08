@@ -108,9 +108,12 @@ function computeLayout(subject: OgShotSubject, config: OgShotConfig): Layout {
       : featured;
 
   if (config.mode === "floor") {
+    // Rings around the featured tile; dense grids (home, default) reach
+    // further so the far corner never runs out of tiles.
+    const ring = Math.max(3, Math.ceil(Math.sqrt(config.tiles + 1) / 2) + 1);
     const slots: { c: number; r: number; d: number }[] = [];
-    for (let r = -3; r <= 3; r++) {
-      for (let c = -3; c <= 3; c++) {
+    for (let r = -ring; r <= ring; r++) {
+      for (let c = -ring; c <= ring; c++) {
         if (c === 0 && r === 0) {
           continue;
         }

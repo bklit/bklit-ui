@@ -171,13 +171,22 @@ export const SITE_HEADLINES = {
   },
 } as const satisfies Record<string, OgShotHeadline>;
 
+/**
+ * Site cards (home, default) fill a dense grid: the showcase first, then the
+ * featured example of every chart page, so neighbours rarely repeat.
+ */
+const siteExamples: FeaturedChartExample[] = [
+  ...showcaseExamples,
+  ...validChartSlugs.flatMap((slug) => chartSubject(slug).examples.slice(0, 1)),
+];
+
 const SITE_SUBJECTS: OgShotSubject[] = (["home", "default"] as const).map(
   (key) => ({
     id: `site:${key}`,
     label: key === "home" ? "Home" : "Default",
     path: "/",
     section: "Site",
-    examples: showcaseExamples,
+    examples: siteExamples,
     headline: SITE_HEADLINES[key],
     needsWorld: true,
   })
