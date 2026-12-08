@@ -218,6 +218,69 @@ function camera(config: OgShotConfig, size: { width: number; height: number }) {
   };
 }
 
+/** Slack around the canvas so a tile whose shadow or edge peeks in stays. */
+const CULL_MARGIN = 24;
+
+/**
+ * Tiles the camera can see. Projects each tile's corners through the same
+ * transform the plane gets (`scale(zoom) rotateX rotateZ`, `translateZ(lift)`
+ * for the featured tile, perspective from the camera point) and drops tiles
+ * whose box misses the canvas, so off-frame charts never mount or fit. Dense
+ * floor grids (home, default) render a fraction of their tiles.
+ */
+function visibleTiles(
+  tiles: readonly Placed[],
+  config: OgShotConfig,
+  cam: ReturnType<typeof camera>,
+  size: { width: number; height: number }
+): Placed[] {
+  const ax = (cam.rotateX * Math.PI) / 180;
+  const az = (cam.rotateZ * Math.PI) / 180;
+  const [cosX, sinX, cosZ, sinZ] = [
+    Math.cos(ax),
+    Math.sin(ax),
+    Math.cos(az),
+    Math.sin(az),
+  ];
+  const p = config.perspective;
+  const project = (x: number, y: number, z: number) => {
+    const x1 = x * cosZ - y * sinZ;
+    const y1 = x * sinZ + y * cosZ;
+    const y2 = y1 * cosX - z * sinX;
+    const z2 = y1 * sinX + z * cosX;
+    if (z2 >= p) {
+      return null; // At or behind the eye: keep the tile to be safe.
+    }
+    const k = p / (p - z2);
+    return {
+      x: cam.x + x1 * config.zoom * k,
+      y: cam.y + y2 * config.zoom * k,
+    };
+  };
+  return tiles.filter((tile) => {
+    if (tile.featured) {
+      return true;
+    }
+    const corners = [
+      project(tile.x, tile.y, 0),
+      project(tile.x + tile.width, tile.y, 0),
+      project(tile.x, tile.y + tile.height, 0),
+      project(tile.x + tile.width, tile.y + tile.height, 0),
+    ];
+    if (corners.some((c) => c === null)) {
+      return true;
+    }
+    const xs = corners.map((c) => (c as { x: number }).x);
+    const ys = corners.map((c) => (c as { y: number }).y);
+    return (
+      Math.max(...xs) > -CULL_MARGIN &&
+      Math.min(...xs) < size.width + CULL_MARGIN &&
+      Math.max(...ys) > -CULL_MARGIN &&
+      Math.min(...ys) < size.height + CULL_MARGIN
+    );
+  });
+}
+
 function focusMask(config: OgShotConfig, layer: number, layers: number) {
   const c = config.focusCenter * 100;
   const half = (config.focusWidth * 100) / 2;
@@ -263,8 +326,15 @@ export function OgShot({
   );
   // Which charts sit in the tiles: a new pick must re-fit every tile.
   const examplesKey = subject.examples.map((e) => e.title).join(",");
-  const layoutKey = `${subject.id}|${examplesKey}|${config.mode}|${config.seed}|${config.tiles}|${config.tileWidth}|${config.gap}|${config.format}|${config.compactPadding}|${config.widePadding}`;
   const cam = camera(config, size);
+  // Only tiles in frame mount; camera knobs that move tiles in or out of
+  // frame change the set (and remount the plane).
+  const shown = {
+    ...layout,
+    tiles: visibleTiles(layout.tiles, config, cam, size),
+  };
+  const tilesKey = shown.tiles.map((t) => t.key).join(",");
+  const layoutKey = `${subject.id}|${examplesKey}|${config.mode}|${config.seed}|${config.tiles}|${config.tileWidth}|${config.gap}|${config.format}|${config.compactPadding}|${config.widePadding}|${tilesKey}`;
   const showHeadline = config.headline && subject.headline !== undefined;
   const [ready, setReady] = useState(false);
   const onPlaneReady = useCallback(() => setReady(true), []);
@@ -311,7 +381,7 @@ export function OgShot({
           camera={cam}
           config={config}
           key={layoutKey}
-          layout={layout}
+          layout={shown}
           needsWorld={subject.needsWorld === true}
           onReady={onPlaneReady}
           subject={subject}
