@@ -13,6 +13,8 @@
   "tiles": 5,
   "tileWidth": 480,
   "gap": 30,
+  "compactPadding": 0.2,
+  "widePadding": 0.1,
   "focusAngle": 0,
   "focusCenter": 0.5,
   "focusWidth": 0.28,

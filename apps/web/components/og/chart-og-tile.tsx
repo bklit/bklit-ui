@@ -45,13 +45,21 @@ export function TileChart({
   layout,
   children,
   onReady,
+  padding: paddingOverride,
 }: {
   layout: ChartExamplePreviewLayout;
   children: ReactNode;
   onReady: () => void;
+  /** Fit padding (px) for zoomed / scaled layouts; stretched layouts ignore it. */
+  padding?: number;
 }) {
   const width = designWidth[layout];
-  const padding = layout === "compact" ? TILE_COMPACT_PADDING : TILE_PADDING;
+  const defaultPadding =
+    layout === "compact" ? TILE_COMPACT_PADDING : TILE_PADDING;
+  const padding =
+    width !== null && paddingOverride !== undefined
+      ? paddingOverride
+      : defaultPadding;
   const boxRef = useRef<HTMLDivElement>(null);
   const contentRef = useRef<HTMLDivElement>(null);
   const [fit, setFit] = useState<ContentFit>({});
