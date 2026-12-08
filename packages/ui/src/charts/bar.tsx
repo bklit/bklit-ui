@@ -836,16 +836,20 @@ const BarInner = memo(function BarInner({
       const ink =
         ditherConfig.color ??
         (base.startsWith("url(") ? (stroke ?? chartCssVars.linePrimary) : base);
+      // The tile is the bar's own box, with the cells drawn from its top-left
+      // (`barDitherPath` is bar-local), so the dither travels with the bar —
+      // stacked segments rise from the baseline into place — instead of
+      // staying at the final box while the bar moves under it.
       return (
         <pattern
           data-slot="bar-dither"
-          height={Math.max(1, bar.height)}
+          height={1}
           id={`${ditherIdBase}-${bar.index}`}
           key={bar.key}
-          patternUnits="userSpaceOnUse"
-          width={Math.max(1, bar.width)}
-          x={bar.x}
-          y={bar.y}
+          patternUnits="objectBoundingBox"
+          width={1}
+          x={0}
+          y={0}
         >
           <path d={d} fill={ink} shapeRendering="crispEdges" />
         </pattern>
