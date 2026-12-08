@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
-import { HomeOgCard } from "@/components/og/home-og-card";
-import { SITE_TITLE } from "@/lib/seo";
+import { OgShotCard } from "@/components/og/og-shot-card";
 
 /**
  * Internal render target for `/api/og/home?format=square`: the 1200×1200
@@ -13,5 +12,5 @@ export const metadata: Metadata = {
 };
 
 export default function HomeOgSquareRenderPage() {
-  return <HomeOgCard format="square" label={SITE_TITLE} />;
+  return <OgShotCard format="square" subjectId="site:home" />;
 }

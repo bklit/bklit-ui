@@ -6,7 +6,7 @@ import {
 
 /**
  * Homepage Open Graph image: a headless Chrome screenshot of the internal
- * `/og/home` card (a tilted grid of the homepage showcase charts).
+ * `/og/home` card (the homepage showcase charts as a product shot).
  * `?format=square` captures the 1200×1200 card at `/og/home/square`.
  */
 export const runtime = "nodejs";
@@ -23,5 +23,5 @@ export function GET(request: Request) {
       "Use ?format=wide (1200×630, default) or ?format=square (1200×1200)."
     );
   }
-  return captureOgCard(request, "home", format);
+  return captureOgCard(request, "site:home", format);
 }

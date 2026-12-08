@@ -1,10 +1,9 @@
 import type { Metadata } from "next";
-import { HomeOgCard } from "@/components/og/home-og-card";
-import { SITE_TITLE } from "@/lib/seo";
+import { OgShotCard } from "@/components/og/og-shot-card";
 
 /**
- * Internal render target for `/api/og/home`: a tilted grid of the homepage
- * showcase charts as a 1200×630 card. Not linked anywhere; noindex,
+ * Internal render target for `/api/og/home`: the homepage showcase charts as
+ * a product shot with the site headline. Not linked anywhere; noindex,
  * `X-Robots-Tag` (next.config) and disallowed in robots.txt (`/og/`).
  */
 export const metadata: Metadata = {
@@ -13,5 +12,5 @@ export const metadata: Metadata = {
 };
 
 export default function HomeOgRenderPage() {
-  return <HomeOgCard label={SITE_TITLE} />;
+  return <OgShotCard subjectId="site:home" />;
 }

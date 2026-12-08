@@ -60,6 +60,7 @@ export function isOgDocsSlug(value: string): value is OgDocsSlug {
 
 /** Capture subject for a docs page (`captureOgCard`, `chartOgRenderPath`). */
 const DOCS_SUBJECT_PREFIX = "docs:";
+const CHANGELOG_SUBJECT_PREFIX = "changelog:";
 
 export function docsOgSubject(slug: OgDocsSlug): string {
   return `${DOCS_SUBJECT_PREFIX}${slug}`;
@@ -80,7 +81,8 @@ export function homeOgImagePath(format: ChartOgFormat = "wide"): string {
 
 /**
  * Internal render page the capture screenshots: `/og/charts/[chart]` for a
- * chart page, `/og/home` for the homepage. Not linked, noindex, disallowed in
+ * chart page, `/og/home` for the homepage, `/og/site` for the site-wide
+ * default, `/og/changelog[/slug]` for changelog cards. Not linked, noindex, disallowed in
  * robots.txt (`/og/`).
  */
 export function chartOgRenderPath(
@@ -88,10 +90,30 @@ export function chartOgRenderPath(
   format: ChartOgFormat = "wide"
 ): string {
   let base = `/og/charts/${subject}`;
-  if (subject === "home") {
+  if (subject === "home" || subject === "site:home") {
     base = "/og/home";
+  } else if (subject === "site:default") {
+    base = "/og/site";
+  } else if (subject === "changelog") {
+    base = "/og/changelog";
+  } else if (subject.startsWith(CHANGELOG_SUBJECT_PREFIX)) {
+    base = `/og/changelog/${subject.slice(CHANGELOG_SUBJECT_PREFIX.length)}`;
   } else if (subject.startsWith(DOCS_SUBJECT_PREFIX)) {
     base = `/og/docs/${subject.slice(DOCS_SUBJECT_PREFIX.length)}`;
   }
   return format === "square" ? `${base}/square` : base;
+}
+
+/** Capture subject for a changelog entry, or the index card without one. */
+export function changelogOgSubject(slug?: string): string {
+  return slug ? `${CHANGELOG_SUBJECT_PREFIX}${slug}` : "changelog";
+}
+
+/**
+ * Changelog og:image URL: the entry's tagged charts as a product shot with
+ * its title (`/api/og/changelog/[slug]`), or the index card.
+ */
+export function changelogOgImagePath(slug?: string): string {
+  const base = slug ? `/api/og/changelog/${slug}` : "/api/og/changelog";
+  return `${base}?v=${CHART_OG_VERSION}`;
 }

@@ -2,8 +2,10 @@ import { chartLabels } from "@bklitui/studio";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { validChartSlugs } from "@/components/charts/chart-slugs";
-import { changelogOgImagePath, getChangelogEntries } from "@/lib/changelog";
+import { getChangelogEntries } from "@/lib/changelog";
 import {
+  changelogOgImagePath,
+  changelogOgSubject,
   chartOgImagePath,
   chartOgRenderPath,
   docsOgImagePath,
@@ -35,15 +37,16 @@ function groups(): GalleryGroup[] {
           label: "Home",
           usedOn: "/",
           live: {
-            wide: chartOgRenderPath("home"),
-            square: chartOgRenderPath("home", "square"),
+            wide: chartOgRenderPath("site:home"),
+            square: chartOgRenderPath("site:home", "square"),
           },
           image: { wide: homeOgImagePath(), square: homeOgImagePath("square") },
         },
         {
           id: "default",
           label: "Default",
-          usedOn: "Every page without its own card",
+          usedOn: "Every page without its own card (static PNG)",
+          live: { wide: chartOgRenderPath("site:default") },
           image: { wide: "/opengraph-image.png" },
         },
       ],
@@ -87,12 +90,14 @@ function groups(): GalleryGroup[] {
           id: "changelog",
           label: "Changelog index",
           usedOn: "/changelog",
+          live: { wide: chartOgRenderPath(changelogOgSubject()) },
           image: { wide: changelogOgImagePath() },
         },
         ...getChangelogEntries().map((entry) => ({
           id: `changelog:${entry.slug}`,
           label: entry.title,
           usedOn: entry.url,
+          live: { wide: chartOgRenderPath(changelogOgSubject(entry.slug)) },
           image: { wide: changelogOgImagePath(entry.slug) },
         })),
       ],

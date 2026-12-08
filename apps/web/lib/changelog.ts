@@ -70,11 +70,6 @@ export function getChangelogEntry(slug: string): ChangelogEntry | undefined {
   return entries.find((entry) => entry.slug === slug);
 }
 
-/** Dark-mode Open Graph card for an entry (or the latest one, for the index). */
-export function changelogOgImagePath(slug?: string): string {
-  return slug ? `/api/og/changelog/${slug}` : "/api/og/changelog";
-}
-
 /** Entries per paginated changelog page. */
 export const CHANGELOG_PAGE_SIZE = 20;
 

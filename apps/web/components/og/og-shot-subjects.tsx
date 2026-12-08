@@ -23,6 +23,10 @@ import {
   MarkersCompactDemo,
   MarkersDemo,
 } from "@/components/docs/markers-demo";
+import {
+  HomeShowcaseChart,
+  type HomeShowcaseId,
+} from "@/components/home-components";
 
 /**
  * What an OG shot photographs: a route's real examples, featured first.
@@ -37,6 +41,16 @@ export interface OgShotSubject {
   /** Section name in the window mode sidebar. */
   section: string;
   examples: FeaturedChartExample[];
+  /** Title block over the plane (changelog, home, default cards). */
+  headline?: OgShotHeadline;
+  /** Some tile is a choropleth: wait for the world data before fitting. */
+  needsWorld?: boolean;
+}
+
+export interface OgShotHeadline {
+  /** Small line above the title (section, date). */
+  eyebrow?: string;
+  title: string;
 }
 
 /** Examples that never tile well (interactive chrome that overflows a tile). */
@@ -68,6 +82,7 @@ function chartSubject(slug: string): OgShotSubject {
     path: `/charts/${slug}`,
     section: "Charts",
     examples,
+    needsWorld: slug === "choropleth-chart",
   };
 }
 
@@ -117,10 +132,143 @@ const DOCS_SUBJECTS: OgShotSubject[] = [
   },
 ];
 
+/**
+ * The homepage showcase charts, in an order where wide and round charts
+ * alternate. Home and the site-wide default card photograph these.
+ */
+const SHOWCASE: {
+  id: HomeShowcaseId;
+  title: string;
+  layout: FeaturedChartExample["previewLayout"];
+}[] = [
+  { id: "line", title: "Area", layout: "time-series" },
+  { id: "pie", title: "Pie", layout: "compact" },
+  { id: "bar", title: "Bar", layout: "cartesian" },
+  { id: "gauge", title: "Gauge", layout: "compact" },
+  { id: "choropleth", title: "Choropleth", layout: "wide" },
+  { id: "radar", title: "Radar", layout: "compact" },
+  { id: "heatmap", title: "Heatmap", layout: "heatmap" },
+  { id: "ring", title: "Ring", layout: "compact" },
+];
+
+const showcaseExamples: FeaturedChartExample[] = SHOWCASE.map(
+  ({ id, title, layout }) => ({
+    title: `Showcase - ${title}`,
+    previewLayout: layout,
+    render: () => <HomeShowcaseChart id={id} />,
+  })
+);
+
+/** Headlines for the site cards; edit the copy here. */
+export const SITE_HEADLINES = {
+  home: {
+    eyebrow: "Open source · built with d3",
+    title: "React charts for shadcn/ui & React Native",
+  },
+  default: {
+    eyebrow: "Open source · built with d3",
+    title: "Beautiful React charts for shadcn/ui",
+  },
+} as const satisfies Record<string, OgShotHeadline>;
+
+const SITE_SUBJECTS: OgShotSubject[] = (["home", "default"] as const).map(
+  (key) => ({
+    id: `site:${key}`,
+    label: key === "home" ? "Home" : "Default",
+    path: "/",
+    section: "Site",
+    examples: showcaseExamples,
+    headline: SITE_HEADLINES[key],
+    needsWorld: true,
+  })
+);
+
 export const OG_SHOT_SUBJECTS: OgShotSubject[] = [
   ...validChartSlugs.map(chartSubject),
   ...DOCS_SUBJECTS,
+  ...SITE_SUBJECTS,
 ];
+
+/** What a changelog card needs from its entry (plain data, server-safe). */
+export interface OgChangelogEntry {
+  slug: string;
+  title: string;
+  /** Formatted date, e.g. "Dec 7, 2026". */
+  date?: string;
+  /** Cover illustration under `public/changelog/` (black on transparent). */
+  image?: string;
+}
+
+/**
+ * A changelog cover, painted in the card's ink through a mask (covers are
+ * black-on-transparent 16:9 SVGs). It fills the whole tile panel (the fit
+ * box is the nearest positioned ancestor), scaled by the config's
+ * `illustrationScale` and clipped at the tile edge.
+ */
+function ChangelogIllustration({ src }: { src: string }) {
+  const mask = `url("${src}") center / calc(var(--og-illustration-scale, 1) * 100%) auto no-repeat`;
+  return (
+    <div
+      className="absolute inset-0 bg-foreground/85"
+      style={{ mask, WebkitMask: mask }}
+    />
+  );
+}
+
+function illustrationExample(
+  entry: OgChangelogEntry
+): FeaturedChartExample | null {
+  const { image } = entry;
+  if (!image) {
+    return null;
+  }
+  return {
+    title: `Changelog - ${entry.title}`,
+    previewLayout: "cartesian",
+    render: () => <ChangelogIllustration src={image} />,
+  };
+}
+
+/** Neighbour tiles: the entries nearest this one in the changelog. */
+const CHANGELOG_NEIGHBOURS = 8;
+
+/**
+ * A changelog card: the entry's cover illustration as the featured tile,
+ * neighbouring entries' covers around it (the homepage showcase when the
+ * entry has no cover). `title` / `eyebrow` override the headline (the
+ * changelog index card). `entries` is the whole changelog, newest first.
+ */
+export function changelogSubject(
+  entry: OgChangelogEntry | undefined,
+  {
+    title,
+    eyebrow,
+    entries = [],
+  }: { title?: string; eyebrow?: string; entries?: OgChangelogEntry[] } = {}
+): OgShotSubject {
+  const featured = entry ? illustrationExample(entry) : null;
+  const index = entry ? entries.findIndex((e) => e.slug === entry.slug) : -1;
+  const neighbours = entries
+    .map((e, i) => ({ e, distance: Math.abs(i - index) }))
+    .filter(({ e }) => e.slug !== entry?.slug)
+    .sort((a, b) => a.distance - b.distance)
+    .slice(0, CHANGELOG_NEIGHBOURS)
+    .map(({ e }) => illustrationExample(e))
+    .filter((example): example is FeaturedChartExample => example !== null);
+  return {
+    id: entry ? `changelog:${entry.slug}` : "changelog",
+    label: title ?? entry?.title ?? "Changelog",
+    path: entry ? `/changelog/${entry.slug}` : "/changelog",
+    section: "Changelog",
+    examples: featured ? [featured, ...neighbours] : showcaseExamples,
+    headline: {
+      eyebrow:
+        eyebrow ?? ["Changelog", entry?.date].filter(Boolean).join(" · "),
+      title: title ?? entry?.title ?? "Changelog",
+    },
+    needsWorld: !featured,
+  };
+}
 
 export function getOgShotSubject(id: string): OgShotSubject {
   return (

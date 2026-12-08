@@ -28,6 +28,7 @@ import {
 } from "@/components/og/og-shot-config";
 import {
   fillerExamples,
+  type OgShotHeadline,
   type OgShotSubject,
   sidebarEntries,
 } from "@/components/og/og-shot-subjects";
@@ -48,8 +49,10 @@ if (typeof window !== "undefined") {
  * "Product shot" OG card. Rules (fixed): the subject is the route's real
  * chart; the plane is tilted back and twisted; everything is grey except the
  * featured chart; one focus band is sharp and the frame blurs away from it;
- * grain and a light spill, no flat black; no headline, only the wordmark and
- * a path pill. Every other number is a knob in `OgShotConfig`.
+ * grain and a light spill, no flat black. Chart and docs cards carry only the
+ * wordmark and a path pill; subjects with a `headline` (changelog, home,
+ * default) set a title over a scrim instead. Every other number is a knob in
+ * `OgShotConfig`, with one saved pick per card kind (`og-shot-presets.ts`).
  */
 
 interface Placed {
@@ -257,6 +260,7 @@ export function OgShot({
   );
   const layoutKey = `${subject.id}|${config.mode}|${config.seed}|${config.tiles}|${config.tileWidth}|${config.gap}|${config.format}|${config.compactPadding}|${config.widePadding}`;
   const cam = camera(config, size);
+  const showHeadline = config.headline && subject.headline !== undefined;
   const [ready, setReady] = useState(false);
   const onPlaneReady = useCallback(() => setReady(true), []);
   useEffect(() => {
@@ -280,7 +284,13 @@ export function OgShot({
         [CHART_OG_CARD_ATTR]: "",
         [CHART_OG_READY_ATTR]: ready ? "true" : "false",
       }}
-      style={{ width: size.width, height: size.height }}
+      style={
+        {
+          width: size.width,
+          height: size.height,
+          "--og-illustration-scale": config.illustrationScale,
+        } as CSSProperties
+      }
     >
       <style>{freezeMotionCss}</style>
 
@@ -297,7 +307,7 @@ export function OgShot({
           config={config}
           key={layoutKey}
           layout={layout}
-          needsWorld={subject.id === "chart:choropleth-chart"}
+          needsWorld={subject.needsWorld === true}
           onReady={onPlaneReady}
           subject={subject}
         />
@@ -333,6 +343,19 @@ export function OgShot({
           backgroundImage: `radial-gradient(ellipse 75% 85% at ${cam.x}px ${cam.y}px, transparent 30%, var(--sidebar) 100%)`,
         }}
       />
+
+      {/* Headline scrim: the plane fades out under the title. */}
+      {showHeadline && config.headlineScrim > 0 ? (
+        <div
+          aria-hidden
+          className="pointer-events-none absolute inset-0"
+          style={{
+            opacity: config.headlineScrim,
+            backgroundImage:
+              "linear-gradient(to top, var(--sidebar) 0%, color-mix(in oklab, var(--sidebar) 85%, transparent) 28%, transparent 62%), radial-gradient(ellipse 70% 60% at 0% 100%, var(--sidebar) 20%, transparent 100%)",
+          }}
+        />
+      ) : null}
 
       {/* Light spill. */}
       <div
@@ -372,7 +395,15 @@ export function OgShot({
 
       {config.wordmark ? <OgWordmark {...WORDMARK[config.format]} /> : null}
 
-      {config.pathLabel ? (
+      {showHeadline && subject.headline ? (
+        <OgHeadline
+          config={config}
+          headline={subject.headline}
+          width={size.width}
+        />
+      ) : null}
+
+      {config.pathLabel && !showHeadline ? (
         <div
           className="absolute rounded-full bg-foreground px-[0.7em] py-[0.3em] font-medium text-background leading-none shadow-[0_6px_24px_-6px_rgb(0_0_0/0.8)]"
           style={{
@@ -384,6 +415,56 @@ export function OgShot({
           {subject.path}
         </div>
       ) : null}
+    </div>
+  );
+}
+
+const HEADLINE_INSET = {
+  wide: { x: 56, bottom: 52 },
+  square: { x: 80, bottom: 80 },
+} as const;
+
+/** Eyebrow + title, bottom-left over the scrim. */
+function OgHeadline({
+  config,
+  headline,
+  width,
+}: {
+  config: OgShotConfig;
+  headline: OgShotHeadline;
+  width: number;
+}) {
+  const inset = HEADLINE_INSET[config.format];
+  const size = config.headlineSize;
+  return (
+    <div
+      className="absolute flex flex-col"
+      style={{
+        left: inset.x,
+        bottom: inset.bottom,
+        width: (width - inset.x * 2) * config.headlineWidth,
+        gap: Math.round(size * 0.28),
+      }}
+    >
+      {headline.eyebrow ? (
+        <div
+          className="font-medium text-muted-foreground leading-none"
+          style={{ fontSize: Math.round(Math.max(18, size * 0.36)) }}
+        >
+          {headline.eyebrow}
+        </div>
+      ) : null}
+      <div
+        className="text-balance font-heading font-semibold text-foreground"
+        style={{
+          fontSize: size,
+          lineHeight: 1.04,
+          letterSpacing: "-0.02em",
+          textShadow: "0 2px 24px rgb(0 0 0 / 0.6)",
+        }}
+      >
+        {headline.title}
+      </div>
     </div>
   );
 }

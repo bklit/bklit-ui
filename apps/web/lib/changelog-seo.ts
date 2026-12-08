@@ -1,12 +1,12 @@
 import type { Metadata } from "next";
 import {
   type ChangelogEntry,
-  changelogOgImagePath,
   changelogPageHref,
   getChangelogEntries,
   getChangelogPage,
 } from "@/lib/changelog";
 import { formatChangelogDate } from "@/lib/changelog-format";
+import { changelogOgImagePath } from "@/lib/chart-og";
 import { absoluteUrl, pageMetadata, SITE_NAME } from "@/lib/seo";
 import { SITE_URL } from "@/lib/site-url";
 

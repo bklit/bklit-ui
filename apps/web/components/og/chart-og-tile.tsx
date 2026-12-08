@@ -19,7 +19,7 @@ import { CHART_OG_CARD_ATTR } from "@/lib/chart-og";
 import { cn } from "@/lib/utils";
 
 /**
- * Pieces shared by the OG cards (`og-shot.tsx`, `home-og-card.tsx`):
+ * Pieces shared by the OG cards (`og-shot.tsx`):
  * a fitted chart tile, the wordmark, world-data warmup and loop freezing.
  */
 
