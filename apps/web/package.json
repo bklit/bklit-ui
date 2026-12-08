@@ -64,6 +64,7 @@
     "@types/react-dom": "19.2.2",
     "@types/topojson-client": "^3.1.5",
     "@types/topojson-specification": "^1.0.5",
+    "@vercel/blob": "^2.9.0",
     "esbuild": "0.28.0",
     "eslint": "^9.39.1",
     "jsdom": "^29.1.1",
