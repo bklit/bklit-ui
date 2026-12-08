@@ -66,8 +66,8 @@ import {
   type ProjectionLineConfig,
 } from "./projection-config";
 import {
-  extractReferenceAreaConfigs,
   type ReferenceAreaConfig,
+  useReferenceAreaConfigs,
 } from "./reference-area-config";
 import { ReferenceAreaRegistrationContext } from "./reference-area-registration-context";
 import {
@@ -694,12 +694,14 @@ export const TimeSeriesChartInner = memo(function TimeSeriesChartCore({
   // Every mounted ReferenceArea registers itself, direct children included,
   // so the registered list already covers the extracted one. Extraction is
   // only the fallback for the first render, before any area has registered.
+  const extractedReferenceAreas = useReferenceAreaConfigs(children);
+
   const referenceAreas = useMemo(() => {
     if (registeredReferenceAreas.size > 0) {
       return [...registeredReferenceAreas.values()];
     }
-    return extractReferenceAreaConfigs(children);
-  }, [children, registeredReferenceAreas]);
+    return extractedReferenceAreas;
+  }, [extractedReferenceAreas, registeredReferenceAreas]);
 
   const contextValue = useMemo<ChartStableContextValue>(
     () => ({

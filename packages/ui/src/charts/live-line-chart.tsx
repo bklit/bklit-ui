@@ -27,13 +27,14 @@ import {
   type LineConfig,
   type Margin,
   type TooltipData,
+  useStableMargin,
 } from "./chart-context";
 import { hmsTimeFmt, lazyLabels } from "./chart-formatters";
 import { ParentSize } from "./chart-parent-size";
 import { DEFAULT_CHART_LIFECYCLE } from "./chart-phase";
 import type { LiveLineProps } from "./live-line";
 import { localPoint } from "./local-point";
-import { extractReferenceAreaConfigs } from "./reference-area-config";
+import { useReferenceAreaConfigs } from "./reference-area-config";
 import { wrapSingleYScale } from "./y-axis-scales";
 
 // ---------------------------------------------------------------------------
@@ -374,7 +375,16 @@ const LiveLineChartCore = memo(function LiveLineChartCore({
     [data, value, exaggerate]
   );
 
-  const lines = useMemo(() => extractLiveLineConfigs(children), [children]);
+  // Keyed by a string signature so new `children` identities (every parent
+  // render) keep the same `lines` reference for the chart context.
+  const linesSignature = useMemo(
+    () => JSON.stringify(extractLiveLineConfigs(children)),
+    [children]
+  );
+  const lines = useMemo(
+    () => JSON.parse(linesSignature) as LineConfig[],
+    [linesSignature]
+  );
 
   // Leading offset (used in rAF for tooltip)
   const xTickUnitMs = windowMs / (numXTicks - 1);
@@ -573,10 +583,7 @@ const LiveLineChartCore = memo(function LiveLineChartCore({
     }
   });
 
-  const referenceAreas = useMemo(
-    () => extractReferenceAreaConfigs(children),
-    [children]
-  );
+  const referenceAreas = useReferenceAreaConfigs(children);
 
   const contextValue = useMemo(
     () => ({
@@ -672,7 +679,7 @@ export function LiveLineChart({
   style,
 }: LiveLineChartProps) {
   const containerRef = useRef<HTMLDivElement>(null);
-  const margin = { ...DEFAULT_MARGIN, ...marginProp };
+  const margin = useStableMargin({ ...DEFAULT_MARGIN, ...marginProp });
 
   return (
     <LazyMotion features={domAnimation}>

@@ -29,7 +29,7 @@ import {
 import { isGradientDefComponent, isPatternDefComponent } from "./chart-defs";
 import { lazyLabels, shortDateFmt } from "./chart-formatters";
 import { type ChartPhase, DEFAULT_CHART_LIFECYCLE } from "./chart-phase";
-import { extractReferenceAreaConfigs } from "./reference-area-config";
+import { useReferenceAreaConfigs } from "./reference-area-config";
 import {
   minDistinctStepRatio,
   type ResolvedScatterJitterConfig,
@@ -240,10 +240,7 @@ export function ScatterChartInner({
     jitter: jitterOffsets,
   });
 
-  const referenceAreas = useMemo(
-    () => extractReferenceAreaConfigs(children),
-    [children]
-  );
+  const referenceAreas = useReferenceAreaConfigs(children);
 
   if (width < 10 || height < 10) {
     return null;

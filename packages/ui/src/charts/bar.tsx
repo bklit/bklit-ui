@@ -204,6 +204,27 @@ function barLayers({
   return layers;
 }
 
+/**
+ * A bar box as Motion values. `attrX` / `attrY` animate the rect's x / y
+ * attributes; plain `x` / `y` become a CSS translate, which also moves the
+ * rect's user space, so a `userSpaceOnUse` fill laid over the bar's final box
+ * (`dither`, or a `pattern`) would slide with it while the bar grows and snap
+ * back when the static bar takes over.
+ */
+function motionRect(rect: {
+  x: number;
+  y: number;
+  width: number;
+  height: number;
+}) {
+  return {
+    attrX: rect.x,
+    attrY: rect.y,
+    width: rect.width,
+    height: rect.height,
+  };
+}
+
 function insetRect(
   rect: { x: number; y: number; width: number; height: number },
   inset: number
@@ -339,9 +360,9 @@ function AnimatedBar({
     >
       {layers.map((layer) => (
         <m.rect
-          animate={insetRect(target, layer.inset)}
+          animate={motionRect(insetRect(target, layer.inset))}
           fill={layer.fill}
-          initial={insetRect(initial, layer.inset)}
+          initial={motionRect(insetRect(initial, layer.inset))}
           key={`grow-${layer.key}-${index}-${revealEpoch}`}
           rx={Math.max(0, rx - layer.inset)}
           ry={Math.max(0, ry - layer.inset)}
@@ -815,16 +836,20 @@ const BarInner = memo(function BarInner({
       const ink =
         ditherConfig.color ??
         (base.startsWith("url(") ? (stroke ?? chartCssVars.linePrimary) : base);
+      // The tile is the bar's own box, with the cells drawn from its top-left
+      // (`barDitherPath` is bar-local), so the dither travels with the bar —
+      // stacked segments rise from the baseline into place — instead of
+      // staying at the final box while the bar moves under it.
       return (
         <pattern
           data-slot="bar-dither"
-          height={Math.max(1, bar.height)}
+          height={1}
           id={`${ditherIdBase}-${bar.index}`}
           key={bar.key}
-          patternUnits="userSpaceOnUse"
-          width={Math.max(1, bar.width)}
-          x={bar.x}
-          y={bar.y}
+          patternUnits="objectBoundingBox"
+          width={1}
+          x={0}
+          y={0}
         >
           <path d={d} fill={ink} shapeRendering="crispEdges" />
         </pattern>

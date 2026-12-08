@@ -200,6 +200,11 @@ export async function captureOgCard(
     });
   } catch (error) {
     console.error(`OG capture failed (${subject}, ${format}):`, error);
+    // A wedged Chrome (crashed renderer, hung page) would fail every request
+    // this instance serves; drop it so the next capture launches fresh.
+    const browser = sharedBrowser;
+    sharedBrowser = undefined;
+    await browser?.close().catch(() => undefined);
     return ogErrorResponse(
       503,
       "og_render_failed",

@@ -12,6 +12,7 @@ import {
   measureFit,
   nextFrame,
   stretchClassName,
+  waitForSettledPaint,
 } from "@/components/og/chart-og-fit";
 import { CHART_OG_CARD_ATTR } from "@/lib/chart-og";
 import { cn } from "@/lib/utils";
@@ -45,13 +46,21 @@ export function TileChart({
   layout,
   children,
   onReady,
+  padding: paddingOverride,
 }: {
   layout: ChartExamplePreviewLayout;
   children: ReactNode;
   onReady: () => void;
+  /** Fit padding (px) for zoomed / scaled layouts; stretched layouts ignore it. */
+  padding?: number;
 }) {
   const width = designWidth[layout];
-  const padding = layout === "compact" ? TILE_COMPACT_PADDING : TILE_PADDING;
+  const defaultPadding =
+    layout === "compact" ? TILE_COMPACT_PADDING : TILE_PADDING;
+  const padding =
+    width !== null && paddingOverride !== undefined
+      ? paddingOverride
+      : defaultPadding;
   const boxRef = useRef<HTMLDivElement>(null);
   const contentRef = useRef<HTMLDivElement>(null);
   const [fit, setFit] = useState<ContentFit>({});
@@ -64,6 +73,9 @@ export function TileChart({
       await nextFrame();
       const box = boxRef.current;
       const content = contentRef.current;
+      if (layout === "compact" && content) {
+        await waitForSettledPaint(content);
+      }
       if (width && box && content && !cancelled) {
         setFit(
           measureFit(box, content, layout, width, TILE_FIT_LIMITS, padding)

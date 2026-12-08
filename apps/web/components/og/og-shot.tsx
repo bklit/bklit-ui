@@ -9,7 +9,11 @@ import {
   useState,
 } from "react";
 import type { FeaturedChartExample } from "@/components/charts/chart-examples";
-import { freezeMotionCss, nextFrame } from "@/components/og/chart-og-fit";
+import {
+  designWidth,
+  freezeMotionCss,
+  nextFrame,
+} from "@/components/og/chart-og-fit";
 import {
   OgWordmark,
   stopCardLoops,
@@ -251,7 +255,7 @@ export function OgShot({
       config.gap,
     ]
   );
-  const layoutKey = `${subject.id}|${config.mode}|${config.seed}|${config.tiles}|${config.tileWidth}|${config.gap}|${config.format}`;
+  const layoutKey = `${subject.id}|${config.mode}|${config.seed}|${config.tiles}|${config.tileWidth}|${config.gap}|${config.format}|${config.compactPadding}|${config.widePadding}`;
   const cam = camera(config, size);
   const [ready, setReady] = useState(false);
   const onPlaneReady = useCallback(() => setReady(true), []);
@@ -530,6 +534,7 @@ function Plane({
                 <TileChart
                   layout={tile.example.previewLayout}
                   onReady={onTileReady}
+                  padding={fitPadding(tile, config)}
                 >
                   {tile.example.render()}
                 </TileChart>
@@ -539,6 +544,21 @@ function Plane({
         : null}
     </div>
   );
+}
+
+/**
+ * Breathing room around zoomed / scaled charts, from the tile height: compact
+ * charts (pie, ring, radar, sunburst) and wide ones (gantt, sankey, heatmap)
+ * otherwise fill their tile edge to edge.
+ */
+function fitPadding(tile: Placed, config: OgShotConfig): number | undefined {
+  const layout = tile.example.previewLayout;
+  if (designWidth[layout] === null) {
+    return;
+  }
+  const share =
+    layout === "compact" ? config.compactPadding : config.widePadding;
+  return Math.round(tile.height * share);
 }
 
 function WindowSidebar({
