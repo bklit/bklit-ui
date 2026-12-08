@@ -67,7 +67,9 @@ import {
 } from "./projection-config";
 import {
   extractReferenceAreaConfigs,
+  parseReferenceAreaConfigsSignature,
   type ReferenceAreaConfig,
+  referenceAreaConfigsSignature,
 } from "./reference-area-config";
 import { ReferenceAreaRegistrationContext } from "./reference-area-registration-context";
 import {
@@ -691,17 +693,27 @@ export const TimeSeriesChartInner = memo(function TimeSeriesChartCore({
     [registerReferenceArea, unregisterReferenceArea]
   );
 
+  // Keyed by a string signature (same pattern as `bandConfigs`) so new
+  // `children` identities keep the same reference for the chart context.
+  const extractedReferenceAreasSignature = useMemo(
+    () => referenceAreaConfigsSignature(extractReferenceAreaConfigs(children)),
+    [children]
+  );
+  const extractedReferenceAreas = useMemo(
+    () => parseReferenceAreaConfigsSignature(extractedReferenceAreasSignature),
+    [extractedReferenceAreasSignature]
+  );
+
   const referenceAreas = useMemo(() => {
-    const extracted = extractReferenceAreaConfigs(children);
     const registered = [...registeredReferenceAreas.values()];
     if (registered.length === 0) {
-      return extracted;
+      return extractedReferenceAreas;
     }
-    if (extracted.length === 0) {
+    if (extractedReferenceAreas.length === 0) {
       return registered;
     }
-    return [...extracted, ...registered];
-  }, [children, registeredReferenceAreas]);
+    return [...extractedReferenceAreas, ...registered];
+  }, [extractedReferenceAreas, registeredReferenceAreas]);
 
   const contextValue = useMemo<ChartStableContextValue>(
     () => ({

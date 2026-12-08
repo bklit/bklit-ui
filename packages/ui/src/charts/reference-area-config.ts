@@ -66,3 +66,27 @@ export function extractReferenceAreaConfigs(
   visit(children);
   return configs;
 }
+
+/**
+ * String signature of reference area configs, so a chart can key its context
+ * on the values instead of the `children` identity. `NaN` and `±Infinity`
+ * are kept as strings because plain JSON turns them into `null`.
+ */
+export function referenceAreaConfigsSignature(
+  configs: ReferenceAreaConfig[]
+): string {
+  return JSON.stringify(configs, (_key, value) =>
+    typeof value === "number" && !Number.isFinite(value) ? String(value) : value
+  );
+}
+
+/** Inverse of {@link referenceAreaConfigsSignature}. */
+export function parseReferenceAreaConfigsSignature(
+  signature: string
+): ReferenceAreaConfig[] {
+  return JSON.parse(signature, (key, value) =>
+    (key === "y1" || key === "y2") && typeof value === "string"
+      ? Number(value)
+      : value
+  ) as ReferenceAreaConfig[];
+}
