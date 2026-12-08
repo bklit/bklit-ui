@@ -204,6 +204,27 @@ function barLayers({
   return layers;
 }
 
+/**
+ * A bar box as Motion values. `attrX` / `attrY` animate the rect's x / y
+ * attributes; plain `x` / `y` become a CSS translate, which also moves the
+ * rect's user space, so a `userSpaceOnUse` fill laid over the bar's final box
+ * (`dither`, or a `pattern`) would slide with it while the bar grows and snap
+ * back when the static bar takes over.
+ */
+function motionRect(rect: {
+  x: number;
+  y: number;
+  width: number;
+  height: number;
+}) {
+  return {
+    attrX: rect.x,
+    attrY: rect.y,
+    width: rect.width,
+    height: rect.height,
+  };
+}
+
 function insetRect(
   rect: { x: number; y: number; width: number; height: number },
   inset: number
@@ -339,9 +360,9 @@ function AnimatedBar({
     >
       {layers.map((layer) => (
         <m.rect
-          animate={insetRect(target, layer.inset)}
+          animate={motionRect(insetRect(target, layer.inset))}
           fill={layer.fill}
-          initial={insetRect(initial, layer.inset)}
+          initial={motionRect(insetRect(initial, layer.inset))}
           key={`grow-${layer.key}-${index}-${revealEpoch}`}
           rx={Math.max(0, rx - layer.inset)}
           ry={Math.max(0, ry - layer.inset)}
