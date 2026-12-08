@@ -52,7 +52,8 @@ const CARD_SELECTOR = "[data-og-card]";
 const READY_SELECTOR = '[data-og-card][data-og-ready="true"]';
 const WIDE = { width: 1200, height: 630 };
 const NAVIGATION_TIMEOUT_MS = 30_000;
-const READY_TIMEOUT_MS = 30_000;
+// The home card (25 tiles + world map) needs ~30s+ on a 2-core runner.
+const READY_TIMEOUT_MS = 90_000;
 const NETWORK_IDLE_TIMEOUT_MS = 5000;
 const ANIMATIONS_TIMEOUT_MS = 4000;
 const STABLE_FRAME_INTERVAL_MS = 150;
@@ -200,6 +201,8 @@ async function capture(browser, renderUrl) {
       { name: "prefers-color-scheme", value: "dark" },
       { name: "prefers-reduced-motion", value: "reduce" },
     ]);
+    // A retry in the same browser would get a 304 for the cached HTML.
+    await page.setCacheEnabled(false);
     await page.setRequestInterception(true);
     page.on("request", handleRequest);
 
