@@ -1,7 +1,6 @@
 import type { ComponentType } from "react";
 import { OpenPanel } from "@/components/brands/openpanel";
 import { Pug } from "@/components/brands/pug";
-import { ShadcnStudio } from "@/components/brands/shadcn-studio";
 import { UiRules } from "@/components/brands/ui-rules";
 import { Vercel } from "@/components/brands/vercel";
 
@@ -51,12 +50,6 @@ export const premiumSponsorSlots: SponsorSlot[] = [
 
 export const silverSponsorSlots: SponsorSlot[] = [
   {
-    id: "shadcn-studio",
-    name: "shadcn studio",
-    href: sponsorHref("https://shadcnstudio.com", "silver-shadcn-studio"),
-    Logo: ShadcnStudio,
-  },
-  {
     id: "ui-rules",
     name: "UI Rules",
     href: sponsorHref("https://uirules.com", "silver-ui-rules"),
@@ -70,20 +63,17 @@ export const silverSponsorSlots: SponsorSlot[] = [
   },
   "placeholder",
   "placeholder",
+  "placeholder",
 ];
 
 export interface PastSponsor {
   id: string;
   name: string;
-  href: string;
 }
 
 export const pastSponsors: PastSponsor[] = [
-  {
-    id: "chanhdai",
-    name: "Chánh Đại",
-    href: sponsorHref("https://chanhdai.com", "past-chanhdai"),
-  },
+  { id: "chanhdai", name: "Chánh Đại" },
+  { id: "shadcn-studio", name: "shadcn studio" },
 ];
 
 export const sponsorTierLabels = {
