@@ -1,6 +1,7 @@
 // Chart context and hooks
 
 export {
+  clipRevealTransition,
   DEFAULT_ANIMATION_DURATION_MS,
   DEFAULT_ANIMATION_EASING,
   DEFAULT_CHART_ENTER_TRANSITION,
