@@ -10,6 +10,7 @@ import {
   useRef,
   useState,
 } from "react";
+import { MAX_DPR } from "./light";
 
 /**
  * Capture stage — wrap a chart so its shader can bend the chart's real pixels.
@@ -77,18 +78,20 @@ export function supportsHtmlInCanvas() {
   );
 }
 
-const MAX_DPR = 2;
+export interface ShaderStageProps {
+  /** The chart (with its `ChartShaderReveal` / `ShaderReveal` inside). */
+  children: ReactNode;
+  /** Render the chart plainly (no capture) even where supported. Default false. */
+  disabled?: boolean;
+  /** Class on the stage's wrapper `div` (which is `position: relative`). */
+  className?: string;
+}
 
 export function ShaderStage({
   children,
   disabled = false,
   className,
-}: {
-  children: ReactNode;
-  /** Render the chart plainly (no capture) even where supported. */
-  disabled?: boolean;
-  className?: string;
-}) {
+}: ShaderStageProps) {
   // Decided after mount so SSR and first client render agree.
   const [capable, setCapable] = useState(false);
   useEffect(() => setCapable(supportsHtmlInCanvas()), []);

@@ -1,19 +1,20 @@
 "use client";
 
-import { useChartHoverStore, useChartStable } from "@bklitui/ui/charts";
 import { useReducedMotion } from "motion/react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
+import { useChartHoverStore, useChartStable } from "../chart-context";
 import { paintDomMask } from "./dom-mask";
 import { resolveFx } from "./effect-params";
+import type { AnyShaderRevealEffect, ShaderRevealEffect } from "./effects";
 import {
   currentDpr,
   easeOutCubic,
-  LIGHT_DEFAULTS,
   resolveCssColor,
   resolvePalette,
   resolveShaderMode,
-  type ShaderLightProps,
+  SHADER_REVEAL_DEFAULTS,
+  type ShaderRevealLightProps,
 } from "./light";
 import {
   dustOnlyAmount,
@@ -41,6 +42,7 @@ import {
   useElementSize,
   usePointerPresence,
 } from "./surface";
+import { SurfaceCanvas, stripUndefined } from "./surface-canvas";
 import { useRevealFront } from "./use-reveal-front";
 
 /**
@@ -60,7 +62,9 @@ import { useRevealFront } from "./use-reveal-front";
  * then it wakes in a pool round the cursor. Inside a `<ShaderStage>` on a
  * browser with html-in-canvas, it also bends the chart's real pixels.
  */
-export interface ChartShaderRevealProps extends ShaderLightProps {
+export interface ChartShaderRevealProps<
+  E extends AnyShaderRevealEffect = ShaderRevealEffect,
+> extends ShaderRevealLightProps<E> {
   /** Paint the fill channel. Default true (set false on line charts). */
   fill?: boolean;
   /**
@@ -74,9 +78,15 @@ export interface ChartShaderRevealProps extends ShaderLightProps {
 /** Matches `SERIES_CLIP_EDGE_BLEED` in the time-series shell. */
 const CLIP_PADDING = 24;
 
-export function ChartShaderReveal(props: ChartShaderRevealProps) {
+/**
+ * Accepts the lab-only effects too. The public export (`./index.ts`) narrows
+ * `effect` to `ShaderRevealEffect`.
+ */
+export function ChartShaderReveal(
+  props: ChartShaderRevealProps<AnyShaderRevealEffect>
+) {
   const { fill = true, shape = "series" } = props;
-  const light = { ...LIGHT_DEFAULTS, ...stripUndefined(props) };
+  const light = { ...SHADER_REVEAL_DEFAULTS, ...stripUndefined(props) };
   const { bleed } = light;
 
   const {
@@ -580,47 +590,4 @@ export function ChartShaderReveal(props: ChartShaderRevealProps) {
     />,
     host
   );
-}
-
-/** The GL canvas, absolutely placed and out of the way of the pointer. */
-export function SurfaceCanvas({
-  left,
-  top,
-  width,
-  height,
-  dpr,
-  blend,
-  slot,
-  onCanvas,
-}: {
-  left: number;
-  top: number;
-  width: number;
-  height: number;
-  dpr: number;
-  blend: ShaderLightProps["blend"];
-  slot: string;
-  onCanvas: (canvas: HTMLCanvasElement | null) => void;
-}) {
-  return (
-    <div
-      aria-hidden="true"
-      className="pointer-events-none absolute"
-      data-slot={slot}
-      style={{ left, top, width, height, mixBlendMode: blend }}
-    >
-      <canvas
-        className="block size-full"
-        height={Math.round(height * dpr)}
-        ref={onCanvas}
-        width={Math.round(width * dpr)}
-      />
-    </div>
-  );
-}
-
-export function stripUndefined<T extends object>(obj: T): Partial<T> {
-  return Object.fromEntries(
-    Object.entries(obj).filter(([, v]) => v !== undefined)
-  ) as Partial<T>;
 }

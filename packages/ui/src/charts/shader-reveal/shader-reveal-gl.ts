@@ -11,25 +11,17 @@
  *              the light rides its leading edge without knowing the chart.
  *
  * Effects (one shader, picked by uniform) all read the same reveal state and
- * mask: aurora, strings, electric, glitch, matrix, smoke, particles. A
+ * mask: aurora, strings, electric, glitch, matrix (+ the experimental smoke
+ * and particles, lab-only for now — see `effects.ts`). A
  * halftone screen can sit over any of them.
  * All light is additive: composite with `plus-lighter` on dark surfaces and
  * premultiplied `normal` on light ones.
  */
 
+import { type AnyShaderRevealEffect, SHADER_EFFECT_ORDER } from "./effects";
+
 export type RGB = [number, number, number];
 export type RevealDriver = "sweep" | "heat";
-
-export const SHADER_REVEAL_EFFECTS = [
-  "aurora",
-  "strings",
-  "electric",
-  "glitch",
-  "matrix",
-  "smoke",
-  "particles",
-] as const;
-export type ShaderRevealEffect = (typeof SHADER_REVEAL_EFFECTS)[number];
 
 export interface ShaderRevealUniforms {
   driver: RevealDriver;
@@ -47,7 +39,7 @@ export interface ShaderRevealUniforms {
   time: number;
   /** 0 while revealing, 1 once the afterglow has gone (sweep). */
   settle: number;
-  effect: ShaderRevealEffect;
+  effect: AnyShaderRevealEffect;
   /** Six per-effect settings (see `effect-params.ts`). */
   fx: number[];
   /** Where the mask/heat texture sits in the canvas, CSS px [x, y, w, h]. */
@@ -1371,7 +1363,7 @@ export function createShaderRevealRenderer(
       gl.uniform1f(L.uSettle ?? null, u.settle);
       gl.uniform1i(
         L.uEffect ?? null,
-        Math.max(0, SHADER_REVEAL_EFFECTS.indexOf(u.effect))
+        Math.max(0, SHADER_EFFECT_ORDER.indexOf(u.effect))
       );
       gl.uniform1f(L.uIntensity ?? null, u.intensity);
       gl.uniform1f(L.uBand ?? null, u.band);

@@ -196,7 +196,7 @@ export function collectKeepRects(
 }
 
 /** What the effect may touch besides the marks. Default: marks only. */
-export interface ShaderAffect {
+export interface ShaderRevealAffect {
   /** Light and (capture) bend the grid lines. Default false. */
   grid?: boolean;
   /** Capture: bend the plot background, labels and empty space. Default false. */
@@ -205,7 +205,7 @@ export interface ShaderAffect {
   crosshair?: boolean;
 }
 
-export function resolveAffect(affect: ShaderAffect | undefined) {
+export function resolveAffect(affect: ShaderRevealAffect | undefined) {
   return {
     grid: affect?.grid ?? false,
     background: affect?.background ?? false,

@@ -1,7 +1,5 @@
 "use client";
 
-import { useChartHoverStore } from "@bklitui/ui/charts";
-import ChartStableContext from "@bklitui/ui/charts/chart-context";
 import { useReducedMotion } from "motion/react";
 import {
   useContext,
@@ -12,7 +10,7 @@ import {
   useState,
 } from "react";
 import { createPortal } from "react-dom";
-import { SurfaceCanvas, stripUndefined } from "./chart-shader-reveal";
+import ChartStableContext, { useChartHoverStore } from "../chart-context";
 import {
   collectMarks,
   markAtPoint,
@@ -21,13 +19,14 @@ import {
   paintFocusMask,
 } from "./dom-mask";
 import { resolveFx } from "./effect-params";
+import type { AnyShaderRevealEffect, ShaderRevealEffect } from "./effects";
 import {
   currentDpr,
   easeOutCubic,
-  LIGHT_DEFAULTS,
   resolvePalette,
   resolveShaderMode,
-  type ShaderLightProps,
+  SHADER_REVEAL_DEFAULTS,
+  type ShaderRevealLightProps,
 } from "./light";
 import {
   dustOnlyAmount,
@@ -55,6 +54,7 @@ import {
   useElementSize,
   usePointerPresence,
 } from "./surface";
+import { SurfaceCanvas, stripUndefined } from "./surface-canvas";
 
 /**
  * Chart-agnostic shader reveal — drop it into any SVG chart as a child:
@@ -70,7 +70,9 @@ import {
  * follows each chart's own reveal — bars rising in stagger, slices sweeping,
  * a radar opening from the centre — without knowing which chart it's in.
  */
-export interface ShaderRevealProps extends ShaderLightProps {
+export interface ShaderRevealProps<
+  E extends AnyShaderRevealEffect = ShaderRevealEffect,
+> extends ShaderRevealLightProps<E> {
   /** CSS selector for the marks to light. Default: filled shapes and thick strokes. */
   marks?: string;
   /** Keep lighting changes after the reveal (data updates, hover). Default false. */
@@ -88,9 +90,13 @@ const QUIET_MS = 350;
 const MIN_WINDOW_MS = 700;
 const MAX_WINDOW_MS = 8000;
 
-export function ShaderReveal(props: ShaderRevealProps) {
+/**
+ * Accepts the lab-only effects too. The public export (`./index.ts`) narrows
+ * `effect` to `ShaderRevealEffect`.
+ */
+export function ShaderReveal(props: ShaderRevealProps<AnyShaderRevealEffect>) {
   const { marks, trackChanges = false, seriesColor } = props;
-  const light = { ...LIGHT_DEFAULTS, ...stripUndefined(props) };
+  const light = { ...SHADER_REVEAL_DEFAULTS, ...stripUndefined(props) };
   const reducedMotion = Boolean(useReducedMotion());
 
   const anchorRef = useRef<SVGGElement>(null);

@@ -19,8 +19,24 @@ import {
   RadarChart,
   RadarGrid,
   RadarLabels,
+  SHADER_REVEAL_DEFAULTS,
+  type ShaderRevealFx,
+  type ShaderRevealLightProps,
+  type ShaderRevealMode,
+  ShaderStage,
+  supportsHtmlInCanvas,
   XAxis,
 } from "@bklitui/ui/charts";
+// Lab-only entry: the components also take the experimental effects
+// (smoke, particles), which are not in the public API yet.
+import {
+  ALL_EFFECT_PARAMS,
+  type AnyShaderRevealEffect,
+  ChartShaderReveal,
+  effectDefaults,
+  resolveShaderMode,
+  ShaderReveal,
+} from "@bklitui/ui/charts/shader-reveal/unstable";
 import { useTheme } from "next-themes";
 import { useEffect, useMemo, useState } from "react";
 import { Button } from "@/components/ui/button";
@@ -28,21 +44,6 @@ import { Slider } from "@/components/ui/slider";
 import { Switch } from "@/components/ui/switch";
 import { cn } from "@/lib/utils";
 import { PillPicker } from "../regression/lab-controls";
-import { ChartShaderReveal } from "./chart-shader-reveal";
-import {
-  EFFECT_PARAMS,
-  type EffectSettings,
-  effectDefaults,
-} from "./effect-params";
-import {
-  LIGHT_DEFAULTS,
-  resolveShaderMode,
-  type ShaderLightProps,
-  type ShaderMode,
-} from "./light";
-import { ShaderReveal } from "./shader-reveal";
-import type { ShaderRevealEffect } from "./shader-reveal-gl";
-import { ShaderStage, supportsHtmlInCanvas } from "./shader-stage";
 
 type PaletteChoice = "siri" | "aurora" | "ember" | "series";
 type ChartKind = "area" | "line" | "bar" | "donut" | "pie" | "radar";
@@ -72,7 +73,7 @@ const DEFAULT_KNOBS: Knobs = {
   distort: 1,
 };
 
-const EFFECT_OPTIONS: { value: ShaderRevealEffect; label: string }[] = [
+const EFFECT_OPTIONS: { value: AnyShaderRevealEffect; label: string }[] = [
   { value: "aurora", label: "Aurora" },
   { value: "strings", label: "Strings" },
   { value: "electric", label: "Electric" },
@@ -83,8 +84,11 @@ const EFFECT_OPTIONS: { value: ShaderRevealEffect; label: string }[] = [
 ];
 
 /** Plugin props that differ from the defaults, as JSX attributes. */
-function propsToJsx(props: ShaderLightProps, extra: Record<string, unknown>) {
-  const defaults = LIGHT_DEFAULTS as Record<string, unknown>;
+function propsToJsx(
+  props: ShaderRevealLightProps<AnyShaderRevealEffect>,
+  extra: Record<string, unknown>
+) {
+  const defaults = SHADER_REVEAL_DEFAULTS as Record<string, unknown>;
   return Object.entries({ ...props, ...extra })
     .filter(([k, v]) => v !== undefined && defaults[k] !== v)
     .map(([k, v]) => {
@@ -118,7 +122,12 @@ function buildExampleCode(
     return raw;
   }
   const split = raw.indexOf("\n\n");
-  const head = `${raw.slice(0, split)}\nimport { ShaderStage } from "./shader-stage";`;
+  const head = raw
+    .slice(0, split)
+    .replace(
+      ' } from "@bklitui/ui/charts"',
+      ', ShaderStage } from "@bklitui/ui/charts"'
+    );
   const body = raw
     .slice(split + 2)
     .split("\n")
@@ -136,7 +145,7 @@ function buildChartCode({
   stacked,
 }: {
   chartKind: ChartKind;
-  lightProps: ShaderLightProps;
+  lightProps: ShaderRevealLightProps<AnyShaderRevealEffect>;
   dither: boolean;
   twoSeries: boolean;
   stacked: boolean;
@@ -153,7 +162,7 @@ function buildChartCode({
   }
   const plugin = jsxTag(pluginName, propsToJsx(lightProps, pluginExtra), "  ");
   const imports = (chartImports: string[]) =>
-    `import { ${chartImports.join(", ")} } from "@bklitui/ui/charts";\nimport { ${pluginName} } from "./${sweep ? "chart-shader-reveal" : "shader-reveal"}";\n\n`;
+    `import { ${[...chartImports, pluginName].join(", ")} } from "@bklitui/ui/charts";\n\n`;
 
   switch (chartKind) {
     case "line":
@@ -375,9 +384,9 @@ function formatParam(v: number, unit: string | undefined, step: number) {
 
 /** Only the settings that differ from the effect's defaults (for code + props). */
 function changedFx(
-  effect: ShaderRevealEffect,
-  settings: EffectSettings | undefined
-): EffectSettings | undefined {
+  effect: AnyShaderRevealEffect,
+  settings: ShaderRevealFx | undefined
+): ShaderRevealFx | undefined {
   if (!settings) {
     return undefined;
   }
@@ -403,7 +412,7 @@ export function ShaderRevealLabClient() {
   const [blendChoice, setBlendChoice] = useState<BlendChoice>("auto");
   const [enabled, setEnabled] = useState(true);
   const [hover, setHover] = useState(true);
-  const [mode, setMode] = useState<ShaderMode>("auto");
+  const [mode, setMode] = useState<ShaderRevealMode>("auto");
   const [affect, setAffect] = useState({
     grid: false,
     background: false,
@@ -413,9 +422,9 @@ export function ShaderRevealLabClient() {
     setAffect((a) => ({ ...a, [key]: v }));
   const [canCapture, setCanCapture] = useState(false);
   useEffect(() => setCanCapture(supportsHtmlInCanvas()), []);
-  const [effect, setEffect] = useState<ShaderRevealEffect>("aurora");
+  const [effect, setEffect] = useState<AnyShaderRevealEffect>("aurora");
   const [fxByEffect, setFxByEffect] = useState<
-    Partial<Record<ShaderRevealEffect, EffectSettings>>
+    Partial<Record<AnyShaderRevealEffect, ShaderRevealFx>>
   >({});
   const [copied, setCopied] = useState(false);
   const [twoSeries, setTwoSeries] = useState(false);
@@ -457,7 +466,7 @@ export function ShaderRevealLabClient() {
     effect,
     distort: knobs.distort,
   });
-  const lightProps: ShaderLightProps = {
+  const lightProps: ShaderRevealLightProps<AnyShaderRevealEffect> = {
     ...knobs,
     effect,
     fx: changedFx(effect, fxByEffect[effect]),
@@ -779,7 +788,7 @@ export function ShaderRevealLabClient() {
         <Group
           title={`${EFFECT_OPTIONS.find((o) => o.value === effect)?.label ?? effect} settings`}
         >
-          {EFFECT_PARAMS[effect].map((param) => (
+          {ALL_EFFECT_PARAMS[effect].map((param) => (
             <SliderRow
               format={(v) => formatParam(v, param.unit, param.step)}
               key={param.key}

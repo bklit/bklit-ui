@@ -1,12 +1,12 @@
 "use client";
 
-import {
-  type ChartPhase,
-  clipRevealTransition,
-  DEFAULT_CHART_ENTER_TRANSITION,
-} from "@bklitui/ui/charts";
 import { animate, type Transition } from "motion/react";
 import { useEffect, useRef } from "react";
+import {
+  clipRevealTransition,
+  DEFAULT_CHART_ENTER_TRANSITION,
+} from "../animation";
+import type { ChartPhase } from "../chart-phase";
 
 /**
  * Where the chart's reveal is, as a number the render loop can read without

@@ -1,11 +1,15 @@
-import type { ShaderRevealEffect } from "./shader-reveal-gl";
+import type {
+  AnyShaderRevealEffect,
+  ExperimentalShaderRevealEffect,
+  ShaderRevealEffect,
+} from "./effects";
 
 /**
  * Per-effect settings. Each effect reads up to six numbers from `uFx[0..5]`
  * in the shader; this table names them, in that order, with their ranges and
  * defaults. Defaults reproduce each effect's original look.
  */
-export interface EffectParam {
+export interface ShaderRevealEffectParam {
   key: string;
   label: string;
   min: number;
@@ -17,7 +21,10 @@ export interface EffectParam {
 
 export const FX_SLOTS = 6;
 
-export const EFFECT_PARAMS: Record<ShaderRevealEffect, EffectParam[]> = {
+export const SHADER_REVEAL_EFFECT_PARAMS: Record<
+  ShaderRevealEffect,
+  ShaderRevealEffectParam[]
+> = {
   aurora: [
     {
       key: "hueSpeed",
@@ -247,6 +254,13 @@ export const EFFECT_PARAMS: Record<ShaderRevealEffect, EffectParam[]> = {
       default: 0,
     },
   ],
+};
+
+/** Settings of the lab-only effects (see `effects.ts`). Not public yet. */
+export const EXPERIMENTAL_EFFECT_PARAMS: Record<
+  ExperimentalShaderRevealEffect,
+  ShaderRevealEffectParam[]
+> = {
   smoke: [
     {
       key: "scale",
@@ -349,24 +363,33 @@ export const EFFECT_PARAMS: Record<ShaderRevealEffect, EffectParam[]> = {
   ],
 };
 
-/** Per-effect overrides, keyed by param key. Missing keys use the default. */
-export type EffectSettings = Partial<Record<string, number>>;
+/** Every effect's settings, public and lab-only. */
+export const ALL_EFFECT_PARAMS: Record<
+  AnyShaderRevealEffect,
+  ShaderRevealEffectParam[]
+> = { ...SHADER_REVEAL_EFFECT_PARAMS, ...EXPERIMENTAL_EFFECT_PARAMS };
+
+/**
+ * Per-effect overrides, keyed by param key (see
+ * `SHADER_REVEAL_EFFECT_PARAMS`). Missing keys use the default.
+ */
+export type ShaderRevealFx = Partial<Record<string, number>>;
 
 export function effectDefaults(
-  effect: ShaderRevealEffect
+  effect: AnyShaderRevealEffect
 ): Record<string, number> {
   return Object.fromEntries(
-    EFFECT_PARAMS[effect].map((p) => [p.key, p.default])
+    ALL_EFFECT_PARAMS[effect].map((p) => [p.key, p.default])
   );
 }
 
 /** The six `uFx` slots for an effect, overrides applied. */
 export function resolveFx(
-  effect: ShaderRevealEffect,
-  overrides?: EffectSettings
+  effect: AnyShaderRevealEffect,
+  overrides?: ShaderRevealFx
 ): number[] {
   const out = new Array<number>(FX_SLOTS).fill(0);
-  EFFECT_PARAMS[effect].forEach((p, i) => {
+  ALL_EFFECT_PARAMS[effect].forEach((p, i) => {
     out[i] = overrides?.[p.key] ?? p.default;
   });
   return out;

@@ -2,7 +2,26 @@
 
 Checkpoint: 2026-12-11. Lab at `/lab/shader-reveal`, branch `feat/lab-shader-reveal`.
 
+## Where the code lives (since 2026-12-12)
+
+The library moved to `packages/ui/src/charts/shader-reveal/` and is exported
+from `@bklitui/ui/charts` (`ChartShaderReveal`, `ShaderReveal`, `ShaderStage`,
+props / effect / palette types). Registry item: `shader-reveal`. This folder
+keeps only the lab (`page.tsx`, `shader-reveal-lab-client.tsx`) and these notes.
+
+Public effects: aurora, strings, electric, glitch, matrix. `smoke` and
+`particles` are experimental: their GLSL and helpers stay in the package
+(`effects.ts` → `EXPERIMENTAL_SHADER_REVEAL_EFFECTS`,
+`effect-params.ts` → `EXPERIMENTAL_EFFECT_PARAMS`), but the public components
+type `effect` as the five public names. The lab imports the wide components
+from `@bklitui/ui/charts/shader-reveal/unstable` (not re-exported from the
+charts index, not in the registry). To ship one later, move its name from
+`EXPERIMENTAL_SHADER_REVEAL_EFFECTS` to `SHADER_REVEAL_EFFECTS` and its params
+into `SHADER_REVEAL_EFFECT_PARAMS` (keep `SHADER_EFFECT_ORDER` = GLSL order).
+
 ## What exists
+
+Paths below are relative to `packages/ui/src/charts/shader-reveal/`.
 
 - `chart-shader-reveal.tsx` — `<ChartShaderReveal />` for area/line. "Sweep" driver:
   replays the chart's own clip-reveal tween (`clipRevealTransition`), so the light
@@ -14,6 +33,11 @@ Checkpoint: 2026-12-11. Lab at `/lab/shader-reveal`, branch `feat/lab-shader-rev
   `revealAt()` (front / trail) + effects: aurora, strings, electric, glitch,
   matrix, smoke, particles. Halftone screen on top.
 - `effect-params.ts` — per-effect settings (`fx` prop → `uFx[6]`).
+- `effects.ts` — effect names (public vs experimental) and shader order.
+- `light.ts` — shared light props, defaults, palettes, `mode` policy.
+- `shader-stage.tsx` — `<ShaderStage>` (capture). `surface.ts` — pointer,
+  hover anchors, keep rects, exclude mask. `particles-life.ts` — particles'
+  resting loop. `surface-canvas.tsx` — the absolutely placed GL canvas.
 - `dom-mask.ts` / `series-mask.ts` — the two shape sources.
 
 ## Next direction (built, uncommitted — see "Hover + capture" below): canvasui.dev-style capture + interaction

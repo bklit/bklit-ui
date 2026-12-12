@@ -1,6 +1,6 @@
-import type { LineConfig } from "@bklitui/ui/charts";
 import type { ScaleLinear, ScaleTime } from "d3-scale";
 import { area, type CurveFactory, curveMonotoneX, line } from "d3-shape";
+import type { LineConfig } from "../chart-context";
 
 /**
  * Rasterises a cartesian chart's series into the mask the shader reads:
@@ -30,17 +30,24 @@ export interface SeriesMaskInput {
   glowRadius?: number;
 }
 
-const supportsCanvasFilter = (() => {
+let canvasFilter: boolean | undefined;
+
+/** Whether 2D canvas `filter` works (not in Safari). Probed once, lazily. */
+function supportsCanvasFilter() {
+  if (canvasFilter !== undefined) {
+    return canvasFilter;
+  }
   if (typeof document === "undefined") {
     return false;
   }
   const ctx = document.createElement("canvas").getContext("2d");
-  if (!(ctx && "filter" in ctx)) {
-    return false;
+  canvasFilter = Boolean(ctx && "filter" in ctx);
+  if (ctx && canvasFilter) {
+    ctx.filter = "blur(2px)";
+    canvasFilter = ctx.filter === "blur(2px)";
   }
-  ctx.filter = "blur(2px)";
-  return ctx.filter === "blur(2px)";
-})();
+  return canvasFilter;
+}
 
 export function paintSeriesMask({
   canvas,
@@ -118,7 +125,7 @@ export function paintSeriesMask({
 
     // Glow: a real blur where the canvas supports it, otherwise stacked
     // strokes of falling width that add up to the same soft falloff.
-    if (supportsCanvasFilter) {
+    if (supportsCanvasFilter()) {
       ctx.filter = `blur(${glowRadius * 0.6}px)`;
       tracePath();
       ctx.strokeStyle = "rgb(0,255,0)";

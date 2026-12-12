@@ -1,9 +1,15 @@
-import type { EffectSettings } from "./effect-params";
-import type { RGB, ShaderRevealEffect } from "./shader-reveal-gl";
-import type { ShaderAffect } from "./surface";
+import type { ShaderRevealFx } from "./effect-params";
+import type { AnyShaderRevealEffect, ShaderRevealEffect } from "./effects";
+import type { RGB } from "./shader-reveal-gl";
+import type { ShaderRevealAffect } from "./surface";
 
-/** Props every shader reveal variant shares — the look of the light. */
-export interface ShaderLightProps {
+/**
+ * Props every shader reveal variant shares — the look of the light. `E` is
+ * the accepted effect names (the public set by default; the lab widens it).
+ */
+export interface ShaderRevealLightProps<
+  E extends AnyShaderRevealEffect = ShaderRevealEffect,
+> {
   /**
    * Named palette, `"series"` to light each series (bar, slice) in its own
    * colour, or four colours.
@@ -29,9 +35,9 @@ export interface ShaderLightProps {
   /** Canvas overhang, px — room for glow to spill. Default 24. */
   bleed?: number;
   /** Look of the reveal. Default `"aurora"`. */
-  effect?: ShaderRevealEffect;
+  effect?: E;
   /** Settings for the chosen effect, e.g. `{ bolts: 6, lead: 160 }` for electric. */
-  fx?: EffectSettings;
+  fx?: ShaderRevealFx;
   /** Halftone dot cell size, px. 0 = off. Default 0. */
   halftone?: number;
   /** Wake the effect around the pointer. Default true. */
@@ -49,7 +55,7 @@ export interface ShaderLightProps {
    *   pixels (glitch, with `distort` > 0); overlay for everything else.
    * Capture falls back to overlay where html-in-canvas is missing.
    */
-  mode?: ShaderMode;
+  mode?: ShaderRevealMode;
   /** Legacy switch: `false` forces overlay. Default true (use `mode`). */
   capture?: boolean;
   /** How hard capture mode bends the chart's pixels, 0–2. Default 1. */
@@ -59,10 +65,11 @@ export interface ShaderLightProps {
    * grid, the plot background and the crosshair are neither lit nor bent.
    *   affect={{ grid: true, background: true, crosshair: true }}
    */
-  affect?: ShaderAffect;
+  affect?: ShaderRevealAffect;
 }
 
-export const LIGHT_DEFAULTS = {
+/** Defaults of the shared light props. */
+export const SHADER_REVEAL_DEFAULTS = {
   palette: "siri",
   intensity: 1,
   band: 28,
@@ -81,19 +88,19 @@ export const LIGHT_DEFAULTS = {
   distort: 1,
 } as const;
 
-export type ShaderMode = "auto" | "overlay" | "capture";
+export type ShaderRevealMode = "auto" | "overlay" | "capture";
 
 /** Effects that exist to move the chart's pixels — `auto` captures for these. */
-const PIXEL_EFFECTS: readonly ShaderRevealEffect[] = ["glitch"];
+const PIXEL_EFFECTS: readonly AnyShaderRevealEffect[] = ["glitch"];
 
 /**
  * The mode the policy picks (before browser support): see `mode`. A plugin
  * only captures when this is "capture" *and* the stage can draw elements.
  */
 export function resolveShaderMode(light: {
-  mode?: ShaderMode;
+  mode?: ShaderRevealMode;
   capture?: boolean;
-  effect?: ShaderRevealEffect;
+  effect?: AnyShaderRevealEffect;
   distort?: number;
 }): "overlay" | "capture" {
   if (light.capture === false) {
@@ -160,7 +167,7 @@ const FALLBACK: [RGB, RGB, RGB, RGB] = [
 ];
 
 export function resolvePalette(
-  palette: NonNullable<ShaderLightProps["palette"]>,
+  palette: NonNullable<ShaderRevealLightProps["palette"]>,
   seriesColor: string | undefined,
   host: Element | null
 ): [RGB, RGB, RGB, RGB] {

@@ -901,6 +901,27 @@ export {
   type SeriesPointMarkerProps,
   type SeriesPointMarkerStyle,
 } from "./series-point-marker";
+// Shader reveal (WebGL light over a chart's reveal + hover)
+export {
+  ChartShaderReveal,
+  type ChartShaderRevealProps,
+  SHADER_REVEAL_DEFAULTS,
+  SHADER_REVEAL_EFFECT_PARAMS,
+  SHADER_REVEAL_EFFECTS,
+  SHADER_REVEAL_PALETTES,
+  ShaderReveal,
+  type ShaderRevealAffect,
+  type ShaderRevealEffect,
+  type ShaderRevealEffectParam,
+  type ShaderRevealFx,
+  type ShaderRevealLightProps,
+  type ShaderRevealMode,
+  type ShaderRevealPaletteName,
+  type ShaderRevealProps,
+  ShaderStage,
+  type ShaderStageProps,
+  supportsHtmlInCanvas,
+} from "./shader-reveal";
 // Sparkline components
 export {
   AreaSparkline,

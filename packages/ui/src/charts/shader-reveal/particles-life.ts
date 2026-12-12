@@ -1,9 +1,8 @@
 "use client";
 
 import { useEffect, useRef } from "react";
-import type { EffectSettings } from "./effect-params";
-import { resolveFx } from "./effect-params";
-import type { ShaderRevealEffect } from "./shader-reveal-gl";
+import { resolveFx, type ShaderRevealFx } from "./effect-params";
+import type { AnyShaderRevealEffect } from "./effects";
 
 /**
  * Helpers for the particles effect, which (unlike the others) stays drawn
@@ -11,7 +10,7 @@ import type { ShaderRevealEffect } from "./shader-reveal-gl";
  */
 
 /** Chart phases in which the series is on screen and the dust may show. */
-export function particlesAlive(effect: ShaderRevealEffect, phase?: string) {
+export function particlesAlive(effect: AnyShaderRevealEffect, phase?: string) {
   return (
     effect === "particles" &&
     (phase === undefined || phase === "ready" || phase === "revealing")
@@ -20,8 +19,8 @@ export function particlesAlive(effect: ShaderRevealEffect, phase?: string) {
 
 /** The "Dust only" amount (0–1), or 0 for any other effect. */
 export function dustOnlyAmount(
-  effect: ShaderRevealEffect,
-  fx?: EffectSettings
+  effect: AnyShaderRevealEffect,
+  fx?: ShaderRevealFx
 ) {
   if (effect !== "particles") {
     return 0;
