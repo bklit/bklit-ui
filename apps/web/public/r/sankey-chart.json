@@ -9,6 +9,10 @@
     "motion",
     "d3-scale"
   ],
+  "devDependencies": [
+    "@types/d3-sankey",
+    "@types/d3-scale"
+  ],
   "registryDependencies": [
     "@bklit/chart-animation",
     "@bklit/utils",

@@ -77,6 +77,11 @@
         "d3-scale",
         "d3-shape"
       ],
+      "devDependencies": [
+        "@types/d3-array",
+        "@types/d3-scale",
+        "@types/d3-shape"
+      ],
       "cssVars": {
         "theme": {
           "color-chart-line-primary": "var(--chart-line-primary)",
@@ -2439,6 +2444,10 @@
         "motion",
         "d3-scale"
       ],
+      "devDependencies": [
+        "@types/d3-geo",
+        "@types/d3-scale"
+      ],
       "files": [
         {
           "path": "src/charts/choropleth/choropleth-chart.tsx",
@@ -2690,6 +2699,10 @@
         "d3-sankey",
         "motion",
         "d3-scale"
+      ],
+      "devDependencies": [
+        "@types/d3-sankey",
+        "@types/d3-scale"
       ],
       "files": [
         {

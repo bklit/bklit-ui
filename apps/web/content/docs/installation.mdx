@@ -43,6 +43,18 @@ The `@bklit` namespace is configured automatically for new projects — no manua
 - Install any required dependencies
 - Place files in your configured component directory
 
+## TypeScript types
+
+The d3 modules the charts use (`d3-shape`, `d3-scale`, `d3-array`) don't ship their own type definitions. The CLI installs the matching `@types/d3-*` packages as dev dependencies alongside any chart.
+
+If you installed a chart before this was added, or copied the source by hand, and `next build` (or `tsc`) fails with "Could not find a declaration file for module 'd3-shape'", add them yourself:
+
+```bash
+npm install -D @types/d3-shape @types/d3-scale @types/d3-array
+```
+
+The choropleth chart also needs `@types/d3-geo`, and the sankey chart `@types/d3-sankey`.
+
 ## Next Steps
 
 You're all set. Browse the [Components](/docs/components) section to add more React charts, such as the [bar chart](/docs/components/bar-chart), [line chart](/docs/components/line-chart) or [pie chart](/docs/components/pie-chart). You can also:
