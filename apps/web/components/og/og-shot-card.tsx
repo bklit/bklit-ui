@@ -5,6 +5,7 @@ import { OgShot } from "@/components/og/og-shot";
 import { OG_SHOT_PICKS, ogShotKindOf } from "@/components/og/og-shot-presets";
 import {
   changelogSubject,
+  EFFECTS_SUBJECT,
   getOgShotSubject,
   type OgChangelogEntry,
   siteSubject,
@@ -34,6 +35,24 @@ export function OgShotCard({
     [kind, config.charts, subjectId]
   );
   return <OgShot config={{ ...config, format }} freeze subject={subject} />;
+}
+
+/**
+ * `/effects` card: the home pick's dense, in-colour grid of lit shader
+ * reveal charts, with the "Effects" headline over it.
+ */
+export function EffectsOgShotCard({
+  format = "wide",
+}: {
+  format?: ChartOgFormat;
+}) {
+  return (
+    <OgShot
+      config={{ ...OG_SHOT_PICKS.home, headline: true, format }}
+      freeze
+      subject={EFFECTS_SUBJECT}
+    />
+  );
 }
 
 /**

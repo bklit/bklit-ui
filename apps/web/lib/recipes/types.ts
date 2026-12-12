@@ -25,6 +25,7 @@ export interface RecipeChart {
 export type RecipeCategory =
   | "backgrounds"
   | "skies"
+  | "shaders"
   | "color-shape"
   | "hover-annotations"
   | "forecasts-ranges"

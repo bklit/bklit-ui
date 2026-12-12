@@ -42,8 +42,10 @@ export async function launchStudioOgBrowser(): Promise<Browser> {
     chromium.setGraphicsMode = false;
   }
 
+  // Local Chrome: allow the SwiftShader WebGL fallback on GPU-less boxes, so
+  // WebGL tiles (shader reveal) draw in the capture.
   const chromiumArgs: string[] = localChrome
-    ? await Promise.resolve(puppeteer.defaultArgs())
+    ? [...(await puppeteer.defaultArgs()), "--enable-unsafe-swiftshader"]
     : await Promise.resolve(chromium.args);
 
   return puppeteer.launch({

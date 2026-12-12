@@ -8,6 +8,7 @@ import { isChartSlug } from "@/components/charts/chart-slugs";
 import { DocsChartPreviewShell } from "@/components/docs/docs-chart-preview-shell";
 import { OpenInStudioButton } from "@/components/docs/open-in-studio-button";
 import { OpenInV0Button } from "@/components/docs/open-in-v0-button";
+import { PreviewControlsProvider } from "@/components/docs/preview-controls/preview-controls-context";
 import {
   Frame,
   FrameHeader,
@@ -25,6 +26,7 @@ export function ComponentPreview({
   className,
   registryName,
   flush,
+  controls,
 }: {
   children: ReactNode;
   className?: string;
@@ -32,6 +34,11 @@ export function ComponentPreview({
   registryName?: string;
   /** Edge to edge, no panel padding (charts that draw their own header). */
   flush?: boolean;
+  /**
+   * "Customize" panel under the preview (e.g. a `PreviewControls`). The
+   * preview and the panel share values through `usePreviewControls`.
+   */
+  controls?: ReactNode;
 }) {
   let registryJsonUrl: string | undefined;
   const v0Available = registryName ? isChartInRegistry(registryName) : false;
@@ -44,7 +51,7 @@ export function ComponentPreview({
     registryName && isChartSlug(registryName) ? registryName : undefined;
 
   // coss-style Frame: muted shell, optional header strip, chart on a white panel.
-  return (
+  const frame = (
     <Frame className={cn("not-prose my-6", className)}>
       {registryJsonUrl ? (
         <FrameHeader className="flex-row items-center justify-between gap-4 py-1.5 ps-4 pe-1.5">
@@ -74,6 +81,15 @@ export function ComponentPreview({
           </div>
         </DocsChartPreviewShell>
       </FramePanel>
+      {controls ? (
+        <FramePanel className="p-4 sm:p-5">{controls}</FramePanel>
+      ) : null}
     </Frame>
+  );
+
+  return controls ? (
+    <PreviewControlsProvider>{frame}</PreviewControlsProvider>
+  ) : (
+    frame
   );
 }

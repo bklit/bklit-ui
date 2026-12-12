@@ -109,6 +109,7 @@ Output is deterministic per motif + seed — change the seed until the compositi
 | `rails` | structure | site and docs design, layout |
 | `migrate` | order from chaos | migrations, agent skills, tooling |
 | `waves` | jagged → smooth | fixes and polish roundups |
+| `reveal` | light along a wavefront | reveal animations, shader and glow effects |
 
 ### Drawing a custom cover
 

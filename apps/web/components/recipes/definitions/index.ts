@@ -54,6 +54,14 @@ import {
   storageUsageCard,
 } from "./radial-recipes";
 import { rangeBand } from "./range-band";
+import {
+  auroraSweep,
+  electricLine,
+  glitchIncidents,
+  halftoneEmber,
+  matrixRings,
+  radarStrings,
+} from "./shader-reveal-recipes";
 import { skyAurora, skySunset } from "./sky-glow";
 import { squircleBars } from "./squircle-bars";
 import { trendLine } from "./trend-line";
@@ -70,6 +78,12 @@ export const recipes: Recipe[] = [
   skyAurora,
   gradientGlow,
   particleReveal,
+  auroraSweep,
+  electricLine,
+  halftoneEmber,
+  glitchIncidents,
+  matrixRings,
+  radarStrings,
   monochrome,
   ditheredDeployments,
   ditherBars,
@@ -134,6 +148,12 @@ export const recipeCategories: {
     id: "skies",
     title: "Skies",
     description: "Atmospheric glows clipped to the sky above the line.",
+  },
+  {
+    id: "shaders",
+    title: "Shader reveals",
+    description:
+      "WebGL light that rides each chart's entrance, then wakes under the pointer.",
   },
   {
     id: "color-shape",

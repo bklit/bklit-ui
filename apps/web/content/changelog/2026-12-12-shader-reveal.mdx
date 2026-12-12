@@ -1,0 +1,37 @@
+---
+title: Shader reveal effects
+description: Light up a chart as it draws in with a WebGL shader, then let the light follow the pointer.
+date: 2026-12-12
+image: /changelog/2026-12-12-shader-reveal.svg
+imageAlt: A curve drawn up to a column of halftone dots, with thin strands trailing behind and a dashed line ahead
+tags: [shader-reveal, area-chart, line-chart, bar-chart, pie-chart, ring-chart, radar-chart]
+---
+
+A chart's entrance is the one moment everyone watches. Shader reveal turns it into light: a WebGL2 shader rides the wavefront as the marks appear, leaves an afterglow behind it, then wakes again wherever you hover.
+
+```tsx
+<AreaChart data={data}>
+  <Area dataKey="revenue" />
+  <ChartShaderReveal effect="electric" palette="ember" intensity={0.45} />
+</AreaChart>
+```
+
+## Two components
+
+On area and line charts, add `ChartShaderReveal` as a child. The light rides the chart's own clip reveal, so it lands exactly where the line is drawn. On bar, pie, donut, ring and radar charts, add `ShaderReveal` instead. It lights each mark as it appears.
+
+## Five effects
+
+One shader, five looks: `aurora` (the default), `strings`, `electric`, `glitch` and `matrix`. Pick a `palette`: `siri`, `aurora`, `ember`, `series` to light each series in its own colour, or four colours of your own. Each effect has its own settings in `fx`, like `fx={{ bolts: 6, lead: 160 }}` for electric, and `halftone` breaks the light into dots of the size you give it.
+
+## Hover
+
+After the reveal, the effect wakes at your focus. On line and area charts, it glows where the crosshair meets each series. On bars, slices and radar shapes, the hovered mark's outline gives off light that spreads outward. The tooltip panel and the x-axis pill are never lit.
+
+## Overlay and capture
+
+By default the effect is a transparent layer over the live SVG, so the chart stays vector-sharp in every browser. Wrap the chart in `ShaderStage` and set `mode="capture"`, and Chrome draws the chart into the shader with the html-in-canvas API, so effects like `glitch` can tear its real pixels. Other browsers fall back to the overlay. The default, `mode="auto"`, only captures for `glitch` with `distort` above 0.
+
+The effect touches the marks only. Pass `affect={{ grid: true, background: true, crosshair: true }}` to let it reach the rest. Masks render at full device pixel ratio, the animation pauses offscreen, and reduced motion is respected.
+
+Install it with the `shader-reveal` registry item. See the [shader reveal docs](/docs/utility/shader-reveal), or try every effect on the [effects page](/effects).

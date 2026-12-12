@@ -1635,6 +1635,93 @@
       ]
     },
     {
+      "name": "shader-reveal",
+      "type": "registry:component",
+      "title": "Shader Reveal",
+      "description": "WebGL light that rides a chart's reveal and wakes on hover: ChartShaderReveal for area/line, ShaderReveal for bar, pie, ring and radar, ShaderStage for capture mode",
+      "registryDependencies": [
+        "@bklit/chart-context",
+        "@bklit/chart-animation"
+      ],
+      "dependencies": [
+        "motion",
+        "d3-scale",
+        "d3-shape"
+      ],
+      "files": [
+        {
+          "path": "src/charts/shader-reveal/chart-shader-reveal.tsx",
+          "type": "registry:component",
+          "target": "components/charts/shader-reveal/chart-shader-reveal.tsx"
+        },
+        {
+          "path": "src/charts/shader-reveal/shader-reveal.tsx",
+          "type": "registry:component",
+          "target": "components/charts/shader-reveal/shader-reveal.tsx"
+        },
+        {
+          "path": "src/charts/shader-reveal/shader-stage.tsx",
+          "type": "registry:component",
+          "target": "components/charts/shader-reveal/shader-stage.tsx"
+        },
+        {
+          "path": "src/charts/shader-reveal/surface-canvas.tsx",
+          "type": "registry:component",
+          "target": "components/charts/shader-reveal/surface-canvas.tsx"
+        },
+        {
+          "path": "src/charts/shader-reveal/shader-reveal-gl.ts",
+          "type": "registry:component",
+          "target": "components/charts/shader-reveal/shader-reveal-gl.ts"
+        },
+        {
+          "path": "src/charts/shader-reveal/effects.ts",
+          "type": "registry:component",
+          "target": "components/charts/shader-reveal/effects.ts"
+        },
+        {
+          "path": "src/charts/shader-reveal/effect-params.ts",
+          "type": "registry:component",
+          "target": "components/charts/shader-reveal/effect-params.ts"
+        },
+        {
+          "path": "src/charts/shader-reveal/light.ts",
+          "type": "registry:component",
+          "target": "components/charts/shader-reveal/light.ts"
+        },
+        {
+          "path": "src/charts/shader-reveal/surface.ts",
+          "type": "registry:component",
+          "target": "components/charts/shader-reveal/surface.ts"
+        },
+        {
+          "path": "src/charts/shader-reveal/dom-mask.ts",
+          "type": "registry:component",
+          "target": "components/charts/shader-reveal/dom-mask.ts"
+        },
+        {
+          "path": "src/charts/shader-reveal/series-mask.ts",
+          "type": "registry:component",
+          "target": "components/charts/shader-reveal/series-mask.ts"
+        },
+        {
+          "path": "src/charts/shader-reveal/particles-life.ts",
+          "type": "registry:component",
+          "target": "components/charts/shader-reveal/particles-life.ts"
+        },
+        {
+          "path": "src/charts/shader-reveal/use-reveal-front.ts",
+          "type": "registry:component",
+          "target": "components/charts/shader-reveal/use-reveal-front.ts"
+        },
+        {
+          "path": "src/charts/shader-reveal/index.ts",
+          "type": "registry:component",
+          "target": "components/charts/shader-reveal/index.ts"
+        }
+      ]
+    },
+    {
       "name": "bar-depth",
       "type": "registry:component",
       "title": "Bar Depth",

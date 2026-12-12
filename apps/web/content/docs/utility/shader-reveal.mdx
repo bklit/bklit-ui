@@ -1,0 +1,299 @@
+---
+title: Shader Reveal
+description: A WebGL light that rides a chart's enter animation, then wakes around the pointer on hover
+---
+
+import {
+  ShaderRevealControls,
+  ShaderRevealDemo,
+} from "@/components/docs/shader-reveal-demo";
+
+<ComponentPreview
+  controls={<ShaderRevealControls />}
+  registryName="shader-reveal"
+>
+  <ShaderRevealDemo />
+</ComponentPreview>
+
+Shader reveal adds a GPU light to a chart you already have. While the chart animates in, a band of light runs along the marks as they appear and leaves a short afterglow. Once the chart has settled, hovering wakes the effect in a pool around the pointer. The chart itself is unchanged: drop the plugin in as a child and remove it to turn the effect off.
+
+It works on area, line, bar, pie, donut and radar charts. See every effect side by side on [Effects](/effects).
+
+## Installation
+
+<InstallationTabs name="shader-reveal" dependencies={["motion", "d3-scale", "d3-shape"]} />
+
+Or import it from the package:
+
+```tsx
+import {
+  ChartShaderReveal,
+  ShaderReveal,
+  ShaderStage,
+} from "@bklitui/ui/charts";
+```
+
+## Usage
+
+### Area and line charts
+
+Use `ChartShaderReveal` inside `AreaChart` or `LineChart`. It follows the chart's own clip reveal, so the light sits exactly on the edge of the sweep.
+
+```tsx
+import {
+  Area,
+  AreaChart,
+  ChartShaderReveal,
+  ChartTooltip,
+  Grid,
+  XAxis,
+} from "@bklitui/ui/charts";
+
+export default function RevealedArea({ data }) {
+  return (
+    <AreaChart data={data}>
+      <Grid horizontal />
+      <Area dataKey="desktop" />
+      <XAxis />
+      <ChartTooltip />
+      <ChartShaderReveal effect="aurora" />
+    </AreaChart>
+  );
+}
+```
+
+On a line chart, set `fill={false}` so only the strokes are lit:
+
+```tsx
+<LineChart data={data}>
+  <Line dataKey="desktop" />
+  <ChartShaderReveal effect="strings" fill={false} />
+</LineChart>
+```
+
+For an area with a [dither](/docs/utility/dither) fill, set `shape="dom"`. The plugin then reads the live SVG each frame, so the light follows the dither cell by cell.
+
+### Bar, pie, donut and radar charts
+
+Use `ShaderReveal` for every other chart. It needs no chart context: it finds the chart's SVG, watches the marks as they animate in and lights whatever has just appeared. Bars light as they rise, slices as they sweep, and a radar as it opens from the centre.
+
+```tsx
+import { PieChart, PieSlice, ShaderReveal } from "@bklitui/ui/charts";
+
+export default function RevealedDonut({ data }) {
+  return (
+    <PieChart data={data} innerRadius={70}>
+      {data.map((item, i) => (
+        <PieSlice index={i} key={item.label} />
+      ))}
+      <ShaderReveal effect="electric" palette="ember" intensity={0.45} />
+    </PieChart>
+  );
+}
+```
+
+```tsx
+<BarChart data={data} xDataKey="month">
+  <Bar dataKey="desktop" />
+  <BarXAxis />
+  <ChartTooltip />
+  <ShaderReveal effect="matrix" palette="series" />
+</BarChart>
+```
+
+On hover, `ShaderReveal` lights the outline of the hovered marks: every bar at the hovered index on a bar chart, the slice or area under the pointer elsewhere.
+
+### Light and dark surfaces
+
+The default `blend="plus-lighter"` adds light, which suits dark backgrounds. On a light background, additive light is barely visible, so pass `blend="normal"`:
+
+```tsx
+const { resolvedTheme } = useTheme();
+
+<ChartShaderReveal blend={resolvedTheme === "dark" ? "plus-lighter" : "normal"} />
+```
+
+## Effects
+
+Pick a look with `effect`, and tune it with `fx` (see [Effect settings](#effect-settings)).
+
+| Effect | Look |
+|--------|------|
+| `aurora` | Iridescent light rides the front with a white-hot core, washes through the fill, then cools. The default |
+| `strings` | Coloured strands wave around the marks, with a pinch of white where they cross the true edge |
+| `electric` | Jagged bolts re-strike along the edge: white-hot cores with a bloom in the palette's colours (`fx.paletteMix: 0` for the classic blue). On area and line, the lead bolt runs ahead of the front |
+| `glitch` | Rows tear sideways, the marks split into palette-tinted copies and scanlines roll. Moves the chart's own pixels in capture mode |
+| `matrix` | Glyph rain falls inside the marks in the palette's colours, the head glyphs brighter and whiter (`fx.paletteMix: 0` for the classic green) |
+
+`palette` sets the colours: `"siri"` (blue, violet, pink, orange; the default), `"aurora"` (cyan, green, violet, blue), `"ember"` (orange, rose, yellow, pink), `"series"` (each series, bar or slice lit in its own colour), or four colours of your own:
+
+```tsx
+<ShaderReveal palette={["#22d3ee", "#a78bfa", "#f472b6", "#facc15"]} />
+```
+
+With `prefers-reduced-motion`, neither the reveal nor the hover is lit.
+
+## Overlay and capture
+
+`mode` controls how the effect reaches the screen.
+
+- **Overlay** draws the light on a transparent canvas over the live SVG. It only adds light, so the chart stays vector-sharp, and it works in every browser. Every effect except glitch uses it.
+- **Capture** draws the chart itself into the shader so the effect can move its pixels: glitch tears rows apart and splits colour channels. The chart is then shown as a raster at device pixel ratio while the effect runs.
+
+The default, `mode="auto"`, picks capture only for `glitch` (with `distort` above 0) and overlay for everything else. Pass `mode="overlay"` to keep glitch light-only, or `mode="capture"` to bend the chart under any effect.
+
+Capture needs two things: the chart wrapped in `ShaderStage`, and a browser with the HTML-in-canvas API (`drawElementImage`), which only Chrome has so far. Anywhere else the plugin falls back to overlay, so the chart always renders.
+
+```tsx
+import { ShaderReveal, ShaderStage } from "@bklitui/ui/charts";
+
+<ShaderStage>
+  <BarChart data={data} xDataKey="month">
+    <Bar dataKey="desktop" />
+    <BarXAxis />
+    <ShaderReveal effect="glitch" distort={1.4} />
+  </BarChart>
+</ShaderStage>;
+```
+
+Only wrap a chart in `ShaderStage` when it will capture. `supportsHtmlInCanvas()` reports whether the current browser can.
+
+## What gets lit
+
+By default the effect touches the marks only: the grid, the plot background and the tooltip crosshair are left alone. Opt them in with `affect`:
+
+```tsx
+<ChartShaderReveal affect={{ grid: true, crosshair: true }} />
+```
+
+| Key | Default | Effect |
+|-----|---------|--------|
+| `grid` | `false` | Light (and, in capture mode, bend) the grid lines |
+| `background` | `false` | Capture mode: bend the plot background, labels and empty space too |
+| `crosshair` | `false` | Light (and, in capture mode, bend) the tooltip crosshair |
+
+The plugin finds these parts by selector, so you can tag your own elements:
+
+- `.chart-grid` or `[data-shader-grid]`: treated as grid, lit only with `affect.grid`.
+- The tooltip crosshair or `[data-shader-crosshair]`: lit only with `affect.crosshair`.
+- `[data-shader-keep]`: never lit or bent. The tooltip panel and the x-axis pill are always kept this way, so they stay readable over the light.
+
+```tsx
+<div data-shader-keep className="absolute top-2 right-2">
+  {total}
+</div>
+```
+
+## Props
+
+### Shared props
+
+`ChartShaderReveal` and `ShaderReveal` both take these. Defaults are exported as `SHADER_REVEAL_DEFAULTS`.
+
+| Prop | Type | Default | Description |
+|------|------|---------|-------------|
+| `effect` | `"aurora" \| "strings" \| "electric" \| "glitch" \| "matrix"` | `"aurora"` | Look of the reveal |
+| `fx` | `Record<string, number>` | — | Settings for the chosen effect, e.g. `{ bolts: 6, lead: 160 }` for electric. See [Effect settings](#effect-settings) |
+| `palette` | `"siri" \| "aurora" \| "ember" \| "series" \| [string, string, string, string]` | `"siri"` | Named palette, each mark in its own colour, or four colours |
+| `intensity` | `number` | `1` | Overall brightness |
+| `band` | `number` | `28` | Width of the leading wavefront, in px |
+| `trail` | `number` | `160` | Length of the afterglow behind the front, in px |
+| `wobble` | `number` | `36` | How far the front bends with noise, in px |
+| `wash` | `number` | `0.5` | Iridescent wash through filled shapes |
+| `linger` | `number` | `700` | Afterglow fade once the reveal lands, in ms |
+| `blend` | `"plus-lighter" \| "normal" \| "screen"` | `"plus-lighter"` | Compositing. `plus-lighter` for dark surfaces, `normal` for light ones |
+| `bleed` | `number` | `24` | Canvas overhang in px, room for the glow to spill past the plot |
+| `halftone` | `number` | `0` | Halftone dot cell size in px. `0` turns it off |
+| `hover` | `boolean` | `true` | Wake the effect around the pointer |
+| `hoverRadius` | `number` | `90` | Size of the pointer's pool of light, in px |
+| `mode` | `"auto" \| "overlay" \| "capture"` | `"auto"` | How the effect reaches the screen. See [Overlay and capture](#overlay-and-capture) |
+| `distort` | `number` | `1` | How hard capture mode bends the chart's pixels, 0–2 |
+| `affect` | `{ grid?: boolean; background?: boolean; crosshair?: boolean }` | marks only | What the effect may touch besides the marks |
+| `capture` | `boolean` | `true` | Legacy switch: `false` forces overlay. Use `mode` |
+
+### ChartShaderReveal
+
+For `AreaChart` and `LineChart`. Also takes:
+
+| Prop | Type | Default | Description |
+|------|------|---------|-------------|
+| `fill` | `boolean` | `true` | Light the area fill. Set `false` on line charts |
+| `shape` | `"series" \| "dom"` | `"series"` | `"series"` draws the shape from the series data (clean and cheap). `"dom"` reads the live SVG each frame, for styled fills such as dither |
+| `still` | `boolean \| number` | — | Draw one frozen, lit frame instead of animating, for screenshots and social cards. A number places the front (0–1 across the plot; `true` is 0.9). No reveal, hover or loop, and it draws with reduced motion too |
+
+### ShaderReveal
+
+For `BarChart`, `PieChart` (pie and donut) and `RadarChart`. Also takes:
+
+| Prop | Type | Default | Description |
+|------|------|---------|-------------|
+| `marks` | `string` | filled shapes and thick strokes | CSS selector for the marks to light |
+| `trackChanges` | `boolean` | `false` | Keep lighting changes after the reveal, such as data updates |
+| `seriesColor` | `string` | first mark's fill | Fallback colour for `palette="series"` where a mark has none |
+
+### ShaderStage
+
+Wrap a chart in `ShaderStage` to allow capture mode.
+
+| Prop | Type | Default | Description |
+|------|------|---------|-------------|
+| `children` | `ReactNode` | required | The chart, with its `ChartShaderReveal` or `ShaderReveal` inside |
+| `disabled` | `boolean` | `false` | Render the chart plainly, without capture, even where supported |
+| `className` | `string` | — | Class on the stage's wrapper `div` (which is `position: relative`) |
+
+### Effect settings
+
+Pass any of these in `fx` for the matching effect; keys you leave out use the default. The full table is exported as `SHADER_REVEAL_EFFECT_PARAMS`.
+
+#### Aurora
+
+| Key | Setting | Range | Default |
+|-----|---------|-------|---------|
+| `hueSpeed` | Hue speed | 0–0.6 | `0.11` |
+| `hueScale` | Hue scale | 0.2–4× | `1` |
+| `coreWhite` | White-hot core | 0–1 | `0.55` |
+| `glow` | Glow | 0–3× | `1` |
+| `shimmer` | Shimmer | 0–2 | `0.85` |
+
+#### Strings
+
+| Key | Setting | Range | Default |
+|-----|---------|-------|---------|
+| `count` | Strands | 1–12 | `9` |
+| `amplitude` | Amplitude | 0–3× | `1` |
+| `frequency` | Wave frequency | 0.2–4× | `1` |
+| `speed` | Speed | 0–4× | `1` |
+| `crossFlash` | Line flash | 0–4 | `1.4` |
+| `haze` | Strand haze | 0–1 | `0.12` |
+
+#### Electric
+
+| Key | Setting | Range | Default |
+|-----|---------|-------|---------|
+| `bolts` | Bolts | 1–6 | `4` |
+| `jagged` | Jaggedness | 0–4× | `1` |
+| `strikeRate` | Strike rate | 0.1–3× | `1` |
+| `lead` | Lead ahead | 0–300px | `80` |
+| `bloom` | Bloom | 0–3× | `0.65` |
+| `paletteMix` | Palette tint (0 = classic blue) | 0–1 | `1` |
+
+#### Glitch
+
+| Key | Setting | Range | Default |
+|-----|---------|-------|---------|
+| `tear` | Row tear | 0–200px | `70` |
+| `split` | Colour split | 0–30px | `9` |
+| `rowSize` | Row band | 4–60px | `16` |
+| `rate` | Glitch rate | 1–60/s | `16` |
+| `blocks` | Block flashes | 0–0.2 | `0.035` |
+| `scanlines` | Scanlines | 0–1 | `0.22` |
+
+#### Matrix
+
+| Key | Setting | Range | Default |
+|-----|---------|-------|---------|
+| `cell` | Glyph size | 5–20px | `9` |
+| `rainSpeed` | Rain speed | 0–4× | `1` |
+| `glyphRate` | Glyph change | 0–4× | `1` |
+| `tail` | Rain tail | 1–30 | `7` |
+| `paletteMix` | Palette tint (0 = classic green) | 0–1 | `1` |

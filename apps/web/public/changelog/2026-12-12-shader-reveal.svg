@@ -1,0 +1,173 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" fill="#000" stroke="#000" stroke-linecap="round">
+  <g>
+    <polyline points="998.5,439.7 1006.5,443.8 1014.5,447.8 1022.5,451.7 1030.5,455.7 1038.5,459.5 1046.5,463.3 1054.5,467 1062.5,470.6 1070.5,474.1 1078.5,477.5 1086.5,480.8 1094.5,483.9 1102.5,486.9 1110.5,489.8 1118.5,492.4 1126.5,494.9 1134.5,497.3 1142.5,499.4 1150.5,501.4 1158.5,503.1 1166.5,504.7 1174.5,506 1182.5,507.1 1190.5,508 1198.5,508.7 1206.5,509.1 1214.5,509.3 1222.5,509.3 1230.5,509 1238.5,508.5 1246.5,507.8 1254.5,506.8 1262.5,505.5 1270.5,504 1278.5,502.3 1286.5,500.4 1294.5,498.1 1302.5,495.7 1310.5,493 1318.5,490.1 1326.5,487 1334.5,483.6 1342.5,480.1 1350.5,476.3 1358.5,472.3 1366.5,468.1 1374.5,463.7 1382.5,459.1 1390.5,454.4 1398.5,449.5 1406.5,444.4 1414.5,439.2 1422.5,433.8 1430.5,428.3 1438.5,422.6" fill="none" stroke-width="2" stroke-opacity="0.2" stroke-dasharray="6 10"/>
+    <polyline points="160,658.7 168,658.2 176,657.6 184,656.6 192,655.5 200,654 208,652.4 216,650.5 224,648.4 232,646 240,643.4 248,640.5 256,637.5 264,634.2 272,630.7 280,626.9 288,623 296,618.9 304,614.5 312,610 320,605.3 328,600.5 336,595.4 344,590.2 352,584.9 360,579.4 368,573.9 376,568.1 384,562.3 392,556.4 400,550.4 408,544.3 416,538.2 424,532 432,525.7 440,519.5 448,513.2 456,506.9 464,500.6 472,494.3 480,488.1 488,481.9 496,475.7 504,469.6 512,463.6 520,457.6 528,451.8 536,446 544,440.4 552,434.8 560,429.5 568,424.2 576,419.1 584,414.2 592,409.5 600,404.9 608,400.5 616,396.3 624,392.3 632,388.5 640,384.9 648,381.5 656,378.4 664,375.4 672,372.8 680,370.3 688,368.1 696,366.1 704,364.4 712,362.9 720,361.6 728,360.6 736,359.8 744,359.3 752,359 760,359 768,359.2 776,359.6 784,360.2 792,361.1 800,362.2 808,363.5 816,365.1 824,366.8 832,368.8 840,370.9 848,373.2 856,375.7 864,378.4 872,381.2 880,384.2 888,387.3 896,390.6 904,394 912,397.5 920,401.1 928,404.8 936,408.6 944,412.4 952,416.3 960,420.3 968,424.3 976,428.3 984,432.4 992,436.4" fill="none" stroke-width="3" stroke-opacity="0.9" stroke-linejoin="round"/>
+    <polyline points="478.5,487 486.5,481.2 494.5,475.5 502.5,470 510.5,464.5 518.5,459.2" fill="none" stroke-width="2" stroke-opacity="0.1"/>
+    <polyline points="518.5,459.2 526.5,454 534.5,448.9 542.5,444 550.5,439.1 558.5,434.4" fill="none" stroke-width="2" stroke-opacity="0.1"/>
+    <polyline points="558.5,434.4 566.5,429.9 574.5,425.4 582.5,421 590.5,416.8 598.5,412.7" fill="none" stroke-width="2" stroke-opacity="0.1"/>
+    <polyline points="598.5,412.7 606.5,408.7 614.5,404.7 622.5,400.9 630.5,397.2 638.5,393.6" fill="none" stroke-width="2" stroke-opacity="0.1"/>
+    <polyline points="638.5,393.6 646.5,390.1 654.5,386.7 662.5,383.4 670.5,380.2 678.5,377.1" fill="none" stroke-width="2" stroke-opacity="0.1"/>
+    <polyline points="678.5,377.1 686.5,374.2 694.5,371.4 702.5,368.7 710.5,366.2 718.5,363.8" fill="none" stroke-width="2" stroke-opacity="0.1"/>
+    <polyline points="718.5,363.8 726.5,361.6 734.5,359.7 742.5,357.9 750.5,356.4 758.5,355" fill="none" stroke-width="2" stroke-opacity="0.2"/>
+    <polyline points="758.5,355 766.5,354 774.5,353.2 782.5,352.7 790.5,352.5 798.5,352.6" fill="none" stroke-width="2" stroke-opacity="0.2"/>
+    <polyline points="798.5,352.6 806.5,353 814.5,353.7 822.5,354.8 830.5,356.2 838.5,357.9" fill="none" stroke-width="2" stroke-opacity="0.3"/>
+    <polyline points="838.5,357.9 846.5,360.1 854.5,362.5 862.5,365.3 870.5,368.5 878.5,371.9" fill="none" stroke-width="2" stroke-opacity="0.3"/>
+    <polyline points="878.5,371.9 886.5,375.7 894.5,379.8 902.5,384.2 910.5,388.8 918.5,393.7" fill="none" stroke-width="2" stroke-opacity="0.4"/>
+    <polyline points="918.5,393.7 926.5,398.8 934.5,404.1 942.5,409.6 950.5,415.1 958.5,420.8" fill="none" stroke-width="2" stroke-opacity="0.5"/>
+    <polyline points="958.5,420.8 966.5,426.6 974.5,432.3 982.5,438.1 990.5,443.8 998.5,449.5" fill="none" stroke-width="2" stroke-opacity="0.6"/>
+    <polyline points="478.5,483.3 486.5,476.3 494.5,469.4 502.5,462.5 510.5,455.8 518.5,449.1" fill="none" stroke-width="2" stroke-opacity="0.1"/>
+    <polyline points="518.5,449.1 526.5,442.7 534.5,436.4 542.5,430.3 550.5,424.4 558.5,418.7" fill="none" stroke-width="2" stroke-opacity="0.1"/>
+    <polyline points="558.5,418.7 566.5,413.3 574.5,408.1 582.5,403.2 590.5,398.7 598.5,394.4" fill="none" stroke-width="2" stroke-opacity="0.1"/>
+    <polyline points="598.5,394.4 606.5,390.4 614.5,386.7 622.5,383.4 630.5,380.4 638.5,377.7" fill="none" stroke-width="2" stroke-opacity="0.1"/>
+    <polyline points="638.5,377.7 646.5,375.3 654.5,373.3 662.5,371.6 670.5,370.3 678.5,369.2" fill="none" stroke-width="2" stroke-opacity="0.1"/>
+    <polyline points="678.5,369.2 686.5,368.4 694.5,368 702.5,367.8 710.5,367.9 718.5,368.3" fill="none" stroke-width="2" stroke-opacity="0.1"/>
+    <polyline points="718.5,368.3 726.5,368.9 734.5,369.7 742.5,370.7 750.5,372 758.5,373.4" fill="none" stroke-width="2" stroke-opacity="0.2"/>
+    <polyline points="758.5,373.4 766.5,374.9 774.5,376.6 782.5,378.4 790.5,380.3 798.5,382.3" fill="none" stroke-width="2" stroke-opacity="0.2"/>
+    <polyline points="798.5,382.3 806.5,384.4 814.5,386.5 822.5,388.6 830.5,390.7 838.5,392.9" fill="none" stroke-width="2" stroke-opacity="0.3"/>
+    <polyline points="838.5,392.9 846.5,395 854.5,397.1 862.5,399.2 870.5,401.2 878.5,403.2" fill="none" stroke-width="2" stroke-opacity="0.3"/>
+    <polyline points="878.5,403.2 886.5,405.1 894.5,407 902.5,408.8 910.5,410.6 918.5,412.3" fill="none" stroke-width="2" stroke-opacity="0.4"/>
+    <polyline points="918.5,412.3 926.5,413.9 934.5,415.5 942.5,417 950.5,418.5 958.5,420" fill="none" stroke-width="2" stroke-opacity="0.5"/>
+    <polyline points="958.5,420 966.5,421.5 974.5,422.9 982.5,424.4 990.5,425.8 998.5,427.3" fill="none" stroke-width="2" stroke-opacity="0.6"/>
+    <polyline points="478.5,496.6 486.5,491.4 494.5,486.3 502.5,481.2 510.5,476.2 518.5,471.3" fill="none" stroke-width="2" stroke-opacity="0.1"/>
+    <polyline points="518.5,471.3 526.5,466.4 534.5,461.5 542.5,456.7 550.5,452 558.5,447.3" fill="none" stroke-width="2" stroke-opacity="0.1"/>
+    <polyline points="558.5,447.3 566.5,442.7 574.5,438.1 582.5,433.6 590.5,429.1 598.5,424.7" fill="none" stroke-width="2" stroke-opacity="0.1"/>
+    <polyline points="598.5,424.7 606.5,420.4 614.5,416.1 622.5,411.8 630.5,407.7 638.5,403.6" fill="none" stroke-width="2" stroke-opacity="0.1"/>
+    <polyline points="638.5,403.6 646.5,399.6 654.5,395.6 662.5,391.7 670.5,387.9 678.5,384.2" fill="none" stroke-width="2" stroke-opacity="0.1"/>
+    <polyline points="678.5,384.2 686.5,380.6 694.5,377.2 702.5,373.8 710.5,370.5 718.5,367.4" fill="none" stroke-width="2" stroke-opacity="0.1"/>
+    <polyline points="718.5,367.4 726.5,364.4 734.5,361.6 742.5,359 750.5,356.5 758.5,354.2" fill="none" stroke-width="2" stroke-opacity="0.2"/>
+    <polyline points="758.5,354.2 766.5,352.1 774.5,350.2 782.5,348.5 790.5,347.1 798.5,345.9" fill="none" stroke-width="2" stroke-opacity="0.2"/>
+    <polyline points="798.5,345.9 806.5,344.9 814.5,344.2 822.5,343.8 830.5,343.7 838.5,343.9" fill="none" stroke-width="2" stroke-opacity="0.3"/>
+    <polyline points="838.5,343.9 846.5,344.4 854.5,345.2 862.5,346.3 870.5,347.7 878.5,349.5" fill="none" stroke-width="2" stroke-opacity="0.3"/>
+    <polyline points="878.5,349.5 886.5,351.6 894.5,354 902.5,356.8 910.5,359.8 918.5,363.3" fill="none" stroke-width="2" stroke-opacity="0.4"/>
+    <polyline points="918.5,363.3 926.5,367 934.5,371.1 942.5,375.4 950.5,380.1 958.5,385.1" fill="none" stroke-width="2" stroke-opacity="0.5"/>
+    <polyline points="958.5,385.1 966.5,390.3 974.5,395.8 982.5,401.6 990.5,407.6 998.5,413.8" fill="none" stroke-width="2" stroke-opacity="0.6"/>
+    <polyline points="478.5,493.8 486.5,486.7 494.5,479.5 502.5,472.2 510.5,465 518.5,457.8" fill="none" stroke-width="2" stroke-opacity="0.1"/>
+    <polyline points="518.5,457.8 526.5,450.5 534.5,443.3 542.5,436.2 550.5,429.1 558.5,422.1" fill="none" stroke-width="2" stroke-opacity="0.1"/>
+    <polyline points="558.5,422.1 566.5,415.3 574.5,408.5 582.5,401.9 590.5,395.4 598.5,389.2" fill="none" stroke-width="2" stroke-opacity="0.1"/>
+    <polyline points="598.5,389.2 606.5,383.1 614.5,377.2 622.5,371.6 630.5,366.2 638.5,361.1" fill="none" stroke-width="2" stroke-opacity="0.1"/>
+    <polyline points="638.5,361.1 646.5,356.2 654.5,351.7 662.5,347.5 670.5,343.6 678.5,340.1" fill="none" stroke-width="2" stroke-opacity="0.1"/>
+    <polyline points="678.5,340.1 686.5,336.9 694.5,334 702.5,331.6 710.5,329.5 718.5,327.8" fill="none" stroke-width="2" stroke-opacity="0.1"/>
+    <polyline points="718.5,327.8 726.5,326.6 734.5,325.7 742.5,325.3 750.5,325.2 758.5,325.6" fill="none" stroke-width="2" stroke-opacity="0.2"/>
+    <polyline points="758.5,325.6 766.5,326.4 774.5,327.7 782.5,329.3 790.5,331.3 798.5,333.8" fill="none" stroke-width="2" stroke-opacity="0.2"/>
+    <polyline points="798.5,333.8 806.5,336.6 814.5,339.9 822.5,343.5 830.5,347.5 838.5,351.8" fill="none" stroke-width="2" stroke-opacity="0.3"/>
+    <polyline points="838.5,351.8 846.5,356.5 854.5,361.5 862.5,366.8 870.5,372.4 878.5,378.3" fill="none" stroke-width="2" stroke-opacity="0.3"/>
+    <polyline points="878.5,378.3 886.5,384.4 894.5,390.7 902.5,397.2 910.5,403.9 918.5,410.8" fill="none" stroke-width="2" stroke-opacity="0.4"/>
+    <polyline points="918.5,410.8 926.5,417.8 934.5,424.9 942.5,432.1 950.5,439.3 958.5,446.5" fill="none" stroke-width="2" stroke-opacity="0.5"/>
+    <polyline points="958.5,446.5 966.5,453.7 974.5,460.9 982.5,468 990.5,475 998.5,481.9" fill="none" stroke-width="2" stroke-opacity="0.6"/>
+    <polyline points="478.5,506.5 486.5,501.5 494.5,496.5 502.5,491.6 510.5,486.7 518.5,481.9" fill="none" stroke-width="2" stroke-opacity="0.1"/>
+    <polyline points="518.5,481.9 526.5,477.1 534.5,472.3 542.5,467.5 550.5,462.8 558.5,458.2" fill="none" stroke-width="2" stroke-opacity="0.1"/>
+    <polyline points="558.5,458.2 566.5,453.6 574.5,449 582.5,444.5 590.5,440.1 598.5,435.7" fill="none" stroke-width="2" stroke-opacity="0.1"/>
+    <polyline points="598.5,435.7 606.5,431.3 614.5,427.1 622.5,422.8 630.5,418.7 638.5,414.6" fill="none" stroke-width="2" stroke-opacity="0.1"/>
+    <polyline points="638.5,414.6 646.5,410.6 654.5,406.6 662.5,402.8 670.5,399 678.5,395.3" fill="none" stroke-width="2" stroke-opacity="0.1"/>
+    <polyline points="678.5,395.3 686.5,391.7 694.5,388.2 702.5,384.8 710.5,381.4 718.5,378.2" fill="none" stroke-width="2" stroke-opacity="0.1"/>
+    <polyline points="718.5,378.2 726.5,375.1 734.5,372.1 742.5,369.2 750.5,366.5 758.5,363.9" fill="none" stroke-width="2" stroke-opacity="0.2"/>
+    <polyline points="758.5,363.9 766.5,361.4 774.5,359.1 782.5,356.9 790.5,354.9 798.5,353" fill="none" stroke-width="2" stroke-opacity="0.2"/>
+    <polyline points="798.5,353 806.5,351.3 814.5,349.7 822.5,348.4 830.5,347.2 838.5,346.2" fill="none" stroke-width="2" stroke-opacity="0.3"/>
+    <polyline points="838.5,346.2 846.5,345.4 854.5,344.8 862.5,344.4 870.5,344.2 878.5,344.3" fill="none" stroke-width="2" stroke-opacity="0.3"/>
+    <polyline points="878.5,344.3 886.5,344.5 894.5,345 902.5,345.6 910.5,346.6 918.5,347.7" fill="none" stroke-width="2" stroke-opacity="0.4"/>
+    <polyline points="918.5,347.7 926.5,349.1 934.5,350.7 942.5,352.5 950.5,354.6 958.5,356.9" fill="none" stroke-width="2" stroke-opacity="0.5"/>
+    <polyline points="958.5,356.9 966.5,359.4 974.5,362.2 982.5,365.2 990.5,368.4 998.5,371.9" fill="none" stroke-width="2" stroke-opacity="0.6"/>
+    <circle cx="932.5" cy="351.7" r="1.5" stroke="none" fill-opacity="0.3"/>
+    <circle cx="932.5" cy="373.7" r="1.7" stroke="none" fill-opacity="0.3"/>
+    <circle cx="932.5" cy="395.7" r="1.9" stroke="none" fill-opacity="0.4"/>
+    <circle cx="932.5" cy="417.7" r="2.1" stroke="none" fill-opacity="0.4"/>
+    <circle cx="932.5" cy="439.7" r="2.1" stroke="none" fill-opacity="0.4"/>
+    <circle cx="932.5" cy="461.7" r="2.1" stroke="none" fill-opacity="0.4"/>
+    <circle cx="932.5" cy="483.7" r="1.9" stroke="none" fill-opacity="0.4"/>
+    <circle cx="932.5" cy="505.7" r="1.7" stroke="none" fill-opacity="0.3"/>
+    <circle cx="932.5" cy="527.7" r="1.5" stroke="none" fill-opacity="0.3"/>
+    <circle cx="954.5" cy="285.7" r="1.4" stroke="none" fill-opacity="0.3"/>
+    <circle cx="954.5" cy="307.7" r="2" stroke="none" fill-opacity="0.4"/>
+    <circle cx="954.5" cy="329.7" r="2.4" stroke="none" fill-opacity="0.4"/>
+    <circle cx="954.5" cy="351.7" r="2.8" stroke="none" fill-opacity="0.4"/>
+    <circle cx="954.5" cy="373.7" r="3.2" stroke="none" fill-opacity="0.5"/>
+    <circle cx="954.5" cy="395.7" r="3.5" stroke="none" fill-opacity="0.5"/>
+    <circle cx="954.5" cy="417.7" r="3.7" stroke="none" fill-opacity="0.5"/>
+    <circle cx="954.5" cy="439.7" r="3.7" stroke="none" fill-opacity="0.5"/>
+    <circle cx="954.5" cy="461.7" r="3.7" stroke="none" fill-opacity="0.5"/>
+    <circle cx="954.5" cy="483.7" r="3.5" stroke="none" fill-opacity="0.5"/>
+    <circle cx="954.5" cy="505.7" r="3.2" stroke="none" fill-opacity="0.5"/>
+    <circle cx="954.5" cy="527.7" r="2.8" stroke="none" fill-opacity="0.4"/>
+    <circle cx="954.5" cy="549.7" r="2.4" stroke="none" fill-opacity="0.4"/>
+    <circle cx="954.5" cy="571.7" r="2" stroke="none" fill-opacity="0.4"/>
+    <circle cx="954.5" cy="593.7" r="1.4" stroke="none" fill-opacity="0.3"/>
+    <circle cx="976.5" cy="263.7" r="1.6" stroke="none" fill-opacity="0.3"/>
+    <circle cx="976.5" cy="285.7" r="2.2" stroke="none" fill-opacity="0.4"/>
+    <circle cx="976.5" cy="307.7" r="2.8" stroke="none" fill-opacity="0.4"/>
+    <circle cx="976.5" cy="329.7" r="3.4" stroke="none" fill-opacity="0.5"/>
+    <circle cx="976.5" cy="351.7" r="4" stroke="none" fill-opacity="0.5"/>
+    <circle cx="976.5" cy="373.7" r="4.5" stroke="none" fill-opacity="0.6"/>
+    <circle cx="976.5" cy="395.7" r="4.9" stroke="none" fill-opacity="0.6"/>
+    <circle cx="976.5" cy="417.7" r="5.2" stroke="none" fill-opacity="0.6"/>
+    <circle cx="976.5" cy="439.7" r="5.4" stroke="none" fill-opacity="0.7"/>
+    <circle cx="976.5" cy="461.7" r="5.2" stroke="none" fill-opacity="0.6"/>
+    <circle cx="976.5" cy="483.7" r="4.9" stroke="none" fill-opacity="0.6"/>
+    <circle cx="976.5" cy="505.7" r="4.5" stroke="none" fill-opacity="0.6"/>
+    <circle cx="976.5" cy="527.7" r="4" stroke="none" fill-opacity="0.5"/>
+    <circle cx="976.5" cy="549.7" r="3.4" stroke="none" fill-opacity="0.5"/>
+    <circle cx="976.5" cy="571.7" r="2.8" stroke="none" fill-opacity="0.4"/>
+    <circle cx="976.5" cy="593.7" r="2.2" stroke="none" fill-opacity="0.4"/>
+    <circle cx="976.5" cy="615.7" r="1.6" stroke="none" fill-opacity="0.3"/>
+    <circle cx="998.5" cy="241.7" r="1.2" stroke="none" fill-opacity="0.3"/>
+    <circle cx="998.5" cy="263.7" r="1.9" stroke="none" fill-opacity="0.4"/>
+    <circle cx="998.5" cy="285.7" r="2.5" stroke="none" fill-opacity="0.4"/>
+    <circle cx="998.5" cy="307.7" r="3.1" stroke="none" fill-opacity="0.5"/>
+    <circle cx="998.5" cy="329.7" r="3.8" stroke="none" fill-opacity="0.5"/>
+    <circle cx="998.5" cy="351.7" r="4.4" stroke="none" fill-opacity="0.6"/>
+    <circle cx="998.5" cy="373.7" r="5.1" stroke="none" fill-opacity="0.6"/>
+    <circle cx="998.5" cy="395.7" r="5.7" stroke="none" fill-opacity="0.7"/>
+    <circle cx="998.5" cy="417.7" r="6.4" stroke="none" fill-opacity="0.7"/>
+    <circle cx="998.5" cy="439.7" r="7" stroke="none" fill-opacity="0.8"/>
+    <circle cx="998.5" cy="461.7" r="6.4" stroke="none" fill-opacity="0.7"/>
+    <circle cx="998.5" cy="483.7" r="5.7" stroke="none" fill-opacity="0.7"/>
+    <circle cx="998.5" cy="505.7" r="5.1" stroke="none" fill-opacity="0.6"/>
+    <circle cx="998.5" cy="527.7" r="4.4" stroke="none" fill-opacity="0.6"/>
+    <circle cx="998.5" cy="549.7" r="3.8" stroke="none" fill-opacity="0.5"/>
+    <circle cx="998.5" cy="571.7" r="3.1" stroke="none" fill-opacity="0.5"/>
+    <circle cx="998.5" cy="593.7" r="2.5" stroke="none" fill-opacity="0.4"/>
+    <circle cx="998.5" cy="615.7" r="1.9" stroke="none" fill-opacity="0.4"/>
+    <circle cx="998.5" cy="637.7" r="1.2" stroke="none" fill-opacity="0.3"/>
+    <circle cx="1020.5" cy="263.7" r="1.6" stroke="none" fill-opacity="0.3"/>
+    <circle cx="1020.5" cy="285.7" r="2.2" stroke="none" fill-opacity="0.4"/>
+    <circle cx="1020.5" cy="307.7" r="2.8" stroke="none" fill-opacity="0.4"/>
+    <circle cx="1020.5" cy="329.7" r="3.4" stroke="none" fill-opacity="0.5"/>
+    <circle cx="1020.5" cy="351.7" r="4" stroke="none" fill-opacity="0.5"/>
+    <circle cx="1020.5" cy="373.7" r="4.5" stroke="none" fill-opacity="0.6"/>
+    <circle cx="1020.5" cy="395.7" r="4.9" stroke="none" fill-opacity="0.6"/>
+    <circle cx="1020.5" cy="417.7" r="5.2" stroke="none" fill-opacity="0.6"/>
+    <circle cx="1020.5" cy="439.7" r="5.4" stroke="none" fill-opacity="0.7"/>
+    <circle cx="1020.5" cy="461.7" r="5.2" stroke="none" fill-opacity="0.6"/>
+    <circle cx="1020.5" cy="483.7" r="4.9" stroke="none" fill-opacity="0.6"/>
+    <circle cx="1020.5" cy="505.7" r="4.5" stroke="none" fill-opacity="0.6"/>
+    <circle cx="1020.5" cy="527.7" r="4" stroke="none" fill-opacity="0.5"/>
+    <circle cx="1020.5" cy="549.7" r="3.4" stroke="none" fill-opacity="0.5"/>
+    <circle cx="1020.5" cy="571.7" r="2.8" stroke="none" fill-opacity="0.4"/>
+    <circle cx="1020.5" cy="593.7" r="2.2" stroke="none" fill-opacity="0.4"/>
+    <circle cx="1020.5" cy="615.7" r="1.6" stroke="none" fill-opacity="0.3"/>
+    <circle cx="1042.5" cy="285.7" r="1.4" stroke="none" fill-opacity="0.3"/>
+    <circle cx="1042.5" cy="307.7" r="2" stroke="none" fill-opacity="0.4"/>
+    <circle cx="1042.5" cy="329.7" r="2.4" stroke="none" fill-opacity="0.4"/>
+    <circle cx="1042.5" cy="351.7" r="2.8" stroke="none" fill-opacity="0.4"/>
+    <circle cx="1042.5" cy="373.7" r="3.2" stroke="none" fill-opacity="0.5"/>
+    <circle cx="1042.5" cy="395.7" r="3.5" stroke="none" fill-opacity="0.5"/>
+    <circle cx="1042.5" cy="417.7" r="3.7" stroke="none" fill-opacity="0.5"/>
+    <circle cx="1042.5" cy="439.7" r="3.7" stroke="none" fill-opacity="0.5"/>
+    <circle cx="1042.5" cy="461.7" r="3.7" stroke="none" fill-opacity="0.5"/>
+    <circle cx="1042.5" cy="483.7" r="3.5" stroke="none" fill-opacity="0.5"/>
+    <circle cx="1042.5" cy="505.7" r="3.2" stroke="none" fill-opacity="0.5"/>
+    <circle cx="1042.5" cy="527.7" r="2.8" stroke="none" fill-opacity="0.4"/>
+    <circle cx="1042.5" cy="549.7" r="2.4" stroke="none" fill-opacity="0.4"/>
+    <circle cx="1042.5" cy="571.7" r="2" stroke="none" fill-opacity="0.4"/>
+    <circle cx="1042.5" cy="593.7" r="1.4" stroke="none" fill-opacity="0.3"/>
+    <circle cx="1064.5" cy="351.7" r="1.5" stroke="none" fill-opacity="0.3"/>
+    <circle cx="1064.5" cy="373.7" r="1.7" stroke="none" fill-opacity="0.3"/>
+    <circle cx="1064.5" cy="395.7" r="1.9" stroke="none" fill-opacity="0.4"/>
+    <circle cx="1064.5" cy="417.7" r="2.1" stroke="none" fill-opacity="0.4"/>
+    <circle cx="1064.5" cy="439.7" r="2.1" stroke="none" fill-opacity="0.4"/>
+    <circle cx="1064.5" cy="461.7" r="2.1" stroke="none" fill-opacity="0.4"/>
+    <circle cx="1064.5" cy="483.7" r="1.9" stroke="none" fill-opacity="0.4"/>
+    <circle cx="1064.5" cy="505.7" r="1.7" stroke="none" fill-opacity="0.3"/>
+    <circle cx="1064.5" cy="527.7" r="1.5" stroke="none" fill-opacity="0.3"/>
+    <circle cx="998.5" cy="439.7" r="10" stroke="none"/>
+  </g>
+</svg>

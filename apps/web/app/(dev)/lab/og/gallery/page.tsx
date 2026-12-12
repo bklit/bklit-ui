@@ -10,6 +10,7 @@ import {
   chartOgRenderPath,
   docsOgImagePath,
   docsOgSubject,
+  effectsOgImagePath,
   homeOgImagePath,
   OG_DOCS_SLUGS,
 } from "@/lib/chart-og";
@@ -41,6 +42,19 @@ function groups(): GalleryGroup[] {
             square: chartOgRenderPath("site:home", "square"),
           },
           image: { wide: homeOgImagePath(), square: homeOgImagePath("square") },
+        },
+        {
+          id: "effects",
+          label: "Effects",
+          usedOn: "/effects",
+          live: {
+            wide: chartOgRenderPath("site:effects"),
+            square: chartOgRenderPath("site:effects", "square"),
+          },
+          image: {
+            wide: effectsOgImagePath(),
+            square: effectsOgImagePath("square"),
+          },
         },
         {
           id: "default",

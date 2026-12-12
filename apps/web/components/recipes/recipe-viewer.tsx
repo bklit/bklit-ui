@@ -72,9 +72,12 @@ function recipePanelLayout(category: Recipe["category"]) {
       }
     : {
         height: PANEL_HEIGHT_CLASS,
-        previewHeight: PANEL_HEIGHT_CLASS,
+        // A floor, not a fixed height: taller previews (a header card over
+        // the chart) grow the panel and keep their padding instead of
+        // being clipped against the frame.
+        previewHeight: "min-h-[380px] md:min-h-[460px]",
         width: "max-w-3xl",
-        padding: "px-3 py-8 sm:px-8 md:px-12",
+        padding: "px-3 py-10 sm:px-8 md:px-12 md:py-14",
       };
 }
 
