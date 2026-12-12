@@ -155,6 +155,7 @@ export {
   type TooltipData,
   useChart,
   useChartHover,
+  useChartHoverStore,
   useChartStable,
   useYScale,
 } from "./chart-context";

@@ -30,6 +30,17 @@ export interface ShaderLightProps {
   fx?: EffectSettings;
   /** Halftone dot cell size, px. 0 = off. Default 0. */
   halftone?: number;
+  /** Wake the effect around the pointer. Default true. */
+  hover?: boolean;
+  /** Size of the pointer's pool of light, px. Default 90. */
+  hoverRadius?: number;
+  /**
+   * Inside a `<ShaderStage>` on browsers with html-in-canvas: bend the
+   * chart's own pixels as well as lighting them. Default true.
+   */
+  capture?: boolean;
+  /** How hard capture mode bends the chart's pixels, 0–2. Default 1. */
+  distort?: number;
 }
 
 export const LIGHT_DEFAULTS = {
@@ -44,6 +55,10 @@ export const LIGHT_DEFAULTS = {
   bleed: 24,
   effect: "aurora",
   halftone: 0,
+  hover: true,
+  hoverRadius: 90,
+  capture: true,
+  distort: 1,
 } as const;
 
 export const SHADER_REVEAL_PALETTES = {

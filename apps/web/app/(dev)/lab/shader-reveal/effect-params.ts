@@ -259,11 +259,11 @@ export const EFFECT_PARAMS: Record<ShaderRevealEffect, EffectParam[]> = {
     },
     {
       key: "lift",
-      label: "Wisp lift",
-      min: 0,
-      max: 60,
+      label: "Plume height",
+      min: 8,
+      max: 140,
       step: 1,
-      default: 12,
+      default: 44,
       unit: "px",
     },
     {

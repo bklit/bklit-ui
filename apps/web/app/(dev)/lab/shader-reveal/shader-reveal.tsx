@@ -3,7 +3,7 @@
 import { useReducedMotion } from "motion/react";
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import { stripUndefined } from "./chart-shader-reveal";
+import { SurfaceCanvas, stripUndefined } from "./chart-shader-reveal";
 import { paintDomMask } from "./dom-mask";
 import { resolveFx } from "./effect-params";
 import {
@@ -17,6 +17,14 @@ import {
   createShaderRevealRenderer,
   type ShaderRevealRenderer,
 } from "./shader-reveal-gl";
+import { useShaderStage } from "./shader-stage";
+import {
+  collectKeepRects,
+  placeInCanvas,
+  stepPresence,
+  useElementSize,
+  usePointerPresence,
+} from "./surface";
 
 /**
  * Chart-agnostic shader reveal — drop it into any SVG chart as a child:
@@ -60,13 +68,24 @@ export function ShaderReveal(props: ShaderRevealProps) {
     width: number;
     height: number;
   } | null>(null);
-  const canvasRef = useRef<HTMLCanvasElement>(null);
+
+  const stage = useShaderStage();
+  const [glFailed, setGlFailed] = useState(false);
+  const capturing = Boolean(
+    light.capture && stage?.supported && stage.stage && !glFailed
+  );
+  const stageSize = useElementSize(capturing ? stage?.stage : null);
+
+  const [canvas, setCanvas] = useState<HTMLCanvasElement | null>(null);
+  const [renderer, setRenderer] = useState<ShaderRevealRenderer | null>(null);
   const rendererRef = useRef<ShaderRevealRenderer | null>(null);
   const maskCtx = useRef<CanvasRenderingContext2D | null>(null);
+  const sceneReady = useRef(false);
   const rafRef = useRef(0);
   const mountedAt = useRef(performance.now());
   const lastFrame = useRef(0);
   const lastMutation = useRef(performance.now());
+  const lastMaskSize = useRef("");
   const closedAt = useRef<number | null>(null);
   const dpr = currentDpr();
 
@@ -82,8 +101,9 @@ export function ShaderReveal(props: ShaderRevealProps) {
     [paletteKey, seriesColor, firstFill, svg]
   );
 
-  const live = useRef({ ...light, palette, marks, trackChanges });
-  live.current = { ...light, palette, marks, trackChanges };
+  const snapshot = { ...light, palette, marks, trackChanges, capturing, dpr };
+  const live = useRef(snapshot);
+  live.current = snapshot;
 
   // Keep the canvas over the svg (plus bleed), relative to its offset parent.
   useLayoutEffect(() => {
@@ -91,12 +111,16 @@ export function ShaderReveal(props: ShaderRevealProps) {
       return;
     }
     const measure = () => {
-      const canvas = canvasRef.current;
-      const parent = (canvas?.parentElement?.offsetParent ??
-        svg.parentElement) as HTMLElement | null;
-      if (!parent) {
+      // The canvas is absolutely placed in the svg's parent: measure against
+      // that parent if it's positioned, else against its offset parent.
+      const host = svg.parentElement;
+      if (!host) {
         return;
       }
+      const parent =
+        getComputedStyle(host).position === "static"
+          ? ((host.offsetParent as HTMLElement | null) ?? host)
+          : host;
       const s = svg.getBoundingClientRect();
       const p = parent.getBoundingClientRect();
       const next = {
@@ -118,7 +142,6 @@ export function ShaderReveal(props: ShaderRevealProps) {
     measure();
     const ro = new ResizeObserver(measure);
     ro.observe(svg);
-    // Second pass once the canvas exists and knows its offset parent.
     const id = requestAnimationFrame(measure);
     return () => {
       ro.disconnect();
@@ -134,30 +157,37 @@ export function ShaderReveal(props: ShaderRevealProps) {
     }
   };
 
+  const pointer = usePointerPresence(
+    svg?.parentElement,
+    light.hover && !reducedMotion,
+    startLoop
+  );
+
+  /** Draw one frame. Returns true while there is still something moving. */
   // biome-ignore lint/complexity/noExcessiveCognitiveComplexity: one frame of the render loop
-  frameRef.current = () => {
-    const renderer = rendererRef.current;
-    const canvas = canvasRef.current;
-    if (!(renderer && canvas && svg)) {
-      rafRef.current = 0;
-      return;
+  const renderFrame = () => {
+    const r = rendererRef.current;
+    if (!(r && canvas && svg)) {
+      return false;
     }
     const v = live.current;
     const now = performance.now();
     const dt = Math.min(0.1, (now - lastFrame.current) / 1000);
     lastFrame.current = now;
+    const hovering = stepPresence(pointer.current, dt);
 
     const sinceMount = now - mountedAt.current;
     const quiet = now - lastMutation.current;
     // The reveal window opens on mount and, once shut, stays shut: springs
     // settling or a hover later must not light the chart up again.
     const windowOpen =
-      v.trackChanges ||
-      (closedAt.current === null &&
-        (sinceMount < MIN_WINDOW_MS || quiet < QUIET_MS) &&
-        sinceMount < MAX_WINDOW_MS);
-    if (!(windowOpen || v.trackChanges) && closedAt.current === null) {
-      closedAt.current = now;
+      !reducedMotion &&
+      (v.trackChanges ||
+        (closedAt.current === null &&
+          (sinceMount < MIN_WINDOW_MS || quiet < QUIET_MS) &&
+          sinceMount < MAX_WINDOW_MS));
+    if (!windowOpen && closedAt.current === null) {
+      closedAt.current = reducedMotion ? now - v.linger : now;
     }
     // Same afterglow fade as the sweep: `linger` ms from when the reveal ends.
     const settle =
@@ -168,21 +198,20 @@ export function ShaderReveal(props: ShaderRevealProps) {
           );
     const tau = Math.max(0.05, v.trail / 400);
 
-    // Re-read the marks while anything can still be moving.
+    // Re-read the marks while anything can still be moving, or the size changed.
     const bleed = v.bleed;
     const rect = svg.getBoundingClientRect();
-    const cssW = rect.width + bleed * 2;
-    const cssH = rect.height + bleed * 2;
-    if (windowOpen || quiet < QUIET_MS) {
+    const maskW = Math.max(1, Math.round(rect.width + bleed * 2));
+    const maskH = Math.max(1, Math.round(rect.height + bleed * 2));
+    const sizeKey = `${maskW}x${maskH}`;
+    if (windowOpen || quiet < QUIET_MS || sizeKey !== lastMaskSize.current) {
       maskCtx.current ??= document.createElement("canvas").getContext("2d");
       const ctx = maskCtx.current;
       if (ctx) {
         // Mask at 1 CSS px per texel: the light is soft, and this runs per frame.
-        const w = Math.max(1, Math.round(cssW));
-        const h = Math.max(1, Math.round(cssH));
-        if (ctx.canvas.width !== w || ctx.canvas.height !== h) {
-          ctx.canvas.width = w;
-          ctx.canvas.height = h;
+        if (ctx.canvas.width !== maskW || ctx.canvas.height !== maskH) {
+          ctx.canvas.width = maskW;
+          ctx.canvas.height = maskH;
         }
         paintDomMask({
           ctx,
@@ -192,25 +221,43 @@ export function ShaderReveal(props: ShaderRevealProps) {
           scale: 1,
           marks: v.marks,
         });
-        renderer.setMask(ctx.canvas);
+        r.setMask(ctx.canvas);
+        lastMaskSize.current = sizeKey;
       }
     }
-    renderer.stepHeat(Math.exp(-dt / tau), windowOpen ? 1 : 0);
+    r.stepHeat(Math.exp(-dt / tau), windowOpen ? 1 : 0);
 
-    renderer.render({
+    const c = canvas.getBoundingClientRect();
+    const origin = { x: c.left, y: c.top };
+    const { plotX, plotY, maskRect } = placeInCanvas(origin, rect, rect, bleed);
+    const p = pointer.current;
+    const capture = v.capturing && sceneReady.current;
+    const keep = collectKeepRects(
+      capture ? (stage?.stage ?? svg.parentElement) : svg.parentElement,
+      origin
+    );
+
+    r.render({
       driver: "heat",
       front: 0,
-      plotX: bleed,
-      plotY: bleed,
+      plotX,
+      plotY,
       plotWidth: rect.width,
       plotHeight: rect.height,
-      canvasWidth: cssW,
-      canvasHeight: cssH,
-      dpr,
+      canvasWidth: c.width,
+      canvasHeight: c.height,
+      dpr: v.dpr,
       time: sinceMount / 1000,
       settle,
       effect: v.effect,
       fx: resolveFx(v.effect, v.fx),
+      maskRect,
+      hover: [p.clientX - origin.x, p.clientY - origin.y, p.presence],
+      hoverRadius: v.hoverRadius,
+      capture,
+      sceneRect: [bleed, bleed, c.width - bleed * 2, c.height - bleed * 2],
+      distort: v.distort,
+      keep,
       intensity: v.intensity,
       band: v.band,
       trail: v.trail,
@@ -220,24 +267,36 @@ export function ShaderReveal(props: ShaderRevealProps) {
       palette: v.palette,
     });
 
-    // Done once the afterglow has faded (or, tracking, once the heat is gone).
+    // Done once the afterglow has faded (or, tracking, once the heat is gone)
+    // and the pointer has let go.
     const cooled = quiet > QUIET_MS + tau * 4000;
-    if (settle >= 1 || (v.trackChanges && cooled)) {
-      renderer.clear();
-      rafRef.current = 0;
-      return;
+    if ((settle >= 1 || (v.trackChanges && cooled)) && !hovering) {
+      // Capturing, the canvas *is* the chart: leave the last (plain) frame up.
+      if (!capture) {
+        r.clear();
+      }
+      return false;
     }
-    rafRef.current = requestAnimationFrame(() => frameRef.current());
+    return true;
+  };
+
+  frameRef.current = () => {
+    rafRef.current = 0;
+    if (renderFrame()) {
+      startLoop();
+    }
   };
 
   // Watch the svg: any geometry change re-opens the loop.
   useEffect(() => {
-    if (!svg || reducedMotion) {
+    if (!svg) {
       return;
     }
     const mo = new MutationObserver(() => {
       lastMutation.current = performance.now();
-      startLoop();
+      if (!reducedMotion) {
+        startLoop();
+      }
     });
     mo.observe(svg, { attributes: true, childList: true, subtree: true });
     const first = svg.querySelector<SVGElement>(
@@ -249,66 +308,101 @@ export function ShaderReveal(props: ShaderRevealProps) {
     return () => mo.disconnect();
   }, [svg, reducedMotion]);
 
-  // GL lives as long as the canvas.
+  // GL lives as long as the canvas element (it moves when capture flips).
   useEffect(() => {
-    const canvas = canvasRef.current;
-    if (!canvas || rendererRef.current) {
+    if (!canvas) {
       return;
     }
+    let created: ShaderRevealRenderer | null = null;
     try {
-      rendererRef.current = createShaderRevealRenderer(canvas);
+      created = createShaderRevealRenderer(canvas);
     } catch (error) {
       console.warn(error);
-      rendererRef.current = null;
+      setGlFailed(true);
     }
+    rendererRef.current = created;
+    sceneReady.current = false;
+    lastMaskSize.current = "";
+    setRenderer(created);
     if (!reducedMotion) {
       startLoop();
     }
-  }, [box !== null]);
-
-  useEffect(
-    () => () => {
+    return () => {
       cancelAnimationFrame(rafRef.current);
       rafRef.current = 0;
-      rendererRef.current?.dispose();
-      rendererRef.current = null;
-    },
-    []
-  );
+      created?.dispose();
+      if (rendererRef.current === created) {
+        rendererRef.current = null;
+      }
+    };
+  }, [canvas]);
+
+  // Capture: upload each new snapshot of the chart and draw it in the same paint.
+  useEffect(() => {
+    if (!(capturing && renderer && stage)) {
+      return;
+    }
+    const detach = stage.attach({
+      onScene: (source) => {
+        renderer.setScene(source);
+        sceneReady.current = true;
+        if (renderFrame()) {
+          startLoop();
+        }
+      },
+    });
+    return () => {
+      sceneReady.current = false;
+      detach();
+    };
+  }, [capturing, renderer, stage]);
 
   const anchor = <g data-shader-reveal-anchor="" ref={anchorRef} />;
+  const bleed = light.bleed;
+
+  if (capturing && stage?.stage) {
+    if (!stageSize) {
+      return anchor;
+    }
+    return (
+      <>
+        {anchor}
+        {createPortal(
+          <SurfaceCanvas
+            blend="normal"
+            dpr={dpr}
+            height={stageSize.height + bleed * 2}
+            left={-bleed}
+            onCanvas={setCanvas}
+            slot="shader-reveal"
+            top={-bleed}
+            width={stageSize.width + bleed * 2}
+          />,
+          stage.stage
+        )}
+      </>
+    );
+  }
+
   const host = svg?.parentElement;
   if (!(host && box)) {
     return anchor;
   }
 
-  const bleed = light.bleed;
-  const cssWidth = box.width + bleed * 2;
-  const cssHeight = box.height + bleed * 2;
-
   return (
     <>
       {anchor}
       {createPortal(
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute"
-          data-slot="shader-reveal"
-          style={{
-            left: box.left - bleed,
-            top: box.top - bleed,
-            width: cssWidth,
-            height: cssHeight,
-            mixBlendMode: light.blend,
-          }}
-        >
-          <canvas
-            className="block size-full"
-            height={Math.round(cssHeight * dpr)}
-            ref={canvasRef}
-            width={Math.round(cssWidth * dpr)}
-          />
-        </div>,
+        <SurfaceCanvas
+          blend={light.blend}
+          dpr={dpr}
+          height={box.height + bleed * 2}
+          left={box.left - bleed}
+          onCanvas={setCanvas}
+          slot="shader-reveal"
+          top={box.top - bleed}
+          width={box.width + bleed * 2}
+        />,
         host
       )}
     </>

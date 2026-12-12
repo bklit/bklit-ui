@@ -50,6 +50,21 @@ export interface ShaderRevealUniforms {
   effect: ShaderRevealEffect;
   /** Six per-effect settings (see `effect-params.ts`). */
   fx: number[];
+  /** Where the mask/heat texture sits in the canvas, CSS px [x, y, w, h]. */
+  maskRect: [number, number, number, number];
+  /** Pointer in canvas CSS px and its eased presence (0 = away). */
+  hover: [number, number, number];
+  hoverRadius: number;
+  /** Capture mode: draw the uploaded scene, bent by the effect, under the light. */
+  capture: boolean;
+  sceneRect: [number, number, number, number];
+  /** How hard capture mode bends the chart's pixels. */
+  distort: number;
+  /**
+   * Up to 4 rects (canvas CSS px, flat [x, y, w, h, …]) the effect leaves
+   * alone — the tooltip panel and pills stay crisp and unlit.
+   */
+  keep: number[];
   intensity: number;
   band: number;
   trail: number;
@@ -115,6 +130,18 @@ uniform float uHalftone;
 uniform vec3 uPal[4];
 /* Per-effect settings — meaning depends on uEffect (see effect-params.ts). */
 uniform float uFx[6];
+/* Where the mask (and heat) texture sits in canvas CSS px: x, y, w, h. */
+uniform vec4 uMaskRect;
+/* Pointer: x, y in canvas CSS px, z = presence 0–1 (eased in/out). */
+uniform vec3 uHover;
+uniform float uHoverRadius;
+/* Capture: the real chart, drawn by html-in-canvas, and where it sits. */
+uniform int uCapture;
+uniform sampler2D uScene;
+uniform vec4 uSceneRect;
+uniform float uDistort;
+uniform vec4 uKeep[4];
+uniform int uKeepCount;
 
 float hash21(vec2 v) {
   uvec2 u = uvec2(ivec2(floor(v)) + 32768);
@@ -155,7 +182,8 @@ vec3 palette(float t) {
 }
 
 vec2 toUv(vec2 css) {
-  return vec2(css.x, uCanvas.y - css.y) / uCanvas;
+  vec2 q = (css - uMaskRect.xy) / uMaskRect.zw;
+  return vec2(q.x, 1.0 - q.y);
 }
 
 /* Shape at a point: r = edge / line core, g = glow, b = fill. */
@@ -186,7 +214,14 @@ vec2 revealAt(vec2 css) {
     trail = heat;
     front = pow(heat, clamp(84.0 / max(uBand, 1.0), 1.0, 8.0));
   }
-  return vec2(front, trail);
+  vec2 rv = vec2(front, trail) * (1.0 - uSettle);
+  // The pointer is a second, local reveal: every effect wakes up round it.
+  if (uHover.z > 0.001) {
+    float hd = length(css - uHover.xy);
+    float hv = uHover.z * exp(-(hd * hd) / (uHoverRadius * uHoverRadius));
+    rv = max(rv, vec2(hv * 0.85, hv));
+  }
+  return rv;
 }
 
 /* 0 — Aurora: iridescent light rides the front, washes the fill, cools. */
@@ -292,6 +327,19 @@ vec3 fxElectric(vec2 css, vec2 p, vec4 m, vec2 r) {
   return col;
 }
 
+/* Glitch row tear (x) and channel split (y) at a point — shared by the light
+   and, in capture mode, by the real chart pixels. */
+vec2 glitchShift(vec2 p, float env) {
+  float tick = floor(uTime * uFx[3]);
+  float band = max(uFx[2], 1.0);
+  float rowH = 3.0 + (band - 3.0) * hash21(vec2(floor(p.y / band), tick));
+  float row = floor(p.y / rowH);
+  float rnd = hash21(vec2(row, tick + 7.0));
+  float tear = (rnd - 0.5) * uFx[0] * env * step(0.6, rnd);
+  float split = uFx[1] * (0.2 + 0.8 * env);
+  return vec2(tear, split);
+}
+
 /* 3 — Glitch: rows tear sideways, channels split, scanlines roll. */
 vec3 fxGlitch(vec2 css, vec2 p, vec4 m, vec2 r) {
   float t = uTime;
@@ -299,13 +347,10 @@ vec3 fxGlitch(vec2 css, vec2 p, vec4 m, vec2 r) {
   if (env < 0.003) {
     return vec3(0.0);
   }
+  vec2 shift = glitchShift(p, env);
+  float tear = shift.x;
+  float split = shift.y;
   float tick = floor(t * uFx[3]);
-  float band = max(uFx[2], 1.0);
-  float rowH = 3.0 + (band - 3.0) * hash21(vec2(floor(p.y / band), tick));
-  float row = floor(p.y / rowH);
-  float rnd = hash21(vec2(row, tick + 7.0));
-  float tear = (rnd - 0.5) * uFx[0] * env * step(0.6, rnd);
-  float split = uFx[1] * (0.2 + 0.8 * env);
   vec4 mr = maskAt(css + vec2(tear + split, 0.0));
   vec4 mg = maskAt(css + vec2(tear, 0.0));
   vec4 mb = maskAt(css + vec2(tear - split, 0.0));
@@ -352,65 +397,92 @@ vec3 fxMatrix(vec2 css, vec2 p, vec4 m, vec2 r) {
   return col * on * level * inShape;
 }
 
-/* 5 — Smoke: the revealed shape smoulders — turbulence rolls through the
-   fill, and short wisps lift off the line. It stays on the shape. */
+/* 5 — Smoke: plumes stream up off the line itself. Each pixel looks down
+   for the line below it (the emitter); the closer the line, the denser the
+   smoke. Rising turbulence breaks the plume into puffs and sways it. */
 vec3 fxSmoke(vec2 css, vec2 p, vec4 m, vec2 r) {
   float t = uTime;
-  vec2 q = p * 0.02 * uFx[0];
+  float H = max(uFx[1], 4.0);
   float ts = t * uFx[2];
-  float w = fbm(q * 1.2 + vec2(ts * 0.12, ts * 0.55));
-  float s = fbm(q * 1.9 + vec2(w * 1.8, ts * 0.8));
-  // Wisps rise only a few px, so they read as coming off the edge.
-  float lift = 3.0 + uFx[1] * s;
-  vec2 up = css + vec2((w - 0.5) * 6.0, lift);
-  vec4 mu = maskAt(up);
-  vec2 ru = revealAt(up);
-  float here = max(m.b * 0.75, m.g) * (r.x * 1.3 + r.y);
-  float wisp = max(mu.r, mu.g * 0.7) * (ru.x * 1.3 + ru.y) * 0.9;
-  float density = smoothstep(uFx[3], 0.9, s) * max(here, wisp);
-  vec3 tone = mix(palette(p.x * 0.0015 + s * 0.6 + t * 0.05), vec3(0.85), uFx[4]);
-  vec3 col = tone * density;
-  col += palette(p.x * 0.002 + t * 0.1) * m.r * r.x * 0.8;
+  // Light by the reveal at the emitter, not just here.
+  vec2 rl = max(r, revealAt(css + vec2(0.0, H * 0.45)));
+  float env = rl.x * 1.3 + rl.y;
+  if (env < 0.003) {
+    return vec3(0.0);
+  }
+  float sc = 0.03 * uFx[0];
+  vec2 q = vec2(p.x, p.y + ts * 28.0) * sc;
+  float w = fbm(q + vec2(ts * 0.12, 0.0));
+  float n = fbm(q * 1.8 + vec2(w * 2.2, -ts * 0.35));
+  // March down toward the emitter; a per-pixel jitter hides the steps.
+  const int STEPS = 12;
+  float stepLen = H / float(STEPS);
+  float jitter = hash21(css * 1.37 + floor(t * 60.0));
+  float dens = 0.0;
+  for (int i = 0; i < STEPS; i++) {
+    float d = (float(i) + jitter) * stepLen;
+    float sway = (w - 0.5) * d * 1.1 + sin(p.y * 0.045 + ts * 1.4) * d * 0.12;
+    vec4 mo = maskAt(css + vec2(sway, d));
+    float src = max(mo.r, mo.g * 0.7);
+    dens += src * exp(-d / (H * 0.42));
+  }
+  dens *= min(1.0, stepLen / 6.0) * 1.4;
+  dens *= smoothstep(uFx[3], 0.95, n) * 1.8;
+  vec3 tone = mix(palette(p.x * 0.0015 + n * 0.6 + t * 0.05), vec3(0.85), uFx[4]);
+  vec3 col = tone * min(dens, 1.2) * env * 0.9;
+  // The emitter itself smoulders.
+  col += palette(p.x * 0.002 + t * 0.1) * (m.r * (rl.x * 0.9 + rl.y * 0.35) + m.g * rl.x * 0.25);
   return col;
 }
 
-/* 6 — Particles: sparks lift off the shape as it is revealed, and fade. */
+/* 6 — Particles: sparks are emitted from the line and rise off it. Every
+   column of the plot runs a few spark slots on a loop; a spark is drawn only
+   where the line sits directly beneath its path, so it leaves from the line. */
 vec3 fxParticles(vec2 css, vec2 p, vec4 m, vec2 r) {
   float t = uTime;
   float cell = max(uFx[0], 3.0);
-  vec2 g = floor(p / cell);
+  float H = 26.0 * uFx[1];
+  float gx = floor(p.x / cell);
   vec3 col = vec3(0.0);
-  for (int y = -1; y <= 3; y++) {
-    for (int x = -1; x <= 1; x++) {
-      vec2 id = g + vec2(float(x), float(y));
-      float h1 = hash21(id);
-      if (h1 < 1.0 - uFx[4]) {
+  for (int c = -1; c <= 1; c++) {
+    float cid = gx + float(c);
+    for (int k = 0; k < 4; k++) {
+      float fk = float(k);
+      float h1 = hash21(vec2(cid, fk));
+      float h2 = hash21(vec2(cid, fk + 11.0));
+      float h3 = hash21(vec2(cid, fk + 23.0));
+      float cyc = t * (0.45 + 0.8 * h2) + h1 * 7.0;
+      float a = fract(cyc);
+      float life = floor(cyc);
+      if (hash21(vec2(cid * 3.1 + fk, life)) > uFx[4]) {
         continue;
       }
-      float h2 = hash21(id + 17.0);
-      float h3 = hash21(id + 41.0);
-      vec2 base = (id + vec2(h2, h3)) * cell;
-      vec2 baseCss = base + uPlot.xy;
-      vec4 mb = maskAt(baseCss);
-      float inShape = max(max(mb.b, mb.g), mb.r);
-      if (inShape < 0.05) {
+      float x0 = (cid + 0.15 + 0.7 * hash21(vec2(cid + fk * 5.0, life + 3.0))) * cell;
+      // Fast off the line, slowing as it rises.
+      float rise = (1.0 - (1.0 - a) * (1.0 - a)) * H * (0.6 + 0.8 * h3);
+      float px = x0 + (h3 - 0.5) * uFx[5] * a + sin(a * 6.0 + h1 * 6.28) * 2.0 * a;
+      float size = (0.8 + 1.4 * h2) * uFx[2] * (1.0 - 0.45 * a);
+      float dx = p.x - px;
+      if (abs(dx) > size * 3.0) {
         continue;
       }
-      vec2 rb = revealAt(baseCss);
-      float life = rb.y;
-      if (life < 0.01) {
+      // Where this spark left from: the line, rise px below.
+      vec2 origin = vec2(x0 + uPlot.x, css.y + rise);
+      vec4 mo = maskAt(origin);
+      float on = max(mo.r, mo.g * mo.g);
+      if (on < 0.02) {
         continue;
       }
-      float age = 1.0 - life;
-      vec2 pos = base + vec2((h1 - 0.5) * uFx[5] * age, -age * cell * uFx[1]);
-      float size = (0.7 + 1.8 * h2 * life) * uFx[2];
-      float d = length(p - pos);
-      float twinkle = 0.55 + 0.45 * sin(t * (10.0 + 14.0 * h3) * uFx[3] + h1 * 6.28);
-      float spark = exp(-(d * d) / (size * size)) * life * twinkle;
-      col += mix(palette(h1 + t * 0.05), vec3(1.0), rb.x * 0.7) * spark * 1.8;
+      vec2 ro = revealAt(origin);
+      float env = ro.x * 1.4 + ro.y;
+      float fade = (1.0 - a) * smoothstep(0.0, 0.08, a);
+      float tw = 0.6 + 0.4 * sin(t * (10.0 + 14.0 * h3) * uFx[3] + h1 * 6.28);
+      float spark = exp(-(dx * dx) / (size * size)) * on * fade * tw * env;
+      col += mix(palette(h1 + t * 0.05), vec3(1.0), 0.3 + 0.45 * (1.0 - a)) * spark * 1.9;
     }
   }
-  col += palette(p.x * 0.002 + t * 0.1) * (m.r * r.x * 1.4 + m.g * r.x * 0.4);
+  // The line glows where it is emitting.
+  col += palette(p.x * 0.002 + t * 0.1) * (m.r * (r.x * 1.4 + r.y * 0.4) + m.g * r.x * 0.4);
   return col;
 }
 
@@ -434,7 +506,90 @@ vec3 shade(vec2 css) {
   } else {
     col = fxAurora(css, p, m, r);
   }
-  return col * (1.0 - uSettle) * uIntensity;
+  return col * uIntensity;
+}
+
+vec4 sceneAt(vec2 css) {
+  vec2 q = (css - uSceneRect.xy) / uSceneRect.zw;
+  if (q.x < 0.0 || q.y < 0.0 || q.x > 1.0 || q.y > 1.0) {
+    return vec4(0.0);
+  }
+  return texture(uScene, vec2(q.x, 1.0 - q.y));
+}
+
+/* 1 inside a keep rect (tooltip panel, pills), else 0. */
+float inKeep(vec2 css) {
+  for (int i = 0; i < 4; i++) {
+    if (i >= uKeepCount) {
+      break;
+    }
+    vec4 k = uKeep[i];
+    if (css.x >= k.x && css.y >= k.y && css.x <= k.x + k.z && css.y <= k.y + k.w) {
+      return 1.0;
+    }
+  }
+  return 0.0;
+}
+
+/* A displaced scene sample that never drags kept UI out of its box. */
+vec2 gHome;
+vec4 sceneFrom(vec2 css) {
+  return inKeep(css) > 0.5 ? sceneAt(gHome) : sceneAt(css);
+}
+
+/*
+ * Capture mode: the chart's own pixels, bent by the active effect wherever
+ * the reveal (or the pointer) is. Premultiplied RGBA.
+ */
+vec4 sceneComposite(vec2 css) {
+  gHome = css;
+  if (inKeep(css) > 0.5) {
+    return sceneAt(css);
+  }
+  vec2 p = css - uPlot.xy;
+  vec2 r = revealAt(css);
+  float env = clamp(r.x + r.y * 0.5, 0.0, 1.0) * uDistort;
+  if (env < 0.002) {
+    return sceneAt(css);
+  }
+  float t = uTime;
+  if (uEffect == 3) {
+    // Glitch: tear rows and split the real RGB channels.
+    vec2 g = glitchShift(p, env);
+    vec4 cr = sceneFrom(css + vec2(g.x + g.y, 0.0));
+    vec4 cg = sceneFrom(css + vec2(g.x, 0.0));
+    vec4 cb = sceneFrom(css + vec2(g.x - g.y, 0.0));
+    float a = max(cr.a, max(cg.a, cb.a));
+    vec4 c = vec4(cr.r, cg.g, cb.b, a);
+    return c * (1.0 - uFx[5] * 0.5 + uFx[5] * 0.5 * sin(css.y * 3.14159 + t * 40.0));
+  }
+  if (uEffect == 4) {
+    // Matrix: the chart resolves out of glyph-sized blocks.
+    float cell = max(uFx[0], 3.0);
+    vec2 snapped = (floor(p / cell) + 0.5) * cell + uPlot.xy;
+    return mix(sceneFrom(css), sceneFrom(snapped), smoothstep(0.05, 0.6, env));
+  }
+  vec2 off;
+  if (uEffect == 5) {
+    // Smoke: the fill smears upward along the turbulence.
+    vec2 q = p * 0.02 * uFx[0] + vec2(0.0, t * 0.5 * uFx[2]);
+    off = (vec2(fbm(q), fbm(q + 5.2)) - 0.5) * vec2(24.0, 36.0) + vec2(0.0, 10.0);
+  } else if (uEffect == 2) {
+    // Electric: a hard jitter that re-strikes.
+    float strike = floor(t * 20.0 * uFx[2]);
+    off = vec2(jagged(p.y, strike + 5.0), jagged(p.x, strike)) * 6.0 * uFx[1];
+  } else if (uEffect == 1) {
+    // Strings: the chart waves like a plucked string.
+    off = vec2(0.0, sin(p.x * 0.035 * uFx[2] + t * 3.0 * uFx[3]) * 7.0 * uFx[1]);
+  } else if (uEffect == 6) {
+    off = (vec2(hash21(css + t), hash21(css - t)) - 0.5) * 3.0;
+  } else {
+    // Aurora: a soft refraction, like looking through warm air.
+    float bend = fbm(vec2(p.y * 0.011, t * 0.55)) - 0.5;
+    float drift = fbm(p * 0.007 + vec2(-t * 0.22, t * 0.09)) - 0.5;
+    off = vec2(bend, drift) * 14.0;
+  }
+  return sceneFrom(css + off * env);
 }
 
 void main() {
@@ -457,8 +612,14 @@ void main() {
   } else {
     col = shade(css);
   }
-  col = min(col, vec3(1.0));
-  outColor = vec4(col, max(col.r, max(col.g, col.b)));
+  col = min(col, vec3(1.0)) * (1.0 - inKeep(css));
+  float lightA = max(col.r, max(col.g, col.b));
+  if (uCapture == 1) {
+    vec4 scene = sceneComposite(css);
+    outColor = vec4(min(scene.rgb + col, vec3(1.0)), max(scene.a, lightA));
+    return;
+  }
+  outColor = vec4(col, lightA);
 }`;
 
 function compile(gl: WebGL2RenderingContext, type: number, source: string) {
@@ -515,6 +676,8 @@ function makeTexture(gl: WebGL2RenderingContext) {
 export interface ShaderRevealRenderer {
   /** Upload a new mask. The previous one is kept for the heat diff. */
   setMask(source: TexImageSource): void;
+  /** Capture mode: upload the real chart (premultiplied). */
+  setScene(source: TexImageSource): void;
   /** Heat driver: diff the last two masks into the heat buffer. */
   stepHeat(decay: number, gain: number): void;
   resetHeat(): void;
@@ -544,6 +707,7 @@ export function createShaderRevealRenderer(
   let maskW = 1;
   let maskH = 1;
   // Heat ping-pong at mask resolution.
+  const scene = makeTexture(gl);
   const heat = [makeTexture(gl), makeTexture(gl)];
   const fbos = heat.map((tex) => {
     const fbo = gl.createFramebuffer();
@@ -623,6 +787,15 @@ export function createShaderRevealRenderer(
     "uSettle",
     "uEffect",
     "uFx",
+    "uMaskRect",
+    "uHover",
+    "uHoverRadius",
+    "uCapture",
+    "uScene",
+    "uSceneRect",
+    "uDistort",
+    "uKeep",
+    "uKeepCount",
     "uIntensity",
     "uBand",
     "uTrail",
@@ -673,6 +846,20 @@ export function createShaderRevealRenderer(
       sizeHeat(maskW, maskH);
       fresh = true;
     },
+    setScene(source) {
+      gl.bindTexture(gl.TEXTURE_2D, scene);
+      gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, true);
+      gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true);
+      gl.texImage2D(
+        gl.TEXTURE_2D,
+        0,
+        gl.RGBA,
+        gl.RGBA,
+        gl.UNSIGNED_BYTE,
+        source
+      );
+      gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false);
+    },
     stepHeat(decay, gain) {
       const write = 1 - heatRead;
       gl.bindFramebuffer(gl.FRAMEBUFFER, fbos[write] ?? null);
@@ -704,6 +891,8 @@ export function createShaderRevealRenderer(
       gl.bindVertexArray(vao);
       bind(0, maskCur);
       bind(1, heat[heatRead] ?? null);
+      bind(2, scene);
+      gl.uniform1i(L.uScene ?? null, 2);
       gl.uniform1i(L.uMask ?? null, 0);
       gl.uniform1i(L.uHeat ?? null, 1);
       gl.uniform1i(L.uDriver ?? null, u.driver === "sweep" ? 0 : 1);
@@ -732,6 +921,19 @@ export function createShaderRevealRenderer(
       gl.uniform1f(L.uHalftone ?? null, u.halftone);
       gl.uniform3fv(L.uPal ?? null, u.palette.flat());
       gl.uniform1fv(L.uFx ?? null, u.fx);
+      gl.uniform4fv(L.uMaskRect ?? null, u.maskRect);
+      gl.uniform3fv(L.uHover ?? null, u.hover);
+      gl.uniform1f(L.uHoverRadius ?? null, Math.max(1, u.hoverRadius));
+      gl.uniform1i(L.uCapture ?? null, u.capture ? 1 : 0);
+      gl.uniform4fv(L.uSceneRect ?? null, u.sceneRect);
+      gl.uniform1f(L.uDistort ?? null, u.distort);
+      const keep = new Float32Array(16);
+      keep.set(u.keep.slice(0, 16));
+      gl.uniform4fv(L.uKeep ?? null, keep);
+      gl.uniform1i(
+        L.uKeepCount ?? null,
+        Math.min(4, Math.floor(u.keep.length / 4))
+      );
       gl.drawArrays(gl.TRIANGLES, 0, 3);
     },
     clear() {
@@ -740,7 +942,7 @@ export function createShaderRevealRenderer(
       gl.clear(gl.COLOR_BUFFER_BIT);
     },
     dispose() {
-      for (const tex of [maskCur, maskPrev, ...heat]) {
+      for (const tex of [maskCur, maskPrev, scene, ...heat]) {
         gl.deleteTexture(tex);
       }
       for (const fbo of fbos) {

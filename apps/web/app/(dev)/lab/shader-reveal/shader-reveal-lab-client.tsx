@@ -37,6 +37,7 @@ import {
 import { LIGHT_DEFAULTS, type ShaderLightProps } from "./light";
 import { ShaderReveal } from "./shader-reveal";
 import type { ShaderRevealEffect } from "./shader-reveal-gl";
+import { ShaderStage, supportsHtmlInCanvas } from "./shader-stage";
 
 type PaletteChoice = "siri" | "aurora" | "ember" | "series";
 type ChartKind = "area" | "line" | "bar" | "donut" | "pie" | "radar";
@@ -50,6 +51,8 @@ interface Knobs {
   wash: number;
   linger: number;
   halftone: number;
+  hoverRadius: number;
+  distort: number;
 }
 
 const DEFAULT_KNOBS: Knobs = {
@@ -60,6 +63,8 @@ const DEFAULT_KNOBS: Knobs = {
   wash: 0.5,
   linger: 700,
   halftone: 0,
+  hoverRadius: 90,
+  distort: 1,
 };
 
 const EFFECT_OPTIONS: { value: ShaderRevealEffect; label: string }[] = [
@@ -99,8 +104,26 @@ function jsxTag(name: string, attrs: string[], indent: string) {
   return `${indent}<${name}\n${inner}\n${indent}/>`;
 }
 
+/** The chart snippet, wrapped in a `<ShaderStage>` when capture is on. */
+function buildExampleCode(
+  args: Parameters<typeof buildChartCode>[0] & { capture: boolean }
+) {
+  const raw = buildChartCode(args);
+  if (!args.capture) {
+    return raw;
+  }
+  const split = raw.indexOf("\n\n");
+  const head = `${raw.slice(0, split)}\nimport { ShaderStage } from "./shader-stage";`;
+  const body = raw
+    .slice(split + 2)
+    .split("\n")
+    .map((line) => (line ? `  ${line}` : line))
+    .join("\n");
+  return `${head}\n\n<ShaderStage>\n${body}\n</ShaderStage>`;
+}
+
 // biome-ignore lint/complexity/noExcessiveCognitiveComplexity: one template per lab chart type
-function buildExampleCode({
+function buildChartCode({
   chartKind,
   lightProps,
   dither,
@@ -363,6 +386,7 @@ function changedFx(
 }
 const halftoneLabel = (v: number) => (v === 0 ? "off" : `${Math.round(v)}px`);
 
+// biome-ignore lint/complexity/noExcessiveCognitiveComplexity: the lab page holds every control's state
 export function ShaderRevealLabClient() {
   const { resolvedTheme } = useTheme();
   // The theme is only known on the client; read it after mount so SSR matches.
@@ -373,6 +397,10 @@ export function ShaderRevealLabClient() {
   const [palette, setPalette] = useState<PaletteChoice>("siri");
   const [blendChoice, setBlendChoice] = useState<BlendChoice>("auto");
   const [enabled, setEnabled] = useState(true);
+  const [hover, setHover] = useState(true);
+  const [capture, setCapture] = useState(true);
+  const [canCapture, setCanCapture] = useState(false);
+  useEffect(() => setCanCapture(supportsHtmlInCanvas()), []);
   const [effect, setEffect] = useState<ShaderRevealEffect>("aurora");
   const [fxByEffect, setFxByEffect] = useState<
     Partial<Record<ShaderRevealEffect, EffectSettings>>
@@ -417,6 +445,8 @@ export function ShaderRevealLabClient() {
     fx: changedFx(effect, fxByEffect[effect]),
     palette,
     blend,
+    hover,
+    capture,
   };
   const key = `${chartKind}-${replay}-${twoSeries}-${stacked}-${dither}`;
   const canDither =
@@ -561,6 +591,7 @@ export function ShaderRevealLabClient() {
     dither: useDither,
     twoSeries: twoSeries && hasLoadingState,
     stacked: stacked && (chartKind === "area" || chartKind === "bar"),
+    capture: capture && enabled,
   });
 
   return (
@@ -612,7 +643,9 @@ export function ShaderRevealLabClient() {
             dark ? "bg-black" : "bg-background"
           )}
         >
-          {renderChart()}
+          <ShaderStage disabled={!(capture && enabled)} key={key}>
+            {renderChart()}
+          </ShaderStage>
         </div>
 
         <figure className="flex flex-col gap-2">
@@ -804,6 +837,41 @@ export function ShaderRevealLabClient() {
             step={50}
             value={knobs.linger}
           />
+        </Group>
+
+        <Group title="Interaction">
+          <ToggleRow
+            checked={hover}
+            label="Wake on hover"
+            onChange={setHover}
+          />
+          <SliderRow
+            format={(v) => `${v}px`}
+            label="Hover radius"
+            max={240}
+            min={20}
+            onChange={set("hoverRadius")}
+            step={5}
+            value={knobs.hoverRadius}
+          />
+          <ToggleRow
+            checked={capture}
+            label="Capture chart pixels"
+            onChange={setCapture}
+          />
+          <SliderRow
+            label="Distort"
+            max={2}
+            min={0}
+            onChange={set("distort")}
+            step={0.05}
+            value={knobs.distort}
+          />
+          <p className="text-muted-foreground text-xs">
+            {canCapture
+              ? "html-in-canvas is on: the effect bends the chart's own pixels."
+              : "This browser has no html-in-canvas (Chrome 157+ with the flag), so the effect only lights the marks."}
+          </p>
         </Group>
 
         <Group title="Filter">

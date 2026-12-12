@@ -1,6 +1,6 @@
 "use client";
 
-import { useChartStable } from "@bklitui/ui/charts";
+import { useChartHoverStore, useChartStable } from "@bklitui/ui/charts";
 import { useReducedMotion } from "motion/react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
@@ -18,6 +18,16 @@ import {
   createShaderRevealRenderer,
   type ShaderRevealRenderer,
 } from "./shader-reveal-gl";
+import { useShaderStage } from "./shader-stage";
+import {
+  collectKeepRects,
+  type Glide,
+  placeInCanvas,
+  stepGlide,
+  stepPresence,
+  useElementSize,
+  usePointerPresence,
+} from "./surface";
 import { useRevealFront } from "./use-reveal-front";
 
 /**
@@ -33,8 +43,9 @@ import { useRevealFront } from "./use-reveal-front";
  * data in context (`paintSeriesMask`), not the DOM. For any other chart, use
  * `<ShaderReveal />`, which reads the live SVG instead.
  *
- * `effect` picks the look (aurora, strings, electric, glitch, matrix, smoke,
- * particles); all of them ride the same front.
+ * After the reveal the effect stays asleep until the pointer comes near —
+ * then it wakes in a pool round the cursor. Inside a `<ShaderStage>` on a
+ * browser with html-in-canvas, it also bends the chart's real pixels.
  */
 export interface ChartShaderRevealProps extends ShaderLightProps {
   /** Paint the fill channel. Default true (set false on line charts). */
@@ -53,7 +64,7 @@ const CLIP_PADDING = 24;
 export function ChartShaderReveal(props: ChartShaderRevealProps) {
   const { fill = true, shape = "series" } = props;
   const light = { ...LIGHT_DEFAULTS, ...stripUndefined(props) };
-  const { bleed, blend } = light;
+  const { bleed } = light;
 
   const {
     containerRef,
@@ -77,10 +88,21 @@ export function ChartShaderReveal(props: ChartShaderRevealProps) {
   const [host, setHost] = useState<HTMLDivElement | null>(null);
   useEffect(() => setHost(containerRef.current), [containerRef]);
 
-  const canvasRef = useRef<HTMLCanvasElement>(null);
+  // Capture mode: inside a stage that can draw the chart into a canvas.
+  const stage = useShaderStage();
+  const [glFailed, setGlFailed] = useState(false);
+  const capturing = Boolean(
+    light.capture && stage?.supported && stage.stage && !glFailed
+  );
+  const stageSize = useElementSize(capturing ? stage?.stage : null);
+
+  const [canvas, setCanvas] = useState<HTMLCanvasElement | null>(null);
+  const [renderer, setRenderer] = useState<ShaderRevealRenderer | null>(null);
   const rendererRef = useRef<ShaderRevealRenderer | null>(null);
   const maskCanvas = useRef<HTMLCanvasElement | null>(null);
+  const sceneReady = useRef(false);
   const rafRef = useRef(0);
+  const lastFrame = useRef(performance.now());
   const mountedAt = useRef(performance.now());
   const dpr = currentDpr();
 
@@ -92,7 +114,7 @@ export function ChartShaderReveal(props: ChartShaderRevealProps) {
   );
 
   // Everything the frame loop reads, refreshed each render without restarting it.
-  const live = useRef({
+  const snapshot = {
     ...light,
     innerWidth,
     innerHeight,
@@ -100,20 +122,15 @@ export function ChartShaderReveal(props: ChartShaderRevealProps) {
     palette,
     shape,
     margin,
-  });
-  live.current = {
-    ...light,
-    innerWidth,
-    innerHeight,
-    dpr,
-    palette,
-    shape,
-    margin,
+    capturing,
   };
+  const live = useRef(snapshot);
+  live.current = snapshot;
 
   const frameRef = useRef<() => void>(() => undefined);
   const startLoop = () => {
     if (!rafRef.current) {
+      lastFrame.current = performance.now();
       rafRef.current = requestAnimationFrame(() => frameRef.current());
     }
   };
@@ -127,103 +144,38 @@ export function ChartShaderReveal(props: ChartShaderRevealProps) {
     onStart: startLoop,
   });
 
-  frameRef.current = () => {
-    const renderer = rendererRef.current;
-    if (!renderer) {
-      rafRef.current = 0;
-      return;
-    }
-    const s = reveal.current;
-    const v = live.current;
-    const now = performance.now();
+  const pointer = usePointerPresence(
+    host,
+    light.hover && !reducedMotion,
+    startLoop
+  );
 
-    if (v.shape === "dom") {
-      paintLiveMask(renderer, v);
-    }
-
-    let settle = 1;
-    if (s.startedAt !== null) {
-      settle =
-        s.doneAt === null
-          ? 0
-          : easeOutCubic(Math.min(1, (now - s.doneAt) / Math.max(1, v.linger)));
-    }
-    // Clip-reveal geometry: the rect grows from -pad to width + pad.
-    const pad = xDomain ? 0 : CLIP_PADDING;
-    const front = -pad + s.progress * (v.innerWidth + pad * 2);
-
-    renderer.render({
-      driver: "sweep",
-      front,
-      plotX: v.bleed,
-      plotY: v.bleed,
-      plotWidth: v.innerWidth,
-      plotHeight: v.innerHeight,
-      canvasWidth: v.innerWidth + v.bleed * 2,
-      canvasHeight: v.innerHeight + v.bleed * 2,
-      dpr: v.dpr,
-      time: (now - mountedAt.current) / 1000,
-      settle,
-      effect: v.effect,
-      fx: resolveFx(v.effect, v.fx),
-      intensity: v.intensity,
-      band: v.band,
-      trail: v.trail,
-      wobble: v.wobble,
-      wash: v.wash,
-      halftone: v.halftone,
-      palette: v.palette,
-    });
-
-    if (settle >= 1) {
-      renderer.clear();
-      rafRef.current = 0;
-      return;
-    }
-    rafRef.current = requestAnimationFrame(() => frameRef.current());
-  };
-
-  // GL context lives as long as the canvas.
+  // Hover follows the data, not the cursor: the effect sits on the point the
+  // crosshair has snapped to (the hover dot), gliding between points.
+  const hoverStore = useChartHoverStore();
+  const anchor = useRef<Glide>({ x: 0, y: 0, live: false });
   useEffect(() => {
-    const canvas = canvasRef.current;
-    if (!canvas) {
+    if (!hoverStore) {
       return;
     }
-    try {
-      rendererRef.current = createShaderRevealRenderer(canvas);
-    } catch (error) {
-      console.warn(error);
-      rendererRef.current = null;
-    }
-    if (reveal.current.startedAt !== null) {
-      startLoop();
-    }
-    return () => {
-      cancelAnimationFrame(rafRef.current);
-      rafRef.current = 0;
-      rendererRef.current?.dispose();
-      rendererRef.current = null;
-    };
-  }, [host]);
+    return hoverStore.subscribe(startLoop);
+  }, [hoverStore]);
 
   // DOM shape source: the chart's own svg, read in plot space (+ bleed).
-  const paintLiveMask = (
-    renderer: ShaderRevealRenderer,
-    v: typeof live.current
-  ) => {
+  const paintLiveMask = (r: ShaderRevealRenderer, v: typeof live.current) => {
     const svg = host?.querySelector("svg");
     if (!svg) {
       return;
     }
     maskCanvas.current ??= document.createElement("canvas");
-    const canvas = maskCanvas.current;
+    const mc = maskCanvas.current;
     const w = Math.max(1, Math.round((v.innerWidth + v.bleed * 2) * v.dpr));
     const h = Math.max(1, Math.round((v.innerHeight + v.bleed * 2) * v.dpr));
-    if (canvas.width !== w || canvas.height !== h) {
-      canvas.width = w;
-      canvas.height = h;
+    if (mc.width !== w || mc.height !== h) {
+      mc.width = w;
+      mc.height = h;
     }
-    const ctx = canvas.getContext("2d");
+    const ctx = mc.getContext("2d");
     if (!ctx) {
       return;
     }
@@ -235,12 +187,191 @@ export function ChartShaderReveal(props: ChartShaderRevealProps) {
       originY: rect.top + v.margin.top - v.bleed,
       scale: v.dpr,
     });
-    renderer.setMask(canvas);
+    r.setMask(mc);
   };
+
+  /** Draw one frame. Returns true while there is still something moving. */
+  // biome-ignore lint/complexity/noExcessiveCognitiveComplexity: one frame of the render loop
+  const renderFrame = () => {
+    const r = rendererRef.current;
+    if (!(r && host && canvas)) {
+      return false;
+    }
+    const s = reveal.current;
+    const v = live.current;
+    const now = performance.now();
+    const dt = Math.min(0.1, (now - lastFrame.current) / 1000);
+    lastFrame.current = now;
+
+    // The hovered point: the series nearest the cursor at the snapped x.
+    const tip = hoverStore?.getSnapshot().tooltipData ?? null;
+    const hb = host.getBoundingClientRect();
+    const plotTop = hb.top + host.clientTop + v.margin.top;
+    let target: { x: number; y: number } | null = null;
+    if (tip && v.hover) {
+      const cursorY = pointer.current.clientY - plotTop;
+      for (const line of lines) {
+        const y =
+          tip.yPositions[line.dataKey] ??
+          (line.plotKey ? tip.yPositions[line.plotKey] : undefined);
+        if (
+          typeof y === "number" &&
+          Number.isFinite(y) &&
+          (!target || Math.abs(y - cursorY) < Math.abs(target.y - cursorY))
+        ) {
+          target = { x: tip.x, y };
+        }
+      }
+    }
+    const hovering = stepPresence(pointer.current, dt, target !== null);
+    if (target) {
+      stepGlide(anchor.current, target.x, target.y, dt);
+    } else if (!hovering) {
+      anchor.current.live = false;
+    }
+    const revealing = s.startedAt !== null;
+    if (v.shape === "dom" && (revealing || hovering)) {
+      paintLiveMask(r, v);
+    }
+
+    let settle = 1;
+    if (revealing) {
+      settle =
+        s.doneAt === null
+          ? 0
+          : easeOutCubic(Math.min(1, (now - s.doneAt) / Math.max(1, v.linger)));
+    }
+    // Clip-reveal geometry: the rect grows from -pad to width + pad.
+    const pad = xDomain ? 0 : CLIP_PADDING;
+    const front = -pad + s.progress * (v.innerWidth + pad * 2);
+
+    // Lay the plot and mask out in canvas space — over the plot itself, or
+    // over the whole stage when capturing.
+    const c = canvas.getBoundingClientRect();
+    const h = hb;
+    const origin = { x: c.left, y: c.top };
+    const { plotX, plotY, maskRect } = placeInCanvas(
+      origin,
+      {
+        left: h.left + host.clientLeft + v.margin.left,
+        top: h.top + host.clientTop + v.margin.top,
+      },
+      { width: v.innerWidth, height: v.innerHeight },
+      v.bleed
+    );
+    const capture = v.capturing && sceneReady.current;
+    const keep = collectKeepRects(
+      capture ? (stage?.stage ?? host) : host,
+      origin
+    );
+
+    r.render({
+      driver: "sweep",
+      front,
+      plotX,
+      plotY,
+      plotWidth: v.innerWidth,
+      plotHeight: v.innerHeight,
+      canvasWidth: c.width,
+      canvasHeight: c.height,
+      dpr: v.dpr,
+      time: (now - mountedAt.current) / 1000,
+      settle,
+      effect: v.effect,
+      fx: resolveFx(v.effect, v.fx),
+      maskRect,
+      hover: [
+        plotX + anchor.current.x,
+        plotY + anchor.current.y,
+        pointer.current.presence,
+      ],
+      hoverRadius: v.hoverRadius,
+      capture,
+      sceneRect: [
+        v.bleed,
+        v.bleed,
+        c.width - v.bleed * 2,
+        c.height - v.bleed * 2,
+      ],
+      distort: v.distort,
+      keep,
+      intensity: v.intensity,
+      band: v.band,
+      trail: v.trail,
+      wobble: v.wobble,
+      wash: v.wash,
+      halftone: v.halftone,
+      palette: v.palette,
+    });
+
+    if (settle >= 1 && !hovering) {
+      // Capturing, the canvas *is* the chart: leave the last (plain) frame up.
+      if (!capture) {
+        r.clear();
+      }
+      return false;
+    }
+    return true;
+  };
+
+  frameRef.current = () => {
+    rafRef.current = 0;
+    if (renderFrame()) {
+      startLoop();
+    }
+  };
+
+  // GL context lives as long as the canvas element (it moves when capture flips).
+  useEffect(() => {
+    if (!canvas) {
+      return;
+    }
+    let created: ShaderRevealRenderer | null = null;
+    try {
+      created = createShaderRevealRenderer(canvas);
+    } catch (error) {
+      console.warn(error);
+      setGlFailed(true);
+    }
+    rendererRef.current = created;
+    sceneReady.current = false;
+    setRenderer(created);
+    if (reveal.current.startedAt !== null) {
+      startLoop();
+    }
+    return () => {
+      cancelAnimationFrame(rafRef.current);
+      rafRef.current = 0;
+      created?.dispose();
+      if (rendererRef.current === created) {
+        rendererRef.current = null;
+      }
+    };
+  }, [canvas]);
+
+  // Capture: every new snapshot of the chart is uploaded and drawn at once,
+  // in the same paint, so the bent chart never lags the real one.
+  useEffect(() => {
+    if (!(capturing && renderer && stage)) {
+      return;
+    }
+    const detach = stage.attach({
+      onScene: (source) => {
+        renderer.setScene(source);
+        sceneReady.current = true;
+        if (renderFrame()) {
+          startLoop();
+        }
+      },
+    });
+    return () => {
+      sceneReady.current = false;
+      detach();
+    };
+  }, [capturing, renderer, stage]);
 
   // Series shape source: repaint the mask when the series or plot geometry moves.
   useEffect(() => {
-    const renderer = rendererRef.current;
     if (shape === "dom" || !renderer || innerWidth <= 0 || innerHeight <= 0) {
       return;
     }
@@ -261,7 +392,7 @@ export function ChartShaderReveal(props: ChartShaderRevealProps) {
     });
     renderer.setMask(maskCanvas.current);
   }, [
-    host,
+    renderer,
     dpr,
     bleed,
     innerWidth,
@@ -280,30 +411,77 @@ export function ChartShaderReveal(props: ChartShaderRevealProps) {
     return null;
   }
 
-  const cssWidth = innerWidth + bleed * 2;
-  const cssHeight = innerHeight + bleed * 2;
+  // Capture: cover the whole stage (+ bleed) and show chart + light, unblended.
+  if (capturing && stage?.stage) {
+    if (!stageSize) {
+      return null;
+    }
+    const w = stageSize.width + bleed * 2;
+    const h = stageSize.height + bleed * 2;
+    return createPortal(
+      <SurfaceCanvas
+        blend="normal"
+        dpr={dpr}
+        height={h}
+        left={-bleed}
+        onCanvas={setCanvas}
+        slot="chart-shader-reveal"
+        top={-bleed}
+        width={w}
+      />,
+      stage.stage
+    );
+  }
 
   return createPortal(
+    <SurfaceCanvas
+      blend={light.blend}
+      dpr={dpr}
+      height={innerHeight + bleed * 2}
+      left={margin.left - bleed}
+      onCanvas={setCanvas}
+      slot="chart-shader-reveal"
+      top={margin.top - bleed}
+      width={innerWidth + bleed * 2}
+    />,
+    host
+  );
+}
+
+/** The GL canvas, absolutely placed and out of the way of the pointer. */
+export function SurfaceCanvas({
+  left,
+  top,
+  width,
+  height,
+  dpr,
+  blend,
+  slot,
+  onCanvas,
+}: {
+  left: number;
+  top: number;
+  width: number;
+  height: number;
+  dpr: number;
+  blend: ShaderLightProps["blend"];
+  slot: string;
+  onCanvas: (canvas: HTMLCanvasElement | null) => void;
+}) {
+  return (
     <div
       aria-hidden="true"
       className="pointer-events-none absolute"
-      data-slot="chart-shader-reveal"
-      style={{
-        left: margin.left - bleed,
-        top: margin.top - bleed,
-        width: cssWidth,
-        height: cssHeight,
-        mixBlendMode: blend,
-      }}
+      data-slot={slot}
+      style={{ left, top, width, height, mixBlendMode: blend }}
     >
       <canvas
         className="block size-full"
-        height={Math.round(cssHeight * dpr)}
-        ref={canvasRef}
-        width={Math.round(cssWidth * dpr)}
+        height={Math.round(height * dpr)}
+        ref={onCanvas}
+        width={Math.round(width * dpr)}
       />
-    </div>,
-    host
+    </div>
   );
 }
 
