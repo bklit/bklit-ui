@@ -29,6 +29,13 @@ import siteOgImage from "../app/opengraph-image.png";
 /** Lets the page settle before the dialog arrives. */
 const SHOW_DELAY_MS = 900;
 
+/** Base UI close reasons → the `method` sent with `star_prompt_dismiss`. */
+const DISMISS_METHODS: Record<string, string> = {
+  "close-press": "close_button",
+  "escape-key": "escape",
+  "outside-press": "backdrop",
+};
+
 function trackStarClick(location: string) {
   trackEvent("github_star_click", { location, url: getAnalyticsUrl() });
 }
@@ -97,12 +104,27 @@ export function StarPrompt() {
   }, [pathname]);
 
   const open = eligible && status === "open";
+  // "Maybe later" and the ✕ both close with reason `close-press`; this tells
+  // them apart in analytics.
+  const laterPressedRef = useRef(false);
+
+  useEffect(() => {
+    if (open) {
+      trackEvent("star_prompt_view", { url: getAnalyticsUrl() });
+    }
+  }, [open]);
 
   return (
     <Dialog
-      onOpenChange={(next) => {
+      onOpenChange={(next, details) => {
         if (!next && status === "open") {
-          trackEvent("star_prompt_dismiss", { url: getAnalyticsUrl() });
+          trackEvent("star_prompt_dismiss", {
+            method: laterPressedRef.current
+              ? "maybe_later"
+              : (DISMISS_METHODS[details.reason] ?? details.reason),
+            url: getAnalyticsUrl(),
+          });
+          laterPressedRef.current = false;
           dismissStarPrompt();
         }
       }}
@@ -144,6 +166,9 @@ export function StarPrompt() {
           <div className="mt-4 flex w-full flex-col gap-2 sm:flex-row sm:justify-center">
             <StarButton location="star_prompt" size="lg" variant="default" />
             <DialogClose
+              onClick={() => {
+                laterPressedRef.current = true;
+              }}
               render={
                 <Button
                   className="w-full sm:w-auto"
