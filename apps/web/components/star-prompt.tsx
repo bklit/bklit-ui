@@ -1,19 +1,19 @@
 "use client";
 
 import { Icon } from "@bklitui/icons";
-import { AnimatePresence, motion, useReducedMotion } from "motion/react";
+import {
+  Dialog,
+  DialogClose,
+  DialogDescription,
+  DialogPopup,
+  DialogTitle,
+} from "@bklitui/studio/ui/dialog";
+import Image from "next/image";
 import { usePathname } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { GithubStarCount } from "@/components/github-star-count";
 import { GitHubIcon } from "@/components/icons/github";
 import { Button } from "@/components/ui/button";
-import {
-  Card,
-  CardAction,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
 import { Frame, FramePanel } from "@/components/ui/frame";
 import { getAnalyticsUrl, trackEvent } from "@/lib/analytics/track-client";
 import { GITHUB_URL } from "@/lib/seo";
@@ -23,37 +23,52 @@ import {
   recordPageSeen,
   useStarPromptStatus,
 } from "@/lib/star-prompt";
+import { cn } from "@/lib/utils";
+import siteOgImage from "../app/opengraph-image.png";
 
-/** Lets the page transition settle before the card arrives. */
+/** Lets the page settle before the dialog arrives. */
 const SHOW_DELAY_MS = 900;
-const EASE_OUT = [0.23, 1, 0.32, 1] as const;
+
+/** Base UI close reasons → the `method` sent with `star_prompt_dismiss`. */
+const DISMISS_METHODS: Record<string, string> = {
+  "close-press": "close_button",
+  "escape-key": "escape",
+  "outside-press": "backdrop",
+};
 
 function trackStarClick(location: string) {
   trackEvent("github_star_click", { location, url: getAnalyticsUrl() });
 }
 
-/** Starring hides the floating card and the sidebar card for 30 days. */
+/** Starring hides the dialog and the sidebar card for 30 days. */
 function StarButton({
   location,
   size = "xs",
+  variant = "outline",
 }: {
   location: string;
-  size?: "xs" | "sm";
+  size?: "xs" | "sm" | "lg";
+  variant?: "outline" | "default";
 }) {
   return (
     <Button
-      className="w-fit"
+      className={size === "lg" ? "w-full sm:w-auto" : "w-fit"}
       onClick={() => {
         trackStarClick(location);
         markStarPromptStarred();
       }}
       render={<a href={GITHUB_URL} rel="noopener noreferrer" target="_blank" />}
       size={size}
-      variant="outline"
+      variant={variant}
     >
       <GitHubIcon aria-hidden />
       Star us
-      <span className="flex items-center gap-0.5 text-muted-foreground tabular-nums">
+      <span
+        className={cn(
+          "flex items-center gap-0.5 tabular-nums",
+          variant === "default" ? "opacity-64" : "text-muted-foreground"
+        )}
+      >
         <Icon className="size-3" name="IconStar" />
         <GithubStarCount />
       </span>
@@ -62,16 +77,23 @@ function StarButton({
 }
 
 /**
- * Floating "star the repo" card. Shows from the second page of a visit, at the
- * bottom right on desktop and full width at the bottom on mobile. Dismissing
- * hides it for 14 days and the docs sidebar carries `StarPromptSidebarCard`
- * instead; starring hides both for 30 days.
+ * "Star the repo" dialog, centred in the viewport. Opens from the second page
+ * of a visit. Any way of closing it (✕, "Maybe later", Escape, the backdrop)
+ * counts as a dismissal: it stays away for 14 days and the docs sidebar
+ * carries `StarPromptSidebarCard` instead. Starring hides both for 30 days.
+ *
+ * The site's Open Graph card sits behind the copy, faded into the panel, so
+ * the prompt shows the product rather than describing it. The panel is always
+ * dark to match that image.
  */
 export function StarPrompt() {
   const pathname = usePathname();
   const status = useStarPromptStatus();
-  const reducedMotion = useReducedMotion();
   const [eligible, setEligible] = useState(false);
+  const [imageLoaded, setImageLoaded] = useState(false);
+  // The dialog opens on its own, not from a click, so land focus on the panel
+  // rather than ringing "Star us" before the visitor has done anything.
+  const popupRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     if (recordPageSeen(pathname) < 2) {
@@ -82,70 +104,90 @@ export function StarPrompt() {
   }, [pathname]);
 
   const open = eligible && status === "open";
+  // "Maybe later" and the ✕ both close with reason `close-press`; this tells
+  // them apart in analytics.
+  const laterPressedRef = useRef(false);
+
+  useEffect(() => {
+    if (open) {
+      trackEvent("star_prompt_view", { url: getAnalyticsUrl() });
+    }
+  }, [open]);
 
   return (
-    <AnimatePresence>
-      {open ? (
-        <motion.div
-          animate={{ opacity: 1, y: 0, scale: 1 }}
-          className="fixed inset-x-3 bottom-[max(0.75rem,env(safe-area-inset-bottom))] z-50 sm:inset-x-auto sm:right-5 sm:bottom-5 sm:w-80"
-          exit={
-            reducedMotion
-              ? { opacity: 0, transition: { duration: 0.15 } }
-              : {
-                  opacity: 0,
-                  y: 8,
-                  scale: 0.98,
-                  transition: { duration: 0.18, ease: EASE_OUT },
-                }
-          }
-          initial={
-            reducedMotion ? { opacity: 0 } : { opacity: 0, y: 16, scale: 0.97 }
-          }
-          key="star-prompt"
-          style={{ transformOrigin: "bottom right" }}
-          transition={{ duration: 0.45, ease: EASE_OUT }}
-        >
-          <Card
-            aria-label="Star Bklit UI on GitHub"
-            className="shadow-lg/5"
-            role="complementary"
-          >
-            <CardHeader className="gap-1 p-4">
-              <CardTitle className="text-sm leading-tight">
-                Enjoying Bklit UI?
-              </CardTitle>
-              <CardDescription className="text-xs leading-relaxed">
-                A star on GitHub helps more people find it.
-              </CardDescription>
-              <CardAction className="-me-1.5 -mt-1.5">
+    <Dialog
+      onOpenChange={(next, details) => {
+        if (!next && status === "open") {
+          trackEvent("star_prompt_dismiss", {
+            method: laterPressedRef.current
+              ? "maybe_later"
+              : (DISMISS_METHODS[details.reason] ?? details.reason),
+            url: getAnalyticsUrl(),
+          });
+          laterPressedRef.current = false;
+          dismissStarPrompt();
+        }
+      }}
+      open={open}
+    >
+      <DialogPopup
+        bottomStickOnMobile={false}
+        className="dark max-w-md overflow-hidden bg-background text-foreground"
+        closeProps={{ className: "absolute end-3 top-3 z-10" }}
+        initialFocus={popupRef}
+        ref={popupRef}
+      >
+        <div aria-hidden className="relative aspect-[1200/630] w-full">
+          <Image
+            alt=""
+            className={cn(
+              "object-cover transition-opacity duration-500 ease-out",
+              imageLoaded ? "opacity-100" : "opacity-0"
+            )}
+            fill
+            onLoad={() => setImageLoaded(true)}
+            placeholder="empty"
+            sizes="(min-width: 640px) 448px, 100vw"
+            src={siteOgImage}
+          />
+          {/* Fade the card into the panel so the copy can sit over it. */}
+          <div className="absolute inset-0 bg-linear-to-b from-background/0 via-background/40 to-background" />
+          <div className="absolute inset-x-0 top-0 h-16 bg-linear-to-b from-background/60 to-transparent" />
+        </div>
+
+        <div className="relative -mt-16 flex flex-col items-center gap-2 px-6 pb-6 text-center sm:px-8 sm:pb-8">
+          <DialogTitle className="text-balance font-semibold text-xl tracking-tight">
+            Enjoying Bklit UI?
+          </DialogTitle>
+          <DialogDescription className="max-w-xs text-pretty text-muted-foreground text-sm leading-relaxed">
+            It&apos;s free and open source. A star on GitHub helps more people
+            find it, and keeps new charts coming.
+          </DialogDescription>
+          <div className="mt-4 flex w-full flex-col gap-2 sm:flex-row sm:justify-center">
+            <StarButton location="star_prompt" size="lg" variant="default" />
+            <DialogClose
+              onClick={() => {
+                laterPressedRef.current = true;
+              }}
+              render={
                 <Button
-                  aria-label="Dismiss"
-                  onClick={() => {
-                    trackEvent("star_prompt_dismiss", {
-                      url: getAnalyticsUrl(),
-                    });
-                    dismissStarPrompt();
-                  }}
-                  size="icon-xs"
+                  className="w-full sm:w-auto"
+                  size="lg"
                   variant="ghost"
-                >
-                  <Icon className="size-3.5" name="IconCrossSmall" />
-                </Button>
-              </CardAction>
-              <div className="col-span-full mt-2">
-                <StarButton location="star_prompt" />
-              </div>
-            </CardHeader>
-          </Card>
-        </motion.div>
-      ) : null}
-    </AnimatePresence>
+                />
+              }
+            >
+              Maybe later
+            </DialogClose>
+          </div>
+        </div>
+      </DialogPopup>
+    </Dialog>
   );
 }
 
 /**
- * Docs right-rail version, shown once the floating card has been dismissed
+ * Docs right-rail version, shown once the dialog has been dismissed
  * and until the visitor clicks "Star us".
  */
 export function StarPromptSidebarCard() {
