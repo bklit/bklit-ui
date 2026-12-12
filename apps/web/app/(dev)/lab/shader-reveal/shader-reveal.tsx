@@ -1,18 +1,40 @@
 "use client";
 
+import { useChartHoverStore } from "@bklitui/ui/charts";
+import ChartStableContext from "@bklitui/ui/charts/chart-context";
 import { useReducedMotion } from "motion/react";
-import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import {
+  useContext,
+  useEffect,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
 import { createPortal } from "react-dom";
 import { SurfaceCanvas, stripUndefined } from "./chart-shader-reveal";
-import { paintDomMask } from "./dom-mask";
+import {
+  collectMarks,
+  markAtPoint,
+  paintDomColorMap,
+  paintDomMask,
+  paintFocusMask,
+} from "./dom-mask";
 import { resolveFx } from "./effect-params";
 import {
   currentDpr,
   easeOutCubic,
   LIGHT_DEFAULTS,
   resolvePalette,
+  resolveShaderMode,
   type ShaderLightProps,
 } from "./light";
+import {
+  dustOnlyAmount,
+  particlesAlive,
+  useLiveVisibility,
+  useSeriesStrokeFade,
+} from "./particles-life";
 import {
   createShaderRevealRenderer,
   type ShaderRevealRenderer,
@@ -20,8 +42,16 @@ import {
 import { useShaderStage } from "./shader-stage";
 import {
   collectKeepRects,
+  type ExcludeState,
+  type HoverTarget,
+  heldTargets,
+  MAX_HOVER_ANCHORS,
+  makeGlideBoxes,
   placeInCanvas,
+  resolveAffect,
+  stepGlideBoxes,
   stepPresence,
+  syncExcludeMask,
   useElementSize,
   usePointerPresence,
 } from "./surface";
@@ -45,7 +75,10 @@ export interface ShaderRevealProps extends ShaderLightProps {
   marks?: string;
   /** Keep lighting changes after the reveal (data updates, hover). Default false. */
   trackChanges?: boolean;
-  /** Colour for `palette="series"`. Default: first mark's fill. */
+  /**
+   * Fallback colour for `palette="series"` (each mark is lit in its own
+   * colour; this is used where a mark has none). Default: first mark's fill.
+   */
   seriesColor?: string;
 }
 
@@ -71,8 +104,12 @@ export function ShaderReveal(props: ShaderRevealProps) {
 
   const stage = useShaderStage();
   const [glFailed, setGlFailed] = useState(false);
+  // Overlay unless the policy (`mode`) asks to move the chart's own pixels.
   const capturing = Boolean(
-    light.capture && stage?.supported && stage.stage && !glFailed
+    resolveShaderMode(light) === "capture" &&
+      stage?.supported &&
+      stage.stage &&
+      !glFailed
   );
   const stageSize = useElementSize(capturing ? stage?.stage : null);
 
@@ -80,6 +117,17 @@ export function ShaderReveal(props: ShaderRevealProps) {
   const [renderer, setRenderer] = useState<ShaderRevealRenderer | null>(null);
   const rendererRef = useRef<ShaderRevealRenderer | null>(null);
   const maskCtx = useRef<CanvasRenderingContext2D | null>(null);
+  const colorCtx = useRef<CanvasRenderingContext2D | null>(null);
+  const colorPainted = useRef(false);
+  // Hovered marks and their focus mask (kept while the hover fades out).
+  const focusEls = useRef<SVGGraphicsElement[]>([]);
+  const focusCtx = useRef<CanvasRenderingContext2D | null>(null);
+  const focusKey = useRef("");
+  const exclude = useRef<ExcludeState>({ ctx: null, key: "" });
+  const anchors = useRef(makeGlideBoxes());
+  // Cartesian charts (bar): hover snaps to an index — light that column's marks.
+  const chart = useContext(ChartStableContext);
+  const hoverStore = useChartHoverStore();
   const sceneReady = useRef(false);
   const rafRef = useRef(0);
   const mountedAt = useRef(performance.now());
@@ -101,7 +149,20 @@ export function ShaderReveal(props: ShaderRevealProps) {
     [paletteKey, seriesColor, firstFill, svg]
   );
 
-  const snapshot = { ...light, palette, marks, trackChanges, capturing, dpr };
+  const affect = resolveAffect(light.affect);
+  const seriesPalette = light.palette === "series";
+  const snapshot = {
+    ...light,
+    palette,
+    marks,
+    trackChanges,
+    capturing,
+    dpr,
+    affect,
+    seriesPalette,
+    margin: chart?.margin ?? null,
+    chartPhase: chart?.chartPhase,
+  };
   const live = useRef(snapshot);
   live.current = snapshot;
 
@@ -163,6 +224,67 @@ export function ShaderReveal(props: ShaderRevealProps) {
     startLoop
   );
 
+  // Particles stay drawn after the reveal; they pause offscreen / tab hidden.
+  const visible = useLiveVisibility(svg, startLoop);
+  useSeriesStrokeFade(svg, dustOnlyAmount(light.effect, light.fx));
+
+  /**
+   * The focus: the hovered marks, each tagged with its id in the id map and
+   * mode 2 (light exactly that mark's pixels — no radius, nothing adjacent).
+   * Bar charts: every series' bar at the hovered index. Elsewhere (pie,
+   * radar, ring): the mark under the pointer. Boxes are client px.
+   */
+  const hoverTargets = (v: typeof live.current) => {
+    const out: HoverTarget[] = [];
+    if (!svg) {
+      return out;
+    }
+    const tip = hoverStore?.getSnapshot().tooltipData ?? null;
+    const p = pointer.current;
+    if (!((tip && v.margin) || p.inside)) {
+      return out;
+    }
+    const list = collectMarks(svg, v.marks);
+    const els: SVGGraphicsElement[] = [];
+    if (tip && v.margin) {
+      const s = svg.getBoundingClientRect();
+      const left = s.left + v.margin.left;
+      const top = s.top + v.margin.top;
+      const keys = Object.keys(tip.yPositions).slice(0, MAX_HOVER_ANCHORS);
+      keys.forEach((key, i) => {
+        const y = tip.yPositions[key];
+        const x = tip.xPositions?.[key] ?? tip.x;
+        if (!(typeof y === "number" && Number.isFinite(y))) {
+          return;
+        }
+        const cx = left + x;
+        const cy = top + y;
+        // The point sits on the mark's edge (a bar's top): probe just inside.
+        const hit =
+          markAtPoint(list, cx, cy + 3) ??
+          markAtPoint(list, cx, cy - 3) ??
+          markAtPoint(list, cx - 3, cy) ??
+          markAtPoint(list, cx + 3, cy);
+        if (hit) {
+          const b = hit.el.getBoundingClientRect();
+          out[i] = [b.left, b.top, b.right, b.bottom, hit.id, 2];
+          els.push(hit.el);
+        }
+      });
+    } else {
+      const hit = markAtPoint(list, p.clientX, p.clientY);
+      if (hit) {
+        const b = hit.el.getBoundingClientRect();
+        out.push([b.left, b.top, b.right, b.bottom, hit.id, 2]);
+        els.push(hit.el);
+      }
+    }
+    if (els.length > 0) {
+      focusEls.current = els;
+    }
+    return out;
+  };
+
   /** Draw one frame. Returns true while there is still something moving. */
   // biome-ignore lint/complexity/noExcessiveCognitiveComplexity: one frame of the render loop
   const renderFrame = () => {
@@ -174,7 +296,9 @@ export function ShaderReveal(props: ShaderRevealProps) {
     const now = performance.now();
     const dt = Math.min(0.1, (now - lastFrame.current) / 1000);
     lastFrame.current = now;
-    const hovering = stepPresence(pointer.current, dt);
+    const targets = v.hover ? hoverTargets(v) : [];
+    const hasTarget = targets.some(Boolean);
+    const hovering = stepPresence(pointer.current, dt, hasTarget);
 
     const sinceMount = now - mountedAt.current;
     const quiet = now - lastMutation.current;
@@ -201,14 +325,19 @@ export function ShaderReveal(props: ShaderRevealProps) {
     // Re-read the marks while anything can still be moving, or the size changed.
     const bleed = v.bleed;
     const rect = svg.getBoundingClientRect();
-    const maskW = Math.max(1, Math.round(rect.width + bleed * 2));
-    const maskH = Math.max(1, Math.round(rect.height + bleed * 2));
+    // Every texture at device DPR (capped 2), like the GL canvas: at 1 CSS px
+    // per texel the edges were upscaled 2× on retina and read as stair-steps.
+    const maskScale = v.dpr;
+    const maskW = Math.max(1, Math.round((rect.width + bleed * 2) * maskScale));
+    const maskH = Math.max(
+      1,
+      Math.round((rect.height + bleed * 2) * maskScale)
+    );
     const sizeKey = `${maskW}x${maskH}`;
     if (windowOpen || quiet < QUIET_MS || sizeKey !== lastMaskSize.current) {
       maskCtx.current ??= document.createElement("canvas").getContext("2d");
       const ctx = maskCtx.current;
       if (ctx) {
-        // Mask at 1 CSS px per texel: the light is soft, and this runs per frame.
         if (ctx.canvas.width !== maskW || ctx.canvas.height !== maskH) {
           ctx.canvas.width = maskW;
           ctx.canvas.height = maskH;
@@ -218,11 +347,61 @@ export function ShaderReveal(props: ShaderRevealProps) {
           svg,
           originX: rect.left - bleed,
           originY: rect.top - bleed,
-          scale: 1,
+          scale: maskScale,
           marks: v.marks,
         });
         r.setMask(ctx.canvas);
         lastMaskSize.current = sizeKey;
+        colorPainted.current = false;
+      }
+    }
+    if (v.seriesPalette && !colorPainted.current) {
+      colorCtx.current ??= document.createElement("canvas").getContext("2d");
+      const cc = colorCtx.current;
+      if (cc) {
+        if (cc.canvas.width !== maskW || cc.canvas.height !== maskH) {
+          cc.canvas.width = maskW;
+          cc.canvas.height = maskH;
+        }
+        paintDomColorMap({
+          ctx: cc,
+          svg,
+          originX: rect.left - bleed,
+          originY: rect.top - bleed,
+          scale: maskScale,
+          marks: v.marks,
+          fallback: seriesColor ?? firstFill ?? "#fff",
+        });
+        r.setColorMap(cc.canvas);
+        colorPainted.current = true;
+      }
+    }
+    // Focus mask: the hovered marks' coverage + inner rim, repainted when
+    // they change or move (a pie slice sliding out on hover).
+    if (focusEls.current.length > 0) {
+      let key = `${maskW}x${maskH}`;
+      for (const el of focusEls.current) {
+        const b = el.getBoundingClientRect();
+        key += `|${b.left.toFixed(1)},${b.top.toFixed(1)},${b.width.toFixed(1)},${b.height.toFixed(1)}`;
+      }
+      if (key !== focusKey.current) {
+        focusCtx.current ??= document.createElement("canvas").getContext("2d");
+        const fc = focusCtx.current;
+        if (fc) {
+          if (fc.canvas.width !== maskW || fc.canvas.height !== maskH) {
+            fc.canvas.width = maskW;
+            fc.canvas.height = maskH;
+          }
+          paintFocusMask({
+            ctx: fc,
+            elements: focusEls.current,
+            originX: rect.left - bleed,
+            originY: rect.top - bleed,
+            scale: maskScale,
+          });
+          r.setFocus(fc.canvas);
+          focusKey.current = key;
+        }
       }
     }
     r.stepHeat(Math.exp(-dt / tau), windowOpen ? 1 : 0);
@@ -232,10 +411,26 @@ export function ShaderReveal(props: ShaderRevealProps) {
     const { plotX, plotY, maskRect } = placeInCanvas(origin, rect, rect, bleed);
     const p = pointer.current;
     const capture = v.capturing && sceneReady.current;
-    const keep = collectKeepRects(
-      capture ? (stage?.stage ?? svg.parentElement) : svg.parentElement,
-      origin
+    const uiRoot = (capture ? stage?.stage : null) ?? svg.parentElement ?? svg;
+    const keep = collectKeepRects(uiRoot, origin);
+    // Pointer gone but the pool still fading: hold the anchors where they are.
+    const held =
+      !hasTarget && hovering ? heldTargets(anchors.current) : targets;
+    const { boxes: hoverBoxes, tags: hoverTags } = stepGlideBoxes(
+      anchors.current,
+      held,
+      dt,
+      -origin.x,
+      -origin.y
     );
+    const excludeRect = syncExcludeMask(exclude.current, r, {
+      root: uiRoot,
+      origin,
+      width: c.width,
+      height: c.height,
+      scale: v.dpr,
+      affect: v.affect,
+    });
 
     r.render({
       driver: "heat",
@@ -252,12 +447,18 @@ export function ShaderReveal(props: ShaderRevealProps) {
       effect: v.effect,
       fx: resolveFx(v.effect, v.fx),
       maskRect,
-      hover: [p.clientX - origin.x, p.clientY - origin.y, p.presence],
+      hover: [hoverBoxes[0] ?? 0, hoverBoxes[1] ?? 0, p.presence],
+      hoverBoxes,
+      hoverTags,
       hoverRadius: v.hoverRadius,
       capture,
       sceneRect: [bleed, bleed, c.width - bleed * 2, c.height - bleed * 2],
       distort: v.distort,
-      keep,
+      keep: keep.rects,
+      keepShape: keep.shapes,
+      bendBackground: v.affect.background,
+      seriesPalette: v.seriesPalette,
+      excludeRect,
       intensity: v.intensity,
       band: v.band,
       trail: v.trail,
@@ -271,6 +472,11 @@ export function ShaderReveal(props: ShaderRevealProps) {
     // and the pointer has let go.
     const cooled = quiet > QUIET_MS + tau * 4000;
     if ((settle >= 1 || (v.trackChanges && cooled)) && !hovering) {
+      // Particles: the marks are the dust, so leave it up and keep it
+      // twinkling while it can be seen (a still frame on reduced motion).
+      if (particlesAlive(v.effect, v.chartPhase)) {
+        return !reducedMotion && visible.current.live;
+      }
       // Capturing, the canvas *is* the chart: leave the last (plain) frame up.
       if (!capture) {
         r.clear();
@@ -323,6 +529,9 @@ export function ShaderReveal(props: ShaderRevealProps) {
     rendererRef.current = created;
     sceneReady.current = false;
     lastMaskSize.current = "";
+    colorPainted.current = false;
+    focusKey.current = "";
+    exclude.current.key = "";
     setRenderer(created);
     if (!reducedMotion) {
       startLoop();
@@ -336,6 +545,15 @@ export function ShaderReveal(props: ShaderRevealProps) {
       }
     };
   }, [canvas]);
+
+  // Re-evaluate on effect / phase changes: start the particles' resting loop
+  // (or draw their still frame), or clear them when they no longer apply.
+  const chartPhase = chart?.chartPhase;
+  useEffect(() => {
+    if (renderer) {
+      startLoop();
+    }
+  }, [renderer, light.effect, chartPhase]);
 
   // Capture: upload each new snapshot of the chart and draw it in the same paint.
   useEffect(() => {

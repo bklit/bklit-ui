@@ -60,10 +60,65 @@ swipe-to-send zip, whose licence forbids any reuse in a component library.)
   the same uniforms work whether the canvas covers the plot or the stage.
 - Known: when the stage turns on after mount, the chart remounts once (its
   reveal restarts).
-- Hover on cartesian charts follows the data, not the cursor: the anchor is
-  the hovered point from the chart's hover store (`tooltipData.x` + the
-  nearest series' `yPositions`), gliding like the hover dot.
-- Keep rects: `[data-slot="tooltip-panel"]`, `[data-slot="date-pill"]` and
-  `[data-shader-keep]` are neither lit nor bent (`uKeep`, max 4).
+- Hover emits only from the focus: up to 8 anchors (`uHoverBox[8]` +
+  `uHoverTag[8]` = [id, mode]). Area/line (mode 1): where the crosshair
+  meets each series' line, gated by the id map (`setIdMap`, which series owns
+  each pixel), lighting only that stroke (mask R/G) and falling off along it
+  by `hoverRadius`. Bar/pie/radar/ring (mode 2): the hovered marks'
+  *outlines* are painted at DPR like a line mask (`paintFocusMask` →
+  `setFocus`: R = edge core, G = glow outward over neighbours + a softer
+  inner falloff, B = 0) and `shade()` runs the same effect a second time
+  with `gFocus` set, so `maskAt()` reads that outline and `revealAt()` is the
+  hover (front 0.4 / trail 0.75 — a whole outline at the line's 0.85 anchor
+  peak reads as a white band). The mark emits like a line; neighbours catch
+  its glow but are never sources. (Earlier: a NEAREST 1x id map, then a
+  rim clipped to the mark — stepped, then thin and flat.)
+- Keep rects: `[data-slot="tooltip-panel-surface"]`, `[data-slot="date-pill"]`
+  and `[data-shader-keep]` are neither lit nor bent (`uKeep` + `uKeepShape`,
+  max 4): a rounded-box SDF with the element's own radius and opacity,
+  measured on the surface so the entrance scale / size tween is included.
+  (It was the outer `tooltip-panel` box + 2px pad with square corners: the
+  light was cut in a hard rectangle bigger than the rounded panel, which read
+  as a flat dark "shadow".)
+- `palette="series"`: a colour map texture (`setColorMap`, mask-aligned) of
+  which series / mark owns each pixel; `palette()` builds its stops from it.
+- `affect={{ grid, background, crosshair }}` (all false = marks only). Grid
+  (`.chart-grid`, `[data-shader-grid]`) and crosshair
+  (`[data-slot="tooltip-crosshair"]`, `[data-shader-crosshair]`) are painted
+  into an exclude texture at canvas DPR, exact width + dashes: R = coverage
+  (held still, not bent), G = coverage × the line's real alpha (incl. the
+  crosshair's fade gradient). The light is scaled by (1 − G), i.e. it passes
+  behind the line as if the real line sat on top — no hole cut in the glow; `background: false` limits
+  capture bending to the marks (`markAt`). `ChartCrosshair` has no slot yet.
 - Idea (not built): give the tooltip panel its own small shader surface
   (e.g. a glass/refraction or edge-light look) instead of just excluding it.
+
+## Overlay vs capture (`mode`, default `"auto"`)
+
+Why the bar/pie/radar output looked rasterised (fixed):
+- `ShaderReveal` painted its mask (and so the heat buffer) at 1 CSS px per
+  texel "because it runs per frame": on a DPR-2 screen every edge was
+  upscaled 2×, and the id map was NEAREST-sampled on top — stair-steps.
+  Now every texture (mask, heat, colour, id, focus, exclude) is at device
+  DPR (cap 2), like the GL canvas.
+- In capture mode the refraction pulled the gaps between slices and the
+  background into mark edges: black seams/notches. The capture composite now
+  never goes darker than the chart (`max(bent, home)`), except glitch.
+- Even sharp, capture shows a *raster* of the chart: any bend resamples it.
+
+Policy:
+- **overlay**: a transparent GL canvas over the live SVG; the shader only
+  adds light (plus-lighter / premultiplied). The chart stays vector-sharp,
+  works in every browser, and is all the light-only effects need (aurora,
+  strings, electric, matrix, smoke, particles).
+- **capture**: html-in-canvas draws the chart into the shader (at DPR) so
+  its pixels can move. Only worth it when moving pixels *is* the effect.
+- **auto** (default) = capture for glitch with `distort` > 0, else overlay.
+  `mode="capture"` opts any effect in (refraction etc.); `capture={false}`
+  (legacy) forces overlay. Capture falls back to overlay without
+  `drawElementImage`. Wrap in `<ShaderStage>` only when the resolved mode is
+  capture — an active stage with no consumer shows a canvas copy of the
+  chart, not the live DOM. The lab panel shows the resolved mode.
+- Evidence: headless DPR-2 donut render (aurora, hovered slice): focus edge
+  has ~650 partial-coverage px (anti-aliased, no steps); 0 lit px outside
+  the hovered slice; capture output never below the chart in any channel.

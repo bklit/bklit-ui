@@ -149,7 +149,7 @@ const alphaCache = new Map<string, number>();
 let alphaProbe: CanvasRenderingContext2D | null = null;
 
 /** Alpha of a computed colour (tints are often `color-mix(… transparent)`). */
-function colorAlpha(color: string) {
+export function colorAlpha(color: string) {
   const cached = alphaCache.get(color);
   if (cached !== undefined) {
     return cached;
@@ -359,4 +359,246 @@ export function paintDomMask({
     ctx.stroke(path);
     ctx.restore();
   }
+}
+
+/** A mark's fill / stroke, or null where paintDomMask would skip it. */
+function markPaint(el: SVGGraphicsElement, svg: SVGSVGElement, marks?: string) {
+  if (el.closest(SKIP_ANCESTORS)) {
+    return null;
+  }
+  const style = getComputedStyle(el);
+  if (style.display === "none" || style.visibility === "hidden") {
+    return null;
+  }
+  const strokeWidth = Number.parseFloat(style.strokeWidth) || 0;
+  const fillOpacityRaw = Number.parseFloat(style.fillOpacity);
+  const fillOpacity = Number.isFinite(fillOpacityRaw) ? fillOpacityRaw : 1;
+  const isUrlFill = style.fill.startsWith("url(");
+  const fillAlpha = isNone(style.fill)
+    ? 0
+    : fillOpacity * (isUrlFill ? 1 : colorAlpha(style.fill));
+  const hasFill = fillAlpha > 0.02;
+  const hasStroke = !isNone(style.stroke) && strokeWidth >= (marks ? 0.5 : 1.5);
+  if (!(hasFill || hasStroke)) {
+    return null;
+  }
+  if (el.getAttribute("fill") === "transparent" && !hasStroke) {
+    return null;
+  }
+  if (chainOpacity(el, svg) < 0.02) {
+    return null;
+  }
+  return { style, hasFill, hasStroke, isUrlFill };
+}
+
+/** Colour of a pattern fill's first cell (dither), or null. */
+function patternCellColor(fill: string, svg: SVGSVGElement) {
+  const id = fill.match(CLIP_URL)?.[1];
+  const cell = id
+    ? svg.querySelector(
+        `pattern#${CSS.escape(id)} :is(path, rect, circle, polygon)`
+      )
+    : null;
+  const cellFill = cell ? getComputedStyle(cell).fill : "";
+  return cellFill && !isNone(cellFill) && !cellFill.startsWith("url(")
+    ? cellFill
+    : null;
+}
+
+/**
+ * The marks paintDomMask would light, in document order (last = topmost),
+ * each with the colour it shows: its fill, a pattern fill's first cell
+ * colour (dither), else its stroke.
+ */
+export function collectMarks(svg: SVGSVGElement, marks?: string) {
+  const out: { el: SVGGraphicsElement; color: string | null }[] = [];
+  for (const el of svg.querySelectorAll<SVGGraphicsElement>(marks ?? SHAPES)) {
+    const paint = markPaint(el, svg, marks);
+    if (!paint) {
+      continue;
+    }
+    const { style, hasFill, hasStroke, isUrlFill } = paint;
+    let color: string | null = null;
+    if (hasFill) {
+      color = isUrlFill ? patternCellColor(style.fill, svg) : style.fill;
+    }
+    if (!color && hasStroke) {
+      color = style.stroke;
+    }
+    out.push({ el, color });
+  }
+  return out;
+}
+
+/** The topmost mark under a client-space point, or null. */
+export function markAtPoint(
+  list: { el: SVGGraphicsElement }[],
+  clientX: number,
+  clientY: number
+) {
+  for (let i = list.length - 1; i >= 0; i--) {
+    const item = list[i];
+    if (!item) {
+      continue;
+    }
+    const el = item.el;
+    const screen = el.getScreenCTM();
+    if (!(screen && "isPointInFill" in el)) {
+      continue;
+    }
+    const local = new DOMPoint(clientX, clientY).matrixTransform(
+      screen.inverse()
+    );
+    const geom = el as unknown as SVGGeometryElement;
+    if (geom.isPointInFill(local) || geom.isPointInStroke(local)) {
+      return { ...item, id: Math.min(255, i + 1) };
+    }
+  }
+  return null;
+}
+
+/**
+ * Colour map for `palette="series"`: each mark painted in its own colour,
+ * opaque, aligned with the mask. Wide halos first (for light that leaves the
+ * shape), then the marks themselves on top.
+ */
+export function paintDomColorMap({
+  ctx,
+  svg,
+  originX,
+  originY,
+  scale,
+  marks,
+  fallback,
+  ids = false,
+}: Omit<DomMaskInput, "glowRadius"> & {
+  fallback: string;
+  /**
+   * Paint each mark's id instead (R = index in `collectMarks` + 1, 0 = none)
+   * — the id map hover uses to light only the hovered mark.
+   */
+  ids?: boolean;
+}) {
+  const { width, height } = ctx.canvas;
+  const list = collectMarks(svg, marks).map((m, i) => ({
+    el: m.el,
+    color: ids ? `rgb(${Math.min(255, i + 1)},0,0)` : m.color,
+  }));
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
+  ctx.globalCompositeOperation = "source-over";
+  ctx.filter = "none";
+  ctx.globalAlpha = 1;
+  ctx.fillStyle = ids ? "#000" : (list.find((m) => m.color)?.color ?? fallback);
+  ctx.fillRect(0, 0, width, height);
+  ctx.lineJoin = "round";
+  ctx.lineCap = "round";
+  const toCanvas = (m: DOMMatrix) =>
+    new DOMMatrix([
+      scale,
+      0,
+      0,
+      scale,
+      -originX * scale,
+      -originY * scale,
+    ]).multiply(m);
+  for (const pass of ["halo", "mark"] as const) {
+    for (const { el, color } of list) {
+      const path = shapePath(el);
+      const screen = el.getScreenCTM();
+      if (!(path && screen && color)) {
+        continue;
+      }
+      ctx.setTransform(toCanvas(screen));
+      ctx.strokeStyle = color;
+      ctx.fillStyle = color;
+      if (pass === "halo") {
+        // Ids: just enough to cover the mark's own edge + glow.
+        ctx.lineWidth = ids ? 20 : 48;
+        ctx.stroke(path);
+      } else {
+        ctx.fill(path);
+        ctx.lineWidth = 4;
+        ctx.stroke(path);
+      }
+    }
+  }
+}
+
+/**
+ * Focus mask for hover on marks (bar, slice, radar series): the hovered
+ * marks' *outlines* painted like a line in the series mask — R = edge core,
+ * G = glow that falls off both outward (over neighbours and empty space) and
+ * inward (a softer, deeper fade into the mark), B = 0 (no fill flood). The
+ * shader runs every effect once more on this, so a hovered mark emits exactly
+ * as a hovered line does. Aligned with the mask, painted at device DPR.
+ */
+export function paintFocusMask({
+  ctx,
+  elements,
+  originX,
+  originY,
+  scale,
+  glowRadius = 10,
+  inner = 26,
+}: {
+  ctx: CanvasRenderingContext2D;
+  elements: SVGGraphicsElement[];
+  originX: number;
+  originY: number;
+  scale: number;
+  /** The outline's glow, CSS px — as the line mask's. */
+  glowRadius?: number;
+  /** How far the soft inner falloff reaches into the mark, CSS px. */
+  inner?: number;
+}) {
+  const { width, height } = ctx.canvas;
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
+  ctx.globalCompositeOperation = "source-over";
+  ctx.filter = "none";
+  ctx.globalAlpha = 1;
+  ctx.fillStyle = "#000";
+  ctx.fillRect(0, 0, width, height);
+  ctx.globalCompositeOperation = "lighter";
+  ctx.lineJoin = "round";
+  ctx.lineCap = "round";
+  const toCanvas = (m: DOMMatrix) =>
+    new DOMMatrix([
+      scale,
+      0,
+      0,
+      scale,
+      -originX * scale,
+      -originY * scale,
+    ]).multiply(m);
+  for (const el of elements) {
+    const path = shapePath(el);
+    const screen = el.getScreenCTM();
+    if (!(path && screen)) {
+      continue;
+    }
+    ctx.setTransform(toCanvas(screen));
+    // Glow round the outline, both sides (same as the line mask's G).
+    ctx.filter = `blur(${glowRadius * 0.6 * scale}px)`;
+    ctx.strokeStyle = "rgb(0,255,0)";
+    ctx.globalAlpha = 1;
+    ctx.lineWidth = glowRadius * 0.9;
+    ctx.stroke(path);
+    // A softer, deeper falloff into the mark.
+    ctx.save();
+    ctx.clip(path);
+    ctx.filter = `blur(${inner * 0.5 * scale}px)`;
+    ctx.globalAlpha = 0.45;
+    ctx.lineWidth = inner;
+    ctx.stroke(path);
+    ctx.restore();
+    // The edge core: the "stroke" the effects ride.
+    ctx.filter = "none";
+    ctx.globalAlpha = 1;
+    ctx.strokeStyle = "rgb(255,0,0)";
+    ctx.lineWidth = 2;
+    ctx.stroke(path);
+  }
+  ctx.filter = "none";
+  ctx.globalAlpha = 1;
+  ctx.globalCompositeOperation = "source-over";
 }

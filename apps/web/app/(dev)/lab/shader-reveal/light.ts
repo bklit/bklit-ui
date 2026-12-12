@@ -1,9 +1,13 @@
 import type { EffectSettings } from "./effect-params";
 import type { RGB, ShaderRevealEffect } from "./shader-reveal-gl";
+import type { ShaderAffect } from "./surface";
 
 /** Props every shader reveal variant shares — the look of the light. */
 export interface ShaderLightProps {
-  /** Named palette, `"series"` to derive from the chart's first colour, or four colours. */
+  /**
+   * Named palette, `"series"` to light each series (bar, slice) in its own
+   * colour, or four colours.
+   */
   palette?:
     | ShaderRevealPaletteName
     | "series"
@@ -35,12 +39,27 @@ export interface ShaderLightProps {
   /** Size of the pointer's pool of light, px. Default 90. */
   hoverRadius?: number;
   /**
-   * Inside a `<ShaderStage>` on browsers with html-in-canvas: bend the
-   * chart's own pixels as well as lighting them. Default true.
+   * How the effect reaches the screen:
+   * - `"overlay"`: a transparent GL canvas over the live, vector-sharp chart
+   *   that only *adds* light. Right for every light-only effect.
+   * - `"capture"`: inside a `<ShaderStage>`, on browsers with html-in-canvas,
+   *   the chart is drawn into the shader so its own pixels can move (glitch
+   *   tears, refraction). The chart is then a raster at device DPR.
+   * - `"auto"` (default): capture only for effects whose point is moving
+   *   pixels (glitch, with `distort` > 0); overlay for everything else.
+   * Capture falls back to overlay where html-in-canvas is missing.
    */
+  mode?: ShaderMode;
+  /** Legacy switch: `false` forces overlay. Default true (use `mode`). */
   capture?: boolean;
   /** How hard capture mode bends the chart's pixels, 0–2. Default 1. */
   distort?: number;
+  /**
+   * What the effect may touch besides the marks. Default: marks only — the
+   * grid, the plot background and the crosshair are neither lit nor bent.
+   *   affect={{ grid: true, background: true, crosshair: true }}
+   */
+  affect?: ShaderAffect;
 }
 
 export const LIGHT_DEFAULTS = {
@@ -57,9 +76,38 @@ export const LIGHT_DEFAULTS = {
   halftone: 0,
   hover: true,
   hoverRadius: 90,
+  mode: "auto",
   capture: true,
   distort: 1,
 } as const;
+
+export type ShaderMode = "auto" | "overlay" | "capture";
+
+/** Effects that exist to move the chart's pixels — `auto` captures for these. */
+const PIXEL_EFFECTS: readonly ShaderRevealEffect[] = ["glitch"];
+
+/**
+ * The mode the policy picks (before browser support): see `mode`. A plugin
+ * only captures when this is "capture" *and* the stage can draw elements.
+ */
+export function resolveShaderMode(light: {
+  mode?: ShaderMode;
+  capture?: boolean;
+  effect?: ShaderRevealEffect;
+  distort?: number;
+}): "overlay" | "capture" {
+  if (light.capture === false) {
+    return "overlay";
+  }
+  const mode = light.mode ?? "auto";
+  if (mode !== "auto") {
+    return mode;
+  }
+  const effect = light.effect ?? "aurora";
+  return PIXEL_EFFECTS.includes(effect) && (light.distort ?? 1) > 0
+    ? "capture"
+    : "overlay";
+}
 
 export const SHADER_REVEAL_PALETTES = {
   siri: ["#2f7bff", "#b14cff", "#ff4f9a", "#ff9a3c"],
@@ -77,6 +125,22 @@ export function currentDpr() {
   return typeof window === "undefined"
     ? 1
     : Math.min(window.devicePixelRatio || 1, MAX_DPR);
+}
+
+/**
+ * A CSS colour (incl. `var(--…)`) resolved through the DOM to something a
+ * canvas understands, e.g. `rgb(…)` / `oklch(…)`.
+ */
+export function resolveCssColor(color: string, host: Element | null) {
+  if (!(host && color.includes("var(")) || typeof document === "undefined") {
+    return color;
+  }
+  const el = document.createElement("span");
+  el.style.color = color;
+  host.appendChild(el);
+  const out = getComputedStyle(el).color;
+  el.remove();
+  return out;
 }
 
 function parseColor(color: string, probe: CanvasRenderingContext2D): RGB {
@@ -111,14 +175,7 @@ export function resolvePalette(
   }
   if (palette === "series") {
     // Resolve CSS vars through the DOM, then let canvas normalise the colour.
-    let css = seriesColor ?? "currentColor";
-    if (host && css.includes("var(")) {
-      const el = document.createElement("span");
-      el.style.color = css;
-      host.appendChild(el);
-      css = getComputedStyle(el).color;
-      el.remove();
-    }
+    const css = resolveCssColor(seriesColor ?? "currentColor", host);
     const base = parseColor(css, probe);
     const mixWhite = (c: RGB, t: number): RGB => [
       c[0] + (1 - c[0]) * t,

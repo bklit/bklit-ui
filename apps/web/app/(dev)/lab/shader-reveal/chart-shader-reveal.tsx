@@ -10,10 +10,18 @@ import {
   currentDpr,
   easeOutCubic,
   LIGHT_DEFAULTS,
+  resolveCssColor,
   resolvePalette,
+  resolveShaderMode,
   type ShaderLightProps,
 } from "./light";
-import { paintSeriesMask } from "./series-mask";
+import {
+  dustOnlyAmount,
+  particlesAlive,
+  useLiveVisibility,
+  useSeriesStrokeFade,
+} from "./particles-life";
+import { idColor, paintSeriesColorMap, paintSeriesMask } from "./series-mask";
 import {
   createShaderRevealRenderer,
   type ShaderRevealRenderer,
@@ -21,10 +29,15 @@ import {
 import { useShaderStage } from "./shader-stage";
 import {
   collectKeepRects,
-  type Glide,
+  type ExcludeState,
+  type HoverTarget,
+  heldTargets,
+  makeGlideBoxes,
   placeInCanvas,
-  stepGlide,
+  resolveAffect,
+  stepGlideBoxes,
   stepPresence,
+  syncExcludeMask,
   useElementSize,
   usePointerPresence,
 } from "./surface";
@@ -91,8 +104,12 @@ export function ChartShaderReveal(props: ChartShaderRevealProps) {
   // Capture mode: inside a stage that can draw the chart into a canvas.
   const stage = useShaderStage();
   const [glFailed, setGlFailed] = useState(false);
+  // Overlay unless the policy (`mode`) asks to move the chart's own pixels.
   const capturing = Boolean(
-    light.capture && stage?.supported && stage.stage && !glFailed
+    resolveShaderMode(light) === "capture" &&
+      stage?.supported &&
+      stage.stage &&
+      !glFailed
   );
   const stageSize = useElementSize(capturing ? stage?.stage : null);
 
@@ -100,6 +117,9 @@ export function ChartShaderReveal(props: ChartShaderRevealProps) {
   const [renderer, setRenderer] = useState<ShaderRevealRenderer | null>(null);
   const rendererRef = useRef<ShaderRevealRenderer | null>(null);
   const maskCanvas = useRef<HTMLCanvasElement | null>(null);
+  const colorCanvas = useRef<HTMLCanvasElement | null>(null);
+  const idCanvas = useRef<HTMLCanvasElement | null>(null);
+  const exclude = useRef<ExcludeState>({ ctx: null, key: "" });
   const sceneReady = useRef(false);
   const rafRef = useRef(0);
   const lastFrame = useRef(performance.now());
@@ -114,8 +134,12 @@ export function ChartShaderReveal(props: ChartShaderRevealProps) {
   );
 
   // Everything the frame loop reads, refreshed each render without restarting it.
+  const affect = resolveAffect(light.affect);
+  const seriesPalette = light.palette === "series";
   const snapshot = {
     ...light,
+    affect,
+    seriesPalette,
     innerWidth,
     innerHeight,
     dpr,
@@ -123,6 +147,7 @@ export function ChartShaderReveal(props: ChartShaderRevealProps) {
     shape,
     margin,
     capturing,
+    chartPhase,
   };
   const live = useRef(snapshot);
   live.current = snapshot;
@@ -150,10 +175,14 @@ export function ChartShaderReveal(props: ChartShaderRevealProps) {
     startLoop
   );
 
-  // Hover follows the data, not the cursor: the effect sits on the point the
-  // crosshair has snapped to (the hover dot), gliding between points.
+  // Particles stay drawn after the reveal; they pause offscreen / tab hidden.
+  const visible = useLiveVisibility(host, startLoop);
+  useSeriesStrokeFade(host, dustOnlyAmount(light.effect, light.fx));
+
+  // Hover follows the data, not the cursor: the effect sits on every series'
+  // point at the hovered index (the hover dots), each gliding between points.
   const hoverStore = useChartHoverStore();
-  const anchor = useRef<Glide>({ x: 0, y: 0, live: false });
+  const anchors = useRef(makeGlideBoxes());
   useEffect(() => {
     if (!hoverStore) {
       return;
@@ -203,32 +232,25 @@ export function ChartShaderReveal(props: ChartShaderRevealProps) {
     const dt = Math.min(0.1, (now - lastFrame.current) / 1000);
     lastFrame.current = now;
 
-    // The hovered point: the series nearest the cursor at the snapped x.
+    // The focus: where the crosshair meets each active series' line (slot i
+    // = series i, id i + 1 in the id map). Mode 1 lights that series' stroke
+    // only, falling off along it — not its fill, not the other series.
     const tip = hoverStore?.getSnapshot().tooltipData ?? null;
     const hb = host.getBoundingClientRect();
-    const plotTop = hb.top + host.clientTop + v.margin.top;
-    let target: { x: number; y: number } | null = null;
+    const targets: HoverTarget[] = [];
     if (tip && v.hover) {
-      const cursorY = pointer.current.clientY - plotTop;
-      for (const line of lines) {
+      lines.slice(0, anchors.current.length).forEach((line, i) => {
         const y =
           tip.yPositions[line.dataKey] ??
           (line.plotKey ? tip.yPositions[line.plotKey] : undefined);
-        if (
-          typeof y === "number" &&
-          Number.isFinite(y) &&
-          (!target || Math.abs(y - cursorY) < Math.abs(target.y - cursorY))
-        ) {
-          target = { x: tip.x, y };
+        const x = tip.xPositions?.[line.dataKey] ?? tip.x;
+        if (typeof y === "number" && Number.isFinite(y)) {
+          targets[i] = [x, y, x, y, i + 1, 1];
         }
-      }
+      });
     }
-    const hovering = stepPresence(pointer.current, dt, target !== null);
-    if (target) {
-      stepGlide(anchor.current, target.x, target.y, dt);
-    } else if (!hovering) {
-      anchor.current.live = false;
-    }
+    const hasTarget = targets.some(Boolean);
+    const hovering = stepPresence(pointer.current, dt, hasTarget);
     const revealing = s.startedAt !== null;
     if (v.shape === "dom" && (revealing || hovering)) {
       paintLiveMask(r, v);
@@ -260,10 +282,26 @@ export function ChartShaderReveal(props: ChartShaderRevealProps) {
       v.bleed
     );
     const capture = v.capturing && sceneReady.current;
-    const keep = collectKeepRects(
-      capture ? (stage?.stage ?? host) : host,
-      origin
+    const uiRoot = capture ? (stage?.stage ?? host) : host;
+    const keep = collectKeepRects(uiRoot, origin);
+    // Pointer gone but the pool still fading: hold the anchors where they are.
+    const held =
+      !hasTarget && hovering ? heldTargets(anchors.current) : targets;
+    const { boxes: hoverBoxes, tags: hoverTags } = stepGlideBoxes(
+      anchors.current,
+      held,
+      dt,
+      plotX,
+      plotY
     );
+    const excludeRect = syncExcludeMask(exclude.current, r, {
+      root: uiRoot,
+      origin,
+      width: c.width,
+      height: c.height,
+      scale: v.dpr,
+      affect: v.affect,
+    });
 
     r.render({
       driver: "sweep",
@@ -280,11 +318,9 @@ export function ChartShaderReveal(props: ChartShaderRevealProps) {
       effect: v.effect,
       fx: resolveFx(v.effect, v.fx),
       maskRect,
-      hover: [
-        plotX + anchor.current.x,
-        plotY + anchor.current.y,
-        pointer.current.presence,
-      ],
+      hover: [hoverBoxes[0] ?? 0, hoverBoxes[1] ?? 0, pointer.current.presence],
+      hoverBoxes,
+      hoverTags,
       hoverRadius: v.hoverRadius,
       capture,
       sceneRect: [
@@ -294,7 +330,11 @@ export function ChartShaderReveal(props: ChartShaderRevealProps) {
         c.height - v.bleed * 2,
       ],
       distort: v.distort,
-      keep,
+      keep: keep.rects,
+      keepShape: keep.shapes,
+      bendBackground: v.affect.background,
+      seriesPalette: v.seriesPalette,
+      excludeRect,
       intensity: v.intensity,
       band: v.band,
       trail: v.trail,
@@ -305,6 +345,11 @@ export function ChartShaderReveal(props: ChartShaderRevealProps) {
     });
 
     if (settle >= 1 && !hovering) {
+      // Particles: the series is the dust, so leave it up and keep it
+      // twinkling while it can be seen (a still frame on reduced motion).
+      if (particlesAlive(v.effect, v.chartPhase)) {
+        return !reducedMotion && visible.current.live;
+      }
       // Capturing, the canvas *is* the chart: leave the last (plain) frame up.
       if (!capture) {
         r.clear();
@@ -335,6 +380,7 @@ export function ChartShaderReveal(props: ChartShaderRevealProps) {
     }
     rendererRef.current = created;
     sceneReady.current = false;
+    exclude.current.key = "";
     setRenderer(created);
     if (reveal.current.startedAt !== null) {
       startLoop();
@@ -348,6 +394,14 @@ export function ChartShaderReveal(props: ChartShaderRevealProps) {
       }
     };
   }, [canvas]);
+
+  // Re-evaluate on effect / phase changes: start the particles' resting loop
+  // (or draw their still frame), or clear them when they no longer apply.
+  useEffect(() => {
+    if (renderer) {
+      startLoop();
+    }
+  }, [renderer, light.effect, chartPhase]);
 
   // Capture: every new snapshot of the chart is uploaded and drawn at once,
   // in the same paint, so the bent chart never lags the real one.
@@ -405,6 +459,86 @@ export function ChartShaderReveal(props: ChartShaderRevealProps) {
     xAccessor,
     fill,
     shape,
+  ]);
+
+  // palette="series": a map of which series owns each pixel, in its colour.
+  const strokeKey = lines.map((l) => l.stroke).join("|");
+  useEffect(() => {
+    if (!(seriesPalette && renderer && host) || innerWidth <= 0) {
+      return;
+    }
+    colorCanvas.current ??= document.createElement("canvas");
+    paintSeriesColorMap({
+      canvas: colorCanvas.current,
+      dpr,
+      bleed,
+      innerWidth,
+      innerHeight,
+      data: renderData,
+      lines,
+      xScale,
+      yScale,
+      yScales,
+      xAccessor,
+      fill,
+      colors: lines.map((l) => resolveCssColor(l.stroke, host)),
+    });
+    renderer.setColorMap(colorCanvas.current);
+  }, [
+    seriesPalette,
+    renderer,
+    host,
+    dpr,
+    bleed,
+    innerWidth,
+    innerHeight,
+    renderData,
+    lines,
+    strokeKey,
+    xScale,
+    yScale,
+    yScales,
+    xAccessor,
+    fill,
+  ]);
+
+  // Id map: which series owns each pixel (series i = id i + 1), so hover
+  // lights only the active series' own line.
+  useEffect(() => {
+    if (!renderer || innerWidth <= 0 || innerHeight <= 0) {
+      return;
+    }
+    idCanvas.current ??= document.createElement("canvas");
+    paintSeriesColorMap({
+      canvas: idCanvas.current,
+      dpr,
+      bleed,
+      innerWidth,
+      innerHeight,
+      data: renderData,
+      lines,
+      xScale,
+      yScale,
+      yScales,
+      xAccessor,
+      fill,
+      colors: lines.map((_, i) => idColor(i)),
+      base: "#000",
+    });
+    renderer.setIdMap(idCanvas.current);
+  }, [
+    renderer,
+    dpr,
+    bleed,
+    innerWidth,
+    innerHeight,
+    renderData,
+    lines,
+    xScale,
+    yScale,
+    yScales,
+    xAccessor,
+    fill,
   ]);
 
   if (!host || innerWidth <= 0 || innerHeight <= 0) {

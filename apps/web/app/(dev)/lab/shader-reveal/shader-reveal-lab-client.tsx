@@ -34,7 +34,12 @@ import {
   type EffectSettings,
   effectDefaults,
 } from "./effect-params";
-import { LIGHT_DEFAULTS, type ShaderLightProps } from "./light";
+import {
+  LIGHT_DEFAULTS,
+  resolveShaderMode,
+  type ShaderLightProps,
+  type ShaderMode,
+} from "./light";
 import { ShaderReveal } from "./shader-reveal";
 import type { ShaderRevealEffect } from "./shader-reveal-gl";
 import { ShaderStage, supportsHtmlInCanvas } from "./shader-stage";
@@ -398,7 +403,14 @@ export function ShaderRevealLabClient() {
   const [blendChoice, setBlendChoice] = useState<BlendChoice>("auto");
   const [enabled, setEnabled] = useState(true);
   const [hover, setHover] = useState(true);
-  const [capture, setCapture] = useState(true);
+  const [mode, setMode] = useState<ShaderMode>("auto");
+  const [affect, setAffect] = useState({
+    grid: false,
+    background: false,
+    crosshair: false,
+  });
+  const setAffectKey = (key: keyof typeof affect) => (v: boolean) =>
+    setAffect((a) => ({ ...a, [key]: v }));
   const [canCapture, setCanCapture] = useState(false);
   useEffect(() => setCanCapture(supportsHtmlInCanvas()), []);
   const [effect, setEffect] = useState<ShaderRevealEffect>("aurora");
@@ -439,6 +451,12 @@ export function ShaderRevealLabClient() {
   const blend = blendChoice === "auto" ? autoBlend : blendChoice;
 
   const isCartesianSweep = chartKind === "area" || chartKind === "line";
+  // Same policy the plugins apply: capture only when the effect moves pixels.
+  const resolvedMode = resolveShaderMode({
+    mode,
+    effect,
+    distort: knobs.distort,
+  });
   const lightProps: ShaderLightProps = {
     ...knobs,
     effect,
@@ -446,7 +464,11 @@ export function ShaderRevealLabClient() {
     palette,
     blend,
     hover,
-    capture,
+    mode,
+    // Only the parts switched on (default: marks only), so the code stays short.
+    affect: Object.values(affect).some(Boolean)
+      ? Object.fromEntries(Object.entries(affect).filter(([, on]) => on))
+      : undefined,
   };
   const key = `${chartKind}-${replay}-${twoSeries}-${stacked}-${dither}`;
   const canDither =
@@ -591,7 +613,7 @@ export function ShaderRevealLabClient() {
     dither: useDither,
     twoSeries: twoSeries && hasLoadingState,
     stacked: stacked && (chartKind === "area" || chartKind === "bar"),
-    capture: capture && enabled,
+    capture: resolvedMode === "capture" && enabled,
   });
 
   return (
@@ -643,7 +665,10 @@ export function ShaderRevealLabClient() {
             dark ? "bg-black" : "bg-background"
           )}
         >
-          <ShaderStage disabled={!(capture && enabled)} key={key}>
+          <ShaderStage
+            disabled={!(resolvedMode === "capture" && enabled)}
+            key={key}
+          >
             {renderChart()}
           </ShaderStage>
         </div>
@@ -854,11 +879,27 @@ export function ShaderRevealLabClient() {
             step={5}
             value={knobs.hoverRadius}
           />
-          <ToggleRow
-            checked={capture}
-            label="Capture chart pixels"
-            onChange={setCapture}
+          <PillPicker
+            label="Mode"
+            onChange={setMode}
+            options={[
+              { value: "auto", label: "Auto" },
+              { value: "overlay", label: "Overlay" },
+              { value: "capture", label: "Capture" },
+            ]}
+            value={mode}
           />
+          <p className="text-muted-foreground text-xs">
+            Resolved:{" "}
+            <span className="font-mono text-foreground">
+              {resolvedMode === "capture" && !canCapture
+                ? "overlay (no html-in-canvas)"
+                : resolvedMode}
+            </span>
+            {resolvedMode === "capture"
+              ? " — the chart is drawn into the shader so its pixels can move."
+              : " — light over the live, vector-sharp chart."}
+          </p>
           <SliderRow
             label="Distort"
             max={2}
@@ -867,10 +908,25 @@ export function ShaderRevealLabClient() {
             step={0.05}
             value={knobs.distort}
           />
+          <ToggleRow
+            checked={affect.grid}
+            label="Affect grid"
+            onChange={setAffectKey("grid")}
+          />
+          <ToggleRow
+            checked={affect.background}
+            label="Affect background (capture)"
+            onChange={setAffectKey("background")}
+          />
+          <ToggleRow
+            checked={affect.crosshair}
+            label="Affect crosshair"
+            onChange={setAffectKey("crosshair")}
+          />
           <p className="text-muted-foreground text-xs">
             {canCapture
-              ? "html-in-canvas is on: the effect bends the chart's own pixels."
-              : "This browser has no html-in-canvas (Chrome 157+ with the flag), so the effect only lights the marks."}
+              ? "html-in-canvas is available: capture mode can bend the chart's own pixels."
+              : "This browser has no html-in-canvas (Chrome 157+ with the flag), so every mode is overlay."}
           </p>
         </Group>
 
