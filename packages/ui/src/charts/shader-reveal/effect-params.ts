@@ -150,7 +150,7 @@ export const SHADER_REVEAL_EFFECT_PARAMS: Record<
       min: 0,
       max: 3,
       step: 0.05,
-      default: 1,
+      default: 0.65,
       unit: "x",
     },
     {
@@ -159,7 +159,7 @@ export const SHADER_REVEAL_EFFECT_PARAMS: Record<
       min: 0,
       max: 1,
       step: 0.05,
-      default: 0.2,
+      default: 1,
     },
   ],
   glitch: [
@@ -174,7 +174,7 @@ export const SHADER_REVEAL_EFFECT_PARAMS: Record<
     },
     {
       key: "split",
-      label: "RGB split",
+      label: "Colour split",
       min: 0,
       max: 30,
       step: 0.5,
@@ -251,7 +251,7 @@ export const SHADER_REVEAL_EFFECT_PARAMS: Record<
       min: 0,
       max: 1,
       step: 0.05,
-      default: 0,
+      default: 1,
     },
   ],
 };

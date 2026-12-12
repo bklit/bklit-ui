@@ -73,7 +73,19 @@ export interface ChartShaderRevealProps<
    * fills like dither light pixel by pixel. Timing is the sweep either way.
    */
   shape?: "series" | "dom";
+  /**
+   * Draw one frozen, lit frame instead of animating, for screenshots and
+   * Open Graph cards: the front sits at this fraction of the plot (`true` =
+   * 0.9) with the afterglow spread across it. No reveal, hover or loop, and
+   * it draws under reduced motion too.
+   */
+  still?: boolean | number;
 }
+
+/** `still={true}`: front near the right edge, the line lit behind it. */
+const STILL_FRONT = 0.9;
+/** Fixed shader clock for still frames, so every capture matches. */
+const STILL_TIME = 2.4;
 
 /** Matches `SERIES_CLIP_EDGE_BLEED` in the time-series shell. */
 const CLIP_PADDING = 24;
@@ -85,7 +97,13 @@ const CLIP_PADDING = 24;
 export function ChartShaderReveal(
   props: ChartShaderRevealProps<AnyShaderRevealEffect>
 ) {
-  const { fill = true, shape = "series" } = props;
+  const { fill = true, shape = "series", still: stillProp } = props;
+  let still: number | null = null;
+  if (typeof stillProp === "number") {
+    still = Math.min(1, Math.max(0, stillProp));
+  } else if (stillProp) {
+    still = STILL_FRONT;
+  }
   const light = { ...SHADER_REVEAL_DEFAULTS, ...stripUndefined(props) };
   const { bleed } = light;
 
@@ -116,7 +134,8 @@ export function ChartShaderReveal(
   const [glFailed, setGlFailed] = useState(false);
   // Overlay unless the policy (`mode`) asks to move the chart's own pixels.
   const capturing = Boolean(
-    resolveShaderMode(light) === "capture" &&
+    still === null &&
+      resolveShaderMode(light) === "capture" &&
       stage?.supported &&
       stage.stage &&
       !glFailed
@@ -158,6 +177,7 @@ export function ChartShaderReveal(
     margin,
     capturing,
     chartPhase,
+    still,
   };
   const live = useRef(snapshot);
   live.current = snapshot;
@@ -175,13 +195,13 @@ export function ChartShaderReveal(
     revealEpoch,
     enterTransition,
     animationDuration,
-    disabled: reducedMotion,
+    disabled: reducedMotion || still !== null,
     onStart: startLoop,
   });
 
   const pointer = usePointerPresence(
     host,
-    light.hover && !reducedMotion,
+    light.hover && !reducedMotion && still === null,
     startLoop
   );
 
@@ -229,6 +249,50 @@ export function ChartShaderReveal(
     r.setMask(mc);
   };
 
+  /**
+   * `still`: one frame from layout geometry alone (no getBoundingClientRect),
+   * so it stays right under CSS zoom and the OG cards' 3D plane.
+   */
+  const renderStill = (r: ShaderRevealRenderer, v: typeof live.current) => {
+    const pad = xDomain ? 0 : CLIP_PADDING;
+    const width = v.innerWidth + v.bleed * 2;
+    const height = v.innerHeight + v.bleed * 2;
+    r.render({
+      driver: "sweep",
+      front: -pad + (v.still ?? STILL_FRONT) * (v.innerWidth + pad * 2),
+      plotX: v.bleed,
+      plotY: v.bleed,
+      plotWidth: v.innerWidth,
+      plotHeight: v.innerHeight,
+      canvasWidth: width,
+      canvasHeight: height,
+      dpr: v.dpr,
+      time: STILL_TIME,
+      settle: 0,
+      effect: v.effect,
+      fx: resolveFx(v.effect, v.fx),
+      maskRect: [0, 0, width, height],
+      hover: [0, 0, 0],
+      hoverBoxes: [],
+      hoverTags: [],
+      hoverRadius: v.hoverRadius,
+      capture: false,
+      sceneRect: [v.bleed, v.bleed, v.innerWidth, v.innerHeight],
+      distort: v.distort,
+      keep: [],
+      keepShape: [],
+      seriesPalette: v.seriesPalette,
+      excludeRect: null,
+      intensity: v.intensity,
+      band: v.band,
+      trail: Math.max(v.trail, v.innerWidth),
+      wobble: v.wobble,
+      wash: v.wash,
+      halftone: v.halftone,
+      palette: v.palette,
+    });
+  };
+
   /** Draw one frame. Returns true while there is still something moving. */
   // biome-ignore lint/complexity/noExcessiveCognitiveComplexity: one frame of the render loop
   const renderFrame = () => {
@@ -236,8 +300,15 @@ export function ChartShaderReveal(
     if (!(r && host && canvas)) {
       return false;
     }
-    const s = reveal.current;
     const v = live.current;
+    if (v.still !== null) {
+      if (v.shape === "dom") {
+        paintLiveMask(r, v);
+      }
+      renderStill(r, v);
+      return false;
+    }
+    const s = reveal.current;
     const now = performance.now();
     const dt = Math.min(0.1, (now - lastFrame.current) / 1000);
     lastFrame.current = now;
@@ -550,6 +621,13 @@ export function ChartShaderReveal(
     xAccessor,
     fill,
   ]);
+
+  // Still frame: redraw once the masks above are in (they run first).
+  useEffect(() => {
+    if (still !== null && renderer) {
+      renderFrame();
+    }
+  });
 
   if (!host || innerWidth <= 0 || innerHeight <= 0) {
     return null;

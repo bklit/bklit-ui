@@ -397,8 +397,9 @@ float jagged(float x, float seed) {
 }
 
 /* 2 — Electric: lightning strikes along the line. Jagged bolts re-strike
-   many times a second around the true edge, white-hot with a blue bloom;
-   on a sweep the lead bolt runs ahead of the front along the line. */
+   many times a second around the true edge, white-hot cores with a bloom in
+   the palette's colours (uFx[5] = 0 for the classic blue); on a sweep the
+   lead bolt runs ahead of the front along the line. */
 vec3 fxElectric(vec2 css, vec2 p, vec4 m, vec2 r) {
   float t = uTime;
   vec3 blue = vec3(0.42, 0.66, 1.0);
@@ -426,12 +427,15 @@ vec3 fxElectric(vec2 css, vec2 p, vec4 m, vec2 r) {
     vec4 mk = maskAt(css + off);
     float on = step(0.22, hash21(vec2(strike, fk + 40.0)));
     float weight = k == 0 ? 1.0 : 0.6 / fk;
-    col += (vec3(1.0) * mk.r * 1.5 + tint * mk.g * 0.75 * uFx[4]) * weight * on;
+    // Each bolt (branch) takes its own palette colour; the core stays hot.
+    vec3 boltTint = mix(blue, palette(p.x * 0.002 + fk * 0.25 + t * 0.05), uFx[5]);
+    vec3 core = mix(boltTint, vec3(1.0), 0.7);
+    col += (core * mk.r * 1.5 + boltTint * mk.g * 0.75 * uFx[4]) * weight * on;
   }
   col *= env;
   float flicker = 0.75 + 0.25 * hash21(vec2(floor(t * 30.0), 2.0));
   // The line itself, electrified: white core, wide blue bloom.
-  col += mix(tint, vec3(1.0), 0.65) * m.r * (r.x * 2.2 + r.y * 0.5) * flicker;
+  col += mix(tint, vec3(1.0), 0.5) * m.r * (r.x * 2.2 + r.y * 0.5) * flicker;
   col += tint * m.g * (r.x * 1.3 + r.y * 0.25 + lead * 0.5) * flicker * uFx[4];
   // Each strike lights the fill for an instant.
   col += tint * m.b * r.x * 0.4 * flicker;
@@ -451,6 +455,14 @@ vec2 glitchShift(vec2 p, float env) {
   return vec2(tear, split);
 }
 
+/* Three palette colours for the glitch's split copies. */
+void glitchColours(vec2 p, out vec3 c1, out vec3 c2, out vec3 c3) {
+  float a = p.x * 0.0015 + uTime * 0.05;
+  c1 = palette(a);
+  c2 = palette(a + 0.33);
+  c3 = palette(a + 0.66);
+}
+
 /* 3 — Glitch: rows tear sideways, channels split, scanlines roll. */
 vec3 fxGlitch(vec2 css, vec2 p, vec4 m, vec2 r) {
   float t = uTime;
@@ -468,7 +480,14 @@ vec3 fxGlitch(vec2 css, vec2 p, vec4 m, vec2 r) {
   float sr = max(mr.r, mr.b * 0.55 + mr.g * 0.3);
   float sg = max(mg.r, mg.b * 0.55 + mg.g * 0.3);
   float sb = max(mb.r, mb.b * 0.55 + mb.g * 0.3);
-  vec3 col = vec3(sr, sg * 0.85, sb) * env * 1.5;
+  // The split copies take three palette colours (not fixed R/G/B): where
+  // they overlap they sum toward white, where they part, the fringes show
+  // the palette.
+  vec3 c1;
+  vec3 c2;
+  vec3 c3;
+  glitchColours(p, c1, c2, c3);
+  vec3 col = (c1 * sr + c2 * sg * 0.85 + c3 * sb) * env * 1.5;
   // Block dropouts: rectangles of solid palette that flash for a frame.
   vec2 blk = floor(p / vec2(34.0, 9.0));
   float flash = step(1.0 - uFx[4], hash21(blk + tick * 3.1)) * env * step(0.0001, uFx[4]);
@@ -477,7 +496,9 @@ vec3 fxGlitch(vec2 css, vec2 p, vec4 m, vec2 r) {
   return col;
 }
 
-/* 4 — Matrix: glyph rain fills the shape, white-hot at the front. */
+/* 4 — Matrix: glyph rain fills the shape in the palette's colours (a
+   gradient across the columns; uFx[4] = 0 for the classic green), the head
+   glyphs brighter and whiter. */
 vec3 fxMatrix(vec2 css, vec2 p, vec4 m, vec2 r) {
   float t = uTime;
   float cell = max(uFx[0], 3.0);
@@ -503,8 +524,11 @@ vec3 fxMatrix(vec2 css, vec2 p, vec4 m, vec2 r) {
   float dist = head - g.y;
   float streak = dist >= 0.0 ? exp(-dist / max(uFx[3], 0.5)) : 0.0;
   float level = rc.x * 2.0 + rc.y * (0.25 + 0.9 * streak);
-  vec3 green = mix(vec3(0.25, 1.0, 0.5), palette(g.x * 0.03 + t * 0.05), uFx[4]);
-  vec3 col = mix(green, vec3(0.9, 1.0, 0.95), clamp(rc.x + streak * 0.4, 0.0, 1.0));
+  vec3 hue = palette(g.x * 0.035 + g.y * 0.004 + t * 0.05);
+  vec3 rain = mix(vec3(0.25, 1.0, 0.5), hue, uFx[4]);
+  // Only the head glyphs run hot; the body of the rain keeps its colour.
+  vec3 hot = mix(rain, vec3(1.0), 0.6);
+  vec3 col = mix(rain, hot, clamp(rc.x * 0.5 + streak * streak * 0.8, 0.0, 1.0));
   return col * on * level * inShape;
 }
 
@@ -897,13 +921,24 @@ vec4 sceneBent(vec2 css) {
   }
   float t = uTime;
   if (uEffect == 3) {
-    // Glitch: tear rows and split the real RGB channels.
+    // Glitch: tear rows and split the chart into three copies tinted by the
+    // palette. The weights sum to 1 per channel, so where the copies line up
+    // the chart is exactly itself; where they split, the fringes are palette.
     vec2 g = glitchShift(p, env);
     vec4 cr = sceneFrom(css + vec2(g.x + g.y, 0.0));
     vec4 cg = sceneFrom(css + vec2(g.x, 0.0));
     vec4 cb = sceneFrom(css + vec2(g.x - g.y, 0.0));
+    vec3 k1;
+    vec3 k2;
+    vec3 k3;
+    glitchColours(p, k1, k2, k3);
+    vec3 sum = k1 + k2 + k3;
+    vec3 sure = smoothstep(0.0, 0.2, sum);
+    vec3 w1 = mix(vec3(1.0 / 3.0), k1 / max(sum, vec3(1e-3)), sure);
+    vec3 w2 = mix(vec3(1.0 / 3.0), k2 / max(sum, vec3(1e-3)), sure);
+    vec3 w3 = vec3(1.0) - w1 - w2;
     float a = max(cr.a, max(cg.a, cb.a));
-    vec4 c = vec4(cr.r, cg.g, cb.b, a);
+    vec4 c = vec4(cr.rgb * w1 + cg.rgb * w2 + cb.rgb * w3, a);
     return c * (1.0 - uFx[5] * 0.5 + uFx[5] * 0.5 * sin(css.y * 3.14159 + t * 40.0));
   }
   if (uEffect == 4) {
