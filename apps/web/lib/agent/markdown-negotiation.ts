@@ -86,6 +86,7 @@ export const KNOWN_TOP_LEVEL_SEGMENTS: ReadonlySet<string> = new Set([
   "compare",
   "docs",
   "docs-tree.json",
+  "effects",
   "lab",
   "llms.txt",
   "og",
