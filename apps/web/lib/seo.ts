@@ -5,6 +5,7 @@ import {
   type ChartOgFormat,
   chartOgImagePath,
   docsOgImagePath,
+  effectsOgImagePath,
   homeOgImagePath,
   type OgDocsSlug,
 } from "@/lib/chart-og";
@@ -144,6 +145,11 @@ export function docsOgImages(slug: OgDocsSlug, alt: string): OgImage[] {
  */
 export function homeOgImages(alt?: string): OgImage[] {
   return ogImages(homeOgImagePath, alt);
+}
+
+/** `/effects` OG images: lit shader reveal charts under an "Effects" title. */
+export function effectsOgImages(alt?: string): OgImage[] {
+  return ogImages(effectsOgImagePath, alt);
 }
 
 export interface BreadcrumbItem {

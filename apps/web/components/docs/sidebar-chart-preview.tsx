@@ -1,6 +1,13 @@
 "use client";
 
-import { lazy, type ReactElement, type ReactNode, Suspense } from "react";
+import {
+  type ComponentType,
+  type LazyExoticComponent,
+  lazy,
+  type ReactElement,
+  type ReactNode,
+  Suspense,
+} from "react";
 import { SidebarChartPreviewLoader } from "@/components/docs/sidebar-chart-preview-loader";
 import { getChartIllustration } from "@/components/illustrations/chart-illustrations";
 import {
@@ -21,17 +28,40 @@ const sidebarChartPreviewHandle =
   PreviewCardCreateHandle<SidebarChartPreviewPayload>();
 
 const componentsPathPrefix = "/docs/components/";
+const utilityPathPrefix = "/docs/utility/";
+
+/**
+ * Utility pages with a live preview in the card (they have no illustration or
+ * gallery example). Each is its own lazy chunk and mounts when the card
+ * opens, so its enter animation plays every time.
+ */
+const utilityPreviews: Record<string, LazyExoticComponent<ComponentType>> = {
+  "shader-reveal": lazy(() =>
+    import("@/components/effects/shader-reveal-snapshots").then((m) => ({
+      default: m.ShaderRevealSidebarPreview,
+    }))
+  ),
+};
 
 /** Card content width (`w-72` minus the `p-1` frame). */
 const PREVIEW_WIDTH = 280;
+/** Chart area height in the card (the tile previews' 410×255 box at 280px). */
+const PREVIEW_HEIGHT = 174;
 
 /** Chart examples are a large module: load them the first time a card opens. */
 const SidebarChartPreviewChart = lazy(
   () => import("@/components/docs/sidebar-chart-preview-chart")
 );
 
-/** Slug for `/docs/components/<slug>` pages that have an illustration. */
+/**
+ * Slug for `/docs/components/<slug>` pages that have an illustration, and for
+ * the utility pages in `utilityPreviewSlugs`.
+ */
 export function sidebarChartPreviewSlug(url: string): string | null {
+  if (url.startsWith(utilityPathPrefix)) {
+    const slug = url.slice(utilityPathPrefix.length);
+    return Object.hasOwn(utilityPreviews, slug) ? slug : null;
+  }
   if (!url.startsWith(componentsPathPrefix)) {
     return null;
   }
@@ -79,11 +109,7 @@ function SidebarChartPreviewCard({
         <Suspense
           fallback={<SidebarChartPreviewLoader className="h-[174px]" />}
         >
-          <SidebarChartPreviewChart
-            fallback={<IllustrationFallback slug={slug} />}
-            slug={slug}
-            width={PREVIEW_WIDTH}
-          />
+          <PreviewChart slug={slug} />
         </Suspense>
       </div>
       <div className="flex flex-col gap-0.5 px-3 pt-2 pb-2.5">
@@ -95,6 +121,28 @@ function SidebarChartPreviewCard({
         ) : null}
       </div>
     </div>
+  );
+}
+
+function PreviewChart({ slug }: { slug: string }) {
+  const Live = utilityPreviews[slug];
+  if (Live) {
+    return (
+      <div
+        aria-hidden
+        className="pointer-events-none flex items-center px-3"
+        style={{ width: PREVIEW_WIDTH, height: PREVIEW_HEIGHT }}
+      >
+        <Live />
+      </div>
+    );
+  }
+  return (
+    <SidebarChartPreviewChart
+      fallback={<IllustrationFallback slug={slug} />}
+      slug={slug}
+      width={PREVIEW_WIDTH}
+    />
   );
 }
 

@@ -364,6 +364,62 @@ const motifs = {
     return [`<defs>${defs.join("")}</defs>`, ...out];
   },
 
+  /**
+   * A line drawn up to a wavefront: light strands trail behind the front,
+   * a halftone glow sits on it, the rest waits dashed — reveals, effects.
+   */
+  reveal: (rand) => {
+    const out = [];
+    const phase = rand() * 2;
+    const yAt = (x) =>
+      H / 2 + 100 + Math.sin(x / 170 + phase) * 110 - (x - M) * 0.14;
+    const fx = M + (W - 2 * M) * (0.6 + rand() * 0.1);
+    const trail = 520;
+    const poly = (from, to, dy = () => 0) => {
+      const pts = [];
+      for (let x = from; x <= to; x += 8) {
+        pts.push(`${r(x)},${r(yAt(x) + dy(x))}`);
+      }
+      return pts.join(" ");
+    };
+    out.push(
+      `<polyline points="${poly(fx, W - M)}" fill="none" stroke-width="2" stroke-opacity="0.2"${dashed}/>`,
+      `<polyline points="${poly(M, fx)}" fill="none" stroke-width="3" stroke-opacity="0.9" stroke-linejoin="round"/>`
+    );
+    // Strands: offset copies of the line, brightest at the front.
+    const strands = 5;
+    const seg = 40;
+    for (let s = 0; s < strands; s++) {
+      const amp = 16 + s * 13;
+      const freq = 70 + s * 17;
+      const off = rand() * 6;
+      for (let x0 = fx - trail; x0 < fx; x0 += seg) {
+        const t = (x0 + seg - (fx - trail)) / trail;
+        const dy = (x) =>
+          Math.sin(x / freq + off) * amp * (0.3 + 0.7 * ((x - fx + trail) / trail));
+        out.push(
+          `<polyline points="${poly(x0, Math.min(x0 + seg, fx), dy)}" fill="none" stroke-width="2" stroke-opacity="${r(0.05 + 0.5 * t ** 2.2)}"/>`
+        );
+      }
+    }
+    // Halftone glow on the front: dots shrink away from where it meets the line.
+    const fy = yAt(fx);
+    const cell = 22;
+    for (let gx = -4; gx <= 3; gx++) {
+      for (let gy = -9; gy <= 9; gy++) {
+        const x = fx + gx * cell;
+        const y = fy + gy * cell;
+        const d = Math.hypot(gx * 1.4, gy * 0.55);
+        const rad = 7 * (1 - d / 6);
+        if (rad > 1.2 && y > M - 40 && y < H - M + 40) {
+          out.push(circle(x, y, rad, ` stroke="none" fill-opacity="${r(0.2 + 0.6 * (1 - d / 6))}"`));
+        }
+      }
+    }
+    out.push(circle(fx, fy, 10, ' stroke="none"'));
+    return out;
+  },
+
   /** Stacked waves going from jagged to smooth — fixes, polish. */
   waves: (rand) => {
     const out = [];

@@ -23,6 +23,15 @@ const nextConfig = {
     optimizePackageImports: ["@bklitui/ui", "@bklitui/ui/charts"],
     viewTransition: true,
   },
+  async redirects() {
+    return [
+      {
+        source: "/docs/components/shader-reveal",
+        destination: "/docs/utility/shader-reveal",
+        permanent: true,
+      },
+    ];
+  },
   async rewrites() {
     if (!ogImagesBaseUrl) {
       return [];

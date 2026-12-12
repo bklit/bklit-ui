@@ -13,6 +13,7 @@ export const siteNavLinks = [
   { text: "Components", url: "/docs/components" },
   { text: "Recipes", url: "/recipes" },
   { text: "Showcase", url: "/showcase" },
+  { text: "Effects", url: "/effects" },
   { text: "Charts", url: "/charts/area-chart" },
   { text: "Benchmarks", url: "/benchmarks" },
   { text: "Changelog", url: "/changelog" },
@@ -22,6 +23,7 @@ export const siteNavLinks = [
 /** Sidebar-only destinations, left out of the desktop top navigation. */
 const SIDEBAR_ONLY_URLS = new Set<string>([
   "/showcase",
+  "/effects",
   "/benchmarks",
   "/changelog",
 ]);

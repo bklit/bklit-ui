@@ -394,3 +394,61 @@ export const recipeDeploymentData = Array.from({ length: 36 }, (_, index) => {
     deployments: Math.round(value * 10) / 10,
   };
 });
+
+/** 28 days of API requests (thousands) — spikier than visitors, for live-feeling lines. */
+export const recipeTrafficData = recipeDailyData.map((row, index) => ({
+  date: row.date,
+  requests: Math.round(
+    820 +
+      index * 14 +
+      Math.sin(index * 1.9) * 120 +
+      (recipeNoise(index, 11) - 0.5) * 260
+  ),
+}));
+
+/** Hourly 4xx / 5xx counts across a working day, with an incident at 14:00. */
+export const recipeIncidentData = Array.from({ length: 12 }, (_, index) => {
+  const hour = 9 + index;
+  const incident = Math.exp(-((hour - 14) ** 2) / 1.2);
+  return {
+    hour: `${String(hour).padStart(2, "0")}:00`,
+    clientErrors: Math.round(18 + recipeNoise(index, 21) * 14 + incident * 36),
+    serverErrors: Math.round(4 + recipeNoise(index, 22) * 6 + incident * 92),
+  };
+});
+
+/** Axes for the release radar (values are 0–100 scores). */
+export const recipeRadarMetrics = [
+  { key: "speed", label: "Speed" },
+  { key: "reliability", label: "Reliability" },
+  { key: "coverage", label: "Coverage" },
+  { key: "dx", label: "DX" },
+  { key: "docs", label: "Docs" },
+  { key: "size", label: "Bundle" },
+];
+
+/** This release against the last one, scored on `recipeRadarMetrics`. */
+export const recipeRadarData = [
+  {
+    label: "This release",
+    values: {
+      speed: 88,
+      reliability: 82,
+      coverage: 74,
+      dx: 91,
+      docs: 68,
+      size: 79,
+    },
+  },
+  {
+    label: "Last release",
+    values: {
+      speed: 64,
+      reliability: 76,
+      coverage: 58,
+      dx: 70,
+      docs: 72,
+      size: 61,
+    },
+  },
+];

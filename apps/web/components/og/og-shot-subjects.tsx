@@ -23,6 +23,13 @@ import {
   MarkersCompactDemo,
   MarkersDemo,
 } from "@/components/docs/markers-demo";
+import {
+  ShaderRevealOgArea,
+  ShaderRevealOgElectric,
+  ShaderRevealOgLines,
+  ShaderRevealOgMatrix,
+  ShaderRevealOgStrings,
+} from "@/components/effects/shader-reveal-snapshots";
 import { HomeAreaChart } from "@/components/home-area-chart";
 import {
   HomeShowcaseChart,
@@ -133,7 +140,25 @@ const DOCS_SUBJECTS: OgShotSubject[] = [
       demo("Compact", MarkersCompactDemo),
     ],
   },
+  {
+    id: "docs:shader-reveal",
+    label: "Shader Reveal",
+    path: "/docs/utility/shader-reveal",
+    section: "Utility",
+    examples: shaderRevealExamples(),
+  },
 ];
+
+/** Shader reveal tiles, each a still, lit frame (the capture can't animate). */
+function shaderRevealExamples(): FeaturedChartExample[] {
+  return [
+    demo("Aurora", ShaderRevealOgLines),
+    demo("Area", ShaderRevealOgArea),
+    demo("Strings", ShaderRevealOgStrings),
+    demo("Electric", ShaderRevealOgElectric),
+    demo("Matrix", ShaderRevealOgMatrix),
+  ];
+}
 
 /**
  * The homepage showcase charts, in an order where wide and round charts
@@ -241,6 +266,16 @@ export function siteSubject(charts: readonly string[] = []): OgShotSubject {
       ),
   };
 }
+
+/** The `/effects` card: lit shader reveal charts under an "Effects" title. */
+export const EFFECTS_SUBJECT: OgShotSubject = {
+  id: "site:effects",
+  label: "Effects",
+  path: "/effects",
+  section: "Site",
+  examples: shaderRevealExamples(),
+  headline: { eyebrow: "Shader reveal", title: "Effects" },
+};
 
 const SITE_SUBJECTS: OgShotSubject[] = [siteSubject()];
 

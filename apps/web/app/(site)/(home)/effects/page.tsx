@@ -1,0 +1,42 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import {
+  SiteDivider,
+  SitePageHeader,
+  siteContainerClassName,
+} from "@/components/design/site-chrome";
+import { EffectsGrid } from "@/components/effects/effects-grid";
+import { Button } from "@/components/ui/button";
+import { effectsOgImages, pageMetadata } from "@/lib/seo";
+import { cn } from "@/lib/utils";
+
+export const metadata: Metadata = pageMetadata({
+  title: "React Chart Shader Effects",
+  description:
+    "WebGL shader effects for React charts: aurora, strings, electric, glitch and matrix light that rides each chart's reveal and wakes on hover.",
+  path: "/effects",
+  images: effectsOgImages("Effects | Bklit UI"),
+});
+
+export default function EffectsPage() {
+  return (
+    <main className="flex flex-1 flex-col">
+      <SitePageHeader
+        actions={
+          <Button
+            render={<Link href="/docs/utility/shader-reveal" />}
+            size="lg"
+          >
+            Read the docs
+          </Button>
+        }
+        description="GPU light for the charts you already have. Each effect rides the chart's own enter animation, then wakes around the pointer on hover. One child component, no changes to the chart."
+        title="Effects"
+      />
+      <SiteDivider />
+      <section className={cn(siteContainerClassName, "pt-8 pb-12 md:pt-12")}>
+        <EffectsGrid />
+      </section>
+    </main>
+  );
+}

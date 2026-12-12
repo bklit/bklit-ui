@@ -85,7 +85,12 @@ export function chartOgImagePath(
  * Docs utility pages with their own OG shot (`/og/docs/[slug]`). Each needs
  * its demos listed in `components/og/og-shot-subjects.tsx`.
  */
-export const OG_DOCS_SLUGS = ["dither", "callout", "markers"] as const;
+export const OG_DOCS_SLUGS = [
+  "dither",
+  "callout",
+  "markers",
+  "shader-reveal",
+] as const;
 export type OgDocsSlug = (typeof OG_DOCS_SLUGS)[number];
 
 export function isOgDocsSlug(value: string): value is OgDocsSlug {
@@ -113,9 +118,15 @@ export function homeOgImagePath(format: ChartOgFormat = "wide"): string {
   return ogImageUrl("home", "/api/og/home", format);
 }
 
+/** `/effects` og:image URL. */
+export function effectsOgImagePath(format: ChartOgFormat = "wide"): string {
+  return ogImageUrl("effects", "/api/og/effects", format);
+}
+
 /**
  * Internal render page the capture screenshots: `/og/charts/[chart]` for a
  * chart page, `/og/home` for the homepage (and the site-wide default PNG),
+ * `/og/effects` for the effects page,
  * `/og/changelog[/slug]` for changelog cards. Not linked, noindex, disallowed in
  * robots.txt (`/og/`).
  */
@@ -126,6 +137,8 @@ export function chartOgRenderPath(
   let base = `/og/charts/${subject}`;
   if (subject === "home" || subject === "site:home") {
     base = "/og/home";
+  } else if (subject === "site:effects") {
+    base = "/og/effects";
   } else if (subject === "changelog") {
     base = "/og/changelog";
   } else if (subject.startsWith(CHANGELOG_SUBJECT_PREFIX)) {

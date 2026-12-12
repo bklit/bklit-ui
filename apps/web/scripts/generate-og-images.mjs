@@ -294,7 +294,9 @@ if (DRY_RUN || targets.length === 0) {
 const browser = await puppeteer.launch({
   executablePath: CHROME_PATH,
   headless: true,
-  args: ["--no-sandbox", "--hide-scrollbars"],
+  // SwiftShader WebGL fallback: the runner has no GPU, and shader reveal
+  // tiles draw with WebGL.
+  args: ["--no-sandbox", "--hide-scrollbars", "--enable-unsafe-swiftshader"],
 });
 let ok;
 try {

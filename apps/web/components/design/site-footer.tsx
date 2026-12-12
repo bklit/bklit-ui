@@ -60,6 +60,7 @@ const footerColumns: FooterColumn[] = [
       { text: "Blocks", href: "/blocks" },
       { text: "Studio", href: "/studio" },
       { text: "Showcase", href: "/showcase" },
+      { text: "Effects", href: "/effects" },
       { text: "Benchmarks", href: "/benchmarks" },
     ],
   },
