@@ -33,7 +33,7 @@ export function Sidebar({ tree, links = [] }: SidebarProps) {
   const pathname = usePathname();
 
   return (
-    <aside className="sticky top-(--site-header-height) z-30 hidden h-[calc(100svh-var(--site-header-height))] w-[13.5rem] min-w-0 max-w-full overflow-hidden [--docs-scroll-fade:var(--sidebar)] lg:col-start-1 lg:row-start-1 lg:block xl:w-[14.5rem]">
+    <aside className="sticky top-(--site-header-height) z-30 hidden h-[calc(100svh-var(--site-header-height))] w-(--docs-sidebar-width) min-w-0 max-w-full overflow-hidden [--docs-scroll-fade:var(--sidebar)] lg:col-start-1 lg:row-start-1 lg:block">
       <DocsScrollArea className="h-full">
         <nav className="pe-4 pt-8 pb-10">
           {/* Top-level navigation links */}

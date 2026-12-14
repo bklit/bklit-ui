@@ -154,9 +154,36 @@
   /* Site-only tokens (shared palette is in packages/studio bklit-tokens.css) */
   --site-header-height: 4rem;
 
+  /*
+   * Layout widths (coss ui docs proportions). One container for the header,
+   * marketing pages, gallery and docs so the rails line up everywhere; it
+   * steps up on wide screens so the docs article gains room for previews.
+   */
+  --site-container-max: 1416px;
+  --docs-sidebar-width: 13.5rem;
+  --docs-toc-width: 15rem;
+  /* Paragraphs and headings stop here; previews, code and tables run to the article max. */
+  --docs-prose-max: 48rem;
+  --docs-article-max: 60rem;
+  --docs-article-full-max: 72rem;
+
   /* Text selection */
   --text-highlight-background: var(--color-indigo-500);
   --text-highlight-foreground: var(--color-indigo-800);
+}
+
+@media (min-width: 80rem) {
+  :root {
+    --docs-sidebar-width: 14.5rem;
+  }
+}
+
+@media (min-width: 105rem) {
+  :root {
+    --site-container-max: 1600px;
+    --docs-sidebar-width: 15rem;
+    --docs-toc-width: 18rem;
+  }
 }
 
 @layer base {
@@ -386,6 +413,11 @@
   --tw-prose-th-borders: var(--border);
   --tw-prose-td-borders: var(--border);
   line-height: 1.625;
+}
+
+/* Keep running text at a readable measure while previews and code use the full article width. */
+.docs-prose > :where(p, ul, ol, blockquote, h2, h3, h4, h5, dl, hr) {
+  max-width: var(--docs-prose-max);
 }
 
 .docs-prose :where(h2):not(:where(.not-prose, .not-prose *)) {

@@ -111,7 +111,9 @@ export default async function Page(props: {
             <article
               className={cn(
                 "mx-auto w-full",
-                data.full ? "max-w-6xl" : "max-w-3xl"
+                data.full
+                  ? "max-w-(--docs-article-full-max)"
+                  : "max-w-(--docs-article-max)"
               )}
             >
               <header className="mb-10 flex flex-col gap-2">
@@ -119,7 +121,7 @@ export default async function Page(props: {
                   {data.title}
                 </h1>
                 {data.description && (
-                  <p className="m-0 text-balance text-muted-foreground sm:text-lg">
+                  <p className="m-0 max-w-(--docs-prose-max) text-balance text-muted-foreground sm:text-lg">
                     {data.description}
                   </p>
                 )}

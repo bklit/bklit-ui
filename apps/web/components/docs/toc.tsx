@@ -62,7 +62,7 @@ export function TableOfContents({ items }: TableOfContentsProps) {
   const containerRef = useRef<HTMLDivElement>(null);
 
   return (
-    <aside className="sticky top-(--site-header-height) z-30 ms-auto hidden h-[calc(100svh-var(--site-header-height))] w-60 shrink-0 flex-col overflow-hidden [--docs-scroll-fade:var(--sidebar)] xl:flex">
+    <aside className="sticky top-(--site-header-height) z-30 ms-auto hidden h-[calc(100svh-var(--site-header-height))] w-(--docs-toc-width) shrink-0 flex-col overflow-hidden [--docs-scroll-fade:var(--sidebar)] xl:flex">
       <div className="flex h-full min-h-0 flex-col ps-6 pt-6 pb-6">
         {items.length > 0 && (
           <>
