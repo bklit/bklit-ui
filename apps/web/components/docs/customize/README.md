@@ -7,12 +7,14 @@ The card under a docs page's top preview: **Customize** heading, `[Copy code] [R
 | File | What |
 |------|------|
 | `customize-context.tsx` | `CustomizeProvider` (added by `ComponentPreview` when `controls` is set) and `useCustomize(defaults)` → `{ values, setValue, reset, replay, triggerReplay }` |
-| `customize-panel.tsx` | `CustomizePanel` — the card. Props: `controls`, `defaults`, `code?(values)`, `onChange?`, `onReset?`, `replay?` |
+| `customize-panel.tsx` | `CustomizePanel` — the card. Props: `controls`, `defaults`, `code?(values)`, `onChange?`, `onReset?`, `replay?`, `actions?` (extra buttons such as "New data") |
 | `customize-fields.tsx` | Stateless field grid: `select`, `segmented`, `slider`, `toggle`, `color` (swatches) |
 | `types.ts` | `CustomizeControl` union; `visibleWhen` / `disabledWhen` rules are plain data |
 | `studio-controls.ts` | **Server only.** `studioControls(slug, picks)` reads Studio's sidebar metadata (labels, ranges, options, visibility rules) so docs stay in sync with Studio. Throws at build time if a Studio key disappears |
 | `snippet.ts` | `prop()`, `jsx()`, `snippet()` — Copy code that only spells out non-default props |
 | `color-options.ts` | Theme swatch sets (`CHART_COLOR_OPTIONS`, `CHART_GUIDE_COLOR_OPTIONS`) |
+| `pattern-options.ts` | Pattern preset `select` options; Studio `pattern` controls map onto them |
+| `data-variants.ts` | `varyRows()` — rescaled demo data for a "New data" action |
 | `curves.ts` | Studio curve ids → d3 factories, plus `curve={…}` / import codegen |
 | `pages/<page>.tsx` + `pages/<page>.client.tsx` | One pair per docs page |
 
