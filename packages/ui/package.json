@@ -7,6 +7,7 @@
   "exports": {
     "./charts": "./src/charts/index.ts",
     "./charts/shader-reveal/unstable": "./src/charts/shader-reveal/unstable.ts",
+    "./charts/use-highlight-segment": "./src/charts/use-highlight-segment.ts",
     "./lib/utils": "./src/lib/utils.ts",
     "./components/shimmering-text": "./src/shimmering-text.tsx",
     "./button": "./src/button.tsx",

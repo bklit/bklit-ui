@@ -1,15 +1,22 @@
 ---
 title: Particle Line
-description: A LineChart series revealed by glowing WebGL particles, then handed off to a plain SVG line
+description: A LineChart series revealed by glowing WebGL particles that shatter and re-form when the data changes, resting as a plain SVG line
 ---
 
-import { ParticleLineDemo } from "@/components/docs/particle-line-demo";
+import {
+  ParticleLineControls,
+  ParticleLinePreview,
+} from "@/components/docs/particle-line-customize";
+import { ParticleLineDateRangeDemo } from "@/components/docs/particle-line-date-range-demo";
 
-<ComponentPreview registryName="particle-line">
-  <ParticleLineDemo />
+<ComponentPreview
+  controls={<ParticleLineControls />}
+  registryName="particle-line"
+>
+  <ParticleLinePreview />
 </ComponentPreview>
 
-Use particle line when a React line chart should make an entrance: the series is revealed by glowing WebGL particles, then handed off to a plain SVG line so the rest of the chart works as usual.
+Use particle line when a React line chart should make an entrance: the series is revealed by glowing WebGL particles, then handed off to a plain SVG line so the rest of the chart works as usual. When the data changes, the line breaks into particles that fly to the new shape and land on it. Press **New data** in the panel to watch it.
 
 ## Installation
 
@@ -44,15 +51,81 @@ export default function ParticleChart({ data }) {
 }
 ```
 
+## Updating data smoothly
+
+Pass a new `data` array and the line transitions on its own — the reveal does not replay and nothing remounts. The y-domain tweens to the new scale like any [line chart](/docs/components/line-chart#updating-data-smoothly), and the particles land on where the line ends up once that tween settles, so they never chase a moving axis.
+
+<ComponentShowcase
+  code={`const [range, setRange] = useState<"7d" | "30d" | "90d">("30d");
+const data = useMemo(() => fullData.slice(-DAYS[range]), [range]);
+
+<LineChart data={data}>
+  <Grid horizontal />
+  <ParticleLine colors={PARTICLE_LINE_GOLD} dataKey="value" stroke="#ffd45e" />
+  <XAxis />
+  <YAxis />
+  <ChartTooltip />
+</LineChart>`}
+  liveChartPreview
+  previewMinHeight={360}
+>
+  <ParticleLineDateRangeDemo />
+</ComponentShowcase>
+
+Switch the date range or the dataset: the line shatters and re-forms while the y-axis rescales. Hover the chart during a transition — the tooltip's hover dots ride the particles from the old line to the new one with the same easing, and the panel and x-axis pill update to the new values in place.
+
+A transition starts when the `data` prop changes identity at the same chart width (a resize redraws instead). Keep `data` memoised so unrelated re-renders don't trigger one.
+
+## Transitions
+
+| Mode | What happens |
+|------|--------------|
+| `shatter` | Default. The line bursts off along its normals, then snaps onto the new shape. |
+| `dissolve` | Blows away like ash on the wind and gathers back from the far side. |
+| `flow` | Each particle travels straight to its new spot, loosely, like a liquid. |
+| `vortex` | The line spins up into a whirl around the plot centre and unwinds onto the new shape. |
+
+Pick one with `transition={{ mode: "dissolve" }}`. Each mode starts from its own tuned preset (`PARTICLE_LINE_TRANSITIONS`); any field you pass overrides just that knob:
+
+```tsx
+<ParticleLine
+  dataKey="visitors"
+  transition={{ mode: "shatter", order: "ltr", duration: 2000, force: 120 }}
+/>
+```
+
+`transition={false}` turns the particles off: the line then morphs like `<Line>`, following the y-domain tween. With `prefers-reduced-motion` the particle transition is skipped the same way.
+
+| Field | Type | Default (`shatter`) | Description |
+|-------|------|---------------------|-------------|
+| `mode` | `"shatter" \| "dissolve" \| "flow" \| "vortex"` | `"shatter"` | Transition style; picks the preset the other fields override |
+| `order` | `"ltr" \| "rtl" \| "center" \| "edges" \| "random"` | `"center"` | Which part of the line breaks up first |
+| `duration` | `number` | `1500` | Whole transition, ms |
+| `stagger` | `number` | `0.3` | `0` = the whole line breaks at once, `1` = a full sweep across it |
+| `force` | `number` | `70` | How far the cloud flies out, px |
+| `chaos` | `number` | `0.35` | `0` = ordered (normals / wind), `1` = every particle its own way |
+| `turbulence` | `number` | `6` | Wobble while airborne, px |
+| `gravity` | `number` | `0` | Sag (+) or lift (−) while airborne, px |
+| `wind` | `number` | `0` | Sideways drift while airborne, px |
+| `burst` | `number` | `0.35` | Low = explodes off instantly, high = peels away slowly |
+| `landing` | `number` | `1.4` | Low = slams onto the line, high = settles gently |
+| `density` | `number` | `5` | Particles per px of line |
+| `size` | `[number, number]` | `[1.2, 3.4]` | Particle size range, px |
+| `heat` | `number` | `0.9` | White-hot at the peak of the burst (0–1.5) |
+| `twinkle` | `number` | `0.3` | Shimmer while airborne (0–1) |
+| `lineFade` | `number` | `0.18` | Share of each spot's timeline over which the old line dissolves and the new one solidifies |
+
 ## How it works
 
 While the chart reveals, each `ParticleLine` draws into its own WebGL canvas layered over the chart: the line, its glow, a white-hot freshly drawn stretch and thousands of particles. Each particle is a pure function of time, so the swarm costs almost nothing on the CPU.
 
 The reveal uses the chart's own enter timing — `animationDuration` (1100ms by default) and the `cubic-bezier(0.85, 0, 0.15, 1)` ease — and sweeps by x position, so every series reaches each date at the same moment, like the standard clip reveal.
 
-Once the particles are gone and the trail has cooled, the canvas is removed and its WebGL context released. What stays is an ordinary SVG line — a round-capped stroke over a blurred glow stroke, painted with a left-to-right gradient — so the resting chart exports, prints and styles like any other. The WebGL resting frame is built from the same pieces (stroke, Gaussian-blurred glow, gradient), so the hand-off is seamless.
+Once the particles are gone and the trail has cooled, the canvas is hidden and the line hands off to SVG. The WebGL context stays warm for 15 seconds so a data transition straight after starts instantly, then it is released. What stays is an ordinary SVG line — a round-capped stroke over a blurred glow stroke, painted with a left-to-right gradient — so the resting chart exports, prints and styles like any other. The WebGL resting frame is built from the same pieces (stroke, Gaussian-blurred glow, gradient), so the hand-off is seamless.
 
-With `prefers-reduced-motion`, the reveal is skipped and the SVG line renders straight away.
+A data transition uses the same canvas: the old line dissolves and the new one solidifies spot by spot while a swarm of particles flies between them. Each particle is again a pure function of the transition clock, and the old and new lines are sampled once per transition (not per frame), so a data switch costs about the same as a plain line chart's.
+
+With `prefers-reduced-motion`, the reveal and the particle transition are skipped: the SVG line renders straight away and data changes morph like `<Line>`.
 
 ## Effects
 
@@ -84,12 +157,13 @@ Hovering works like `Line highlight` on the sky recipes: the glow fades out, the
 | `spread` | `number` | `150` | `assemble`: how far particles start from where they land. Other effects: spark speed, relative to 150 |
 | `trail` | `number` | `90` | Length of the white-hot freshly drawn stretch, in px |
 | `highlight` | `false \| { span?, fadeLength?, dimOpacity? }` | `{ span: 3, fadeLength: 40, dimOpacity: 0.25 }` | Hover segment |
+| `transition` | `false \| ParticleLineTransition` | `{ mode: "shatter" }` | Particle transition when `data` changes; see [Transitions](#transitions). `false` = plain morph |
 
 Colours must be hex — they are uploaded to the GPU, so CSS variables are not resolved.
 
 ## Notes
 
-- Each line holds one WebGL context during its reveal only; browsers allow roughly 16 at once, so many particle charts revealing at the same moment on one page can hit that limit.
+- Each line holds one WebGL context while it animates and for 15 seconds after; browsers allow roughly 16 at once, so many particle charts animating at the same moment on one page can hit that limit.
 - On dark surfaces the hot trail burns white; on light surfaces it burns in the palette's deepest colour so it stays visible.
 
 ## Gallery

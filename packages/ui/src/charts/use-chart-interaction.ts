@@ -11,6 +11,7 @@ import {
   createChartHoverStore,
   type LineConfig,
   type Margin,
+  type SeriesYOverrides,
   type TooltipData,
 } from "./chart-context";
 import { localPoint } from "./local-point";
@@ -70,7 +71,8 @@ function resolveYPositions(
   lines: LineConfig[],
   bands: BandConfig[] | undefined,
   yScales: Record<string, ScaleLinear>,
-  yScale: ScaleLinear
+  yScale: ScaleLinear,
+  at: { index: number; x: number; seriesY?: SeriesYOverrides }
 ): Record<string, number> {
   const yPositions: Record<string, number> = {};
   const place = (
@@ -94,6 +96,10 @@ function resolveYPositions(
   for (const line of lines) {
     if (typeof d[line.dataKey] === "number") {
       place(line.dataKey, line.yAxisId, line.plotKey ?? line.dataKey);
+      const drawnY = at.seriesY?.get(line.dataKey)?.(at.index, at.x);
+      if (drawnY !== undefined) {
+        yPositions[line.dataKey] = drawnY;
+      }
     }
   }
   return yPositions;
@@ -142,14 +148,29 @@ export function useChartInteraction({
         }
       }
 
+      const x = xScale(xAccessor(d)) ?? 0;
       return {
         point: d,
         index: finalIndex,
-        x: xScale(xAccessor(d)) ?? 0,
-        yPositions: resolveYPositions(d, lines, bands, yScales, yScale),
+        x,
+        yPositions: resolveYPositions(d, lines, bands, yScales, yScale, {
+          index: finalIndex,
+          x,
+          seriesY: hoverStore.seriesY,
+        }),
       };
     },
-    [xScale, yScale, yScales, data, lines, bands, xAccessor, bisectDate]
+    [
+      xScale,
+      yScale,
+      yScales,
+      data,
+      lines,
+      bands,
+      xAccessor,
+      bisectDate,
+      hoverStore,
+    ]
   );
 
   const resolveIndexFromX = useCallback(
@@ -359,18 +380,33 @@ export function useChartInteraction({
     setSelection(null);
   }, [clearTooltip, setSelection]);
 
-  // Re-anchor tooltip/crosshair when x-scale or visible data changes (e.g. brush zoom commit).
-  useEffect(() => {
+  // Re-anchor tooltip/crosshair under a still cursor when the scales or data
+  // change (brush zoom commit, new data, every frame of the y-domain tween)
+  // or a series moves its drawn line. Dedupe is reset so the same row with a
+  // new value / y still updates the dots and panel.
+  const reanchor = useCallback(() => {
     if (!canInteract || lastHoveredXRef.current === null) {
       return;
     }
     const tooltip = resolveTooltipFromX(lastHoveredXRef.current);
     if (tooltip) {
-      scheduleTooltip(tooltip, `${tooltip.index}:${Math.round(tooltip.x)}`);
+      resetTooltipDedupe();
+      scheduleTooltip(tooltip);
       return;
     }
     clearTooltip();
-  }, [canInteract, clearTooltip, resolveTooltipFromX, scheduleTooltip]);
+  }, [
+    canInteract,
+    clearTooltip,
+    resetTooltipDedupe,
+    resolveTooltipFromX,
+    scheduleTooltip,
+  ]);
+  useEffect(reanchor, [reanchor]);
+  useEffect(
+    () => hoverStore.seriesY?.subscribe(reanchor),
+    [hoverStore, reanchor]
+  );
 
   const interactionHandlers = canInteract
     ? {

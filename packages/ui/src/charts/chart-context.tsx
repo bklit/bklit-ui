@@ -290,6 +290,55 @@ const ChartHoverContext = createContext<ChartHoverContextValue | null>(null);
 export interface ChartHoverStore {
   getSnapshot: () => ChartHoverContextValue;
   subscribe: (listener: () => void) => () => void;
+  /** Where series are drawn when that isn't `yScale(value)` (time-series charts only). */
+  seriesY?: SeriesYOverrides;
+}
+
+/**
+ * Pixel y of a series at a data row, for a series that is drawn somewhere
+ * other than `yScale(value)` — e.g. mid data transition. `undefined` falls
+ * back to the scale.
+ */
+export type SeriesYResolver = (index: number, x: number) => number | undefined;
+
+/**
+ * Lets a series move the tooltip's hover dots (and a `"point"` crosshair) with
+ * its own drawing. Set a resolver while the series is in motion, `invalidate()`
+ * each frame it moves, and clear it (`null`) once it rests on the scale again.
+ */
+export interface SeriesYOverrides {
+  set: (dataKey: string, resolve: SeriesYResolver | null) => void;
+  get: (dataKey: string) => SeriesYResolver | undefined;
+  /** Re-read hover positions now (the cursor may not have moved). */
+  invalidate: () => void;
+  subscribe: (listener: () => void) => () => void;
+}
+
+export function createSeriesYOverrides(): SeriesYOverrides {
+  const resolvers = new Map<string, SeriesYResolver>();
+  const listeners = new Set<() => void>();
+  const invalidate = () => {
+    for (const listener of listeners) {
+      listener();
+    }
+  };
+  return {
+    set: (dataKey, resolve) => {
+      if (resolve) {
+        resolvers.set(dataKey, resolve);
+      } else if (resolvers.delete(dataKey)) {
+        invalidate();
+      }
+    },
+    get: (dataKey) => resolvers.get(dataKey),
+    invalidate,
+    subscribe: (listener) => {
+      listeners.add(listener);
+      return () => {
+        listeners.delete(listener);
+      };
+    },
+  };
 }
 
 /** A {@link ChartHoverStore} the owning chart writes to. */
@@ -301,6 +350,7 @@ export interface WritableChartHoverStore extends ChartHoverStore {
 const ChartHoverStoreContext = createContext<ChartHoverStore | null>(null);
 
 export function createChartHoverStore(): WritableChartHoverStore {
+  const seriesY = createSeriesYOverrides();
   const listeners = new Set<() => void>();
   let tooltipData: TooltipData | null = null;
   let selection: ChartSelection | null = null;
@@ -343,6 +393,7 @@ export function createChartHoverStore(): WritableChartHoverStore {
     },
     setTooltipData,
     setSelection,
+    seriesY,
   };
 }
 
