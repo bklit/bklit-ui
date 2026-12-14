@@ -8,11 +8,14 @@ import {
   LinearGradient,
   XAxis,
 } from "@bklitui/ui/charts";
+import { useMemo } from "react";
 import { CandlestickTooltipDemo } from "@/components/docs/candlestick-tooltip-demo";
 import { useCustomize } from "@/components/docs/customize/customize-context";
 import { CustomizePanel } from "@/components/docs/customize/customize-panel";
+import { varyRows } from "@/components/docs/customize/data-variants";
 import { jsx, prop, snippet } from "@/components/docs/customize/snippet";
 import type { CustomizeControl } from "@/components/docs/customize/types";
+import { Button } from "@/components/ui/button";
 
 const chartData = [
   { date: new Date(2024, 0, 1), open: 100, high: 108, low: 96, close: 104 },
@@ -44,6 +47,9 @@ const DEFAULTS = {
   showCrosshair: true,
   candleShowDots: true,
   animationDuration: 1100,
+  yDomainTween: true,
+  yDomainTweenDuration: 500,
+  dataset: 0,
 };
 
 type Values = typeof DEFAULTS;
@@ -64,15 +70,21 @@ const MARGIN = { top: 16, right: 16, bottom: 40, left: 16 };
 
 export function CandlestickChartCustomizePreview() {
   const { values, replay } = useCustomize(DEFAULTS);
+  const data = useMemo(
+    () => varyRows(chartData, ["open", "high", "low", "close"], values.dataset),
+    [values.dataset]
+  );
   return (
     <div className="w-full">
       <CandlestickChart
         animationDuration={values.animationDuration}
         candleGap={values.candleGap}
-        data={chartData}
+        data={data}
         key={replay}
         margin={MARGIN}
         style={{ height: 320 }}
+        yDomainTween={values.yDomainTween}
+        yDomainTweenDuration={values.yDomainTweenDuration}
       >
         {values.candleUseGradient
           ? GRADIENTS.map((g) => <LinearGradient key={g.id} {...g} />)
@@ -110,6 +122,8 @@ function candlestickSnippet(values: Values) {
       "data={data}",
       prop("candleGap", values.candleGap, 0.2),
       prop("animationDuration", values.animationDuration, 1100),
+      prop("yDomainTween", values.yDomainTween, true),
+      prop("yDomainTweenDuration", values.yDomainTweenDuration, 500),
     ],
     [
       ...(values.candleUseGradient
@@ -163,6 +177,15 @@ export function CandlestickChartCustomizeControls({
 }) {
   return (
     <CustomizePanel
+      actions={({ set, values: current }) => (
+        <Button
+          onClick={() => set("dataset", current.dataset + 1)}
+          size="xs"
+          variant="outline"
+        >
+          New data
+        </Button>
+      )}
       code={candlestickSnippet}
       controls={controls}
       defaults={DEFAULTS}

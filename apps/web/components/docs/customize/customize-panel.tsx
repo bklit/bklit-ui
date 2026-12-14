@@ -1,7 +1,7 @@
 "use client";
 
 import { Icon } from "@bklitui/icons";
-import { useEffect, useRef, useState } from "react";
+import { type ReactNode, useEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { useCustomize } from "./customize-context";
 import { CustomizeFields } from "./customize-fields";
@@ -34,6 +34,14 @@ export interface CustomizePanelProps<T extends CustomizeValues> {
     set: (key: string, value: CustomizeValue) => void;
     values: T;
   }) => void;
+  /**
+   * Extra buttons after Replay (e.g. "New data"). The last button carries the
+   * outline style, so Replay turns ghost when this is set.
+   */
+  actions?: (api: {
+    set: (key: string, value: CustomizeValue) => void;
+    values: T;
+  }) => ReactNode;
   /** Hide Replay for previews without an enter animation. */
   replay?: boolean;
   title?: string;
@@ -51,6 +59,7 @@ export function CustomizePanel<T extends CustomizeValues>({
   onChange,
   onReset,
   replay = true,
+  actions,
   title,
 }: CustomizePanelProps<T>) {
   const { values, setValue, reset, triggerReplay } = useCustomize(defaults);
@@ -106,11 +115,16 @@ export function CustomizePanel<T extends CustomizeValues>({
             Reset
           </Button>
           {replay ? (
-            <Button onClick={triggerReplay} size="xs" variant="outline">
+            <Button
+              onClick={triggerReplay}
+              size="xs"
+              variant={actions ? "ghost" : "outline"}
+            >
               <Icon name="IconArrowRotateClockwise" />
               Replay
             </Button>
           ) : null}
+          {actions?.({ set, values })}
         </>
       }
       controls={controls}

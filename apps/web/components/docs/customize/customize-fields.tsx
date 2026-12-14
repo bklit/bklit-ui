@@ -392,7 +392,3 @@ export function CustomizeFields({
     </section>
   );
 }
-
-// Older names, used by demos built on the shader-reveal panel.
-export const PreviewControls = CustomizeFields;
-export type PreviewControlsProps = CustomizeFieldsProps;

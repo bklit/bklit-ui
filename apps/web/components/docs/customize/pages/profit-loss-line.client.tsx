@@ -13,7 +13,7 @@ import {
   XAxis,
 } from "@bklitui/ui/charts";
 import { curveLinear } from "d3-shape";
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import {
   CURVES,
   curveFactory,
@@ -22,12 +22,14 @@ import {
 } from "@/components/docs/customize/curves";
 import { useCustomize } from "@/components/docs/customize/customize-context";
 import { CustomizePanel } from "@/components/docs/customize/customize-panel";
+import { varyRows } from "@/components/docs/customize/data-variants";
 import { jsx, prop, snippet } from "@/components/docs/customize/snippet";
 import type { CustomizeControl } from "@/components/docs/customize/types";
 import {
   PROFIT_LOSS_DATA_KEY,
   profitLossLineDocsData,
 } from "@/components/docs/profit-loss-line-docs-data";
+import { Button } from "@/components/ui/button";
 
 const DEFAULTS = {
   curve: "monotoneX",
@@ -44,6 +46,8 @@ const DEFAULTS = {
   crosshairFollowsValue: true,
   showLegend: true,
   animationDuration: 1100,
+  animate: true,
+  dataset: 0,
 };
 
 type Values = typeof DEFAULTS;
@@ -53,6 +57,11 @@ const pnlOf = (point: Record<string, unknown>) =>
 
 export function ProfitLossLineCustomizePreview() {
   const { values, replay } = useCustomize(DEFAULTS);
+  const data = useMemo(
+    () =>
+      varyRows(profitLossLineDocsData, [PROFIT_LOSS_DATA_KEY], values.dataset),
+    [values.dataset]
+  );
   const [legendHoveredIndex, setLegendHoveredIndex] = useState<number | null>(
     null
   );
@@ -61,7 +70,7 @@ export function ProfitLossLineCustomizePreview() {
     <div className="flex w-full flex-col gap-2">
       <LineChart
         animationDuration={values.animationDuration}
-        data={profitLossLineDocsData}
+        data={data}
         key={replay}
       >
         <Grid
@@ -84,6 +93,7 @@ export function ProfitLossLineCustomizePreview() {
         />
         <ProfitLossLegendHoverProvider hoveredIndex={legendHoveredIndex}>
           <ProfitLossLine
+            animate={values.animate}
             curve={curveFactory(values.curve)}
             dataKey={PROFIT_LOSS_DATA_KEY}
             fadeEdges={fadeEdges}
@@ -159,6 +169,7 @@ function profitLossSnippet(values: Values) {
     `dataKey="pnl"`,
     curveProp(values.curve, "linear"),
     prop("strokeWidth", values.strokeWidth, 2.5),
+    prop("animate", values.animate, true),
     fadeAttr,
   ]);
   const tooltip = jsx("ChartTooltip", [
@@ -204,6 +215,15 @@ export function ProfitLossLineCustomizeControls({
 }) {
   return (
     <CustomizePanel
+      actions={({ set, values: current }) => (
+        <Button
+          onClick={() => set("dataset", current.dataset + 1)}
+          size="xs"
+          variant="outline"
+        >
+          New data
+        </Button>
+      )}
       code={profitLossSnippet}
       controls={controls}
       defaults={DEFAULTS}

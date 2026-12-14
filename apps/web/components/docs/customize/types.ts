@@ -72,13 +72,3 @@ export type CustomizeControl =
   | CustomizeSliderControl
   | CustomizeToggleControl
   | CustomizeColorControl;
-
-// Older names, used by demos built on the shader-reveal panel.
-export type PreviewValue = CustomizeValue;
-export type PreviewValues = CustomizeValues;
-export type PreviewSelectControl = CustomizeSelectControl;
-export type PreviewSegmentedControl = CustomizeSegmentedControl;
-export type PreviewSliderControl = CustomizeSliderControl;
-export type PreviewToggleControl = CustomizeToggleControl;
-export type PreviewColorControl = CustomizeColorControl;
-export type PreviewControl = CustomizeControl;

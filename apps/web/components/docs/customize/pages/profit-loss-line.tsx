@@ -62,6 +62,7 @@ export function ProfitLossLineCustomize() {
           visibleWhen: [{ key: "showCrosshair", truthy: true }],
         },
         { type: "toggle", key: "showLegend", label: "Legend" },
+        { type: "toggle", key: "animate", label: "Smooth data updates" },
         {
           type: "slider",
           key: "animationDuration",

@@ -10,10 +10,13 @@ import {
   ChartTooltip,
   Grid,
 } from "@bklitui/ui/charts";
+import { useMemo } from "react";
 import { useCustomize } from "@/components/docs/customize/customize-context";
 import { CustomizePanel } from "@/components/docs/customize/customize-panel";
+import { varyRows } from "@/components/docs/customize/data-variants";
 import { jsx, prop, snippet } from "@/components/docs/customize/snippet";
 import type { CustomizeControl } from "@/components/docs/customize/types";
+import { Button } from "@/components/ui/button";
 
 const chartData = [
   { month: "Jan", revenue: 12_000, profit: 4500 },
@@ -42,6 +45,9 @@ const DEFAULTS = {
   barShowCrosshair: false,
   showTooltipDatePill: true,
   animationDuration: 1100,
+  yDomainTween: true,
+  yDomainTweenDuration: 500,
+  dataset: 0,
 };
 
 type Values = typeof DEFAULTS;
@@ -65,6 +71,10 @@ function series(values: Values) {
 
 export function BarChartCustomizePreview() {
   const { values, replay } = useCustomize(DEFAULTS);
+  const data = useMemo(
+    () => varyRows(chartData, ["revenue", "profit"], values.dataset),
+    [values.dataset]
+  );
   const { horizontal, stacked } = layout(values);
   const squares = values.barVariant === "squares";
   const lollipop = values.barVariant === "lollipop";
@@ -73,7 +83,7 @@ export function BarChartCustomizePreview() {
       <BarChart
         animationDuration={values.animationDuration}
         barGap={values.barGap}
-        data={chartData}
+        data={data}
         key={replay}
         orientation={horizontal ? "horizontal" : "vertical"}
         squareSnap={
@@ -81,6 +91,8 @@ export function BarChartCustomizePreview() {
         }
         stacked={stacked}
         xDataKey="month"
+        yDomainTween={values.yDomainTween}
+        yDomainTweenDuration={values.yDomainTweenDuration}
       >
         {values.gridHorizontal ? <Grid horizontal /> : null}
         {series(values).map(({ dataKey, fill }) => {
@@ -176,6 +188,8 @@ function barChartSnippet(values: Values) {
         ? `squareSnap={{ squareGap: ${values.barSquareGap}, groupGap: 4 }}`
         : null,
       prop("animationDuration", values.animationDuration, 1100),
+      prop("yDomainTween", values.yDomainTween, true),
+      prop("yDomainTweenDuration", values.yDomainTweenDuration, 500),
     ],
     [
       values.gridHorizontal && "<Grid horizontal />",
@@ -211,6 +225,15 @@ export function BarChartCustomizeControls({
 }) {
   return (
     <CustomizePanel
+      actions={({ set, values: current }) => (
+        <Button
+          onClick={() => set("dataset", current.dataset + 1)}
+          size="xs"
+          variant="outline"
+        >
+          New data
+        </Button>
+      )}
       code={barChartSnippet}
       controls={controls}
       defaults={DEFAULTS}

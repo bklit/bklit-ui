@@ -81,8 +81,3 @@ export function useCustomize<T extends CustomizeValues>(
 
   return { values, setValue, reset, replay, triggerReplay };
 }
-
-// Older names, used by demos built on the shader-reveal panel.
-export const PreviewControlsProvider = CustomizeProvider;
-export const usePreviewControls = useCustomize;
-export type PreviewControlsApi<T extends CustomizeValues> = CustomizeApi<T>;

@@ -7,10 +7,13 @@ import {
   ScatterChart,
   XAxis,
 } from "@bklitui/ui/charts";
+import { useMemo } from "react";
 import { useCustomize } from "@/components/docs/customize/customize-context";
 import { CustomizePanel } from "@/components/docs/customize/customize-panel";
+import { varyRows } from "@/components/docs/customize/data-variants";
 import { jsx, prop, snippet } from "@/components/docs/customize/snippet";
 import type { CustomizeControl } from "@/components/docs/customize/types";
+import { Button } from "@/components/ui/button";
 
 const chartData = Array.from({ length: 24 }, (_, i) => ({
   date: new Date(2023, i, 1),
@@ -36,6 +39,9 @@ const DEFAULTS = {
   showTooltipDatePill: true,
   showCrosshair: true,
   animationDuration: 1100,
+  yDomainTween: true,
+  yDomainTweenDuration: 500,
+  dataset: 0,
 };
 
 type Values = typeof DEFAULTS;
@@ -54,14 +60,20 @@ function scatterProps(values: Values) {
 
 export function ScatterChartCustomizePreview() {
   const { values, replay } = useCustomize(DEFAULTS);
+  const data = useMemo(
+    () => varyRows(chartData, ["sessions", "conversions"], values.dataset),
+    [values.dataset]
+  );
   const scatter = scatterProps(values);
   return (
     <div className="w-full">
       <ScatterChart
         animationDuration={values.animationDuration}
-        data={chartData}
+        data={data}
         jitter={values.scatterJitter ? { x: values.scatterJitterX } : undefined}
         key={replay}
+        yDomainTween={values.yDomainTween}
+        yDomainTweenDuration={values.yDomainTweenDuration}
       >
         {values.gridHorizontal || values.gridVertical ? (
           <Grid
@@ -106,6 +118,8 @@ function scatterChartSnippet(values: Values) {
       "data={data}",
       jitter,
       prop("animationDuration", values.animationDuration, 1100),
+      prop("yDomainTween", values.yDomainTween, true),
+      prop("yDomainTweenDuration", values.yDomainTweenDuration, 500),
     ],
     [
       grid &&
@@ -135,6 +149,15 @@ export function ScatterChartCustomizeControls({
 }) {
   return (
     <CustomizePanel
+      actions={({ set, values: current }) => (
+        <Button
+          onClick={() => set("dataset", current.dataset + 1)}
+          size="xs"
+          variant="outline"
+        >
+          New data
+        </Button>
+      )}
       code={scatterChartSnippet}
       controls={controls}
       defaults={DEFAULTS}

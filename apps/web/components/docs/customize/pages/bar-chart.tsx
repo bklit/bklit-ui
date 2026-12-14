@@ -68,6 +68,21 @@ export function BarChartCustomize() {
         { studio: "barShowCrosshair", label: "Crosshair" },
         { studio: "showTooltipDatePill", label: "X-axis pill" },
         {
+          type: "toggle",
+          key: "yDomainTween",
+          label: "Smooth data updates",
+        },
+        {
+          type: "slider",
+          key: "yDomainTweenDuration",
+          label: "Update duration",
+          min: 100,
+          max: 1500,
+          step: 50,
+          suffix: "ms",
+          visibleWhen: [{ key: "yDomainTween", truthy: true }],
+        },
+        {
           type: "slider",
           key: "animationDuration",
           label: "Duration",
