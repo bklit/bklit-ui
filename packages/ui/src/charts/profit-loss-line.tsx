@@ -1,15 +1,16 @@
 "use client";
 
 import { type CurveFactory, curveLinear } from "d3-shape";
-import { useCallback, useId, useMemo } from "react";
-import { useChart, useChartStable } from "./chart-context";
+import { useId, useMemo } from "react";
+import { useChart, useChartStable, useSettledYScale } from "./chart-context";
 import {
   type FadeEdges,
   fadeGradientStops,
   resolveFadeSides,
 } from "./fade-edges";
-import { LinePath, linePathD } from "./line-path";
+import { LinePath } from "./line-path";
 import { useProfitLossLegendHover } from "./profit-loss-legend-hover";
+import { useAnimatedSeriesPath } from "./use-animated-series-path";
 
 /** Semantic trend tokens with Tailwind fallbacks for apps without `--chart-positive` / `--chart-negative`. */
 export const PROFIT_LOSS_POSITIVE_COLOR =
@@ -44,6 +45,8 @@ export interface ProfitLossLineProps {
    * Default: false
    */
   fadeEdges?: FadeEdges;
+  /** Morph to new `data` instead of snapping (same tween as `Line`). Default: true */
+  animate?: boolean;
 }
 
 function segmentLegendIndex(isPositive: boolean) {
@@ -57,11 +60,20 @@ export function ProfitLossLine({
   negativeColor = PROFIT_LOSS_NEGATIVE_COLOR,
   curve = curveLinear,
   fadeEdges = false,
+  animate = true,
 }: ProfitLossLineProps) {
   const { tooltipData } = useChart();
   const { hoveredIndex } = useProfitLossLegendHover();
-  const { renderData, xScale, yScale, xAccessor, innerWidth } =
-    useChartStable();
+  const {
+    renderData,
+    xScale,
+    yScale,
+    xAccessor,
+    innerWidth,
+    chartPhase,
+    yDomainTweenDuration,
+  } = useChartStable();
+  const settledYScale = useSettledYScale();
   const reactId = useId();
   const fadeSides = resolveFadeSides(fadeEdges);
   const fadeStops = fadeSides.any ? fadeGradientStops(fadeSides) : null;
@@ -82,26 +94,23 @@ export function ProfitLossLine({
     return segmentLegendIndex(value >= 0);
   }, [dataKey, hoveredIndex, tooltipData]);
 
-  const getX = useCallback(
-    (d: Record<string, unknown>) => xScale(xAccessor(d)) ?? 0,
-    [xAccessor, xScale]
-  );
-  const getY = useCallback(
-    (d: Record<string, unknown>) => {
-      const value = d[dataKey];
-      return typeof value === "number" ? (yScale(value) ?? 0) : 0;
-    },
-    [dataKey, yScale]
-  );
-
   // One continuous path, drawn twice and clipped above / below zero, so a
   // smooth curve stays smooth through each crossing (per-segment paths kink
-  // there) and the colour switches exactly at the zero line.
-  // Hover (tooltip / legend) re-renders only change opacity; reuse the path.
-  const pathD = useMemo(
-    () => linePathD(renderData, { curve, x: getX, y: getY }),
-    [curve, getX, getY, renderData]
-  );
+  // there) and the colour switches exactly at the zero line. Data changes
+  // morph it like `Line`; hover re-renders reuse the memoized `d`.
+  const { pathD } = useAnimatedSeriesPath({
+    chartPhase,
+    curve,
+    dataKey,
+    durationMs: yDomainTweenDuration,
+    enabled: animate && chartPhase === "ready",
+    innerWidth,
+    renderData,
+    settledYScale,
+    xAccessor,
+    xScale,
+    yScale,
+  });
   const [rangeBottom = 0, rangeTop = 0] = yScale.range();
   const plotTop = Math.min(rangeBottom, rangeTop);
   const plotBottom = Math.max(rangeBottom, rangeTop);

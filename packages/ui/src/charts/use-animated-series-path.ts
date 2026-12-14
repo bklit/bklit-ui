@@ -41,7 +41,7 @@ export interface UseAnimatedSeriesPathOptions {
  * Points currently on screen. `polyline` frames are dense samples of the
  * rendered curve (vertical morph) and are drawn with `curveLinear`.
  */
-interface DisplayedSeriesPath {
+export interface DisplayedSeriesPath {
   points: SeriesPathPoint[];
   polyline: boolean;
 }
@@ -312,6 +312,11 @@ export function useAnimatedSeriesPath({
 
   return {
     pathD,
+    /**
+     * Points drawn on the current tween frame (null at rest). Polyline frames
+     * are already dense samples of the curve, so draw them with `curveLinear`.
+     */
+    animatedPath,
     isPathAnimating: animatedPath != null,
   };
 }
