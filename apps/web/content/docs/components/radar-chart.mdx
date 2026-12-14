@@ -4,10 +4,13 @@ description: A composable multi-series React radar chart with animated polygons,
 ---
 
 import { RadarChart, RadarGrid, RadarAxis, RadarLabels, RadarArea } from "@bklitui/ui/charts";
-import { RadarChartDemo } from "@/components/docs/radar-chart-demo";
+import {
+  RadarChartCustomize,
+  RadarChartCustomizePreview,
+} from "@/components/docs/customize/pages/radar-chart";
 
-<ComponentPreview registryName="radar-chart">
-  <RadarChartDemo />
+<ComponentPreview controls={<RadarChartCustomize />} registryName="radar-chart">
+  <RadarChartCustomizePreview />
 </ComponentPreview>
 
 Use the Bklit UI radar chart (also called a spider chart) to compare several metrics across one or more series. Polygons animate in and highlight on hover.

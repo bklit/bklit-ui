@@ -3,11 +3,14 @@ title: Profit/Loss Line
 description: A React line chart with sign-colored segments for profit and loss on a shared zero baseline
 ---
 
-import { ProfitLossLineDemo } from "@/components/docs/profit-loss-line-demo";
+import {
+  ProfitLossLineCustomize,
+  ProfitLossLineCustomizePreview,
+} from "@/components/docs/customize/pages/profit-loss-line";
 import { ProfitLossLineDataUpdateDemo } from "@/components/docs/profit-loss-line-data-update-demo";
 
-<ComponentPreview registryName="profit-loss-line">
-  <ProfitLossLineDemo />
+<ComponentPreview controls={<ProfitLossLineCustomize />} registryName="profit-loss-line">
+  <ProfitLossLineCustomizePreview />
 </ComponentPreview>
 
 Use the profit/loss line to show a running balance or P&L over time. Segments above zero take the profit colour and segments below take the loss colour, splitting exactly where the line crosses zero.

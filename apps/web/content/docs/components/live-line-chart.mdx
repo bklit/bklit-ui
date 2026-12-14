@@ -4,10 +4,13 @@ description: A real-time React line chart for streaming data with smooth scrolli
 ---
 
 import { LiveLineChart, LiveLine, ChartTooltip, LiveXAxis, LiveYAxis } from "@bklitui/ui/charts";
-import { LiveLineChartDemo } from "@/components/docs/live-line-chart-demo";
+import {
+  LiveLineChartCustomize,
+  LiveLineChartCustomizePreview,
+} from "@/components/docs/customize/pages/live-line-chart";
 
-<ComponentPreview registryName="live-line-chart">
-  <LiveLineChartDemo />
+<ComponentPreview controls={<LiveLineChartCustomize />} registryName="live-line-chart">
+  <LiveLineChartCustomizePreview />
 </ComponentPreview>
 
 Use the Bklit UI live line chart for data that arrives continuously, such as metrics, prices or sensor readings. New points scroll in smoothly and the axes animate to fit.

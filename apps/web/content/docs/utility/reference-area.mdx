@@ -10,10 +10,14 @@ import {
   ReferenceAreaMarkersDemo,
   ReferenceAreaPatternDemo,
 } from "@/components/docs/reference-area-demo";
+import {
+  ReferenceAreaCustomize,
+  ReferenceAreaCustomizePreview,
+} from "@/components/docs/customize/pages/reference-area";
 import { OpenInStudioButton } from "@/components/docs/open-in-studio-button";
 
-<ComponentPreview registryName="reference-area">
-  <ReferenceAreaPatternDemo />
+<ComponentPreview controls={<ReferenceAreaCustomize />} registryName="reference-area">
+  <ReferenceAreaCustomizePreview />
 </ComponentPreview>
 
 ## Installation

@@ -5,6 +5,7 @@ import {
   studioDocsControls,
 } from "@bklitui/studio/docs-controls";
 import { CHART_COLOR_OPTIONS } from "./color-options";
+import { PATTERN_OPTIONS } from "./pattern-options";
 import type { CustomizeControl, CustomizeRule } from "./types";
 
 /**
@@ -100,6 +101,8 @@ function convert(
     }
     case "select":
       return { ...base, type: "select", options: control.options };
+    case "pattern":
+      return { ...base, type: "select", options: PATTERN_OPTIONS };
     case "color":
       return {
         ...base,

@@ -3,6 +3,10 @@ title: Radial Chart
 description: "Composable React radial charts: 24-hour clocks, categories and time series around a circle or arc, with dot bar, stacked bar, ring bar, line and area layers"
 ---
 
+import {
+  RadialChartCustomize,
+  RadialChartCustomizePreview,
+} from "@/components/docs/customize/pages/radial-chart";
 import { RadialDotBarExample } from "@/components/charts/radial/dot-bar-example";
 import { RadialForecastDotBarExample } from "@/components/charts/radial/forecast-dot-bar-example";
 import { PopulationStackedBarExample } from "@/components/charts/radial/population-stacked-bar-example";
@@ -10,8 +14,8 @@ import { RadialLineExample } from "@/components/charts/radial/radial-line-exampl
 import { RadialStorageSemicircleExample } from "@/components/charts/radial/storage-semicircle-example";
 import { TemperatureAreaExample } from "@/components/charts/radial/temperature-area-example";
 
-<ComponentPreview registryName="radial-chart">
-  <RadialDotBarExample />
+<ComponentPreview controls={<RadialChartCustomize />} registryName="radial-chart">
+  <RadialChartCustomizePreview />
 </ComponentPreview>
 
 Use the Bklit UI radial chart to lay data around a circle or a partial arc: 24-hour activity clocks, categories, or time series. Stack dot bars, ring bars, lines and areas as layers in one React component.

@@ -4,6 +4,10 @@ description: Least-squares regression line over a series on line, area, bar, and
 ---
 
 import {
+  TrendLineCustomize,
+  TrendLineCustomizePreview,
+} from "@/components/docs/customize/pages/trend-line";
+import {
   TrendLineAreaDemo,
   TrendLineBarDemo,
   TrendLineComposedDemo,
@@ -15,8 +19,8 @@ import {
   TrendLineSolidDemo,
 } from "@/components/docs/trend-line-demo";
 
-<ComponentPreview registryName="trend-line">
-  <TrendLineDemo />
+<ComponentPreview controls={<TrendLineCustomize />} registryName="trend-line">
+  <TrendLineCustomizePreview />
 </ComponentPreview>
 
 ## Installation

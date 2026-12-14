@@ -4,10 +4,11 @@ description: Date labels for the horizontal axis in line and area charts
 ---
 
 import { LineChart, Line, Grid, XAxis, ChartTooltip } from "@bklitui/ui/charts";
-import { AxisXHighlightDemo, AxisXOnlyDemo } from "@/components/docs/axis-demo";
+import { AxisXHighlightDemo } from "@/components/docs/axis-demo";
+import { XAxisCustomize, XAxisCustomizePreview } from "@/components/docs/customize/pages/x-axis";
 
-<ComponentPreview registryName="x-axis">
-  <AxisXOnlyDemo />
+<ComponentPreview controls={<XAxisCustomize />} registryName="x-axis">
+  <XAxisCustomizePreview />
 </ComponentPreview>
 
 ## Installation

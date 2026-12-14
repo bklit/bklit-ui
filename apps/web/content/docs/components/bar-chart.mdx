@@ -22,6 +22,10 @@ import {
 } from "@/components/docs/bar-overlays-demo";
 import { DateHighlightsBarDemo } from "@/components/docs/date-highlights-demo";
 import { Icon } from "@bklitui/icons";
+import {
+  BarChartCustomize,
+  BarChartCustomizePreview,
+} from "@/components/docs/customize/pages/bar-chart";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 
 export const chartData = [
@@ -33,20 +37,8 @@ export const chartData = [
   { month: "Jun", revenue: 21200, profit: 8800 },
 ];
 
-<ComponentPreview registryName="bar-chart">
-  <div className="w-full">
-    <BarChart data={chartData} xDataKey="month">
-      <Grid horizontal />
-      <Bar dataKey="revenue" fill="var(--chart-line-primary)" lineCap="round" />
-      <Bar
-        dataKey="profit"
-        fill="var(--chart-line-secondary)"
-        lineCap="round"
-      />
-      <BarXAxis />
-      <ChartTooltip />
-    </BarChart>
-  </div>
+<ComponentPreview controls={<BarChartCustomize />} registryName="bar-chart">
+  <BarChartCustomizePreview />
 </ComponentPreview>
 
 Use the Bklit UI bar chart to compare values across categories. It draws vertical or horizontal bars, stacked or grouped series, value labels, lollipops and 3D depth, with spring animations throughout. Install it with the shadcn/ui CLI and the React component source lands in your project.

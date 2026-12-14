@@ -2,13 +2,17 @@
 
 import {
   GanttAxis,
+  type GanttAxisHoverEffect,
   GanttBars,
+  type GanttBarsProps,
   GanttChart,
+  type GanttChartProps,
   type GanttConfig,
   type GanttConnection,
   GanttDeadline,
   GanttDependencies,
   GanttGrid,
+  type GanttGridProps,
   GanttLabel,
   GanttLabelDescription,
   GanttLabels,
@@ -18,8 +22,11 @@ import {
   type GanttScaleName,
   GanttScaleToggle,
   GanttToday,
+  type GanttTodayProps,
   GanttTooltip,
+  type GanttTooltipProps,
   GanttWeekends,
+  type GanttWeekendsProps,
   ganttKind,
   ganttKindColor,
   ganttLegendItems,
@@ -117,7 +124,32 @@ interface ExampleProps {
   compact?: boolean;
 }
 
-export function SubscriptionsGantt({ className, compact }: ExampleProps) {
+/** Optional overrides for the docs Customize panel; omit for the recipe look. */
+export interface SubscriptionsGanttOptions {
+  chart?: Pick<
+    GanttChartProps<SubscriptionRow>,
+    "barHeight" | "onRevealedChange" | "pannable" | "revealed" | "rowHeight"
+  >;
+  bars?: Pick<
+    GanttBarsProps<SubscriptionRow>,
+    "dimOnHover" | "radius" | "showProgress" | "track"
+  >;
+  grid?: GanttGridProps;
+  today?: GanttTodayProps;
+  tooltip?: Pick<
+    GanttTooltipProps,
+    "showBubble" | "showCrosshair" | "showDatePill"
+  >;
+  axisHoverEffect?: GanttAxisHoverEffect;
+  /** Weekend bands; `undefined` = none. */
+  weekends?: GanttWeekendsProps;
+}
+
+export function SubscriptionsGantt({
+  className,
+  compact,
+  options,
+}: ExampleProps & { options?: SubscriptionsGanttOptions }) {
   const [highlighted, setHighlighted] = useState<string | null>(null);
   const [scale, setScale] = useState<GanttScaleName>("month");
   return (
@@ -137,6 +169,7 @@ export function SubscriptionsGantt({ className, compact }: ExampleProps) {
         rowHeight={compact ? 36 : 44}
         scale={scale}
         today={GANTT_DEMO_TODAY}
+        {...options?.chart}
       >
         <GanttLabels<SubscriptionRow>
           title="Customer"
@@ -153,9 +186,11 @@ export function SubscriptionsGantt({ className, compact }: ExampleProps) {
           )}
         </GanttLabels>
         <GanttAxis position="top" />
-        <GanttToday />
-        <GanttGrid />
+        {options?.weekends ? <GanttWeekends {...options.weekends} /> : null}
+        <GanttToday {...options?.today} />
+        <GanttGrid {...options?.grid} />
         <GanttBars<SubscriptionRow>
+          {...options?.bars}
           endLabel={({ datum }) =>
             datum.endsAt
               ? `${datum.endsAt < GANTT_DEMO_TODAY ? "Ended" : "Ends"} ${fmtDay.format(datum.endsAt)}`
@@ -168,8 +203,9 @@ export function SubscriptionsGantt({ className, compact }: ExampleProps) {
               : null
           }
         />
-        <GanttAxis position="bottom" />
+        <GanttAxis hoverEffect={options?.axisHoverEffect} position="bottom" />
         <GanttTooltip<SubscriptionRow>
+          {...options?.tooltip}
           content={({ row, segment, date }) => {
             const look = segment
               ? ganttKind(subscriptionConfig, segment.kind)

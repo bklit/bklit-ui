@@ -5,14 +5,14 @@ description: Pin a label to one data point with a leader line and a marker — "
 
 import { studioChartHref } from "@bklitui/studio";
 import {
-  CalloutAreaDemo,
   CalloutBarDemo,
   CalloutMarkersDemo,
 } from "@/components/docs/callout-demo";
 import { OpenInStudioButton } from "@/components/docs/open-in-studio-button";
+import { CalloutCustomize, CalloutCustomizePreview } from "@/components/docs/customize/pages/callout";
 
-<ComponentPreview registryName="chart-callout">
-  <CalloutAreaDemo />
+<ComponentPreview controls={<CalloutCustomize />} registryName="chart-callout">
+  <CalloutCustomizePreview />
 </ComponentPreview>
 
 ## Installation

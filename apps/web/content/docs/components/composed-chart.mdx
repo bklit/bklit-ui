@@ -4,15 +4,18 @@ description: Mix every time-series mark — SeriesBar, Line, Area, Scatter, Cand
 ---
 
 import {
-  ComposedChartDocsPreview,
   ComposedPriceVolumeDemo,
   ComposedSignalDemo,
 } from "@/components/docs/composed-chart-docs-preview";
 import { DateHighlightsComposedDemo } from "@/components/docs/date-highlights-demo";
+import {
+  ComposedChartCustomize,
+  ComposedChartCustomizePreview,
+} from "@/components/docs/customize/pages/composed-chart";
 import { ComposedChartDataUpdateDemo } from "@/components/docs/composed-chart-data-update-demo";
 
-<ComponentPreview registryName="composed-chart">
-  <ComposedChartDocsPreview />
+<ComponentPreview controls={<ComposedChartCustomize />} registryName="composed-chart">
+  <ComposedChartCustomizePreview />
 </ComponentPreview>
 
 Use the Bklit UI composed chart when one React chart needs several kinds of marks, such as bars for volume with a line for the trend, or candlesticks with a band. Every series shares one time axis, tooltip and grid.

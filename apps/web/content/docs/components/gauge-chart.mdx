@@ -7,7 +7,6 @@ import {
   GaugeAnimationDemo,
   GaugeArcStylesDemo,
   GaugeCenterDiscDemo,
-  GaugeChartDemo,
   GaugeDotsDemo,
   GaugeFanDutyDemo,
   GaugeGlowDemo,
@@ -20,9 +19,13 @@ import {
   GaugeTonnesDemo,
   GaugeZonesDemo,
 } from "@/components/docs/gauge-chart-demo";
+import {
+  GaugeChartCustomize,
+  GaugeChartCustomizePreview,
+} from "@/components/docs/customize/pages/gauge-chart";
 
-<ComponentPreview registryName="gauge-chart">
-  <GaugeChartDemo />
+<ComponentPreview controls={<GaugeChartCustomize />} registryName="gauge-chart">
+  <GaugeChartCustomizePreview />
 </ComponentPreview>
 
 Use the Bklit UI gauge to show a single value against a range, such as a score, a quota or a speed. Choose a dial or a linear track, then add needles, zones and a centre label.

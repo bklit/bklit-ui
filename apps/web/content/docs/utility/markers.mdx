@@ -4,13 +4,17 @@ description: Annotate dates on time-series charts — rich icon badges with a ra
 ---
 
 import {
+  MarkersCustomize,
+  MarkersCustomizePreview,
+} from "@/components/docs/customize/pages/markers.client";
+import {
   DiamondMarkersDemo,
   MarkersCompactDemo,
   MarkersDemo,
 } from "@/components/docs/markers-demo";
 
-<ComponentPreview registryName="markers">
-  <MarkersDemo />
+<ComponentPreview controls={<MarkersCustomize />} registryName="markers">
+  <MarkersCustomizePreview />
 </ComponentPreview>
 
 ## Installation
