@@ -4,6 +4,7 @@ description: A composable legend component for charts with progress bars, marker
 ---
 
 import { Legend, LegendItemComponent, LegendLabel, LegendMarker, LegendProgress, LegendValue } from "@bklitui/ui/charts";
+import { LegendCustomize, LegendCustomizePreview } from "@/components/docs/customize/pages/legend";
 import { LegendSimpleDemo, LegendProgressDemo, LegendHorizontalDemo } from "@/components/docs/legend-demo";
 
 export const sampleData = [
@@ -13,8 +14,8 @@ export const sampleData = [
   { label: "Social", value: 1580, maxValue: 5000, color: "#10b981" },
 ];
 
-<ComponentPreview registryName="legend">
-  <LegendProgressDemo />
+<ComponentPreview controls={<LegendCustomize />} registryName="legend">
+  <LegendCustomizePreview />
 </ComponentPreview>
 
 ## Installation

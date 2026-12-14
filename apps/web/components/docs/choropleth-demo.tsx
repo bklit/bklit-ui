@@ -11,7 +11,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { useWorldDataStandalone } from "./use-world-data";
 
-function PreviewZoomControls() {
+export function PreviewZoomControls() {
   const { zoom } = useChoroplethZoom();
 
   if (!zoom) {
@@ -105,7 +105,7 @@ const visitorsByCountry: Record<string, number> = {
 };
 
 // Color scale based on visitor count ranges
-function getVisitorColor(feature: ChoroplethFeature): string {
+export function getVisitorColor(feature: ChoroplethFeature): string {
   const name = feature.properties?.name as string;
   const visitors = visitorsByCountry[name];
 
@@ -125,7 +125,9 @@ function getVisitorColor(feature: ChoroplethFeature): string {
   return "var(--chart-scale-02)";
 }
 
-function getVisitorValue(feature: ChoroplethFeature): number | undefined {
+export function getVisitorValue(
+  feature: ChoroplethFeature
+): number | undefined {
   const name = feature.properties?.name as string;
   return visitorsByCountry[name];
 }

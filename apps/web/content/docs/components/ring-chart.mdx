@@ -3,14 +3,15 @@ title: Ring Chart
 description: A composable React ring chart for multi-ring progress with animated arcs, hover interactions, and a reusable legend component
 ---
 
+import { RingChartGridDemo } from "@/components/docs/ring-chart-demo";
 import {
-  RingChartDemo,
-  RingChartGridDemo,
-} from "@/components/docs/ring-chart-demo";
+  RingChartCustomize,
+  RingChartCustomizePreview,
+} from "@/components/docs/customize/pages/ring-chart";
 import { RingChartDataUpdateDemo } from "@/components/docs/polar-data-update-demos";
 
-<ComponentPreview registryName="ring-chart">
-  <RingChartDemo />
+<ComponentPreview controls={<RingChartCustomize />} registryName="ring-chart">
+  <RingChartCustomizePreview />
 </ComponentPreview>
 
 Use the Bklit UI ring chart to show progress towards several goals at once, each as its own concentric ring, like an activity tracker.

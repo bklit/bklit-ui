@@ -6,12 +6,12 @@ description: Pattern presets for series, bands and backgrounds — PatternPreset
 import {
   PatternPresetGrid,
   PatternPresetOptionsDemo,
-  PatternsAreaDemo,
   PatternTileDemo,
 } from "@/components/docs/patterns-demo";
+import { PatternsCustomize, PatternsCustomizePreview } from "@/components/docs/customize/pages/patterns.client";
 
-<ComponentPreview registryName="patterns">
-  <PatternsAreaDemo />
+<ComponentPreview controls={<PatternsCustomize />} registryName="patterns">
+  <PatternsCustomizePreview />
 </ComponentPreview>
 
 ## Installation

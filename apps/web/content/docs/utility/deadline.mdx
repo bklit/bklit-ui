@@ -7,12 +7,12 @@ import { studioChartHref } from "@bklitui/studio";
 import {
   DateHighlightsAreaDemo,
   DeadlineFillTypesDemo,
-  DeadlineLineDemo,
 } from "@/components/docs/date-highlights-demo";
 import { OpenInStudioButton } from "@/components/docs/open-in-studio-button";
+import { DeadlineCustomize, DeadlineCustomizePreview } from "@/components/docs/customize/pages/deadline";
 
-<ComponentPreview registryName="deadline">
-  <DeadlineLineDemo />
+<ComponentPreview controls={<DeadlineCustomize />} registryName="deadline">
+  <DeadlineCustomizePreview />
 </ComponentPreview>
 
 ## Installation

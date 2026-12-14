@@ -2,6 +2,14 @@
 
 import { type ReactNode, useId } from "react";
 import {
+  RadioGroupPrimitive,
+  RadioPrimitive,
+} from "@/components/ui/radio-group";
+import {
+  SegmentedControl,
+  SegmentedControlItem,
+} from "@/components/ui/segmented-control";
+import {
   Select,
   SelectItem,
   SelectPopup,
@@ -12,18 +20,55 @@ import { Slider } from "@/components/ui/slider";
 import { Switch } from "@/components/ui/switch";
 import { cn } from "@/lib/utils";
 import type {
-  PreviewColorControl,
-  PreviewControl,
-  PreviewSelectControl,
-  PreviewSliderControl,
-  PreviewValue,
-  PreviewValues,
+  CustomizeColorControl,
+  CustomizeControl,
+  CustomizeRule,
+  CustomizeSegmentedControl,
+  CustomizeSelectControl,
+  CustomizeSliderControl,
+  CustomizeValue,
+  CustomizeValues,
 } from "./types";
 
-/** Readout with as many decimals as the step: 1 → 0, 0.1 → 1, 0.01 → 2. */
-function defaultFormat(step: number) {
-  const digits = Math.min(3, Math.max(0, Math.ceil(-Math.log10(step))));
-  return (value: number) => value.toFixed(digits);
+/** Readout with as many decimals as the step (1 → 0, 0.1 → 1), plus `suffix`. */
+function sliderFormat(control: CustomizeSliderControl) {
+  if (control.format) {
+    return control.format;
+  }
+  const digits =
+    control.decimals ??
+    Math.min(3, Math.max(0, Math.ceil(-Math.log10(control.step))));
+  const suffix = control.suffix ?? "";
+  return (value: number) => `${value.toFixed(digits)}${suffix}`;
+}
+
+function matchesValue(
+  value: CustomizeValue | undefined,
+  target: CustomizeValue | readonly CustomizeValue[]
+) {
+  return Array.isArray(target)
+    ? (target as readonly CustomizeValue[]).includes(value as CustomizeValue)
+    : value === target;
+}
+
+/** True when every rule holds for `values` (and when there are no rules). */
+export function rulesMatch(
+  rules: readonly CustomizeRule[] | undefined,
+  values: CustomizeValues
+) {
+  return (rules ?? []).every((rule) => {
+    const value = values[rule.key];
+    if (rule.equals !== undefined && !matchesValue(value, rule.equals)) {
+      return false;
+    }
+    if (rule.not !== undefined && matchesValue(value, rule.not)) {
+      return false;
+    }
+    if (rule.truthy !== undefined && Boolean(value) !== rule.truthy) {
+      return false;
+    }
+    return true;
+  });
 }
 
 const labelClassName = "text-muted-foreground text-xs";
@@ -33,7 +78,7 @@ function SelectField({
   value,
   onChange,
 }: {
-  control: PreviewSelectControl;
+  control: CustomizeSelectControl;
   value: string;
   onChange: (value: string) => void;
 }) {
@@ -73,12 +118,12 @@ function SliderField({
   value,
   onChange,
 }: {
-  control: PreviewSliderControl;
+  control: CustomizeSliderControl;
   value: number;
   onChange: (value: number) => void;
 }) {
   const labelId = useId();
-  const format = control.format ?? defaultFormat(control.step);
+  const format = sliderFormat(control);
   return (
     <div
       className={cn("flex flex-col gap-2", control.disabled && "opacity-64")}
@@ -140,7 +185,7 @@ function ColorField({
   value,
   onChange,
 }: {
-  control: PreviewColorControl;
+  control: CustomizeColorControl;
   value: string;
   onChange: (value: string) => void;
 }) {
@@ -193,19 +238,70 @@ function ColorField({
   );
 }
 
+function SegmentedField({
+  control,
+  value,
+  onChange,
+}: {
+  control: CustomizeSegmentedControl;
+  value: string;
+  onChange: (value: string) => void;
+}) {
+  const labelId = useId();
+  return (
+    <div
+      className={cn("flex flex-col gap-2", control.disabled && "opacity-64")}
+    >
+      <span className={labelClassName} id={labelId}>
+        {control.label}
+      </span>
+      <SegmentedControl
+        aria-labelledby={labelId}
+        className="w-full"
+        render={
+          <RadioGroupPrimitive
+            disabled={control.disabled}
+            onValueChange={(next) => onChange(String(next))}
+            value={value}
+          />
+        }
+        size="sm"
+      >
+        {control.options.map((option) => (
+          <SegmentedControlItem
+            className="flex-1"
+            key={option.value}
+            render={<RadioPrimitive.Root value={option.value} />}
+          >
+            {option.label}
+          </SegmentedControlItem>
+        ))}
+      </SegmentedControl>
+    </div>
+  );
+}
+
 function ControlField({
   control,
   value,
   onChange,
 }: {
-  control: PreviewControl;
-  value: PreviewValue | undefined;
-  onChange: (value: PreviewValue) => void;
+  control: CustomizeControl;
+  value: CustomizeValue | undefined;
+  onChange: (value: CustomizeValue) => void;
 }) {
   switch (control.type) {
     case "select":
       return (
         <SelectField
+          control={control}
+          onChange={onChange}
+          value={String(value ?? "")}
+        />
+      );
+    case "segmented":
+      return (
+        <SegmentedField
           control={control}
           onChange={onChange}
           value={String(value ?? "")}
@@ -241,11 +337,11 @@ function ControlField({
   }
 }
 
-export interface PreviewControlsProps {
+export interface CustomizeFieldsProps {
   /** The controls to show, in order. */
-  controls: readonly PreviewControl[];
-  values: PreviewValues;
-  onChange: (key: string, value: PreviewValue) => void;
+  controls: readonly CustomizeControl[];
+  values: CustomizeValues;
+  onChange: (key: string, value: CustomizeValue) => void;
   /** Heading of the panel. Default "Customize". */
   title?: string;
   /** Buttons on the right of the heading (Replay, Reset, Copy code…). */
@@ -254,18 +350,18 @@ export interface PreviewControlsProps {
 }
 
 /**
- * "Customize" panel for a docs preview: a grid of labelled selects, sliders
- * (with a value readout), toggles and colour swatches. Stateless — pair it
- * with `usePreviewControls` and `ComponentPreview controls`.
+ * "Customize" panel for a docs preview: a grid of labelled selects, segmented
+ * pickers, sliders (with a value readout), toggles and colour swatches.
+ * Stateless — `CustomizePanel` wires it to `useCustomize`.
  */
-export function PreviewControls({
+export function CustomizeFields({
   controls,
   values,
   onChange,
   title = "Customize",
   actions,
   className,
-}: PreviewControlsProps) {
+}: CustomizeFieldsProps) {
   return (
     <section
       aria-label={title}
@@ -278,14 +374,20 @@ export function PreviewControls({
         ) : null}
       </div>
       <div className="grid @3xl:grid-cols-3 @md:grid-cols-2 grid-cols-1 gap-x-6 gap-y-5">
-        {controls.map((control) => (
-          <ControlField
-            control={control}
-            key={control.key}
-            onChange={(value) => onChange(control.key, value)}
-            value={values[control.key]}
-          />
-        ))}
+        {controls
+          .filter((control) => rulesMatch(control.visibleWhen, values))
+          .map((control) => (
+            <ControlField
+              control={
+                control.disabledWhen && rulesMatch(control.disabledWhen, values)
+                  ? { ...control, disabled: true }
+                  : control
+              }
+              key={control.key}
+              onChange={(value) => onChange(control.key, value)}
+              value={values[control.key]}
+            />
+          ))}
       </div>
     </section>
   );

@@ -3,11 +3,14 @@ title: Candlestick Chart
 description: A composable React candlestick chart for OHLC data with gradients, patterns, tooltips, and hover interactions
 ---
 
-import { CandlestickChartDemo } from "@/components/docs/candlestick-chart-demo";
+import {
+  CandlestickChartCustomize,
+  CandlestickChartCustomizePreview,
+} from "@/components/docs/customize/pages/candlestick-chart";
 import { CandlestickChartDataUpdateDemo } from "@/components/docs/candlestick-chart-data-update-demo";
 
-<ComponentPreview registryName="candlestick-chart">
-  <CandlestickChartDemo />
+<ComponentPreview controls={<CandlestickChartCustomize />} registryName="candlestick-chart">
+  <CandlestickChartCustomizePreview />
 </ComponentPreview>
 
 Use the Bklit UI candlestick chart to plot open, high, low and close prices for stocks, crypto or any trading data. It shares its time axis, tooltip and grid with the line and area charts, so you can combine it with them in a composed chart.

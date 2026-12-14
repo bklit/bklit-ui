@@ -5,10 +5,10 @@ import {
 } from "@bklitui/studio";
 import type { ReactNode } from "react";
 import { isChartSlug } from "@/components/charts/chart-slugs";
+import { CustomizeProvider } from "@/components/docs/customize/customize-context";
 import { DocsChartPreviewShell } from "@/components/docs/docs-chart-preview-shell";
 import { OpenInStudioButton } from "@/components/docs/open-in-studio-button";
 import { OpenInV0Button } from "@/components/docs/open-in-v0-button";
-import { PreviewControlsProvider } from "@/components/docs/preview-controls/preview-controls-context";
 import {
   Frame,
   FrameHeader,
@@ -35,8 +35,8 @@ export function ComponentPreview({
   /** Edge to edge, no panel padding (charts that draw their own header). */
   flush?: boolean;
   /**
-   * "Customize" panel under the preview (e.g. a `PreviewControls`). The
-   * preview and the panel share values through `usePreviewControls`.
+   * "Customize" panel under the preview (a `CustomizePanel`). The preview
+   * and the panel share values through `useCustomize`.
    */
   controls?: ReactNode;
 }) {
@@ -87,9 +87,5 @@ export function ComponentPreview({
     </Frame>
   );
 
-  return controls ? (
-    <PreviewControlsProvider>{frame}</PreviewControlsProvider>
-  ) : (
-    frame
-  );
+  return controls ? <CustomizeProvider>{frame}</CustomizeProvider> : frame;
 }

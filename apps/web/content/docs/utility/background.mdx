@@ -12,9 +12,10 @@ import {
   BackgroundNoFadeDemo,
 } from "@/components/docs/background-demo";
 import { OpenInStudioButton } from "@/components/docs/open-in-studio-button";
+import { BackgroundCustomize, BackgroundCustomizePreview } from "@/components/docs/customize/pages/background";
 
-<ComponentPreview registryName="background">
-  <BackgroundDiagonalDemo />
+<ComponentPreview controls={<BackgroundCustomize />} registryName="background">
+  <BackgroundCustomizePreview />
 </ComponentPreview>
 
 ## Installation

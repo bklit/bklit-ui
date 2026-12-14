@@ -1,6 +1,5 @@
 "use client";
 
-import { Icon } from "@bklitui/icons";
 import {
   PARTICLE_LINE_TRANSITIONS,
   type ParticleLineEffect,
@@ -8,19 +7,19 @@ import {
   type ParticleLineTransitionMode,
   type ParticleLineTransitionOrder,
 } from "@bklitui/ui/charts";
-import { useMemo, useState } from "react";
+import { useMemo } from "react";
+import { useCustomize } from "@/components/docs/customize/customize-context";
+import { CustomizePanel } from "@/components/docs/customize/customize-panel";
+import type {
+  CustomizeControl,
+  CustomizeValue,
+  CustomizeValues,
+} from "@/components/docs/customize/types";
 import {
   ParticleLineDemo,
   particleLineColorList,
   particleLineDocsDatasets,
 } from "@/components/docs/particle-line-demo";
-import { PreviewControls } from "@/components/docs/preview-controls/preview-controls";
-import { usePreviewControls } from "@/components/docs/preview-controls/preview-controls-context";
-import type {
-  PreviewControl,
-  PreviewValue,
-  PreviewValues,
-} from "@/components/docs/preview-controls/types";
 import { Button } from "@/components/ui/button";
 
 /** Four colours each, cycled left → right along the line and its particles. */
@@ -49,7 +48,7 @@ const KNOBS = [
 ] as const;
 type Knob = (typeof KNOBS)[number];
 
-interface DemoValues extends PreviewValues {
+interface DemoValues extends CustomizeValues {
   effect: ParticleLineEffect;
   palette: PaletteName;
   transition: TransitionChoice;
@@ -113,7 +112,7 @@ function tones(palette: PaletteName) {
   };
 }
 
-function controlsFor(values: DemoValues): PreviewControl[] {
+function controlsFor(values: DemoValues): CustomizeControl[] {
   const off = values.transition === "off";
   const slider = (
     key: Knob,
@@ -122,7 +121,7 @@ function controlsFor(values: DemoValues): PreviewControl[] {
     max: number,
     step: number,
     unit = ""
-  ): PreviewControl => ({
+  ): CustomizeControl => ({
     type: "slider",
     key,
     label,
@@ -256,7 +255,7 @@ export function ParticleLineChart({
 
 /** Top preview of the particle line docs: the chart side. */
 export function ParticleLinePreview() {
-  const { values, replay } = usePreviewControls(DEFAULTS);
+  const { values, replay } = useCustomize(DEFAULTS);
   const { primary, secondary } = tones(values.palette);
   const data =
     particleLineDocsDatasets[values.dataset % particleLineDocsDatasets.length];
@@ -273,70 +272,53 @@ export function ParticleLinePreview() {
   );
 }
 
+/** Picking a transition mode also loads its preset knobs. */
+function changeWithPreset(
+  key: string,
+  value: CustomizeValue,
+  set: (key: string, value: CustomizeValue) => void
+) {
+  set(key, value);
+  if (key === "transition" && value !== "off") {
+    for (const [k, v] of Object.entries(
+      modePreset(value as ParticleLineTransitionMode)
+    )) {
+      set(k, v);
+    }
+  }
+}
+
 /** Top preview of the particle line docs: the "Customize" side. */
 export function ParticleLineControls() {
-  const { values, setValue, reset, triggerReplay } =
-    usePreviewControls(DEFAULTS);
-  // Picking a transition mode loads its preset knobs; Reset keeps the mode.
-  const change = (key: string, value: PreviewValue) => {
-    setValue(key, value);
-    if (key === "transition" && value !== "off") {
-      for (const [k, v] of Object.entries(
-        modePreset(value as ParticleLineTransitionMode)
-      )) {
-        setValue(k, v);
-      }
-    }
-  };
-  const resetToPreset = () => {
-    const mode = values.transition;
-    reset();
-    if (mode !== DEFAULTS.transition) {
-      change("transition", mode);
-    }
-  };
+  const { values } = useCustomize(DEFAULTS);
   const controls = useMemo(() => controlsFor(values), [values]);
-  const [copied, setCopied] = useState(false);
-
-  const copy = () => {
-    navigator.clipboard.writeText(snippet(values)).then(() => {
-      setCopied(true);
-      window.setTimeout(() => setCopied(false), 1200);
-    });
-  };
-
   return (
-    <PreviewControls
-      actions={
-        <>
-          <Button onClick={copy} size="xs" variant="ghost">
-            <Icon name={copied ? "IconCheckmark1" : "IconClipboard2"} />
-            {copied ? "Copied" : "Copy code"}
-          </Button>
-          <Button onClick={resetToPreset} size="xs" variant="ghost">
-            Reset
-          </Button>
-          <Button onClick={triggerReplay} size="xs" variant="ghost">
-            <Icon name="IconArrowRotateClockwise" />
-            Replay
-          </Button>
-          <Button
-            onClick={() =>
-              setValue(
-                "dataset",
-                (values.dataset + 1) % particleLineDocsDatasets.length
-              )
-            }
-            size="xs"
-            variant="outline"
-          >
-            New data
-          </Button>
-        </>
-      }
+    <CustomizePanel
+      actions={({ set, values: current }) => (
+        <Button
+          onClick={() =>
+            set(
+              "dataset",
+              (current.dataset + 1) % particleLineDocsDatasets.length
+            )
+          }
+          size="xs"
+          variant="outline"
+        >
+          New data
+        </Button>
+      )}
+      code={snippet}
       controls={controls}
-      onChange={change}
-      values={values}
+      defaults={DEFAULTS}
+      onChange={changeWithPreset}
+      // Reset keeps the transition mode and returns to its preset.
+      onReset={({ reset, set, values: current }) => {
+        reset();
+        if (current.transition !== DEFAULTS.transition) {
+          changeWithPreset("transition", current.transition, set);
+        }
+      }}
     />
   );
 }

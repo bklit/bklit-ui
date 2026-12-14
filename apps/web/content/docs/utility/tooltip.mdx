@@ -4,11 +4,12 @@ description: An interactive tooltip component for charts with crosshair, dots, d
 ---
 
 import { LineChart, Line, Grid, ChartTooltip, XAxis } from "@bklitui/ui/charts";
+import { TooltipCustomize, TooltipCustomizePreview } from "@/components/docs/customize/pages/tooltip";
 import { TooltipAnatomy } from "@/components/docs/tooltip-anatomy";
 import { TooltipDefaultDemo, TooltipCrosshairOnlyDemo, TooltipMinimalDemo, TooltipCustomRowsDemo, TooltipBarChartDemo, TooltipCustomContentDemo, TooltipSolidCrosshairDemo, TooltipCrosshairFadeTopDemo, TooltipDashedCrosshairDemo, TooltipMatchCrosshairDemo, TooltipPanelDampingDemo, TooltipHorizontalCrosshairDemo, TooltipDatePillStyledDemo, TooltipNoDatePillDemo, TooltipDatePillVelocityDemo, TooltipDatePillGlassDemo, glassShowcasePreviewStyle } from "@/components/docs/tooltip-demo";
 
-<ComponentPreview registryName="chart-tooltip">
-  <TooltipDefaultDemo />
+<ComponentPreview controls={<TooltipCustomize />} registryName="chart-tooltip">
+  <TooltipCustomizePreview />
 </ComponentPreview>
 
 ## Installation

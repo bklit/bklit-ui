@@ -4,38 +4,12 @@ description: A React heatmap chart for contribution calendars, with animated cel
 ---
 
 import {
-  HeatmapCells,
-  HeatmapChart,
-  HeatmapInteractionBoundary,
-  HeatmapInteractionProvider,
-  HeatmapLegend,
-  HeatmapTooltip,
-  HeatmapXAxis,
-  HeatmapYAxis,
-  HEATMAP_DEFAULT_LEVEL_STYLES,
-} from "@bklitui/ui/charts";
-import { getHeatmapDemoData } from "@/lib/heatmap-demo-data";
+  HeatmapChartCustomize,
+  HeatmapChartCustomizePreview,
+} from "@/components/docs/customize/pages/heatmap-chart";
 
-export const contributionData = getHeatmapDemoData();
-
-<ComponentPreview registryName="heatmap-chart">
-  <HeatmapInteractionProvider>
-    <HeatmapInteractionBoundary>
-      <div className="flex w-full flex-col items-stretch gap-3">
-        <HeatmapChart className="w-full" data={contributionData} layout="fluid">
-          <HeatmapCells inactiveOpacity={1} inactiveScale={1} />
-          <HeatmapXAxis />
-          <HeatmapYAxis />
-          <HeatmapTooltip />
-        </HeatmapChart>
-        <HeatmapLegend
-          inactiveOpacity={1}
-          inactiveScale={1}
-          levelStyles={HEATMAP_DEFAULT_LEVEL_STYLES}
-        />
-      </div>
-    </HeatmapInteractionBoundary>
-  </HeatmapInteractionProvider>
+<ComponentPreview controls={<HeatmapChartCustomize />} registryName="heatmap-chart">
+  <HeatmapChartCustomizePreview />
 </ComponentPreview>
 
 Use the Bklit UI heatmap chart for GitHub-style contribution calendars and other day-by-day activity grids. Cells animate in, colours map to levels you control, and hovering the legend dims the other levels.

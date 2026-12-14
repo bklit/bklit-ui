@@ -14,10 +14,11 @@ import {
   BandRangeComboDemo,
   BandRangeDemo,
 } from "@/components/docs/band-demo";
+import { BandCustomize, BandCustomizePreview } from "@/components/docs/customize/pages/band";
 import { OpenInStudioButton } from "@/components/docs/open-in-studio-button";
 
-<ComponentPreview registryName="band">
-  <BandRangeDemo />
+<ComponentPreview controls={<BandCustomize />} registryName="band">
+  <BandCustomizePreview />
 </ComponentPreview>
 
 ## Installation

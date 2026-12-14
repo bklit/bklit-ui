@@ -4,11 +4,15 @@ description: A composable React pie and donut chart with animated slices, hover 
 ---
 
 import { PieChart, PieSlice, PieCenter } from "@bklitui/ui/charts";
-import { PieChartDemo, PieTicksDemo } from "@/components/docs/pie-chart-demo";
+import { PieTicksDemo } from "@/components/docs/pie-chart-demo";
+import {
+  PieChartCustomize,
+  PieChartCustomizePreview,
+} from "@/components/docs/customize/pages/pie-chart";
 import { PieChartDataUpdateDemo } from "@/components/docs/polar-data-update-demos";
 
-<ComponentPreview registryName="pie-chart">
-  <PieChartDemo />
+<ComponentPreview controls={<PieChartCustomize />} registryName="pie-chart">
+  <PieChartCustomizePreview />
 </ComponentPreview>
 
 Use the Bklit UI pie chart to show parts of a whole. Set `innerRadius` to turn it into a donut chart, put a label in the centre with `PieCenter`, and pair it with a `Legend`. Slices animate in and respond to hover. Install the React component with the shadcn/ui CLI.

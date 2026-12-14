@@ -3,12 +3,17 @@
 import {
   ChartStatFlow,
   RadialAxis,
+  type RadialAxisProps,
   RadialCenter,
   type RadialCenterState,
   RadialChart,
   RadialDotBar,
+  type RadialDotBarProps,
   RadialLegend,
+  type RadialLegendProps,
   RadialScrubber,
+  type RadialScrubberProps,
+  type RadialSeries,
 } from "@bklitui/ui/charts";
 import { useMemo } from "react";
 import { CenterCountDelta } from "@/components/charts/radial/center-delta";
@@ -96,10 +101,27 @@ function PullRequestCenter({
 export function RadialDotBarExample({
   animate = true,
   legend = true,
+  annotate = true,
+  ghost = true,
+  series = pullRequestSeries,
+  axisProps,
+  dotBarProps,
+  scrubberProps,
+  legendProps,
 }: {
   /** Enter animations (off for static previews, e.g. the docs sidebar card) */
   animate?: boolean;
   legend?: boolean;
+  /** Spike callout on the draft burst */
+  annotate?: boolean;
+  /** Yesterday's totals as ghost dots for the rest of the day */
+  ghost?: boolean;
+  /** Overrides used by the docs Customize panel */
+  series?: RadialSeries[];
+  axisProps?: RadialAxisProps;
+  dotBarProps?: Omit<RadialDotBarProps, "annotations" | "ghostDataKey">;
+  scrubberProps?: RadialScrubberProps;
+  legendProps?: RadialLegendProps;
 }) {
   const { data, nowIndex } = usePullRequestDay();
 
@@ -118,16 +140,17 @@ export function RadialDotBarExample({
   /** The draft burst is only annotated once it has happened today. */
   const annotations = useMemo(
     () =>
-      PULL_REQUEST_SPIKE_INDEX <= nowIndex
+      annotate && PULL_REQUEST_SPIKE_INDEX <= nowIndex
         ? [
             {
               index: PULL_REQUEST_SPIKE_INDEX,
               label: "02:14",
-              color: DRAFT_COLOR,
+              color:
+                series.find((s) => s.dataKey === "draft")?.color ?? DRAFT_COLOR,
             },
           ]
         : [],
-    [nowIndex]
+    [annotate, nowIndex, series]
   );
 
   return (
@@ -135,14 +158,18 @@ export function RadialDotBarExample({
       animate={animate}
       data={data}
       nowIndex={nowIndex}
-      series={pullRequestSeries}
+      series={series}
       xDataKey="time"
     >
-      <RadialAxis />
-      <RadialDotBar annotations={annotations} ghostDataKey="yesterday" />
-      <RadialScrubber />
+      <RadialAxis {...axisProps} />
+      <RadialDotBar
+        {...dotBarProps}
+        annotations={annotations}
+        ghostDataKey={ghost ? "yesterday" : undefined}
+      />
+      <RadialScrubber {...scrubberProps} />
       <RadialCenter>{renderCenter}</RadialCenter>
-      {legend ? <RadialLegend /> : null}
+      {legend ? <RadialLegend {...legendProps} /> : null}
     </RadialChart>
   );
 }

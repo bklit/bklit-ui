@@ -7,15 +7,15 @@ import {
   DitherBarDemo,
   DitherDonutDemo,
   DitherFlatTonesDemo,
-  DitherHeroDemo,
   DitherHorizontalBarDemo,
   DitherPieDemo,
   DitherRingsDemo,
   DitherStackedAreaDemo,
 } from "@/components/docs/dither-demo";
+import { DitherCustomize, DitherCustomizePreview } from "@/components/docs/customize/pages/dither";
 
-<ComponentPreview registryName="dither">
-  <DitherHeroDemo />
+<ComponentPreview controls={<DitherCustomize />} registryName="dither">
+  <DitherCustomizePreview />
 </ComponentPreview>
 
 ## Installation

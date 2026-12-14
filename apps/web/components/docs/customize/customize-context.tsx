@@ -8,36 +8,36 @@ import {
   useMemo,
   useState,
 } from "react";
-import type { PreviewValue, PreviewValues } from "./types";
+import type { CustomizeValue, CustomizeValues } from "./types";
 
-interface PreviewControlsState {
-  overrides: PreviewValues;
-  setOverrides: (update: (prev: PreviewValues) => PreviewValues) => void;
+interface CustomizeState {
+  overrides: CustomizeValues;
+  setOverrides: (update: (prev: CustomizeValues) => CustomizeValues) => void;
   replay: number;
   setReplay: (update: (prev: number) => number) => void;
 }
 
-const PreviewControlsContext = createContext<PreviewControlsState | null>(null);
+const CustomizeContext = createContext<CustomizeState | null>(null);
 
 /**
  * Shares control values between a preview and its "Customize" panel, which
  * render in different slots (see `ComponentPreview controls`).
  */
-export function PreviewControlsProvider({ children }: { children: ReactNode }) {
-  const [overrides, setOverrides] = useState<PreviewValues>({});
+export function CustomizeProvider({ children }: { children: ReactNode }) {
+  const [overrides, setOverrides] = useState<CustomizeValues>({});
   const [replay, setReplay] = useState(0);
   const value = useMemo(
     () => ({ overrides, setOverrides, replay, setReplay }),
     [overrides, replay]
   );
   return (
-    <PreviewControlsContext.Provider value={value}>
+    <CustomizeContext.Provider value={value}>
       {children}
-    </PreviewControlsContext.Provider>
+    </CustomizeContext.Provider>
   );
 }
 
-export interface PreviewControlsApi<T extends PreviewValues> {
+export interface CustomizeApi<T extends CustomizeValues> {
   /** `defaults` merged with whatever the user changed. */
   values: T;
   setValue: <K extends keyof T & string>(key: K, value: T[K]) => void;
@@ -53,11 +53,11 @@ export interface PreviewControlsApi<T extends PreviewValues> {
  * preview and in the controls. Outside a provider it keeps local state, so a
  * demo still works on its own.
  */
-export function usePreviewControls<T extends PreviewValues>(
+export function useCustomize<T extends CustomizeValues>(
   defaults: T
-): PreviewControlsApi<T> {
-  const shared = useContext(PreviewControlsContext);
-  const [localOverrides, setLocalOverrides] = useState<PreviewValues>({});
+): CustomizeApi<T> {
+  const shared = useContext(CustomizeContext);
+  const [localOverrides, setLocalOverrides] = useState<CustomizeValues>({});
   const [localReplay, setLocalReplay] = useState(0);
   const overrides = shared?.overrides ?? localOverrides;
   const setOverrides = shared?.setOverrides ?? setLocalOverrides;
@@ -69,7 +69,7 @@ export function usePreviewControls<T extends PreviewValues>(
     [defaults, overrides]
   );
   const setValue = useCallback(
-    (key: string, value: PreviewValue) =>
+    (key: string, value: CustomizeValue) =>
       setOverrides((prev) => ({ ...prev, [key]: value })),
     [setOverrides]
   );

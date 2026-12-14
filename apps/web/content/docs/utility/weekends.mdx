@@ -8,12 +8,12 @@ import {
   DateHighlightsBarDemo,
   DateHighlightsBrushDemo,
   DateHighlightsComposedDemo,
-  WeekendsLineDemo,
 } from "@/components/docs/date-highlights-demo";
 import { OpenInStudioButton } from "@/components/docs/open-in-studio-button";
+import { WeekendsCustomize, WeekendsCustomizePreview } from "@/components/docs/customize/pages/weekends";
 
-<ComponentPreview registryName="weekends">
-  <WeekendsLineDemo />
+<ComponentPreview controls={<WeekendsCustomize />} registryName="weekends">
+  <WeekendsCustomizePreview />
 </ComponentPreview>
 
 ## Installation

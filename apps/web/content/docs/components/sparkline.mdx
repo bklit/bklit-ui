@@ -5,14 +5,17 @@ description: "Tiny React line, area and bar sparklines built for density: one pa
 
 import {
   SparklineCrosshairDemo,
-  SparklineDemo,
   SparklineGridDemo,
   SparklineHoverFeelDemo,
   SparklineSyncedDemo,
 } from "@/components/docs/sparkline-demo";
+import {
+  SparklineCustomize,
+  SparklineCustomizePreview,
+} from "@/components/docs/customize/pages/sparkline";
 
-<ComponentPreview registryName="sparkline">
-  <SparklineDemo />
+<ComponentPreview controls={<SparklineCustomize />} registryName="sparkline">
+  <SparklineCustomizePreview />
 </ComponentPreview>
 
 Use sparklines to show a trend inline, in a table row, a stat card or a dashboard tile. They're light enough to render hundreds on one page.

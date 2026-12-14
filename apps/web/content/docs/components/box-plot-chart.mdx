@@ -3,10 +3,13 @@ title: Box Plot Chart
 description: A React box plot built on the bar chart, with quartile boxes, median lines, whiskers, outliers, patterns and per-row colours
 ---
 
-import { BoxPlotLatencyChart } from "@/components/charts/box-plot/box-plot-examples";
+import {
+  BoxPlotChartCustomize,
+  BoxPlotChartCustomizePreview,
+} from "@/components/docs/customize/pages/box-plot-chart";
 
-<ComponentPreview registryName="bar-chart">
-  <BoxPlotLatencyChart />
+<ComponentPreview controls={<BoxPlotChartCustomize />} registryName="bar-chart">
+  <BoxPlotChartCustomizePreview />
 </ComponentPreview>
 
 Use a box plot to compare how values are spread across groups: response times per endpoint, scores per class, prices per region. Each box runs from the first quartile to the third, the line across it is the median, the whiskers show the rest of the range, and dots mark outliers.

@@ -1,6 +1,5 @@
 "use client";
 
-import { Icon } from "@bklitui/icons";
 import {
   SHADER_REVEAL_EFFECT_PARAMS,
   SHADER_REVEAL_EFFECTS,
@@ -9,21 +8,20 @@ import {
   type ShaderRevealFx,
   type ShaderRevealLightProps,
 } from "@bklitui/ui/charts";
-import { useMemo, useState } from "react";
-import { PreviewControls } from "@/components/docs/preview-controls/preview-controls";
-import { usePreviewControls } from "@/components/docs/preview-controls/preview-controls-context";
+import { useMemo } from "react";
+import { useCustomize } from "@/components/docs/customize/customize-context";
+import { CustomizePanel } from "@/components/docs/customize/customize-panel";
 import type {
-  PreviewControl,
-  PreviewValue,
-  PreviewValues,
-} from "@/components/docs/preview-controls/types";
+  CustomizeControl,
+  CustomizeValue,
+  CustomizeValues,
+} from "@/components/docs/customize/types";
 import {
   SHADER_CHART_KINDS,
   SHADER_EFFECT_PRESETS,
   type ShaderChartKind,
   ShaderRevealChart,
 } from "@/components/effects/shader-reveal-chart";
-import { Button } from "@/components/ui/button";
 
 type PaletteChoice = "siri" | "aurora" | "ember" | "series";
 
@@ -40,7 +38,7 @@ const FX_DEFAULTS = Object.fromEntries(
   )
 ) as Record<string, number>;
 
-interface DemoValues extends PreviewValues {
+interface DemoValues extends CustomizeValues {
   chart: ShaderChartKind;
   effect: ShaderRevealEffect;
   palette: PaletteChoice;
@@ -95,23 +93,23 @@ const PALETTE_OPTIONS = [
 
 const UNIT_SUFFIX: Record<string, string> = { px: "px", x: "×", hz: "/s" };
 
-function controlsFor(values: DemoValues): PreviewControl[] {
+function controlsFor(values: DemoValues): CustomizeControl[] {
   const effect = values.effect;
-  const fxControls: PreviewControl[] = SHADER_REVEAL_EFFECT_PARAMS[effect].map(
-    (p) => {
-      const digits = Math.min(3, Math.max(0, Math.ceil(-Math.log10(p.step))));
-      const suffix = p.unit ? (UNIT_SUFFIX[p.unit] ?? "") : "";
-      return {
-        type: "slider",
-        key: fxKey(effect, p.key),
-        label: p.label,
-        min: p.min,
-        max: p.max,
-        step: p.step,
-        format: (v: number) => `${v.toFixed(digits)}${suffix}`,
-      };
-    }
-  );
+  const fxControls: CustomizeControl[] = SHADER_REVEAL_EFFECT_PARAMS[
+    effect
+  ].map((p) => {
+    const digits = Math.min(3, Math.max(0, Math.ceil(-Math.log10(p.step))));
+    const suffix = p.unit ? (UNIT_SUFFIX[p.unit] ?? "") : "";
+    return {
+      type: "slider",
+      key: fxKey(effect, p.key),
+      label: p.label,
+      min: p.min,
+      max: p.max,
+      step: p.step,
+      format: (v: number) => `${v.toFixed(digits)}${suffix}`,
+    };
+  });
   return [
     { type: "select", key: "chart", label: "Chart", options: DOCS_CHART_KINDS },
     {
@@ -293,7 +291,7 @@ function shaderRevealSnippet(values: DemoValues) {
 
 /** Top preview of the shader reveal docs: the chart side. */
 export function ShaderRevealDemo() {
-  const { values, replay } = usePreviewControls(DEFAULTS);
+  const { values, replay } = useCustomize(DEFAULTS);
   return (
     <div className="flex w-full items-center justify-center">
       <ShaderRevealChart
@@ -305,61 +303,41 @@ export function ShaderRevealDemo() {
   );
 }
 
+/** Picking an effect also applies its preset (electric → ember, 0.45). */
+function changeWithPreset(
+  key: string,
+  value: CustomizeValue,
+  set: (key: string, value: CustomizeValue) => void
+) {
+  set(key, value);
+  if (key === "effect") {
+    for (const [k, v] of Object.entries(
+      presetValues(value as ShaderRevealEffect)
+    )) {
+      if (v !== undefined) {
+        set(k, v);
+      }
+    }
+  }
+}
+
 /** Top preview of the shader reveal docs: the "Customize" side. */
 export function ShaderRevealControls() {
-  const { values, setValue, reset, triggerReplay } =
-    usePreviewControls(DEFAULTS);
-  // Picking an effect applies its preset; Reset keeps the effect and returns
-  // to that preset (electric → ember, intensity 0.45).
-  const change = (key: string, value: PreviewValue) => {
-    setValue(key, value);
-    if (key === "effect") {
-      for (const [k, v] of Object.entries(
-        presetValues(value as ShaderRevealEffect)
-      )) {
-        if (v !== undefined) {
-          setValue(k, v);
-        }
-      }
-    }
-  };
-  const resetToPreset = () => {
-    const effect = values.effect;
-    reset();
-    if (effect !== DEFAULTS.effect) {
-      change("effect", effect);
-    }
-  };
+  const { values } = useCustomize(DEFAULTS);
   const controls = useMemo(() => controlsFor(values), [values]);
-  const [copied, setCopied] = useState(false);
-
-  const copy = () => {
-    navigator.clipboard.writeText(shaderRevealSnippet(values)).then(() => {
-      setCopied(true);
-      window.setTimeout(() => setCopied(false), 1200);
-    });
-  };
-
   return (
-    <PreviewControls
-      actions={
-        <>
-          <Button onClick={copy} size="xs" variant="ghost">
-            <Icon name={copied ? "IconCheckmark1" : "IconClipboard2"} />
-            {copied ? "Copied" : "Copy code"}
-          </Button>
-          <Button onClick={resetToPreset} size="xs" variant="ghost">
-            Reset
-          </Button>
-          <Button onClick={triggerReplay} size="xs" variant="outline">
-            <Icon name="IconArrowRotateClockwise" />
-            Replay
-          </Button>
-        </>
-      }
+    <CustomizePanel
+      code={shaderRevealSnippet}
       controls={controls}
-      onChange={change}
-      values={values}
+      defaults={DEFAULTS}
+      onChange={changeWithPreset}
+      // Reset keeps the effect and returns to its preset.
+      onReset={({ reset, set, values: current }) => {
+        reset();
+        if (current.effect !== DEFAULTS.effect) {
+          changeWithPreset("effect", current.effect, set);
+        }
+      }}
     />
   );
 }

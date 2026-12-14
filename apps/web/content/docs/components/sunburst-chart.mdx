@@ -4,10 +4,13 @@ description: A composable hierarchical React sunburst chart with drill-down zoom
 ---
 
 import { SunburstChart, SunburstSegment, SunburstCenter, SunburstBreadcrumb, SunburstLabels, SunburstHint, useSunburstBreadcrumbItems } from "@bklitui/ui/charts";
-import { SunburstChartDemo } from "@/components/docs/sunburst-chart-demo";
+import {
+  SunburstChartCustomize,
+  SunburstChartCustomizePreview,
+} from "@/components/docs/customize/pages/sunburst-chart";
 
-<ComponentPreview className="min-h-[360px]" registryName="sunburst-chart">
-  <SunburstChartDemo />
+<ComponentPreview className="min-h-[360px]" controls={<SunburstChartCustomize />} registryName="sunburst-chart">
+  <SunburstChartCustomizePreview />
 </ComponentPreview>
 
 Use the Bklit UI sunburst chart to explore hierarchical data, such as file sizes, org charts or nested categories, as rings. Click a segment to zoom in and use the breadcrumb to zoom back out.

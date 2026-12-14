@@ -4,13 +4,16 @@ description: A composable time-series React scatter chart with hover dimming, op
 ---
 
 import {
-  ScatterChartDemo,
   ScatterJitterDemo,
 } from "@/components/docs/scatter-chart-demo";
+import {
+  ScatterChartCustomize,
+  ScatterChartCustomizePreview,
+} from "@/components/docs/customize/pages/scatter-chart";
 import { ScatterChartDataUpdateDemo } from "@/components/docs/scatter-chart-data-update-demo";
 
-<ComponentPreview registryName="scatter-chart">
-  <ScatterChartDemo />
+<ComponentPreview controls={<ScatterChartCustomize />} registryName="scatter-chart">
+  <ScatterChartCustomizePreview />
 </ComponentPreview>
 
 Use the Bklit UI scatter chart to plot individual events or measurements over time and spot clusters and outliers. Jitter separates overlapping points and hover dims everything else.

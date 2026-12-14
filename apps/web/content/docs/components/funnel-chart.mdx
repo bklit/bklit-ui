@@ -3,22 +3,13 @@ title: Funnel Chart
 description: An animated React funnel chart with multi-layer halo rings, hover interactions, and staggered entrance animations
 ---
 
-import { FunnelChart } from "@bklitui/ui/charts";
+import {
+  FunnelChartCustomize,
+  FunnelChartCustomizePreview,
+} from "@/components/docs/customize/pages/funnel-chart";
 
-export const funnelData = [
-  { label: "Visitors", value: 12400, displayValue: "12.4k" },
-  { label: "Leads", value: 6800, displayValue: "6.8k" },
-  { label: "Qualified", value: 3200, displayValue: "3.2k" },
-  { label: "Proposals", value: 1500, displayValue: "1.5k" },
-  { label: "Closed", value: 620, displayValue: "620" },
-];
-
-<ComponentPreview registryName="funnel-chart">
-  <FunnelChart
-    data={funnelData}
-    color="var(--chart-1)"
-    layers={3}
-  />
+<ComponentPreview controls={<FunnelChartCustomize />} registryName="funnel-chart">
+  <FunnelChartCustomizePreview />
 </ComponentPreview>
 
 Use the Bklit UI funnel chart to show how users drop off between the steps of a conversion flow, such as visits, sign-ups and purchases. Each stage animates in and highlights on hover.

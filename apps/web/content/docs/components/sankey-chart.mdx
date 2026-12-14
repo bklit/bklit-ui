@@ -3,70 +3,13 @@ title: Sankey Chart
 description: A composable React sankey diagram for visualizing flow between nodes with animated links and interactive tooltips
 ---
 
-import { SankeyChart, SankeyNode, SankeyLink, SankeyTooltip } from "@bklitui/ui/charts";
+import {
+  SankeyChartCustomize,
+  SankeyChartCustomizePreview,
+} from "@/components/docs/customize/pages/sankey-chart";
 
-export const analyticsData = {
-  nodes: [
-    { name: "Organic Search", category: "source" },
-    { name: "Paid Search", category: "source" },
-    { name: "Paid Social", category: "source" },
-    { name: "Email", category: "source" },
-    { name: "Referral", category: "source" },
-    { name: "Direct", category: "source" },
-    { name: "Blog", category: "landing" },
-    { name: "Pricing", category: "landing" },
-    { name: "Product", category: "landing" },
-    { name: "Docs", category: "landing" },
-    { name: "Homepage", category: "landing" },
-    { name: "Converted", category: "outcome" },
-    { name: "Engaged", category: "outcome" },
-    { name: "Bounced", category: "outcome" },
-  ],
-  links: [
-    { source: 0, target: 6, value: 4200 },
-    { source: 0, target: 9, value: 2800 },
-    { source: 0, target: 7, value: 1500 },
-    { source: 1, target: 7, value: 3100 },
-    { source: 1, target: 8, value: 2200 },
-    { source: 1, target: 6, value: 800 },
-    { source: 2, target: 6, value: 2800 },
-    { source: 2, target: 10, value: 1900 },
-    { source: 2, target: 8, value: 600 },
-    { source: 3, target: 7, value: 2100 },
-    { source: 3, target: 8, value: 1400 },
-    { source: 3, target: 6, value: 900 },
-    { source: 4, target: 6, value: 1800 },
-    { source: 4, target: 9, value: 1200 },
-    { source: 4, target: 7, value: 700 },
-    { source: 5, target: 10, value: 3500 },
-    { source: 5, target: 7, value: 1800 },
-    { source: 5, target: 8, value: 1100 },
-    { source: 6, target: 11, value: 2100 },
-    { source: 6, target: 12, value: 4800 },
-    { source: 6, target: 13, value: 3600 },
-    { source: 7, target: 11, value: 4500 },
-    { source: 7, target: 12, value: 3200 },
-    { source: 7, target: 13, value: 1500 },
-    { source: 8, target: 11, value: 2800 },
-    { source: 8, target: 12, value: 1900 },
-    { source: 8, target: 13, value: 600 },
-    { source: 9, target: 11, value: 800 },
-    { source: 9, target: 12, value: 2400 },
-    { source: 9, target: 13, value: 800 },
-    { source: 10, target: 11, value: 1200 },
-    { source: 10, target: 12, value: 1800 },
-    { source: 10, target: 13, value: 2400 },
-  ],
-};
-
-<ComponentPreview registryName="sankey-chart">
-  <div className="w-full">
-    <SankeyChart data={analyticsData} aspectRatio="16 / 9" nodeWidth={16} nodePadding={24}>
-      <SankeyLink />
-      <SankeyNode lineCap={4} labelOrientation="vertical" />
-      <SankeyTooltip />
-    </SankeyChart>
-  </div>
+<ComponentPreview controls={<SankeyChartCustomize />} registryName="sankey-chart">
+  <SankeyChartCustomizePreview />
 </ComponentPreview>
 
 Use the Bklit UI sankey chart to show how quantities flow between stages, such as traffic sources to pages or budget to spending categories. Link widths are proportional to the value they carry.

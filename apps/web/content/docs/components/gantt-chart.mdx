@@ -9,14 +9,15 @@ import {
   ProjectPlanGantt,
   RoadmapGantt,
   ScheduleGantt,
-  SubscriptionsGantt,
   VirtualizedGantt,
 } from "@/components/charts/gantt/gantt-examples";
+import {
+  GanttChartCustomize,
+  GanttChartCustomizePreview,
+} from "@/components/docs/customize/pages/gantt-chart";
 
-<ComponentPreview flush registryName="gantt-chart">
-  <div className="w-full">
-    <SubscriptionsGantt />
-  </div>
+<ComponentPreview controls={<GanttChartCustomize />} flush registryName="gantt-chart">
+  <GanttChartCustomizePreview />
 </ComponentPreview>
 
 Use the Bklit UI Gantt chart to plan projects on a timeline. Tasks show progress and dependencies, the view pans and pinch-zooms, and a Today marker keeps your place. It's a React component you install with the shadcn/ui CLI.

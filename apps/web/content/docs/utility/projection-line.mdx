@@ -19,10 +19,14 @@ import {
   ProjectionLineDemo,
   ProjectionLineGradientDemo,
 } from "@/components/docs/projection-line-demo";
+import {
+  ProjectionLineCustomize,
+  ProjectionLineCustomizePreview,
+} from "@/components/docs/customize/pages/projection-line.client";
 import { OpenInStudioButton } from "@/components/docs/open-in-studio-button";
 
-<ComponentPreview registryName="projection-line">
-  <ProjectionLineDemo />
+<ComponentPreview controls={<ProjectionLineCustomize />} registryName="projection-line">
+  <ProjectionLineCustomizePreview />
 </ComponentPreview>
 
 ## Installation

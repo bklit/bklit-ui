@@ -3,10 +3,13 @@ title: Waterfall Chart
 description: A React waterfall chart for running totals, built on the bar chart, with gains, losses, subtotals and per-bar colours
 ---
 
-import { WaterfallPnlChart } from "@/components/charts/waterfall/waterfall-examples";
+import {
+  WaterfallChartCustomize,
+  WaterfallChartCustomizePreview,
+} from "@/components/docs/customize/pages/waterfall-chart";
 
-<ComponentPreview registryName="bar-chart">
-  <WaterfallPnlChart />
+<ComponentPreview controls={<WaterfallChartCustomize />} registryName="bar-chart">
+  <WaterfallChartCustomizePreview />
 </ComponentPreview>
 
 Use a waterfall chart to show how a starting value turns into an end value, one change at a time: a P&L, cash flow over a year, or headcount by team. Each bar floats on the running total, gains go up, losses go down, and totals drop back to zero.

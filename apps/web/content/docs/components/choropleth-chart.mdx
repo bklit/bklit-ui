@@ -4,12 +4,13 @@ description: A composable React choropleth map chart for visualizing data across
 ---
 
 import { ChoroplethChart, ChoroplethFeatureComponent, ChoroplethGraticule, ChoroplethTooltip } from "@bklitui/ui/charts";
-import { ChoroplethDemo } from "@/components/docs/choropleth-demo";
+import {
+  ChoroplethChartCustomize,
+  ChoroplethChartCustomizePreview,
+} from "@/components/docs/customize/pages/choropleth-chart";
 
-<ComponentPreview registryName="choropleth-chart">
-  <div className="w-full">
-    <ChoroplethDemo />
-  </div>
+<ComponentPreview controls={<ChoroplethChartCustomize />} registryName="choropleth-chart">
+  <ChoroplethChartCustomizePreview />
 </ComponentPreview>
 
 Use the Bklit UI choropleth chart to colour countries or regions by value on an interactive map. It includes tooltips, zoom controls and pattern fills, and installs into your React app with the shadcn/ui CLI.
