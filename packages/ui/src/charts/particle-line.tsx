@@ -1,7 +1,7 @@
 "use client";
 
 import { type CurveFactory, curveMonotoneX } from "d3-shape";
-import { animate, m, useMotionValue } from "motion/react";
+import { animate, m, useMotionValue, useReducedMotion } from "motion/react";
 import {
   useCallback,
   useEffect,
@@ -15,13 +15,16 @@ import { createPortal } from "react-dom";
 import {
   selectIsChartHovering,
   useChartHoverSelector,
+  useChartHoverStore,
   useChartPortalContainer,
   useChartStable,
+  useSettledYScale,
   useYScale,
 } from "./chart-context";
 import { HighlightSegment } from "./highlight-segment";
 import { linePathD } from "./line-path";
 import { SeriesHoverDim } from "./series-hover-dim";
+import { useAnimatedSeriesPath } from "./use-animated-series-path";
 import { useHighlightSegment } from "./use-highlight-segment";
 
 /** Molten gold — the classic After Effects logo-reveal look. */
@@ -75,6 +78,170 @@ export interface ParticleLineProps {
    * `false` disables it. Default: `{ span: 3, fadeLength: 40, dimOpacity: 0.25 }`
    */
   highlight?: false | ParticleLineHighlight;
+  /**
+   * What happens when `data` changes after the reveal: the line breaks into
+   * particles that re-form on the new shape. Pass a `mode` (and any knobs to
+   * override its preset), or `false` for a plain morph that follows the
+   * y-domain tween like `<Line>`. Default: `{ mode: "shatter" }`.
+   */
+  transition?: false | ParticleLineTransition;
+}
+
+/**
+ * - `shatter` — bursts off the line along its normals, then snaps onto the new one.
+ * - `dissolve` — blows away like ash on the wind, gathers back from the far side.
+ * - `flow` — each particle travels straight to its new spot, loosely, like a liquid.
+ * - `vortex` — the line spins up into a whirl and unwinds onto the new shape.
+ */
+export type ParticleLineTransitionMode =
+  | "shatter"
+  | "dissolve"
+  | "flow"
+  | "vortex";
+/** Which part of the line breaks up first. */
+export type ParticleLineTransitionOrder =
+  | "ltr"
+  | "rtl"
+  | "center"
+  | "edges"
+  | "random";
+
+/** Every knob of a data transition. `ParticleLineTransition` makes them optional. */
+export interface ParticleLineTransitionSettings {
+  mode: ParticleLineTransitionMode;
+  /** Which part of the line breaks up first. */
+  order: ParticleLineTransitionOrder;
+  /** Whole transition, ms. */
+  duration: number;
+  /** 0 = the whole line breaks at once, 1 = a full sweep across it. */
+  stagger: number;
+  /** How far the cloud flies out, px. */
+  force: number;
+  /** 0 = ordered (normals / wind), 1 = every particle its own way. */
+  chaos: number;
+  /** Wobble while airborne, px. */
+  turbulence: number;
+  /** Sag (+) or lift (−) while airborne, px. */
+  gravity: number;
+  /** Sideways drift while airborne, px. */
+  wind: number;
+  /** Burst sharpness: low = explodes instantly, high = peels away slowly. */
+  burst: number;
+  /** Landing softness: low = slams onto the line, high = settles gently. */
+  landing: number;
+  /** Particles per px of line. */
+  density: number;
+  /** Particle size range, px. */
+  size: readonly [number, number];
+  /** White-hot at the peak of the burst (0–1.5). */
+  heat: number;
+  /** Shimmer while airborne (0–1). */
+  twinkle: number;
+  /** Share of each spot's timeline over which the old line dissolves and the new one solidifies (0–1). */
+  lineFade: number;
+}
+
+/** A transition `mode` plus any knobs to override on its preset. */
+export type ParticleLineTransition = Partial<ParticleLineTransitionSettings>;
+
+/** Each mode's tuned defaults — `transition={{ mode }}` starts from these. */
+export const PARTICLE_LINE_TRANSITIONS: Record<
+  ParticleLineTransitionMode,
+  ParticleLineTransitionSettings
+> = {
+  shatter: {
+    mode: "shatter",
+    order: "center",
+    duration: 1500,
+    stagger: 0.3,
+    force: 70,
+    chaos: 0.35,
+    turbulence: 6,
+    gravity: 0,
+    wind: 0,
+    burst: 0.35,
+    landing: 1.4,
+    density: 5,
+    size: [1.2, 3.4],
+    heat: 0.9,
+    twinkle: 0.3,
+    lineFade: 0.18,
+  },
+  dissolve: {
+    mode: "dissolve",
+    order: "ltr",
+    duration: 2000,
+    stagger: 0.8,
+    force: 80,
+    chaos: 0.45,
+    turbulence: 14,
+    gravity: -20,
+    wind: 40,
+    burst: 0.9,
+    landing: 1.2,
+    density: 6,
+    size: [1, 3],
+    heat: 0.5,
+    twinkle: 0.6,
+    lineFade: 0.25,
+  },
+  flow: {
+    mode: "flow",
+    order: "ltr",
+    duration: 1200,
+    stagger: 0.35,
+    force: 30,
+    chaos: 0.5,
+    turbulence: 4,
+    gravity: 0,
+    wind: 0,
+    burst: 1,
+    landing: 1,
+    density: 5,
+    size: [1, 2.8],
+    heat: 0.35,
+    twinkle: 0.2,
+    lineFade: 0.3,
+  },
+  vortex: {
+    mode: "vortex",
+    order: "center",
+    duration: 1800,
+    stagger: 0.1,
+    force: 160,
+    chaos: 0.3,
+    turbulence: 5,
+    gravity: 0,
+    wind: 0,
+    burst: 0.7,
+    landing: 1.3,
+    density: 5,
+    size: [1.2, 3.2],
+    heat: 0.8,
+    twinkle: 0.35,
+    lineFade: 0.2,
+  },
+};
+
+type MorphMode = ParticleLineTransitionMode;
+type MorphOrder = ParticleLineTransitionOrder;
+type MorphSettings = ParticleLineTransitionSettings;
+
+/** Preset for the mode, with the caller's knobs on top. `null` = no particle transition. */
+function resolveTransition(
+  transition: false | ParticleLineTransition | undefined
+): MorphSettings | null {
+  if (transition === false) {
+    return null;
+  }
+  const base = PARTICLE_LINE_TRANSITIONS[transition?.mode ?? "shatter"];
+  const merged: MorphSettings = { ...base };
+  for (const [key, value] of Object.entries(transition ?? {})) {
+    if (value !== undefined) {
+      (merged as unknown as Record<string, unknown>)[key] = value;
+    }
+  }
+  return merged;
 }
 
 export interface ParticleLineHighlight {
@@ -158,12 +325,31 @@ const GLOW_OPACITY = 0.6;
 const RIBBON_PAD = 12;
 
 const MAX_PARTICLES = 14_000;
+/** How long an idle canvas keeps its WebGL context after an animation. */
+const GL_KEEP_ALIVE_MS = 15_000;
 const MAX_DPR = 2;
 /** Bright drawn trail and head flare fade out over this long after the front finishes (s). */
 const HEAT_FADE_S = 0.9;
 /** Particle buffer layout: target xy, s, tangent xy, rand × 4, when (0–1 of the reveal). */
 const PARTICLE_STRIDE = 10;
 const RIBBON_STRIDE = 5;
+/** Morph particle layout: from xy, to xy, normal xy, x-fraction, rand × 4. */
+const MORPH_STRIDE = 11;
+const MORPH_MODES: Record<MorphMode, number> = {
+  shatter: 0,
+  dissolve: 1,
+  flow: 2,
+  vortex: 3,
+};
+const MORPH_ORDERS: Record<MorphOrder, number> = {
+  ltr: 0,
+  rtl: 1,
+  center: 2,
+  edges: 3,
+  random: 4,
+};
+/** Share of the transition the stagger sweep can use (rest is each spot's own flight). */
+const MORPH_SWEEP_SHARE = 0.55;
 
 /* -------------------------------------------------------------------------- */
 /* Shaders                                                                    */
@@ -180,6 +366,26 @@ vec3 palette(float t) {
   vec3 c = mix(u_c0, u_c1, clamp(t, 0.0, 1.0));
   c = mix(c, u_c2, clamp(t - 1.0, 0.0, 1.0));
   return mix(c, u_c3, clamp(t - 2.0, 0.0, 1.0));
+}`;
+
+/** Where on its own timeline (0–1) the spot at x-fraction `u` is. */
+const MORPH_TIMELINE_GLSL = `
+uniform float u_mTime;
+uniform float u_mDur;
+uniform float u_mStagger;
+uniform float u_mOrder;
+float morphDelay(float u, float r) {
+  if (u_mOrder < 0.5) return u;
+  if (u_mOrder < 1.5) return 1.0 - u;
+  if (u_mOrder < 2.5) return abs(u - 0.5) * 2.0;
+  if (u_mOrder < 3.5) return 1.0 - abs(u - 0.5) * 2.0;
+  return r;
+}
+float morphProgress(float u, float r) {
+  float sweep = u_mStagger * ${MORPH_SWEEP_SHARE.toFixed(3)};
+  float own = max(1.0 - sweep, 0.05) * u_mDur;
+  float start = morphDelay(u, r) * sweep * u_mDur;
+  return clamp((u_mTime - start) / own, 0.0, 1.0);
 }`;
 
 const HOT = "u_hot";
@@ -226,7 +432,11 @@ uniform float u_halfW;
 uniform float u_dpr;
 uniform float u_xStart;
 uniform float u_xSpan;
+// 0 = no mask, 1 = old line dissolving, 2 = new line solidifying.
+uniform float u_mask;
+uniform float u_lineFade;
 ${PALETTE_GLSL}
+${MORPH_TIMELINE_GLSL}
 void main() {
   // Distance to the drawn centreline segment [0, end] — round caps at both
   // ends and at the moving tip fall out of the same measure.
@@ -243,6 +453,14 @@ void main() {
   float sheen = mix(1.0, 0.85 + 0.25 * (-v_side), h);
   float t = clamp((v_cx - u_xStart) / u_xSpan, 0.0, 1.0);
   vec3 col = mix(palette(t), ${HOT}, h * 0.75) * sheen;
+  if (u_mask > 0.5) {
+    // Random order has no x sweep — the line fades as the cloud's average.
+    float p = morphProgress(t, 0.5);
+    float fade = max(u_lineFade, 0.01);
+    cov *= u_mask < 1.5
+      ? 1.0 - smoothstep(0.0, fade, p)
+      : smoothstep(1.0 - fade, 1.0, p);
+  }
   gl_FragColor = vec4(col * cov, cov);
 }`;
 
@@ -408,6 +626,103 @@ void main() {
 
   v_s = a_s;
   gl_PointSize = mix(u_size.x, u_size.y, a_rand.w * a_rand.z) * (0.7 + 0.6 * v_heat) * u_dpr;
+  vec2 clip = (pos / u_res) * 2.0 - 1.0;
+  gl_Position = vec4(clip.x, -clip.y, 0.0, 1.0);
+}`;
+
+/**
+ * Transition particles: each one leaves its spot on the old line and lands on
+ * the same x on the new line. Stateless like the reveal — position is a pure
+ * function of the transition clock.
+ */
+const MORPH_VS = `
+attribute vec2 a_from;
+attribute vec2 a_to;
+attribute vec2 a_nrm;
+attribute float a_u;
+attribute vec4 a_rand;
+uniform vec2 u_res;
+uniform float u_dpr;
+uniform float u_mode;
+uniform float u_force;
+uniform float u_chaos;
+uniform float u_turb;
+uniform float u_gravity;
+uniform float u_wind;
+uniform float u_burst;
+uniform float u_landing;
+uniform vec2 u_size;
+uniform float u_heatAmt;
+uniform float u_twinkle;
+uniform float u_lineFade;
+uniform vec2 u_center;
+varying float v_alpha;
+varying float v_heat;
+varying float v_s;
+${MORPH_TIMELINE_GLSL}
+
+vec2 rotate(vec2 v, float a) {
+  float c = cos(a);
+  float s = sin(a);
+  return vec2(c * v.x - s * v.y, s * v.x + c * v.y);
+}
+
+void main() {
+  float p = morphProgress(a_u, a_rand.x);
+  // Airborne envelope: 0 on both lines, 1 at the peak of the cloud. Low
+  // burst = explodes off instantly; high landing = settles in softly.
+  float a = u_burst;
+  float c = u_landing;
+  float peakP = a / (a + c);
+  float peak = pow(peakP, a) * pow(1.0 - peakP, c);
+  float env = pow(p, a) * pow(1.0 - p, c) / peak;
+  // Base path: old spot → new spot.
+  float k = p * p * p * (p * (p * 6.0 - 15.0) + 10.0);
+  vec2 base = mix(a_from, a_to, k);
+
+  float angle = a_rand.z * 6.2831853;
+  vec2 rnd = vec2(cos(angle), sin(angle));
+  // Linear: even density from the line out to the cloud's edge, not two hollow bands.
+  float strength = u_force * a_rand.y;
+  vec2 offset;
+  if (u_mode < 0.5) {
+    // Shatter: off the line along its normal, either side.
+    vec2 side = a_nrm * (a_rand.w < 0.5 ? -1.0 : 1.0);
+    offset = normalize(mix(side, rnd, u_chaos) + 1e-4) * strength;
+  } else if (u_mode < 1.5) {
+    // Dissolve: carried off up and downwind like ash.
+    vec2 drift = normalize(vec2(0.6 + a_rand.y, -1.0));
+    offset = normalize(mix(drift, rnd, u_chaos) + 1e-4) * strength;
+  } else if (u_mode < 2.5) {
+    // Flow: barely leaves the path — loose and liquid.
+    offset = rnd * strength * 0.35 * mix(0.3, 1.0, u_chaos);
+  } else {
+    // Vortex: spin about the plot centre, flung out a little.
+    vec2 rel = base - u_center;
+    float spin = env * (u_force / 120.0) * mix(0.6, 1.4, a_rand.y);
+    offset = rotate(rel, spin) - rel;
+    offset += rnd * strength * 0.25 * u_chaos;
+  }
+  vec2 wobble = vec2(
+    sin(u_mTime * 3.3 + a_rand.y * 40.0 + a_u * 9.0),
+    cos(u_mTime * 2.7 + a_rand.w * 40.0 + a_u * 7.0)
+  ) * u_turb;
+  vec2 pos = base + (offset + wobble + vec2(u_wind * mix(0.5, 1.5, a_rand.x), u_gravity)) * env;
+
+  // Particles take over from the old line, then hand over to the new one.
+  float fade = max(u_lineFade, 0.01);
+  float handoff = 1.0 - smoothstep(1.0 - fade * 0.6, 1.0, p);
+  float born = smoothstep(0.0, fade * 0.25, p);
+  if (handoff <= 0.0 || p <= 0.0) {
+    gl_Position = vec4(2.0, 2.0, 2.0, 1.0);
+    gl_PointSize = 0.0;
+    return;
+  }
+  float twinkle = 1.0 - u_twinkle * env * (0.5 + 0.5 * sin(u_mTime * 18.0 + a_rand.w * 60.0));
+  v_alpha = handoff * mix(0.6, 1.0, born) * twinkle;
+  v_heat = clamp(env * u_heatAmt, 0.0, 1.0);
+  v_s = a_u;
+  gl_PointSize = mix(u_size.x, u_size.y, a_rand.w * a_rand.z) * (0.7 + 0.6 * env) * u_dpr;
   vec2 clip = (pos / u_res) * 2.0 - 1.0;
   gl_Position = vec4(clip.x, -clip.y, 0.0, 1.0);
 }`;
@@ -636,24 +951,184 @@ interface LineSamples {
   xEnd: number;
 }
 
+const PATH_TOKEN_RE = /[MLHVCQZmlhvcqz]|-?(?:\d+\.?\d*|\.\d+)(?:e[-+]?\d+)?/g;
+const PATH_COMMAND_RE = /[A-Za-z]/;
+/** Max chord per flattened bézier step, px — well under the 1px resample. */
+const FLATTEN_STEP_PX = 2;
+
+type Point = [number, number];
+
+function flattenCubic(
+  out: number[],
+  [x0, y0]: Point,
+  [x1, y1]: Point,
+  [x2, y2]: Point,
+  [x3, y3]: Point
+) {
+  const hull =
+    Math.hypot(x1 - x0, y1 - y0) +
+    Math.hypot(x2 - x1, y2 - y1) +
+    Math.hypot(x3 - x2, y3 - y2);
+  const steps = Math.min(256, Math.max(2, Math.ceil(hull / FLATTEN_STEP_PX)));
+  for (let k = 1; k <= steps; k++) {
+    const t = k / steps;
+    const u = 1 - t;
+    const a = u * u * u;
+    const b = 3 * u * u * t;
+    const c = 3 * u * t * t;
+    const e = t * t * t;
+    out.push(
+      a * x0 + b * x1 + c * x2 + e * x3,
+      a * y0 + b * y1 + c * y2 + e * y3
+    );
+  }
+}
+
+/**
+ * Flatten an absolute d3 path (`M L H V C Q Z`) into a polyline. Linear time —
+ * `getPointAtLength` re-walks the path per call, which made sampling quadratic
+ * (hundreds of ms per line on every data change).
+ */
+// biome-ignore lint/complexity/noExcessiveCognitiveComplexity: one switch over path commands
+function flattenPath(d: string): number[] | null {
+  const tokens = d.match(PATH_TOKEN_RE);
+  if (!tokens) {
+    return null;
+  }
+  const out: number[] = [];
+  let i = 0;
+  let x = 0;
+  let y = 0;
+  let command = "";
+  const num = () => Number(tokens[i++]);
+  while (i < tokens.length) {
+    const token = tokens[i] ?? "";
+    if (PATH_COMMAND_RE.test(token)) {
+      command = token;
+      i++;
+    }
+    if (command !== command.toUpperCase()) {
+      return null;
+    }
+    switch (command) {
+      case "M":
+      case "L":
+        x = num();
+        y = num();
+        out.push(x, y);
+        break;
+      case "H":
+        x = num();
+        out.push(x, y);
+        break;
+      case "V":
+        y = num();
+        out.push(x, y);
+        break;
+      case "C":
+      case "Q": {
+        const cubic = command === "C";
+        const x1 = num();
+        const y1 = num();
+        const x2 = cubic ? num() : x1;
+        const y2 = cubic ? num() : y1;
+        const x3 = cubic ? num() : num();
+        const y3 = cubic ? num() : num();
+        // A quadratic is the cubic with both controls at 2/3 towards its one control.
+        flattenCubic(
+          out,
+          [x, y],
+          cubic ? [x1, y1] : [x + (2 / 3) * (x1 - x), y + (2 / 3) * (y1 - y)],
+          cubic
+            ? [x2, y2]
+            : [x3 + (2 / 3) * (x1 - x3), y3 + (2 / 3) * (y1 - y3)],
+          [x3, y3]
+        );
+        x = x3;
+        y = y3;
+        break;
+      }
+      case "Z":
+        // Nothing to consume — a stray number after Z would loop forever.
+        if (i < tokens.length && !PATH_COMMAND_RE.test(tokens[i] ?? "")) {
+          return null;
+        }
+        break;
+      default:
+        return null;
+    }
+  }
+  return out;
+}
+
+/** y where a left → right polyline (flat x, y pairs) crosses `x`. */
+function yOnPolyline(poly: number[], x: number): number | undefined {
+  const n = poly.length / 2;
+  if (n < 1) {
+    return undefined;
+  }
+  let lo = 0;
+  let hi = n - 1;
+  while (lo < hi) {
+    const mid = Math.floor((lo + hi) / 2);
+    if ((poly[mid * 2] ?? 0) < x) {
+      lo = mid + 1;
+    } else {
+      hi = mid;
+    }
+  }
+  const x1 = poly[lo * 2] ?? 0;
+  const y1 = poly[lo * 2 + 1] ?? 0;
+  if (lo === 0 || x1 <= x) {
+    return y1;
+  }
+  const x0 = poly[lo * 2 - 2] ?? x1;
+  const y0 = poly[lo * 2 - 1] ?? y1;
+  return x1 > x0 ? y0 + ((y1 - y0) * (x - x0)) / (x1 - x0) : y1;
+}
+
+/** Resample a path every 1px of arc length. */
+// biome-ignore lint/complexity/noExcessiveCognitiveComplexity: tight numeric loop, kept inline
 function sampleLine(
-  path: SVGPathElement,
+  d: string,
   offsetX: number,
   offsetY: number,
   plotWidth: number
 ): LineSamples | null {
-  const total = path.getTotalLength();
+  const poly = flattenPath(d);
+  if (!poly || poly.length < 4) {
+    return null;
+  }
+  const n = poly.length / 2;
+  const cumulative = new Float64Array(n);
+  for (let i = 1; i < n; i++) {
+    cumulative[i] =
+      (cumulative[i - 1] ?? 0) +
+      Math.hypot(
+        (poly[i * 2] ?? 0) - (poly[i * 2 - 2] ?? 0),
+        (poly[i * 2 + 1] ?? 0) - (poly[i * 2 - 1] ?? 0)
+      );
+  }
+  const total = cumulative[n - 1] ?? 0;
   if (!(total > 1)) {
     return null;
   }
   const count = Math.ceil(total) + 1;
   const points = new Float32Array(count * 2);
   const lengths = new Float32Array(count);
+  let seg = 1;
   for (let i = 0; i < count; i++) {
     const at = Math.min(i, total);
-    const p = path.getPointAtLength(at);
-    points[i * 2] = p.x + offsetX;
-    points[i * 2 + 1] = p.y + offsetY;
+    while (seg < n - 1 && (cumulative[seg] ?? 0) < at) {
+      seg++;
+    }
+    const l0 = cumulative[seg - 1] ?? 0;
+    const l1 = cumulative[seg] ?? l0;
+    const t = l1 > l0 ? (at - l0) / (l1 - l0) : 0;
+    const x0 = poly[(seg - 1) * 2] ?? 0;
+    const y0 = poly[(seg - 1) * 2 + 1] ?? 0;
+    points[i * 2] = x0 + ((poly[seg * 2] ?? x0) - x0) * t + offsetX;
+    points[i * 2 + 1] = y0 + ((poly[seg * 2 + 1] ?? y0) - y0) * t + offsetY;
     lengths[i] = at;
   }
   return {
@@ -770,13 +1245,14 @@ function buildParticles(
   samples: LineSamples,
   density: number,
   strokeWidth: number,
-  timeAt: (progress: number) => number
+  timeAt: (progress: number) => number,
+  seed: number
 ): Float32Array {
   const count = Math.min(
     MAX_PARTICLES,
     Math.max(1, Math.round(samples.total * density))
   );
-  const random = seededRandom(73_313);
+  const random = seededRandom(seed);
   const out = new Float32Array(count * PARTICLE_STRIDE);
   const last = samples.lengths.length - 1;
   for (let p = 0; p < count; p++) {
@@ -801,11 +1277,107 @@ function buildParticles(
   return out;
 }
 
+/** Sample index where the line crosses `fraction` of the plot width. */
+function indexAtXFraction(samples: LineSamples, fraction: number): number {
+  const target = samples.xStart + fraction * (samples.xEnd - samples.xStart);
+  let lo = 0;
+  let hi = samples.lengths.length - 1;
+  while (lo < hi) {
+    const mid = Math.floor((lo + hi) / 2);
+    if ((samples.points[mid * 2] ?? 0) < target) {
+      lo = mid + 1;
+    } else {
+      hi = mid;
+    }
+  }
+  return lo;
+}
+
+/** Where the spot at x-fraction `u` is on its own transition timeline (0–1) — `morphProgress` in GLSL. */
+function morphProgressAt(m: MorphSettings, u: number, time: number): number {
+  const delays: Record<MorphOrder, number> = {
+    ltr: u,
+    rtl: 1 - u,
+    center: Math.abs(u - 0.5) * 2,
+    edges: 1 - Math.abs(u - 0.5) * 2,
+    random: 0.5,
+  };
+  const duration = m.duration / 1000;
+  const sweep = m.stagger * MORPH_SWEEP_SHARE;
+  const own = Math.max(1 - sweep, 0.05) * duration;
+  const start = delays[m.order] * sweep * duration;
+  return Math.min(Math.max((time - start) / own, 0), 1);
+}
+
+/** y of a sampled line where it crosses `fraction` of the plot width. */
+function yAtXFraction(samples: LineSamples, fraction: number): number {
+  const first = xFraction(samples, 0);
+  const last = xFraction(samples, samples.lengths.length - 1);
+  const i = indexAtXFraction(
+    samples,
+    Math.min(Math.max(fraction, first), last)
+  );
+  return samples.points[i * 2 + 1] ?? 0;
+}
+
+/**
+ * Transition swarm: particles spread along the *longer* of the two lines,
+ * each paired by x so the cloud keeps the left → right order of the data.
+ */
+function buildMorphParticles(
+  from: LineSamples,
+  to: LineSamples,
+  density: number,
+  strokeWidth: number,
+  seed: number
+): Float32Array {
+  const count = Math.min(
+    MAX_PARTICLES,
+    Math.max(1, Math.round(Math.max(from.total, to.total) * density))
+  );
+  const random = seededRandom(seed + 9973);
+  const out = new Float32Array(count * MORPH_STRIDE);
+  const fromStart = xFraction(from, 0);
+  const fromEnd = xFraction(from, from.lengths.length - 1);
+  const toStart = xFraction(to, 0);
+  const toEnd = xFraction(to, to.lengths.length - 1);
+  const lo = Math.min(fromStart, toStart);
+  const hi = Math.max(fromEnd, toEnd);
+  for (let p = 0; p < count; p++) {
+    const u = lo + random() * (hi - lo);
+    const fi = indexAtXFraction(
+      from,
+      Math.min(Math.max(u, fromStart), fromEnd)
+    );
+    const ti = indexAtXFraction(to, Math.min(Math.max(u, toStart), toEnd));
+    const [ftx, fty] = tangentAt(from, fi);
+    const [ttx, tty] = tangentAt(to, ti);
+    const across = (random() - 0.5) * strokeWidth * 1.6;
+    const o = p * MORPH_STRIDE;
+    out[o] = (from.points[fi * 2] ?? 0) - fty * across;
+    out[o + 1] = (from.points[fi * 2 + 1] ?? 0) + ftx * across;
+    out[o + 2] = (to.points[ti * 2] ?? 0) - tty * across;
+    out[o + 3] = (to.points[ti * 2 + 1] ?? 0) + ttx * across;
+    out[o + 4] = -fty;
+    out[o + 5] = ftx;
+    out[o + 6] = u;
+    out[o + 7] = random();
+    out[o + 8] = random();
+    out[o + 9] = random();
+    out[o + 10] = random();
+  }
+  return out;
+}
+
 /* -------------------------------------------------------------------------- */
 /* Renderer                                                                   */
 /* -------------------------------------------------------------------------- */
 
 interface RenderSettings {
+  morph: MorphSettings | null;
+  glowOpacity: number;
+  glowBlur: number;
+  glowWidth: number;
   delay: number;
   duration: number;
   spread: number;
@@ -840,6 +1412,8 @@ interface Frame {
   heat: number;
   head: [number, number];
   flareAlpha: number;
+  /** Seconds into the data transition; null while revealing / at rest. */
+  morphTime: number | null;
 }
 
 interface Renderer {
@@ -849,25 +1423,40 @@ interface Renderer {
     wideRibbon: Float32Array,
     particles: Float32Array
   ) => void;
+  setMorphGeometry: (
+    fromRibbon: Float32Array,
+    toRibbon: Float32Array,
+    particles: Float32Array
+  ) => void;
   setColors: (colors: readonly string[], darkSurface: boolean) => void;
   draw: (frame: Frame) => void;
+  /** Blank the canvas (at rest the SVG line shows; the context stays warm). */
+  clear: () => void;
   dispose: () => void;
 }
 
 interface Target {
   texture: WebGLTexture;
   framebuffer: WebGLFramebuffer;
+  /** Resolution relative to the canvas (glow + blur run at half). */
+  scale: number;
+  width: number;
+  height: number;
 }
 
-function createTarget(gl: WebGLRenderingContext): Target | null {
+/** Glow is blurred anyway — rendering and blurring it at half res is ~4× cheaper. */
+const GLOW_RES = 0.5;
+
+function createTarget(gl: WebGLRenderingContext, scale = 1): Target | null {
   const texture = gl.createTexture();
   const framebuffer = gl.createFramebuffer();
   if (!(texture && framebuffer)) {
     return null;
   }
+  const filter = scale < 1 ? gl.LINEAR : gl.NEAREST;
   gl.bindTexture(gl.TEXTURE_2D, texture);
-  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.NEAREST);
-  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.NEAREST);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, filter);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, filter);
   gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
   gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
   gl.bindFramebuffer(gl.FRAMEBUFFER, framebuffer);
@@ -879,7 +1468,7 @@ function createTarget(gl: WebGLRenderingContext): Target | null {
     0
   );
   gl.bindFramebuffer(gl.FRAMEBUFFER, null);
-  return { texture, framebuffer };
+  return { texture, framebuffer, scale, width: 1, height: 1 };
 }
 
 const RIBBON_LAYOUT: [string, number][] = [
@@ -910,14 +1499,18 @@ function createRenderer(
   const composite = link(gl, QUAD_VS, COMPOSITE_FS);
   const particles = link(gl, PARTICLE_VS, PARTICLE_FS);
   const flare = link(gl, FLARE_VS, FLARE_FS);
+  const morphParticles = link(gl, MORPH_VS, PARTICLE_FS);
+  const fromBuffer = gl.createBuffer();
+  const toBuffer = gl.createBuffer();
+  const morphBuffer = gl.createBuffer();
   const narrowBuffer = gl.createBuffer();
   const wideBuffer = gl.createBuffer();
   const quadBuffer = gl.createBuffer();
   const particleBuffer = gl.createBuffer();
   const flareBuffer = gl.createBuffer();
   const coreTarget = createTarget(gl);
-  const glowTarget = createTarget(gl);
-  const scratchTarget = createTarget(gl);
+  const glowTarget = createTarget(gl, GLOW_RES);
+  const scratchTarget = createTarget(gl, GLOW_RES);
   if (
     !(
       stroke &&
@@ -926,6 +1519,10 @@ function createRenderer(
       composite &&
       particles &&
       flare &&
+      morphParticles &&
+      fromBuffer &&
+      toBuffer &&
+      morphBuffer &&
       narrowBuffer &&
       wideBuffer &&
       quadBuffer &&
@@ -951,9 +1548,12 @@ function createRenderer(
   let narrowCount = 0;
   let wideCount = 0;
   let particleCount = 0;
-  let cssWidth = 1;
-  let cssHeight = 1;
-  let dpr = 1;
+  let fromCount = 0;
+  let toCount = 0;
+  let morphCount = 0;
+  let cssWidth = 0;
+  let cssHeight = 0;
+  let dpr = 0;
   let palette: [number, number, number][] = [];
   let hot = HOT_ON_DARK;
 
@@ -970,7 +1570,12 @@ function createRenderer(
   };
   const bindTarget = (target: Target | null) => {
     gl.bindFramebuffer(gl.FRAMEBUFFER, target?.framebuffer ?? null);
-    gl.viewport(0, 0, canvas.width, canvas.height);
+    gl.viewport(
+      0,
+      0,
+      target?.width ?? canvas.width,
+      target?.height ?? canvas.height
+    );
     gl.clearColor(0, 0, 0, 0);
     gl.clear(gl.COLOR_BUFFER_BIT);
   };
@@ -991,15 +1596,37 @@ function createRenderer(
     gl.uniform1i(program.uniform(name), unit);
   };
 
+  const setMorphClock = (program: Program, frame: Frame, s: RenderSettings) => {
+    const m = s.morph;
+    gl.uniform1f(program.uniform("u_mTime"), frame.morphTime ?? 0);
+    gl.uniform1f(program.uniform("u_mDur"), (m?.duration ?? 1000) / 1000);
+    gl.uniform1f(program.uniform("u_mStagger"), m?.stagger ?? 0);
+    gl.uniform1f(program.uniform("u_mOrder"), MORPH_ORDERS[m?.order ?? "ltr"]);
+    gl.uniform1f(program.uniform("u_lineFade"), m?.lineFade ?? 0.2);
+  };
+
   /** Stroke pass into `target` (MAX blend). */
   const drawStroke = (
     target: Target,
     frame: Frame,
     s: RenderSettings,
     radius: number,
-    heatMix: number
+    heatMix: number,
+    ribbon: {
+      buffer: WebGLBuffer;
+      count: number;
+      mask: number;
+      clear: boolean;
+    } = {
+      buffer: narrowBuffer,
+      count: narrowCount,
+      mask: 0,
+      clear: true,
+    }
   ) => {
-    bindTarget(target);
+    if (ribbon.clear) {
+      bindTarget(target);
+    }
     gl.enable(gl.BLEND);
     if (minmax) {
       gl.blendEquation(minmax.MAX_EXT);
@@ -1008,7 +1635,7 @@ function createRenderer(
       gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
     }
     gl.useProgram(stroke.program);
-    gl.bindBuffer(gl.ARRAY_BUFFER, narrowBuffer);
+    gl.bindBuffer(gl.ARRAY_BUFFER, ribbon.buffer);
     const enabled = bindAttribs(gl, stroke, RIBBON_LAYOUT);
     const u = stroke.uniform;
     gl.uniform2f(u("u_res"), cssWidth, cssHeight);
@@ -1019,11 +1646,13 @@ function createRenderer(
     gl.uniform1f(u("u_heatMix"), heatMix);
     gl.uniform1f(u("u_radius"), radius);
     gl.uniform1f(u("u_halfW"), s.narrowHalfWidth);
-    gl.uniform1f(u("u_dpr"), dpr);
+    gl.uniform1f(u("u_dpr"), dpr * target.scale);
     gl.uniform1f(u("u_xStart"), frame.xStart);
     gl.uniform1f(u("u_xSpan"), Math.max(frame.xSpan, 1));
+    gl.uniform1f(u("u_mask"), ribbon.mask);
+    setMorphClock(stroke, frame, s);
     usePalette(stroke);
-    gl.drawArrays(gl.TRIANGLE_STRIP, 0, narrowCount);
+    gl.drawArrays(gl.TRIANGLE_STRIP, 0, ribbon.count);
     disable(enabled);
     gl.blendEquation(gl.FUNC_ADD);
   };
@@ -1033,8 +1662,11 @@ function createRenderer(
     gl.disable(gl.BLEND);
     gl.useProgram(blur.program);
     bindTexture(blur, "u_tex", 0, from);
-    gl.uniform2f(blur.uniform("u_step"), dx / canvas.width, dy / canvas.height);
-    gl.uniform1f(blur.uniform("u_sigma"), Math.min(GLOW_BLUR * dpr, 16));
+    gl.uniform2f(blur.uniform("u_step"), dx / to.width, dy / to.height);
+    gl.uniform1f(
+      blur.uniform("u_sigma"),
+      Math.max(Math.min(settings.current.glowBlur * dpr * to.scale, 16), 0.01)
+    );
     drawQuad(blur);
   };
 
@@ -1046,7 +1678,7 @@ function createRenderer(
     bindTexture(composite, "u_glow", 1, glowTarget);
     const u = composite.uniform;
     gl.uniform2f(u("u_res"), cssWidth, cssHeight);
-    gl.uniform1f(u("u_glowOpacity"), GLOW_OPACITY);
+    gl.uniform1f(u("u_glowOpacity"), settings.current.glowOpacity);
     gl.uniform1f(u("u_hover"), frame.hover.amount);
     gl.uniform2f(u("u_seg"), frame.hover.start, frame.hover.end);
     gl.uniform1f(u("u_segFade"), frame.hover.fade);
@@ -1106,6 +1738,43 @@ function createRenderer(
     disable(enabled);
   };
 
+  const drawMorphParticles = (frame: Frame, s: RenderSettings) => {
+    const m = s.morph;
+    if (!m) {
+      return;
+    }
+    gl.enable(gl.BLEND);
+    gl.blendFunc(gl.ONE, gl.ONE);
+    gl.useProgram(morphParticles.program);
+    gl.bindBuffer(gl.ARRAY_BUFFER, morphBuffer);
+    const enabled = bindAttribs(gl, morphParticles, [
+      ["a_from", 2],
+      ["a_to", 2],
+      ["a_nrm", 2],
+      ["a_u", 1],
+      ["a_rand", 4],
+    ]);
+    const u = morphParticles.uniform;
+    gl.uniform2f(u("u_res"), cssWidth, cssHeight);
+    gl.uniform1f(u("u_dpr"), dpr);
+    gl.uniform1f(u("u_mode"), MORPH_MODES[m.mode]);
+    gl.uniform1f(u("u_force"), m.force);
+    gl.uniform1f(u("u_chaos"), m.chaos);
+    gl.uniform1f(u("u_turb"), m.turbulence);
+    gl.uniform1f(u("u_gravity"), m.gravity);
+    gl.uniform1f(u("u_wind"), m.wind);
+    gl.uniform1f(u("u_burst"), m.burst);
+    gl.uniform1f(u("u_landing"), m.landing);
+    gl.uniform2f(u("u_size"), m.size[0], m.size[1]);
+    gl.uniform1f(u("u_heatAmt"), m.heat);
+    gl.uniform1f(u("u_twinkle"), m.twinkle);
+    gl.uniform2f(u("u_center"), frame.xStart + frame.xSpan / 2, cssHeight / 2);
+    setMorphClock(morphParticles, frame, s);
+    usePalette(morphParticles);
+    gl.drawArrays(gl.POINTS, 0, morphCount);
+    disable(enabled);
+  };
+
   const drawFlare = (frame: Frame, s: RenderSettings) => {
     headData[0] = frame.head[0];
     headData[1] = frame.head[1];
@@ -1131,19 +1800,25 @@ function createRenderer(
 
   return {
     setSize: (width, height, ratio) => {
+      // Resizing reallocates the canvas and every target — only when it changed.
+      if (width === cssWidth && height === cssHeight && ratio === dpr) {
+        return;
+      }
       cssWidth = width;
       cssHeight = height;
       dpr = ratio;
       canvas.width = Math.max(1, Math.round(width * ratio));
       canvas.height = Math.max(1, Math.round(height * ratio));
       for (const target of targets) {
+        target.width = Math.max(1, Math.round(canvas.width * target.scale));
+        target.height = Math.max(1, Math.round(canvas.height * target.scale));
         gl.bindTexture(gl.TEXTURE_2D, target.texture);
         gl.texImage2D(
           gl.TEXTURE_2D,
           0,
           gl.RGBA,
-          canvas.width,
-          canvas.height,
+          target.width,
+          target.height,
           0,
           gl.RGBA,
           gl.UNSIGNED_BYTE,
@@ -1162,23 +1837,56 @@ function createRenderer(
       gl.bufferData(gl.ARRAY_BUFFER, particleData, gl.STATIC_DRAW);
       particleCount = particleData.length / PARTICLE_STRIDE;
     },
+    setMorphGeometry: (fromData, toData, particleData) => {
+      gl.bindBuffer(gl.ARRAY_BUFFER, fromBuffer);
+      gl.bufferData(gl.ARRAY_BUFFER, fromData, gl.DYNAMIC_DRAW);
+      fromCount = fromData.length / RIBBON_STRIDE;
+      gl.bindBuffer(gl.ARRAY_BUFFER, toBuffer);
+      gl.bufferData(gl.ARRAY_BUFFER, toData, gl.DYNAMIC_DRAW);
+      toCount = toData.length / RIBBON_STRIDE;
+      gl.bindBuffer(gl.ARRAY_BUFFER, morphBuffer);
+      gl.bufferData(gl.ARRAY_BUFFER, particleData, gl.DYNAMIC_DRAW);
+      morphCount = particleData.length / MORPH_STRIDE;
+    },
     setColors: (colors, darkSurface) => {
       palette = [0, 1, 2, 3].map((i) =>
         hexToRgb(colors[i % Math.max(colors.length, 1)] ?? "#ffffff")
       );
       hot = darkSurface ? HOT_ON_DARK : (palette[0] ?? HOT_ON_DARK);
     },
+    clear: () => bindTarget(null),
     draw: (frame) => {
       const s = settings.current;
+      if (frame.morphTime !== null) {
+        // Transition: old line dissolving + new line solidifying, both into
+        // the same targets, then the swarm between them.
+        const glowRadius = (s.strokeWidth * s.glowWidth) / 2;
+        for (const [target, radius] of [
+          [coreTarget, s.strokeWidth / 2],
+          [glowTarget, glowRadius],
+        ] as const) {
+          drawStroke(target, frame, s, radius, 0, {
+            buffer: fromBuffer,
+            count: fromCount,
+            mask: 1,
+            clear: true,
+          });
+          drawStroke(target, frame, s, radius, 0, {
+            buffer: toBuffer,
+            count: toCount,
+            mask: 2,
+            clear: false,
+          });
+        }
+        drawBlur(glowTarget, scratchTarget, 1, 0);
+        drawBlur(scratchTarget, glowTarget, 0, 1);
+        drawComposite(frame);
+        drawMorphParticles(frame, s);
+        return;
+      }
       // Line: stroke + glow source offscreen, blur the glow, composite.
       drawStroke(coreTarget, frame, s, s.strokeWidth / 2, 1);
-      drawStroke(
-        glowTarget,
-        frame,
-        s,
-        (s.strokeWidth * GLOW_WIDTH_SCALE) / 2,
-        0
-      );
+      drawStroke(glowTarget, frame, s, (s.strokeWidth * s.glowWidth) / 2, 0);
       drawBlur(glowTarget, scratchTarget, 1, 0);
       drawBlur(scratchTarget, glowTarget, 0, 1);
       drawComposite(frame);
@@ -1195,6 +1903,9 @@ function createRenderer(
     },
     dispose: () => {
       for (const buffer of [
+        fromBuffer,
+        toBuffer,
+        morphBuffer,
         narrowBuffer,
         wideBuffer,
         quadBuffer,
@@ -1214,6 +1925,7 @@ function createRenderer(
         composite,
         particles,
         flare,
+        morphParticles,
       ]) {
         gl.deleteProgram(program.program);
       }
@@ -1252,11 +1964,13 @@ const GLOW_FILTER_BLEED = 40;
 function ParticleLineGlow({
   d,
   filter,
+  opacity,
   stroke,
   strokeWidth,
 }: {
   d: string;
   filter: string;
+  opacity: number;
   stroke: string;
   strokeWidth: number;
 }) {
@@ -1271,7 +1985,7 @@ function ParticleLineGlow({
       stroke={stroke}
       strokeLinecap="round"
       strokeLinejoin="round"
-      strokeOpacity={GLOW_OPACITY}
+      strokeOpacity={opacity}
       strokeWidth={strokeWidth}
       transition={{ duration: 0.4, ease: "easeInOut" }}
     />
@@ -1308,13 +2022,37 @@ function cancelContextRelease(canvas: HTMLCanvasElement) {
 /* Component                                                                  */
 /* -------------------------------------------------------------------------- */
 
+const GLOW = {
+  opacity: GLOW_OPACITY,
+  blur: GLOW_BLUR,
+  width: GLOW_WIDTH_SCALE,
+};
+/** Seeds the particle swarm, so every reveal and transition looks the same. */
+const SEED = 73_313;
+
+/** Old + new line of a transition, sampled once when the data changes. */
+interface MorphSamples {
+  /** Plot box the samples were taken in (margins + width). */
+  box: string;
+  fromD: string;
+  toD: string;
+  from: LineSamples;
+  to: LineSamples;
+}
+
+type Play =
+  | { kind: "reveal"; id: number }
+  | { kind: "morph"; id: number; fromD: string };
+
 /**
  * A `LineChart` series drawn in WebGL and revealed with particles — either a
  * swarm condensing onto the line (`assemble`) or the line growing from a
- * glowing wand tip that sheds sparks (`comet`, `stardust`).
- * Registers as a normal series, so `ChartTooltip` and the y-domain treat it
- * like a `<Line>`.
+ * glowing wand tip that sheds sparks (`comet`, `stardust`). When `data`
+ * changes it breaks into particles that re-form on the new line
+ * (`transition`). At rest it is a plain SVG line. Registers as a normal
+ * series, so `ChartTooltip` and the y-domain treat it like a `<Line>`.
  */
+// biome-ignore lint/complexity/noExcessiveCognitiveComplexity: reveal, transition and hand-off share one clock
 export function ParticleLine({
   dataKey,
   yAxisId,
@@ -1329,8 +2067,10 @@ export function ParticleLine({
   spread = 150,
   trail = 90,
   highlight,
+  transition,
 }: ParticleLineProps) {
   const {
+    data,
     renderData,
     xScale,
     xAccessor,
@@ -1345,32 +2085,56 @@ export function ParticleLine({
     animationDuration,
     animationEasing,
     enterTransition,
+    chartPhase,
+    yDomainTweenDuration,
   } = useChartStable();
   const yScale = useYScale(yAxisId);
+  const settledYScale = useSettledYScale(yAxisId);
   const container = useChartPortalContainer(containerRef);
-  const pathRef = useRef<SVGPathElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const rendererRef = useRef<Renderer | null>(null);
   const samplesRef = useRef<LineSamples | null>(null);
+  const geometryKeyRef = useRef("");
   const startRef = useRef<number | null>(null);
   const [canvasReady, setCanvasReady] = useState(false);
-  /** WebGL while revealing; a plain SVG line once it has cooled. */
+  /** WebGL while revealing / transitioning; a plain SVG line at rest. */
   const [phase, setPhase] = useState<"webgl" | "svg">("webgl");
+  const phaseRef = useRef(phase);
+  phaseRef.current = phase;
+  /**
+   * The canvas (and its compiled shaders) outlives each animation by
+   * GL_KEEP_ALIVE_MS, so back-to-back data changes start instantly instead of
+   * paying for a new context + 7 shader links each time.
+   */
+  const [glWarm, setGlWarm] = useState(true);
+  const canvasMounted = phase === "webgl" || glWarm;
+  const [play, setPlay] = useState<Play>({ kind: "reveal", id: 0 });
+  const playRef = useRef(play);
+  playRef.current = play;
   const uniqueId = useId().replace(/:/g, "");
   const gradientId = `particle-line-${uniqueId}`;
   const glowFilterId = `${gradientId}-glow`;
   const svgPathRef = useRef<SVGPathElement>(null);
+  const seriesY = useChartHoverStore()?.seriesY;
+  /** Old + new line of the running transition — the tooltip's dots ride between them. */
+  const morphSamplesRef = useRef<MorphSamples | null>(null);
 
   const preset = EFFECTS[effect];
+  const morph = resolveTransition(transition);
+  const reducedMotion = useReducedMotion() ?? false;
   const duration = durationProp ?? animationDuration;
   const chartEase = resolveChartEase(enterTransition?.ease, animationEasing);
   const ease = easing ?? chartEase;
   const easeKey = ease.join(",");
-  const halfWidth = (strokeWidth * GLOW_WIDTH_SCALE) / 2 + RIBBON_PAD;
+  const halfWidth = (strokeWidth * GLOW.width) / 2 + RIBBON_PAD;
   // Just past the glow stroke's edge (+ AA ramp) — narrow enough that tight
   // bends rarely fold it; MAX blending covers the folds that remain.
-  const narrowHalfWidth = (strokeWidth * GLOW_WIDTH_SCALE) / 2 + 1.5;
+  const narrowHalfWidth = (strokeWidth * GLOW.width) / 2 + 1.5;
   const settings: RenderSettings = {
+    morph,
+    glowOpacity: GLOW.opacity,
+    glowBlur: GLOW.blur,
+    glowWidth: GLOW.width,
     delay: delay / 1000,
     duration: duration / 1000,
     spread,
@@ -1383,8 +2147,14 @@ export function ParticleLine({
   };
   const settingsRef = useRef(settings);
   settingsRef.current = settings;
-  const stopAt =
-    settings.delay + settings.duration + preset.life[1] + HEAT_FADE_S;
+  const isMorph = play.kind === "morph";
+  const morphDuration = morph ? morph.duration : 0;
+  const morphDensity = morph ? morph.density : 0;
+  // A transition holds the canvas until the y-domain tween has landed too, so
+  // the SVG hand-off never jumps onto a still-moving scale.
+  const stopAt = isMorph
+    ? Math.max(morphDuration, yDomainTweenDuration) / 1000 + 0.05
+    : settings.delay + settings.duration + preset.life[1] + HEAT_FADE_S;
 
   const highlightEnabled = highlight !== false;
   const span = (highlight || undefined)?.span ?? 3;
@@ -1398,8 +2168,6 @@ export function ParticleLine({
     widthSpring: segmentWidth,
     isActive: hoverActive,
   } = useHighlightSegment({ enabled: highlightEnabled, span });
-  // Same tween as SeriesHoverDim / HighlightSegment, so hover looks identical
-  // before and after the SVG hand-off.
   const hoverAmount = useMotionValue(0);
   useEffect(() => {
     const controls = animate(hoverAmount, hoverActive ? 1 : 0, {
@@ -1420,6 +2188,10 @@ export function ParticleLine({
     (d: Record<string, unknown>) => yScale(Number(d[dataKey])) ?? 0,
     [dataKey, yScale]
   );
+  const getSettledY = useCallback(
+    (d: Record<string, unknown>) => settledYScale(Number(d[dataKey])) ?? 0,
+    [dataKey, settledYScale]
+  );
   const defined = useCallback(
     (d: Record<string, unknown>) => typeof d[dataKey] === "number",
     [dataKey]
@@ -1428,6 +2200,120 @@ export function ParticleLine({
     () => linePathD(renderData, { curve, defined, x: getX, y: getY }),
     [curve, defined, getX, getY, renderData]
   );
+  /** Where the line ends up once the y-domain tween lands — the reform target. */
+  const settledLineD = useMemo(
+    () => linePathD(renderData, { curve, defined, x: getX, y: getSettledY }),
+    [curve, defined, getX, getSettledY, renderData]
+  );
+
+  const currentTime = useCallback(() => {
+    if (startRef.current === null) {
+      return 0;
+    }
+    return (performance.now() - startRef.current) / 1000;
+  }, []);
+
+  const plotBox = `${margin.left}|${margin.top}|${innerWidth}`;
+  /** Set when a transition is queued; cleared once its clock starts. */
+  const morphPendingRef = useRef(false);
+  const marginTopRef = useRef(margin.top);
+  marginTopRef.current = margin.top;
+  // While the line is particles, the tooltip's hover dots ride the same eased
+  // path as the swarm's centre (old line → new line, per x) instead of the new
+  // value on the scale — so they never jump ahead of the line or lag the axis.
+  const resolveDrawnY = useCallback(
+    (_index: number, x: number) => {
+      const pair = morphSamplesRef.current;
+      const m = settingsRef.current.morph;
+      const width = pair ? pair.to.xEnd - pair.to.xStart : 0;
+      if (!(pair && m && width > 0)) {
+        return undefined;
+      }
+      const u = Math.min(Math.max(x / width, 0), 1);
+      const time = morphPendingRef.current ? 0 : currentTime();
+      const p = morphProgressAt(m, u, time);
+      const k = p * p * p * (p * (p * 6 - 15) + 10);
+      const from = yAtXFraction(pair.from, u);
+      const to = yAtXFraction(pair.to, u);
+      return from + (to - from) * k - marginTopRef.current;
+    },
+    [currentTime]
+  );
+
+  // Plain morph (`transition={false}`, reduced motion): the same data tween as
+  // `<Line>`, so the line and the tooltip's hover dots move together.
+  const morphOn = morph !== null && !reducedMotion;
+  const { pathD: plainPathD } = useAnimatedSeriesPath({
+    chartPhase,
+    curve,
+    dataKey,
+    durationMs: yDomainTweenDuration,
+    enabled: !morphOn && chartPhase === "ready",
+    innerWidth,
+    renderData,
+    settledYScale,
+    xAccessor,
+    xScale,
+    yScale,
+  });
+
+  // Plain morph: the hover dots read y off the path as drawn, so they stay on
+  // the line while it holds for, then follows, the y-domain tween.
+  const plainPolyRef = useRef<number[] | null>(null);
+  plainPolyRef.current = useMemo(
+    () => (morphOn ? null : flattenPath(plainPathD)),
+    [morphOn, plainPathD]
+  );
+  const resolvePlainY = useCallback((_index: number, x: number) => {
+    const poly = plainPolyRef.current;
+    return poly ? yOnPolyline(poly, x) : undefined;
+  }, []);
+  useEffect(() => {
+    if (!morphOn) {
+      seriesY?.invalidate();
+    }
+  }, [morphOn, plainPathD, seriesY]);
+
+  // New `data` prop at the same width → break the line up and re-form it.
+  // Keyed on the prop, not `renderData`, which also changes as series register.
+  const lastDataRef = useRef({ data, innerWidth, d: settledLineD });
+  useLayoutEffect(() => {
+    const last = lastDataRef.current;
+    lastDataRef.current = { data, innerWidth, d: settledLineD };
+    if (last.data === data || last.innerWidth !== innerWidth) {
+      return;
+    }
+    if (!(morphOn && last.d && settledLineD)) {
+      return;
+    }
+    const from = sampleLine(last.d, margin.left, margin.top, innerWidth);
+    const to = sampleLine(settledLineD, margin.left, margin.top, innerWidth);
+    morphSamplesRef.current =
+      from && to
+        ? { box: plotBox, fromD: last.d, toD: settledLineD, from, to }
+        : null;
+    // Registered here, before the chart re-anchors the tooltip for the new
+    // data, so the hover dots never see the new value's y for even a frame.
+    morphPendingRef.current = true;
+    seriesY?.set(dataKey, resolveDrawnY);
+    setPlay((current) => ({
+      kind: "morph",
+      id: current.id + 1,
+      fromD: last.d,
+    }));
+    setPhase("webgl");
+  }, [
+    data,
+    dataKey,
+    innerWidth,
+    margin.left,
+    margin.top,
+    morphOn,
+    plotBox,
+    resolveDrawnY,
+    seriesY,
+    settledLineD,
+  ]);
 
   const readHover = useCallback((): HoverFrame => {
     const {
@@ -1446,12 +2332,28 @@ export function ParticleLine({
     };
   }, [hoverAmount, segmentWidth, segmentX]);
 
-  /** Draw one frame at `time` seconds since the reveal started. */
+  /** Draw one frame at `time` seconds since the reveal / transition started. */
   const drawAt = useCallback(
     (time: number) => {
       const renderer = rendererRef.current;
       const samples = samplesRef.current;
       if (!(renderer && samples)) {
+        return;
+      }
+      if (playRef.current.kind === "morph") {
+        renderer.draw({
+          time,
+          total: samples.total,
+          front: samples.total,
+          heat: 0,
+          head: [0, 0],
+          flareAlpha: 0,
+          hover: readHover(),
+          xStart: samples.xStart,
+          xSpan: samples.xEnd - samples.xStart,
+          morphTime: time,
+        });
+        seriesY?.invalidate();
         return;
       }
       const s = settingsRef.current;
@@ -1463,13 +2365,11 @@ export function ParticleLine({
       const cooldown = pastEnd > 0 ? Math.max(0, 1 - pastEnd / HEAT_FADE_S) : 1;
       let flareAlpha = 0;
       if (time >= s.delay) {
-        // Ignite quickly, then burn out after the end.
         flareAlpha = Math.min(1, (time - s.delay) / 0.15) * cooldown ** 2;
       }
       renderer.draw({
         time,
         total: samples.total,
-        // Nothing (not even the start cap) before the reveal begins.
         front: progress > 0 ? front : -1e4,
         heat: cooldown,
         head: pointAt(samples, front),
@@ -1477,17 +2377,42 @@ export function ParticleLine({
         hover: readHover(),
         xStart: samples.xStart,
         xSpan: samples.xEnd - samples.xStart,
+        morphTime: null,
       });
     },
-    [readHover]
+    [readHover, seriesY]
   );
 
-  const currentTime = useCallback(() => {
-    // Not started yet: hold the first frame (empty stage), never the end.
-    if (startRef.current === null) {
-      return 0;
+  // A finished (or replaced) transition hands the tooltip back to the scale.
+  const morphing = isMorph && phase === "webgl";
+  // (A running transition registers its own resolver when the data changes.)
+  useEffect(() => {
+    if (!morphOn) {
+      seriesY?.set(dataKey, resolvePlainY);
+    } else if (!morphing) {
+      seriesY?.set(dataKey, null);
     }
-    return (performance.now() - startRef.current) / 1000;
+  }, [dataKey, morphOn, morphing, resolvePlainY, seriesY]);
+  useEffect(() => () => seriesY?.set(dataKey, null), [dataKey, seriesY]);
+
+  useEffect(() => {
+    if (phase === "webgl") {
+      setGlWarm(true);
+      return;
+    }
+    rendererRef.current?.clear();
+    const timer = window.setTimeout(() => setGlWarm(false), GL_KEEP_ALIVE_MS);
+    return () => window.clearTimeout(timer);
+  }, [phase]);
+
+  // Clock starts once per reveal / transition, before its first frame is drawn.
+  const startedRef = useRef<Play | null>(null);
+  const startPlay = useCallback(() => {
+    if (startedRef.current !== playRef.current) {
+      startedRef.current = playRef.current;
+      startRef.current = performance.now();
+      morphPendingRef.current = false;
+    }
   }, []);
 
   // GL context lives as long as the canvas.
@@ -1506,39 +2431,95 @@ export function ParticleLine({
       setCanvasReady(false);
       scheduleContextRelease(canvas);
     };
-  }, [container, phase]);
+  }, [container, canvasMounted]);
 
   const colorKey = colors.join(",");
 
   // Size, colours + geometry: re-sample whenever the line or chart changes.
+  // biome-ignore lint/complexity/noExcessiveCognitiveComplexity: reveal + transition branches
   useLayoutEffect(() => {
     const renderer = rendererRef.current;
-    const path = pathRef.current;
-    if (!(canvasReady && renderer && path && lineD)) {
+    if (!(canvasReady && renderer)) {
       return;
     }
-    renderer.setSize(
-      width,
-      height,
-      Math.min(window.devicePixelRatio || 1, MAX_DPR)
-    );
-    renderer.setColors(
-      colorKey.split(","),
-      isDarkSurface(container ?? path.ownerDocument.body)
-    );
-    const samples = sampleLine(path, margin.left, margin.top, innerWidth);
-    samplesRef.current = samples;
-    if (!samples) {
-      return;
+    const ratio = Math.min(window.devicePixelRatio || 1, MAX_DPR);
+    renderer.setSize(width, height, ratio);
+    startPlay();
+    // Only rebuild when the geometry really changed — during the y-axis tween
+    // `lineD` moves every frame but a transition's endpoints don't.
+    const shared = `${width}|${height}|${margin.left}|${margin.top}|${innerWidth}|${strokeWidth}|${narrowHalfWidth}|${colorKey}`;
+    const key =
+      play.kind === "morph"
+        ? `m|${play.id}|${play.fromD}|${settledLineD}|${morphDensity}|${shared}`
+        : `r|${lineD}|${density}|${halfWidth}|${easeKey}|${shared}`;
+    if (geometryKeyRef.current !== key) {
+      geometryKeyRef.current = key;
+      renderer.setColors(
+        colorKey.split(","),
+        isDarkSurface(container ?? document.body)
+      );
+      if (play.kind === "morph") {
+        // Usually sampled already when the data changed; re-sample after a resize.
+        let pair = morphSamplesRef.current;
+        if (
+          !(
+            pair?.box === plotBox &&
+            pair.fromD === play.fromD &&
+            pair.toD === settledLineD
+          )
+        ) {
+          const from = sampleLine(
+            play.fromD,
+            margin.left,
+            margin.top,
+            innerWidth
+          );
+          const to = sampleLine(
+            settledLineD,
+            margin.left,
+            margin.top,
+            innerWidth
+          );
+          pair =
+            from && to
+              ? { box: plotBox, fromD: play.fromD, toD: settledLineD, from, to }
+              : null;
+          morphSamplesRef.current = pair;
+        }
+        samplesRef.current = pair?.to ?? null;
+        if (!pair) {
+          return;
+        }
+        const { from, to } = pair;
+        renderer.setMorphGeometry(
+          buildRibbon(from, narrowHalfWidth),
+          buildRibbon(to, narrowHalfWidth),
+          buildMorphParticles(from, to, morphDensity, strokeWidth, SEED)
+        );
+      } else {
+        const samples = lineD
+          ? sampleLine(lineD, margin.left, margin.top, innerWidth)
+          : null;
+        samplesRef.current = samples;
+        if (!samples) {
+          return;
+        }
+        renderer.setGeometry(
+          buildRibbon(samples, narrowHalfWidth),
+          buildRibbon(samples, halfWidth),
+          buildParticles(
+            samples,
+            density,
+            strokeWidth,
+            (progress) => timeAtProgress(settingsRef.current.ease, progress),
+            SEED
+          )
+        );
+      }
     }
-    renderer.setGeometry(
-      buildRibbon(samples, narrowHalfWidth),
-      buildRibbon(samples, halfWidth),
-      buildParticles(samples, density, strokeWidth, (progress) =>
-        timeAtProgress(settingsRef.current.ease, progress)
-      )
-    );
-    drawAt(Math.min(currentTime(), stopAt));
+    if (phaseRef.current === "webgl") {
+      drawAt(Math.min(currentTime(), stopAt));
+    }
   }, [
     canvasReady,
     colorKey,
@@ -1552,14 +2533,18 @@ export function ParticleLine({
     height,
     innerWidth,
     lineD,
+    settledLineD,
     margin.left,
     margin.top,
+    morphDensity,
+    play,
+    startPlay,
     stopAt,
     strokeWidth,
     width,
   ]);
 
-  // Play the reveal on mount, on every replay (`revealEpoch`) and when the effect changes.
+  // Play the reveal / transition whenever a new one is queued.
   useEffect(() => {
     if (!canvasReady) {
       return;
@@ -1569,7 +2554,7 @@ export function ParticleLine({
       setPhase("svg");
       return;
     }
-    startRef.current = performance.now();
+    startPlay();
     animatingRef.current = true;
     let frame = 0;
     const tick = () => {
@@ -1579,8 +2564,6 @@ export function ParticleLine({
         frame = requestAnimationFrame(tick);
       } else {
         animatingRef.current = false;
-        // Cooled: the last frame is the resting look — swap to SVG and let
-        // the canvas (and its WebGL context) go.
         setPhase("svg");
       }
     };
@@ -1589,7 +2572,7 @@ export function ParticleLine({
       cancelAnimationFrame(frame);
       animatingRef.current = false;
     };
-  }, [canvasReady, currentTime, drawAt, effect, revealEpoch, stopAt]);
+  }, [canvasReady, currentTime, drawAt, effect, play, startPlay, stopAt]);
 
   // Replay: bring the canvas back for the reveal.
   const lastEpochRef = useRef(revealEpoch);
@@ -1598,18 +2581,18 @@ export function ParticleLine({
       return;
     }
     lastEpochRef.current = revealEpoch;
+    setPlay((current) => ({ kind: "reveal", id: current.id + 1 }));
     setPhase("webgl");
   }, [revealEpoch]);
 
   // Hover redraws: one frame per spring change, batched to the next paint.
-  // During the intro the reveal loop already draws every frame.
   useEffect(() => {
     if (!canvasReady) {
       return;
     }
     let frame = 0;
     const request = () => {
-      if (animatingRef.current || frame) {
+      if (animatingRef.current || frame || phaseRef.current !== "webgl") {
         return;
       }
       frame = requestAnimationFrame(() => {
@@ -1643,13 +2626,22 @@ export function ParticleLine({
     0,
     lines.findIndex((line) => line.dataKey === dataKey)
   );
-  const glowWidth = strokeWidth * GLOW_WIDTH_SCALE;
+  const glowWidth = strokeWidth * GLOW.width;
+  // Hold the old SVG line until the transition canvas has its first frame.
+  const holdOld = isMorph && phase === "webgl" && !canvasReady;
+  const showSvg = phase === "svg" || holdOld;
+  let svgD = lineD;
+  if (holdOld && play.kind === "morph") {
+    svgD = play.fromD;
+  } else if (morphOn) {
+    svgD = settledLineD;
+  } else if (plainPathD) {
+    svgD = plainPathD;
+  }
 
   return (
     <>
-      {/* Invisible — only used to sample the curve. */}
-      <path d={lineD} fill="none" ref={pathRef} stroke="none" />
-      {phase === "svg" ? (
+      {showSvg ? (
         <>
           <defs>
             <linearGradient
@@ -1673,7 +2665,7 @@ export function ParticleLine({
               x={-GLOW_FILTER_BLEED}
               y={-GLOW_FILTER_BLEED}
             >
-              <feGaussianBlur stdDeviation={GLOW_BLUR} />
+              <feGaussianBlur stdDeviation={GLOW.blur} />
             </filter>
           </defs>
           <SeriesHoverDim
@@ -1682,13 +2674,14 @@ export function ParticleLine({
             seriesIndex={seriesIndex}
           >
             <ParticleLineGlow
-              d={lineD}
+              d={svgD}
               filter={`url(#${glowFilterId})`}
+              opacity={GLOW.opacity}
               stroke={`url(#${gradientId})`}
               strokeWidth={glowWidth}
             />
             <path
-              d={lineD}
+              d={svgD}
               fill="none"
               ref={svgPathRef}
               stroke={`url(#${gradientId})`}
@@ -1709,13 +2702,17 @@ export function ParticleLine({
           />
         </>
       ) : null}
-      {container && phase === "webgl"
+      {container && canvasMounted
         ? createPortal(
             <canvas
               aria-hidden
               className="pointer-events-none absolute top-0 left-0"
               ref={canvasRef}
-              style={{ width, height }}
+              style={{
+                width,
+                height,
+                visibility: phase === "webgl" ? "visible" : "hidden",
+              }}
             />,
             container
           )

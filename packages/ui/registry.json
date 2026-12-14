@@ -1619,7 +1619,7 @@
       "name": "particle-line",
       "type": "registry:component",
       "title": "Particle Line",
-      "description": "WebGL particle reveal for LineChart series that hands off to a plain SVG line",
+      "description": "WebGL particle reveal and data transitions for LineChart series, resting as a plain SVG line",
       "registryDependencies": [
         "@bklit/line-chart",
         "@bklit/chart-context",

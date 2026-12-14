@@ -152,6 +152,8 @@ export {
   defaultScatterColors,
   type LineConfig,
   type Margin,
+  type SeriesYOverrides,
+  type SeriesYResolver,
   type TooltipData,
   useChart,
   useChartHover,
@@ -615,10 +617,15 @@ export {
 } from "./markers";
 export {
   PARTICLE_LINE_GOLD,
+  PARTICLE_LINE_TRANSITIONS,
   ParticleLine,
   type ParticleLineEffect,
   type ParticleLineHighlight,
   type ParticleLineProps,
+  type ParticleLineTransition,
+  type ParticleLineTransitionMode,
+  type ParticleLineTransitionOrder,
+  type ParticleLineTransitionSettings,
 } from "./particle-line";
 export { PatternArea, type PatternAreaProps } from "./pattern-area";
 export {

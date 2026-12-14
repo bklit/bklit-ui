@@ -245,6 +245,7 @@ import {
 } from "@/components/docs/line-chart-demo-data";
 import {
   ParticleLineDemo,
+  ParticleLineTransitionDemo,
   particleLineSnippet,
 } from "@/components/docs/particle-line-demo";
 import {
@@ -4355,6 +4356,15 @@ import {
         render: () => <ParticleLineDemo effect={effect} />,
       })
     ),
+    {
+      title: "Line Chart - Particle Transition",
+      description:
+        "New data shatters the lines into particles that re-form on the new shape",
+      code: particleLineSnippet("assemble", "ParticleTransitionChart"),
+      footer:
+        "Pass new `data` and the lines break into particles and land on the new values — on by default, no remount. See [Particle Line](/docs/components/particle-line#transitions).",
+      render: () => <ParticleLineTransitionDemo />,
+    },
   ];
 }
 
