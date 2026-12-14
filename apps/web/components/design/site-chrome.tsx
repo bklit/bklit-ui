@@ -9,7 +9,7 @@ import { cn } from "@/lib/utils";
 
 /** Shared max-width container for marketing + gallery pages and the header. */
 export const siteContainerClassName =
-  "mx-auto w-full max-w-[1336px] px-4 lg:px-6";
+  "mx-auto w-full max-w-(--site-container-max) px-4 lg:px-6";
 
 /** Small square marker that sits on the vertical rails. */
 const rivetBefore =

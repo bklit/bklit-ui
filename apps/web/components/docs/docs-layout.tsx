@@ -29,7 +29,7 @@ export function DocsLayout({ children, tree, nav }: DocsLayoutProps) {
       <div
         className={cn(
           siteContainerClassName,
-          "max-lg:px-0 lg:grid lg:grid-cols-[13.5rem_minmax(0,1fr)] xl:grid-cols-[14.5rem_minmax(0,1fr)]"
+          "max-lg:px-0 lg:grid lg:grid-cols-[var(--docs-sidebar-width)_minmax(0,1fr)]"
         )}
       >
         <Sidebar links={nav?.links} tree={tree} />
