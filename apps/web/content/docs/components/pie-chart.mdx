@@ -5,6 +5,7 @@ description: A composable React pie and donut chart with animated slices, hover 
 
 import { PieChart, PieSlice, PieCenter } from "@bklitui/ui/charts";
 import { PieChartDemo, PieTicksDemo } from "@/components/docs/pie-chart-demo";
+import { PieChartDataUpdateDemo } from "@/components/docs/polar-data-update-demos";
 
 <ComponentPreview registryName="pie-chart">
   <PieChartDemo />
@@ -129,6 +130,25 @@ Two hover styles:
 ### Legend
 
 A composable legend component for pie charts and other visualizations. See the full [Legend documentation](/docs/utility/legend) for all components and options.
+
+## Updating data smoothly
+
+When `data` changes after the reveal (a period switch, an API refresh), slices sweep to their new angles instead of snapping, and the enter animation does not replay. The tween uses the same duration and ease as the cartesian charts' data morph, and the center value counts to the new total. It applies to the default `hoverEffect="translate"` slices; `"grow"` slices already spring to new shapes. With `prefers-reduced-motion` slices snap.
+
+<ComponentShowcase
+  code={`const [period, setPeriod] = useState<"q1" | "q2" | "q3">("q1");
+const data = byQuarter[period];
+
+<PieChart data={data}>
+  {data.map((item, index) => (
+    <PieSlice key={item.label} index={index} />
+  ))}
+</PieChart>`}
+  liveChartPreview
+  previewMinHeight={400}
+>
+  <PieChartDataUpdateDemo />
+</ComponentShowcase>
 
 ## Data Shape
 

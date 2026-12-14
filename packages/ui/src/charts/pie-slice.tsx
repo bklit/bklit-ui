@@ -6,6 +6,7 @@ import { arcPath } from "./arc-path";
 import { usePieHover, usePieStable } from "./pie-context";
 import { useEnterComplete } from "./use-enter-complete";
 import { useMountProgress } from "./use-mount-progress";
+import { useValueMorph } from "./use-value-morph";
 
 // Calculate the translation offset for a slice to "pop out" along its radial axis
 function getSliceOffset(
@@ -115,6 +116,25 @@ function AnimatedSliceTranslate({
     );
   });
 
+  // After the reveal, new data tweens the slice's angles and radii (static
+  // `d` again once it settles).
+  const morph = useValueMorph(
+    [startAngle, endAngle, innerRadius, outerRadius],
+    {
+      enabled: enterComplete,
+    }
+  );
+  const morphPath = useTransform(morph.values, ([start, end, inner, outer]) =>
+    arcPath(
+      inner ?? innerRadius,
+      outer ?? outerRadius,
+      start ?? startAngle,
+      end ?? endAngle,
+      cornerRadius,
+      padAngle
+    )
+  );
+
   const offset = getSliceOffset(startAngle, endAngle, hoverOffset);
   const glowColor = color;
   const hitboxPath = arcPath(
@@ -135,9 +155,12 @@ function AnimatedSliceTranslate({
           x: shouldTranslate ? offset.x : 0,
           y: shouldTranslate ? offset.y : 0,
         }}
-        d={hitboxPath}
+        d={morph.morphing ? morphPath : hitboxPath}
         fill={fill}
         initial={false}
+        // Remount between a Motion-value `d` and a static one; swapping on a
+        // live element writes the value object into the attribute.
+        key={morph.morphing ? "morph" : "rest"}
         pointerEvents="none"
         style={{
           filter:
