@@ -49,14 +49,13 @@ const fullData = Array.from({ length: 90 }, (_, index) => {
     const base = SCALE_BASE[scale];
     row[`${scale}Direct`] =
       Math.round(
-        (base * (1 + wave * 0.2 + seededNoise(index) * 0.15 + trend * 0.4)) *
-          10
+        base * (1 + wave * 0.2 + seededNoise(index) * 0.15 + trend * 0.4) * 10
       ) / 10;
     row[`${scale}Referral`] =
       Math.round(
-        (base *
+        base *
           0.6 *
-          (1 + Math.cos(index * 0.11) * 0.25 + seededNoise(index + 90) * 0.2)) *
+          (1 + Math.cos(index * 0.11) * 0.25 + seededNoise(index + 90) * 0.2) *
           10
       ) / 10;
   }
@@ -102,10 +101,7 @@ export function AreaChartDataUpdateDemo() {
       <div className="relative" key={replayKey}>
         <AreaChart data={data} stacked={stacked}>
           <Grid horizontal />
-          <Area
-            dataKey={`${scale}Direct`}
-            fill="var(--chart-line-primary)"
-          />
+          <Area dataKey={`${scale}Direct`} fill="var(--chart-line-primary)" />
           {stacked ? (
             <Area
               dataKey={`${scale}Referral`}

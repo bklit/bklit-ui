@@ -11,6 +11,7 @@ import {
   ChartTooltip,
 } from "@bklitui/ui/charts";
 import { BarChartLoadingDemo } from "@/components/docs/bar-chart-loading-demo";
+import { BarChartDataUpdateDemo } from "@/components/docs/bar-chart-data-update-demo";
 import { BarChartProfitLossDemo } from "@/components/docs/bar-chart-profit-loss-demo";
 import { TemperatureRangeChart } from "@/components/charts/waterfall/waterfall-examples";
 import { ErrorBarsChart, TargetTickChart } from "@/components/charts/box-plot/box-plot-examples";
@@ -555,6 +556,27 @@ To keep **zero or very short** bars visible as a tiny bar instead of vanishing, 
 ```
 
 Negative values are supported (bars grow downward from the zero line — see [Negative values](#negative-values)). See the [charts gallery](/charts/bar-chart) for a live 3D depth example.
+
+## Updating data smoothly
+
+When `data` changes after the reveal (a period filter, an API refresh), bars morph to their new size and position instead of snapping, and the enter animation does not replay. The value axis tweens to its new domain with `yDomainTween` (on by default; `yDomainTweenDuration` sets the time, default `500`): the grid and y-axis labels rescale while each bar moves straight to its final size. Bars for new categories grow in from the baseline. `BarWhisker` and `BarTick` follow their bars. Set `animate={false}` on a `Bar` to snap it; with `prefers-reduced-motion` everything snaps.
+
+<ComponentShowcase
+  code={`const [period, setPeriod] = useState<"6m" | "12m">("6m");
+const data = useMemo(() => monthly.slice(period === "6m" ? -6 : -12), [period]);
+
+<BarChart data={data} xDataKey="month">
+  <Grid horizontal />
+  <Bar dataKey="revenue" />
+  <YAxis />
+  <BarXAxis />
+  <ChartTooltip />
+</BarChart>`}
+  liveChartPreview
+  previewMinHeight={360}
+>
+  <BarChartDataUpdateDemo />
+</ComponentShowcase>
 
 ## Negative values
 

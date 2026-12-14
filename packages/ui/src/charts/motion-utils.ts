@@ -1,5 +1,6 @@
 import type { Transition } from "motion/react";
 import { DEFAULT_CHART_ENTER_TRANSITION } from "./animation";
+import { LINE_LOADING_PULSE_EASE } from "./line-loading-timing";
 
 export function transitionWithDelay(
   transition: Transition | undefined,
@@ -55,4 +56,20 @@ export function springOptionsFromTransition(
     stiffness: Math.min(500, Math.max(40, 280 / duration)),
     damping: Math.min(40, Math.max(12, 18 + duration * 4)),
   };
+}
+
+/**
+ * Transition for a data-change morph (bars, markers, slices): the same
+ * duration and ease as the y-domain tween, so shapes land with the axis.
+ * `null` when the morph is off (reduced motion, `animate={false}`, zero
+ * duration) — callers then render plain, snapping attributes.
+ */
+export function dataMorphTransition(
+  durationMs: number,
+  enabled: boolean
+): Transition | null {
+  if (!enabled || durationMs <= 0) {
+    return null;
+  }
+  return { duration: durationMs / 1000, ease: [...LINE_LOADING_PULSE_EASE] };
 }

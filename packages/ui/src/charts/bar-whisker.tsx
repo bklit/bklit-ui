@@ -1,15 +1,15 @@
 "use client";
 
-import { m, type Transition } from "motion/react";
+import { m, type Transition, useReducedMotion } from "motion/react";
 import { useMemo } from "react";
 import {
   chartCssVars,
   useChartHoverSelector,
   useChartStable,
-  useYScale,
+  useSettledYScale,
 } from "./chart-context";
 import { useChartLegendHover } from "./chart-legend-hover";
-import { transitionWithDelay } from "./motion-utils";
+import { dataMorphTransition, transitionWithDelay } from "./motion-utils";
 
 const HOVER_TRANSITION = "opacity 0.15s ease-in-out";
 
@@ -55,7 +55,8 @@ function useBarSlots(
     ? lines.findIndex((line) => line.dataKey === barKey)
     : 0;
   const seriesIndex = Math.max(lineIndex, 0);
-  const valueScale = useYScale(yAxisId ?? lines[seriesIndex]?.yAxisId);
+  // Settled scale: whiskers morph to their final pixels with the bars.
+  const valueScale = useSettledYScale(yAxisId ?? lines[seriesIndex]?.yAxisId);
   const seriesCount = Math.max(lines.length, 1);
 
   const slots = useMemo(() => {
@@ -175,15 +176,18 @@ function WhiskerLine({
         transition={transition}
       />
       {halfCap > 0
-        ? [lowPos, highPos].map((at, end) => (
-            <m.line
-              animate={{ opacity: 1 }}
-              initial={animate ? { opacity: 0 } : false}
-              key={`cap-${end}-${enterKey}`}
-              transition={transition}
-              {...crossbar(isHorizontal, center, halfCap, at)}
-            />
-          ))
+        ? [lowPos, highPos].map((at, end) => {
+            // Caps fade in on the reveal, then morph with the whisker.
+            const cap = crossbar(isHorizontal, center, halfCap, at);
+            return (
+              <m.line
+                animate={{ opacity: 1, ...cap }}
+                initial={animate ? { opacity: 0, ...cap } : false}
+                key={`cap-${end}-${enterKey}`}
+                transition={transition}
+              />
+            );
+          })
         : null}
     </>
   );
@@ -288,13 +292,23 @@ export function BarWhisker({
   groupGap = 4,
   animate = true,
 }: BarWhiskerProps) {
-  const { enterTransition, revealEpoch = 0 } = useChartStable();
+  const {
+    enterTransition,
+    revealEpoch = 0,
+    isLoaded,
+    yDomainTweenDuration,
+  } = useChartStable();
+  const reducedMotion = useReducedMotion();
   const layout = useBarSlots(barKey, groupGap, yAxisId);
   const isFaded = useRowFade(layout?.seriesIndex ?? 0);
   if (!layout) {
     return null;
   }
   const { slots, isHorizontal, valueScale, staggerSeconds } = layout;
+  // After the reveal, data changes morph with the bars (no stagger).
+  const morphTransition = isLoaded
+    ? dataMorphTransition(yDomainTweenDuration, animate && !reducedMotion)
+    : null;
 
   return (
     <g data-bar-whisker={`${lowKey}-${highKey}`} pointerEvents="none">
@@ -309,10 +323,9 @@ export function BarWhisker({
         }
         const rowColor = colorKey ? datum[colorKey] : undefined;
         const color = typeof rowColor === "string" ? rowColor : stroke;
-        const transition = transitionWithDelay(
-          enterTransition,
-          index * staggerSeconds
-        );
+        const transition =
+          morphTransition ??
+          transitionWithDelay(enterTransition, index * staggerSeconds);
         const enterKey = `${index}-${revealEpoch}`;
         return (
           <g
@@ -407,13 +420,22 @@ export function BarTick({
   groupGap = 4,
   animate = true,
 }: BarTickProps) {
-  const { enterTransition, revealEpoch = 0 } = useChartStable();
+  const {
+    enterTransition,
+    revealEpoch = 0,
+    isLoaded,
+    yDomainTweenDuration,
+  } = useChartStable();
+  const reducedMotion = useReducedMotion();
   const layout = useBarSlots(barKey, groupGap, yAxisId);
   const isFaded = useRowFade(layout?.seriesIndex ?? 0);
   if (!layout) {
     return null;
   }
   const { slots, isHorizontal, valueScale, staggerSeconds } = layout;
+  const morphTransition = isLoaded
+    ? dataMorphTransition(yDomainTweenDuration, animate && !reducedMotion)
+    : null;
 
   return (
     <g data-bar-tick={valueKey} pointerEvents="none">
@@ -424,30 +446,32 @@ export function BarTick({
         }
         const rowColor = colorKey ? datum[colorKey] : undefined;
         const at = valueScale(value) ?? 0;
+        const line = crossbar(
+          isHorizontal,
+          center,
+          (width * widthFraction) / 2,
+          at
+        );
         return (
           <g
             key={index}
             opacity={isFaded(index) ? fadedOpacity : 1}
             style={{ transition: HOVER_TRANSITION }}
           >
+            {/* Position is a Motion target too, so after the reveal the
+                tick morphs to new data with the bars. */}
             <m.line
-              animate={{ opacity: 1 }}
-              initial={animate ? { opacity: 0 } : false}
+              animate={{ opacity: 1, ...line }}
+              initial={animate ? { opacity: 0, ...line } : false}
               key={`tick-${revealEpoch}`}
               stroke={typeof rowColor === "string" ? rowColor : stroke}
               strokeDasharray={strokeDasharray || undefined}
               strokeLinecap="butt"
               strokeWidth={strokeWidth}
-              transition={transitionWithDelay(
-                enterTransition,
-                index * staggerSeconds
-              )}
-              {...crossbar(
-                isHorizontal,
-                center,
-                (width * widthFraction) / 2,
-                at
-              )}
+              transition={
+                morphTransition ??
+                transitionWithDelay(enterTransition, index * staggerSeconds)
+              }
             />
           </g>
         );
