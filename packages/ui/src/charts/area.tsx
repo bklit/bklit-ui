@@ -306,6 +306,7 @@ export function Area({
       ...dataMorphOptions,
       dataKey: plotKey,
       enabled: useDataTransitionPath,
+      hoverKey: dataKey,
     });
   const { animatedPath: animatedBase } = useAnimatedSeriesPath({
     ...dataMorphOptions,

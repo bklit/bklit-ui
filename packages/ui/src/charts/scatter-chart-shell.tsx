@@ -28,7 +28,11 @@ import {
 } from "./chart-context";
 import { isGradientDefComponent, isPatternDefComponent } from "./chart-defs";
 import { lazyLabels, shortDateFmt } from "./chart-formatters";
-import { type ChartPhase, DEFAULT_CHART_LIFECYCLE } from "./chart-phase";
+import {
+  type ChartPhase,
+  DEFAULT_CHART_LIFECYCLE,
+  DEFAULT_Y_DOMAIN_TWEEN_MS,
+} from "./chart-phase";
 import { useReferenceAreaConfigs } from "./reference-area-config";
 import {
   minDistinctStepRatio,
@@ -37,8 +41,10 @@ import {
   type ScatterJitterOffsets,
   scatterJitterRangePadding,
 } from "./scatter-jitter";
+import { useAnimatedYDomains } from "./use-animated-y-domains";
 import { useScatterChartInteraction } from "./use-scatter-chart-interaction";
 import { buildYScalesForLines, getPrimaryYScale } from "./y-axis-scales";
+import type { YDomain } from "./y-domain-utils";
 
 export interface ScatterChartInnerProps {
   width: number;
@@ -58,6 +64,9 @@ export interface ScatterChartInnerProps {
   /** Resolved jitter config (see `ScatterChart` `jitter`). */
   jitter?: ResolvedScatterJitterConfig | null;
   onPhaseChange?: (phase: ChartPhase) => void;
+  /** Tween the y-domain when `data` changes after the reveal. Default: true */
+  yDomainTween?: boolean;
+  yDomainTweenDuration?: number;
 }
 
 export function ScatterChartInner({
@@ -76,6 +85,8 @@ export function ScatterChartInner({
   jitter = null,
   formatXLabel,
   onPhaseChange,
+  yDomainTween = true,
+  yDomainTweenDuration = DEFAULT_Y_DOMAIN_TWEEN_MS,
 }: ScatterChartInnerProps) {
   // A zero-duration reveal is loaded from the first render, so static charts
   // don't re-render (cursor / interaction wiring) after their first paint.
@@ -153,7 +164,7 @@ export function ScatterChartInner({
     return innerWidth / (data.length - 1);
   }, [innerWidth, data.length]);
 
-  const yScales = useMemo(
+  const targetYScales = useMemo(
     () =>
       buildYScalesForLines({
         lines,
@@ -175,6 +186,36 @@ export function ScatterChartInner({
       }),
     [innerHeight, data, lines]
   );
+
+  // Data changes after the reveal tween the y-domain (grid, axis labels,
+  // tooltip); points sit on the settled scale (`yDomainTargetByAxis`) and
+  // glide there with a CSS transform transition.
+  const targetDomainsByAxis = useMemo(() => {
+    const domains: Record<string, YDomain> = {};
+    for (const [axisId, scale] of Object.entries(targetYScales)) {
+      domains[axisId] = scale.domain() as YDomain;
+    }
+    return domains;
+  }, [targetYScales]);
+  const animatedDomainsByAxis = useAnimatedYDomains({
+    chartPhase: isLoaded ? "ready" : "revealing",
+    durationMs: yDomainTweenDuration,
+    enabled: yDomainTween,
+    skeletonByAxis: targetDomainsByAxis,
+    targetByAxis: targetDomainsByAxis,
+    tweenOnTargetChange: yDomainTween,
+  });
+  const yScales = useMemo(() => {
+    if (animatedDomainsByAxis === targetDomainsByAxis) {
+      return targetYScales;
+    }
+    const scales: typeof targetYScales = {};
+    for (const [axisId, scale] of Object.entries(targetYScales)) {
+      const domain = animatedDomainsByAxis[axisId];
+      scales[axisId] = domain ? scale.copy().domain(domain) : scale;
+    }
+    return scales;
+  }, [animatedDomainsByAxis, targetDomainsByAxis, targetYScales]);
 
   const yScale = getPrimaryYScale(
     yScales,
@@ -301,6 +342,8 @@ export function ScatterChartInner({
     selection,
     clearSelection,
     nearestPointHover: jitterOffsets !== null,
+    yDomainTweenDuration,
+    yDomainTargetByAxis: targetDomainsByAxis,
   };
 
   return (

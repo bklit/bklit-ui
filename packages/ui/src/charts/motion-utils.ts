@@ -73,3 +73,6 @@ export function dataMorphTransition(
   }
   return { duration: durationMs / 1000, ease: [...LINE_LOADING_PULSE_EASE] };
 }
+
+/** {@link dataMorphTransition}'s ease as a CSS timing function. */
+export const DATA_MORPH_CSS_EASE = `cubic-bezier(${LINE_LOADING_PULSE_EASE.join(", ")})`;
