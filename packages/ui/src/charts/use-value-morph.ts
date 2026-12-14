@@ -8,8 +8,7 @@ import {
   useTransform,
 } from "motion/react";
 import { useLayoutEffect, useRef, useState } from "react";
-import { DEFAULT_Y_DOMAIN_TWEEN_MS } from "./chart-phase";
-import { LINE_LOADING_PULSE_EASE } from "./line-loading-timing";
+import { DATA_MORPH_DURATION_MS, DATA_MORPH_EASE } from "./motion-utils";
 
 function lerpValues(
   from: readonly number[],
@@ -36,7 +35,7 @@ export function useValueMorph(
   targets: readonly number[],
   {
     enabled,
-    durationMs = DEFAULT_Y_DOMAIN_TWEEN_MS,
+    durationMs = DATA_MORPH_DURATION_MS,
   }: { enabled: boolean; durationMs?: number }
 ): { values: MotionValue<number[]>; morphing: boolean } {
   const reducedMotion = useReducedMotion();
@@ -81,7 +80,7 @@ export function useValueMorph(
     setMorphing(true);
     const control = animate(progress, 1, {
       duration: duration / 1000,
-      ease: [...LINE_LOADING_PULSE_EASE],
+      ease: [...DATA_MORPH_EASE],
       onComplete: () => setMorphing(false),
     });
     return () => control.stop();
