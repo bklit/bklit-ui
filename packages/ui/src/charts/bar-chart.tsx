@@ -1,6 +1,11 @@
 "use client";
 
-import { type ScaleTime, scaleBand, scaleLinear } from "d3-scale";
+import {
+  type ScaleLinear,
+  type ScaleTime,
+  scaleBand,
+  scaleLinear,
+} from "d3-scale";
 import type { Transition } from "motion/react";
 import { domAnimation, LazyMotion } from "motion/react";
 import {
@@ -42,14 +47,17 @@ import {
   type ChartPhase,
   type ChartStatus,
   DEFAULT_CHART_LIFECYCLE,
+  DEFAULT_Y_DOMAIN_TWEEN_MS,
   resolveRestingChartPhase,
 } from "./chart-phase";
 import { BarLoadingSkeleton } from "./loading-sweep";
 import { localPoint } from "./local-point";
 import { useReferenceAreaConfigs } from "./reference-area-config";
+import { useAnimatedYDomains } from "./use-animated-y-domains";
 import { useScheduledTooltip } from "./use-scheduled-tooltip";
 import {
   buildYScalesForLines,
+  DEFAULT_Y_AXIS_ID,
   getPrimaryYScale,
   normalizeYAxisId,
   wrapSingleYScale,
@@ -59,6 +67,7 @@ import {
   computeDivergingStackOffsets,
   resolveBarValueDomain,
   stackSegmentPosition,
+  type YDomain,
 } from "./y-domain-utils";
 
 /** Skeleton bars to show when `status="loading"` and `data` is empty. */
@@ -108,6 +117,13 @@ export interface BarChartProps {
   /** Fill color for the loading skeleton. Defaults to the first `<Bar>`'s
    * `stroke`, falling back to `var(--foreground)`. */
   loadingFill?: string;
+  /**
+   * When `data` changes after the reveal, tween the value axis and grid to
+   * the new domain while bars morph to their new size. Default: true
+   */
+  yDomainTween?: boolean;
+  /** Duration of the data-change tween in ms. Default: 500 */
+  yDomainTweenDuration?: number;
 }
 
 const DEFAULT_MARGIN: Margin = { top: 40, right: 40, bottom: 40, left: 40 };
@@ -273,6 +289,8 @@ interface ChartInnerProps {
   onPhaseChange?: (phase: ChartPhase) => void;
   status: ChartStatus;
   loadingFill?: string;
+  yDomainTween: boolean;
+  yDomainTweenDuration: number;
 }
 
 function ChartInner(props: ChartInnerProps) {
@@ -304,6 +322,8 @@ const ChartCore = memo(function ChartCore({
   onPhaseChange,
   status,
   loadingFill,
+  yDomainTween,
+  yDomainTweenDuration,
 }: ChartInnerProps) {
   const { tooltipData, setTooltipData, scheduleTooltip, clearTooltip } =
     useScheduledTooltip<TooltipData>();
@@ -511,6 +531,45 @@ const ChartCore = memo(function ChartCore({
     onPhaseChange?.(isLoaded ? "ready" : "revealing");
   }, [isLoaded, onPhaseChange]);
 
+  // Data changes after the reveal tween the value domain (grid, axis
+  // labels, tooltip) like the time-series charts; bars lay out on the
+  // settled scale (`yDomainTargetByAxis`) and morph there with Motion.
+  const targetDomainsByAxis = useMemo(() => {
+    const domains: Record<string, YDomain> = {};
+    for (const [axisId, scale] of Object.entries(yScales)) {
+      domains[axisId] = scale.domain() as YDomain;
+    }
+    return domains;
+  }, [yScales]);
+  let domainPhase: ChartPhase = "revealing";
+  if (status === "loading") {
+    domainPhase = "loading";
+  } else if (isLoaded) {
+    domainPhase = "ready";
+  }
+  const animatedDomainsByAxis = useAnimatedYDomains({
+    chartPhase: domainPhase,
+    durationMs: yDomainTweenDuration,
+    enabled: yDomainTween,
+    skeletonByAxis: targetDomainsByAxis,
+    targetByAxis: targetDomainsByAxis,
+    tweenOnTargetChange: yDomainTween,
+  });
+  const liveYScales = useMemo(() => {
+    if (animatedDomainsByAxis === targetDomainsByAxis) {
+      return yScales;
+    }
+    const scales: Record<string, ScaleLinear<number, number>> = {};
+    for (const [axisId, scale] of Object.entries(yScales)) {
+      const domain = animatedDomainsByAxis[axisId];
+      scales[axisId] = domain ? scale.copy().domain(domain) : scale;
+    }
+    return scales;
+  }, [animatedDomainsByAxis, targetDomainsByAxis, yScales]);
+  const liveValueScale = isHorizontal
+    ? (liveYScales[DEFAULT_Y_AXIS_ID] ?? valueScale)
+    : getPrimaryYScale(liveYScales, valueScale);
+
   // Mouse move handler
   const handleMouseMove = useCallback(
     (event: React.MouseEvent<SVGGElement>) => {
@@ -693,8 +752,10 @@ const ChartCore = memo(function ChartCore({
     data,
     renderData: data,
     xScale: fakeTimeScale as unknown as ScaleTime<number, number>,
-    yScale: isHorizontal ? valueScale : primaryYScale,
-    yScales,
+    yScale: liveValueScale,
+    yScales: liveYScales,
+    yDomainTweenDuration,
+    yDomainTargetByAxis: targetDomainsByAxis,
     width,
     height,
     innerWidth,
@@ -797,6 +858,8 @@ export function BarChart({
   onPhaseChange,
   status = "ready",
   loadingFill,
+  yDomainTween = true,
+  yDomainTweenDuration = DEFAULT_Y_DOMAIN_TWEEN_MS,
 }: BarChartProps) {
   const { data } = useChartDataOverride("BarChart", {
     data: dataProp,
@@ -833,6 +896,8 @@ export function BarChart({
               status={status}
               width={width}
               xDataKey={xDataKey}
+              yDomainTween={yDomainTween}
+              yDomainTweenDuration={yDomainTweenDuration}
             >
               {children}
             </ChartInner>

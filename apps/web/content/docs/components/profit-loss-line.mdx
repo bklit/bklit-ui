@@ -4,6 +4,7 @@ description: A React line chart with sign-colored segments for profit and loss o
 ---
 
 import { ProfitLossLineDemo } from "@/components/docs/profit-loss-line-demo";
+import { ProfitLossLineDataUpdateDemo } from "@/components/docs/profit-loss-line-data-update-demo";
 
 <ComponentPreview registryName="profit-loss-line">
   <ProfitLossLineDemo />
@@ -69,6 +70,27 @@ export default function ProfitLossChart() {
   );
 }
 ```
+
+## Updating data smoothly
+
+When `data` changes, the line morphs to its new shape instead of snapping, using the same tween as `Line`: the y-domain (and the highlighted zero row) rescales first, then the line moves into place and the profit/loss colours follow it across zero. Set `animate={false}` on `ProfitLossLine` to snap instead. With `prefers-reduced-motion` the chart always snaps.
+
+<ComponentShowcase
+  code={`const [period, setPeriod] = useState<"q1" | "q2" | "q3">("q1");
+const data = useMemo(() => pnlByQuarter[period], [period]);
+
+<LineChart data={data}>
+  <Grid highlightRowValues={[0]} horizontal />
+  <Line dataKey="pnl" curve={curveLinear} stroke="transparent" strokeWidth={0} showHighlight={false} />
+  <ProfitLossLine dataKey="pnl" />
+  <YAxis />
+  <XAxis />
+</LineChart>`}
+  liveChartPreview
+  previewMinHeight={360}
+>
+  <ProfitLossLineDataUpdateDemo />
+</ComponentShowcase>
 
 ## Components
 

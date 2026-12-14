@@ -3,7 +3,15 @@
 import type { CurveFactory } from "d3-shape";
 import { curveLinear } from "d3-shape";
 import { animate, useReducedMotion } from "motion/react";
-import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import {
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
+import { useChartHoverStore } from "./chart-context";
 import { LINE_LOADING_PULSE_EASE } from "./line-loading-timing";
 import {
   computeSeriesPathPoints,
@@ -11,6 +19,7 @@ import {
   interpolateSeriesPathPoints,
   morphSeriesPolylines,
   type SeriesPathPoint,
+  samplePolylineY,
   seriesDataSignature,
   seriesPathFromPoints,
   seriesPathTransitionSignatureFromData,
@@ -35,13 +44,19 @@ export interface UseAnimatedSeriesPathOptions {
   durationMs: number;
   innerWidth: number;
   enabled: boolean;
+  /**
+   * Series key (`LineConfig.dataKey`) to report the drawn y under while the
+   * path tweens, so tooltip hover dots and a `"point"` crosshair stay on the
+   * drawn line instead of the live y-scale. Omit for decorations (backdrops).
+   */
+  hoverKey?: string;
 }
 
 /**
  * Points currently on screen. `polyline` frames are dense samples of the
  * rendered curve (vertical morph) and are drawn with `curveLinear`.
  */
-interface DisplayedSeriesPath {
+export interface DisplayedSeriesPath {
   points: SeriesPathPoint[];
   polyline: boolean;
 }
@@ -59,13 +74,27 @@ export function useAnimatedSeriesPath({
   durationMs,
   innerWidth,
   enabled,
+  hoverKey,
 }: UseAnimatedSeriesPathOptions) {
   const reducedMotion = useReducedMotion();
+  const seriesY = useChartHoverStore()?.seriesY;
   const [animatedPath, setAnimatedPath] = useState<DisplayedSeriesPath | null>(
     null
   );
   const displayedRef = useRef<DisplayedSeriesPath | null>(null);
   const animatingRef = useRef(false);
+
+  // Drawn y at the hovered row's x, read from the frame on screen.
+  const resolveDrawnY = useCallback((_index: number, x: number) => {
+    const shown = displayedRef.current;
+    if (!shown) {
+      return undefined;
+    }
+    const solid = shown.points.some((point) => point.gap)
+      ? shown.points.filter((point) => !point.gap)
+      : shown.points;
+    return solid.length > 0 ? samplePolylineY(solid, x) : undefined;
+  }, []);
 
   const xScaleDomain = useMemo(() => {
     const scaleWithDomain = xScale as { domain?: () => [Date, Date] };
@@ -194,6 +223,9 @@ export function useAnimatedSeriesPath({
     }
 
     animatingRef.current = true;
+    if (hoverKey) {
+      seriesY?.set(hoverKey, resolveDrawnY);
+    }
     // New/removed data points: morph vertically on a shared x grid so the line
     // rises and falls into shape. Same data with a moved x-domain (brush pan /
     // resize): slide points by key so the series tracks the viewport.
@@ -258,6 +290,7 @@ export function useAnimatedSeriesPath({
           };
       displayedRef.current = next;
       setAnimatedPath(next);
+      seriesY?.invalidate();
     };
     renderFrame(0);
 
@@ -273,12 +306,18 @@ export function useAnimatedSeriesPath({
           polyline: false,
         };
         setAnimatedPath(null);
+        if (hoverKey) {
+          seriesY?.set(hoverKey, null);
+        }
       },
     });
 
     return () => {
       control.stop();
       animatingRef.current = false;
+      if (hoverKey) {
+        seriesY?.set(hoverKey, null);
+      }
     };
   }, [
     transitionSignature,
@@ -312,6 +351,11 @@ export function useAnimatedSeriesPath({
 
   return {
     pathD,
+    /**
+     * Points drawn on the current tween frame (null at rest). Polyline frames
+     * are already dense samples of the curve, so draw them with `curveLinear`.
+     */
+    animatedPath,
     isPathAnimating: animatedPath != null,
   };
 }

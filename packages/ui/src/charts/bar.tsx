@@ -2,7 +2,7 @@
 
 import type { ScaleBand as D3ScaleBand } from "d3-scale";
 import type { Transition } from "motion/react";
-import { m } from "motion/react";
+import { m, useReducedMotion } from "motion/react";
 import { memo, useId, useMemo } from "react";
 import { barDepthAndRise, barDepthMaxDepth } from "./bar-depth-geometry";
 import {
@@ -14,7 +14,7 @@ import {
   chartCssVars,
   useChartHover,
   useChartStable,
-  useYScale,
+  useSettledYScale,
 } from "./chart-context";
 import { valueLabelFmt } from "./chart-formatters";
 import { useChartLegendHover } from "./chart-legend-hover";
@@ -24,7 +24,8 @@ import {
   type DitherOptions,
   resolveDither,
 } from "./dither/dither-core";
-import { transitionWithDelay } from "./motion-utils";
+import { dataMorphTransition, transitionWithDelay } from "./motion-utils";
+import { useDrawnKeys } from "./use-drawn-keys";
 import { stackSegmentPosition } from "./y-domain-utils";
 
 type ScaleBand<Domain extends { toString(): string }> = D3ScaleBand<Domain>;
@@ -225,6 +226,13 @@ function motionRect(rect: {
   };
 }
 
+/** A bar's box collapsed onto its grow origin (zero length). */
+function collapsedBarBox(bar: BarGeometry, isHorizontal: boolean) {
+  return isHorizontal
+    ? { x: bar.growOrigin, y: bar.y, width: 0, height: bar.height }
+    : { x: bar.x, y: bar.growOrigin, width: bar.width, height: 0 };
+}
+
 function insetRect(
   rect: { x: number; y: number; width: number; height: number },
   inset: number
@@ -406,12 +414,20 @@ interface StaticBarProps extends Omit<BarPaint, "fill"> {
   opacity: number;
   valueLabelColor: string;
   valueLabelClassName?: string;
+  /**
+   * Data-change morph: when set, geometry changes tween with this transition
+   * instead of snapping. `null` keeps plain (snapping) attributes.
+   */
+  morphTransition: Transition | null;
+  /** Bar box to grow from on mount — a category added after the reveal. */
+  enterFrom?: { x: number; y: number; width: number; height: number };
 }
 
 /**
  * Bar after the enter animation (or with animation off). Memoized on its
  * geometry object + opacity, so a hover only re-renders the bars whose fade
- * state changed instead of every bar in the series.
+ * state changed instead of every bar in the series. Data changes morph the
+ * box with Motion (attribute animation, no React re-render per frame).
  */
 const StaticBar = memo(function StaticBar({
   geometry,
@@ -422,25 +438,67 @@ const StaticBar = memo(function StaticBar({
   opacity,
   valueLabelColor,
   valueLabelClassName,
+  morphTransition,
+  enterFrom,
 }: StaticBarProps) {
   return (
     <g>
       <g opacity={opacity} style={STATIC_BAR_STYLE}>
         {barLayers({ fill, pattern, insideStroke, insideStrokeWidth }).map(
-          (layer) => (
-            <rect
-              fill={layer.fill}
-              key={layer.key}
-              rx={Math.max(0, geometry.rx - layer.inset)}
-              ry={Math.max(0, geometry.rx - layer.inset)}
-              stroke={layer.stroke}
-              strokeWidth={layer.strokeWidth}
-              {...insetRect(geometry, layer.inset)}
-            />
-          )
+          (layer) => {
+            const rx = Math.max(0, geometry.rx - layer.inset);
+            if (morphTransition) {
+              return (
+                <m.rect
+                  animate={motionRect(insetRect(geometry, layer.inset))}
+                  fill={layer.fill}
+                  initial={
+                    enterFrom
+                      ? motionRect(insetRect(enterFrom, layer.inset))
+                      : false
+                  }
+                  key={layer.key}
+                  rx={rx}
+                  ry={rx}
+                  stroke={layer.stroke}
+                  strokeWidth={layer.strokeWidth}
+                  transition={morphTransition}
+                />
+              );
+            }
+            return (
+              <rect
+                fill={layer.fill}
+                key={layer.key}
+                rx={rx}
+                ry={rx}
+                stroke={layer.stroke}
+                strokeWidth={layer.strokeWidth}
+                {...insetRect(geometry, layer.inset)}
+              />
+            );
+          }
         )}
       </g>
-      {geometry.valueLabel ? (
+      {geometry.valueLabel && morphTransition ? (
+        <m.text
+          animate={{ attrX: geometry.labelX, attrY: geometry.labelY }}
+          className={valueLabelClassName}
+          dominantBaseline="middle"
+          fill={valueLabelColor}
+          fontSize={12}
+          fontWeight={600}
+          initial={false}
+          opacity={opacity}
+          style={STATIC_LABEL_STYLE}
+          textAnchor="middle"
+          transform={geometry.labelTransform}
+          transition={morphTransition}
+        >
+          {geometry.valueLabel}
+        </m.text>
+      ) : null}
+      {geometry.valueLabel && !morphTransition ? (
         <text
           className={valueLabelClassName}
           dominantBaseline="middle"
@@ -493,7 +551,6 @@ const BarInner = memo(function BarInner({
 }: BarInnerProps) {
   const {
     data,
-    yScale: chartYScale,
     innerHeight,
     innerWidth,
     isLoaded,
@@ -504,8 +561,10 @@ const BarInner = memo(function BarInner({
     animationDuration,
     enterTransition,
     revealEpoch = 0,
+    yDomainTweenDuration,
   } = useChartStable();
   const { hoveredBarIndex = null } = useChartHover();
+  const reducedMotion = useReducedMotion();
 
   // Calculate stagger delay automatically if not provided
   // Total animation duration is ~1200ms, with 40% for stagger spread and 60% for bar animation
@@ -526,7 +585,11 @@ const BarInner = memo(function BarInner({
   }, [lines, dataKey]);
 
   const seriesConfig = lines[seriesIndex];
-  const valueScale = useYScale(yAxisId ?? seriesConfig?.yAxisId);
+  // Bars are laid out on the settled (target) value scale and morph there
+  // with Motion while the grid / axis tween the live scale, so a data change
+  // does not re-target every bar on every tween frame.
+  const valueScale = useSettledYScale(yAxisId ?? seriesConfig?.yAxisId);
+  const settledChartYScale = useSettledYScale();
 
   const isLegendDimmed =
     legendHoveredIndex !== null && legendHoveredIndex !== seriesIndex;
@@ -569,7 +632,7 @@ const BarInner = memo(function BarInner({
   // Hover-independent geometry: recomputed on data / layout changes only.
   const geometries = useMemo(() => {
     const result: BarGeometry[] = [];
-    const scale = isHorizontal ? chartYScale : valueScale;
+    const scale = isHorizontal ? settledChartYScale : valueScale;
     const zeroX = isHorizontal ? (scale(0) ?? 0) : 0;
     const zeroY = isHorizontal ? 0 : (scale(0) ?? innerHeight);
     const effectiveGroupGap = seriesCount > 1 ? groupGap : 0;
@@ -757,7 +820,7 @@ const BarInner = memo(function BarInner({
 
       result.push({
         // Use categoryValue as key since it's the unique identifier from data
-        key: `bar-${dataKey}-${categoryValue}`,
+        key: `bar-${categoryValue}`,
         index: i,
         x,
         y,
@@ -779,7 +842,7 @@ const BarInner = memo(function BarInner({
     barWidth,
     barXAccessor,
     baseKey,
-    chartYScale,
+    settledChartYScale,
     colorKey,
     cornerRadius,
     data,
@@ -805,6 +868,16 @@ const BarInner = memo(function BarInner({
   ]);
 
   const animating = animate && !isLoaded;
+  // Memoized: `StaticBar` is memoized on its props, so a fresh transition
+  // object per render would re-render every bar on hover.
+  const morphTransition = useMemo(
+    () => dataMorphTransition(yDomainTweenDuration, animate && !reducedMotion),
+    [animate, reducedMotion, yDomainTweenDuration]
+  );
+  // A bar whose category shows up after the reveal grows from its origin
+  // instead of popping in.
+  const barKeys = useMemo(() => geometries.map((bar) => bar.key), [geometries]);
+  const drawnKeys = useDrawnKeys(barKeys);
 
   const ditherConfig = useMemo(() => resolveDither(dither), [dither]);
   const ditherFrom = typeof dither === "object" ? dither.from : undefined;
@@ -921,11 +994,17 @@ const BarInner = memo(function BarInner({
         // Static bar after animation completes
         return (
           <StaticBar
+            enterFrom={
+              morphTransition && drawnKeys && !drawnKeys.has(bar.key)
+                ? collapsedBarBox(bar, isHorizontal)
+                : undefined
+            }
             fill={paint.fill}
             geometry={bar}
             insideStroke={insideStroke ?? bar.fill ?? stroke}
             insideStrokeWidth={insideStrokeWidth}
             key={bar.key}
+            morphTransition={morphTransition}
             opacity={isFaded ? fadedOpacity : 1}
             pattern={paint.pattern}
             valueLabelClassName={valueLabelClassName}

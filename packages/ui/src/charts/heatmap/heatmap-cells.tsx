@@ -10,6 +10,7 @@ import { memo, useCallback, useEffect, useMemo, useRef } from "react";
 import { DEFAULT_CHART_ENTER_TRANSITION } from "../animation";
 import { useIsomorphicLayoutEffect } from "../chart-parent-size";
 import type { ChartStatus } from "../chart-phase";
+import { DATA_MORPH_CSS_EASE, DATA_MORPH_DURATION_MS } from "../motion-utils";
 import {
   HEATMAP_LOADING_BASE_CELL_OPACITY,
   HEATMAP_LOADING_CONCEAL_MS,
@@ -18,6 +19,10 @@ import {
   resolveHeatmapWaveTiming,
 } from "./heatmap-animation";
 import { heatmapLevelCellFillOpacity } from "./heatmap-colors";
+
+/** Colour change on a data update, timed like the cartesian data morph. */
+const HEATMAP_DATA_FILL_TRANSITION = `fill ${DATA_MORPH_DURATION_MS}ms ${DATA_MORPH_CSS_EASE}, fill-opacity ${DATA_MORPH_DURATION_MS}ms ${DATA_MORPH_CSS_EASE}`;
+
 import {
   type HeatmapBin,
   type HeatmapColumn,
@@ -497,6 +502,11 @@ const HeatmapMotionCell = memo(function HeatmapMotionCell({
         ref={dataRectRef}
         style={{
           cursor: interactive ? "pointer" : undefined,
+          // At rest, new data cross-fades each cell to its new colour.
+          transition:
+            animateCells && isReadyResting
+              ? HEATMAP_DATA_FILL_TRANSITION
+              : undefined,
           // Centre in user space (not `transform-box: fill-box`, which makes
           // Chrome re-measure the bbox every frame of the enter animation).
           transformOrigin,

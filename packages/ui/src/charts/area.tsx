@@ -1,10 +1,15 @@
 "use client";
 
-import { type CurveFactory, curveMonotoneX } from "d3-shape";
+import { type CurveFactory, curveLinear, curveMonotoneX } from "d3-shape";
 
 import { useCallback, useId, useMemo, useRef, useState } from "react";
 import { AreaGradientDefs } from "./area-gradient-defs";
-import { chartCssVars, useChartStable, useYScale } from "./chart-context";
+import {
+  chartCssVars,
+  useChartStable,
+  useSettledYScale,
+  useYScale,
+} from "./chart-context";
 import type { ChartPhase, LoadingStyle } from "./chart-phase";
 import {
   areaDitherPath,
@@ -18,7 +23,7 @@ import {
   resolveLineLoadingPulseMode,
 } from "./line-loading-pulse";
 import { LINE_LOADING_LOOP_PAUSE_MS } from "./line-loading-timing";
-import { areaClosedD, LinePath, linePathD } from "./line-path";
+import { areaClosedD, LinePath } from "./line-path";
 import { LineLoadingSweep } from "./loading-sweep";
 import {
   resolveDashTailBounds,
@@ -28,7 +33,45 @@ import { SeriesDashTailOverlay } from "./series-dash-tail-overlay";
 import { SeriesHighlightLayer } from "./series-highlight-layer";
 import { SeriesHoverDim } from "./series-hover-dim";
 import { SeriesMarkers } from "./series-markers";
+import { seriesPathFromPoints } from "./series-path-utils";
 import type { SeriesPointMarkerStyle } from "./series-point-marker";
+import {
+  type DisplayedSeriesPath,
+  useAnimatedSeriesPath,
+} from "./use-animated-series-path";
+
+/**
+ * Closed area `d` for one data-morph frame: the animated top edge, then back
+ * along the animated base edge (stacked) or the plot floor.
+ */
+const NO_ROWS: Record<string, unknown>[] = [];
+
+function morphAreaD(
+  top: DisplayedSeriesPath,
+  base: DisplayedSeriesPath | null,
+  floor: number,
+  curve: CurveFactory
+): string {
+  const topPoints = top.points.filter((point) => !point.gap);
+  if (topPoints.length === 0) {
+    return "";
+  }
+  const topD = seriesPathFromPoints(
+    topPoints,
+    top.polyline ? curveLinear : curve
+  );
+  const basePoints = base?.points.filter((point) => !point.gap) ?? [];
+  if (basePoints.length === 0) {
+    const first = topPoints[0]?.x ?? 0;
+    const last = topPoints.at(-1)?.x ?? 0;
+    return `${topD}L${last},${floor}L${first},${floor}Z`;
+  }
+  const baseD = seriesPathFromPoints(
+    [...basePoints].reverse(),
+    base?.polyline ? curveLinear : curve
+  );
+  return `${topD}L${baseD.slice(1)}Z`;
+}
 
 export interface AreaProps {
   /** Key in data to use for y values */
@@ -217,8 +260,10 @@ export function Area({
     lines,
     chartPhase,
     notifyLoadingPulseComplete,
+    yDomainTweenDuration,
   } = useChartStable();
   const yScale = useYScale(yAxisId);
+  const settledYScale = useSettledYScale(yAxisId);
   const {
     handleLoadingPulseComplete,
     pulseMode,
@@ -241,6 +286,37 @@ export function Area({
   const plotKey = seriesConfig?.plotKey ?? dataKey;
   const baseKey = seriesConfig?.baseKey;
 
+  // Data changes while resting morph the edges (same tween as `Line`)
+  // instead of snapping; stacked areas morph their base edge too.
+  const useDataTransitionPath = animate && chartPhase === "ready";
+  const dataMorphOptions = {
+    chartPhase,
+    connectNulls,
+    curve,
+    durationMs: yDomainTweenDuration,
+    innerWidth,
+    renderData,
+    settledYScale,
+    xAccessor,
+    xScale,
+    yScale,
+  };
+  const { animatedPath: animatedTop, pathD: animatedTopD } =
+    useAnimatedSeriesPath({
+      ...dataMorphOptions,
+      dataKey: plotKey,
+      enabled: useDataTransitionPath,
+      hoverKey: dataKey,
+    });
+  const { animatedPath: animatedBase } = useAnimatedSeriesPath({
+    ...dataMorphOptions,
+    dataKey: baseKey ?? plotKey,
+    // Unstacked areas close onto the plot floor: nothing to track.
+    renderData: baseKey == null ? NO_ROWS : renderData,
+    enabled: useDataTransitionPath && baseKey != null,
+  });
+  const morphFrame = useDataTransitionPath && animatedTop != null;
+
   const pathRef = useRef<SVGPathElement>(null);
   const hasDashTail = resolveDashTailBounds(dashFromIndex, data.length);
   const { pathLength, pathD } = usePathStrokeMetrics(
@@ -252,6 +328,7 @@ export function Area({
       showLine,
       showSeriesContent,
       showLoadingPulse,
+      morphFrame ? animatedTopD : null,
     ],
     // Only the dash tail and loading pulse read the metrics; outside the
     // resting "ready" phase keep measuring so a pulse starts on a fresh path.
@@ -334,7 +411,7 @@ export function Area({
     (d: Record<string, unknown>) => xScale(xAccessor(d)) ?? 0,
     [xAccessor, xScale]
   );
-  const areaPathD = useMemo(
+  const restingAreaPathD = useMemo(
     () =>
       showFill
         ? areaClosedD(pathData, {
@@ -348,13 +425,25 @@ export function Area({
         : "",
     [curve, defined, getX, getY, getY0, pathData, showFill, yScale]
   );
-  const strokePathD = useMemo(
+  const floorY = yScale.range()[0] ?? innerHeight;
+  const areaPathD = useMemo(
     () =>
-      shouldMeasurePath
-        ? linePathD(pathData, { curve, defined, x: getX, y: getY })
-        : "",
-    [curve, defined, getX, getY, pathData, shouldMeasurePath]
+      morphFrame && animatedTop && showFill
+        ? morphAreaD(animatedTop, animatedBase, floorY, curve)
+        : restingAreaPathD,
+    [
+      animatedBase,
+      animatedTop,
+      curve,
+      floorY,
+      morphFrame,
+      restingAreaPathD,
+      showFill,
+    ]
   );
+  // The hook's `d` is the morph frame mid-tween and the resting stroke
+  // otherwise (same points, curve and gaps as `linePathD`).
+  const strokePathD = shouldMeasurePath ? animatedTopD : "";
 
   const ditherPathD = useMemo(() => {
     if (!(ditherConfig && showFill)) {

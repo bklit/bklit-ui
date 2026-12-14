@@ -9,6 +9,7 @@ import {
   ComposedSignalDemo,
 } from "@/components/docs/composed-chart-docs-preview";
 import { DateHighlightsComposedDemo } from "@/components/docs/date-highlights-demo";
+import { ComposedChartDataUpdateDemo } from "@/components/docs/composed-chart-data-update-demo";
 
 <ComponentPreview registryName="composed-chart">
   <ComposedChartDocsPreview />
@@ -211,6 +212,29 @@ Add a [`TrendLine`](/docs/utility/trend-line) per series you want to fit (bars o
 </ComposedChart>`}
 >
   <DateHighlightsComposedDemo />
+</ComponentShowcase>
+
+## Updating data smoothly
+
+When `data` changes after the reveal, every mark updates in place instead of replaying the enter animation. The y-domains tween (`yDomainTween`, on by default) so the grid and axis labels rescale; `Line`, `Area` and `ProfitLossLine` morph into their new shape, and `SeriesBar` columns move straight to their new height, with columns for new dates growing up from the baseline. During brush zoom (`xDomain`) the bars track the brush directly. With `prefers-reduced-motion` everything snaps.
+
+<ComponentShowcase
+  code={`const [range, setRange] = useState<"14d" | "30d">("14d");
+const data = useMemo(() => fullData.slice(range === "14d" ? -14 : -30), [range]);
+
+<ComposedChart data={data}>
+  <Grid horizontal />
+  <SeriesBar dataKey="orders" yAxisId="orders" radius={4} />
+  <Area dataKey="revenue" showLine={false} />
+  <Line dataKey="revenue" />
+  <YAxis />
+  <XAxis />
+  <ChartTooltip />
+</ComposedChart>`}
+  liveChartPreview
+  previewMinHeight={360}
+>
+  <ComposedChartDataUpdateDemo />
 </ComponentShowcase>
 
 ## See also

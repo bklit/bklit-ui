@@ -1,12 +1,13 @@
 "use client";
 
 import type { Transition } from "motion/react";
-import { m } from "motion/react";
+import { m, useReducedMotion } from "motion/react";
 import { useMemo } from "react";
-import { chartCssVars, useChart, useYScale } from "./chart-context";
+import { chartCssVars, useChart, useSettledYScale } from "./chart-context";
 import { useChartLegendHover } from "./chart-legend-hover";
-import { transitionWithDelay } from "./motion-utils";
+import { dataMorphTransition, transitionWithDelay } from "./motion-utils";
 import { computeSeriesBarWidth } from "./series-bar-layout";
+import { useDrawnKeys } from "./use-drawn-keys";
 import { stackSegmentPosition } from "./y-domain-utils";
 
 export function computeSeriesBarLayout(input: {
@@ -117,7 +118,10 @@ export function SeriesBar({
   fadedOpacity = 0.3,
   yAxisId,
 }: SeriesBarProps) {
-  const yScale = useYScale(yAxisId);
+  // Laid out on the settled y-scale: after the reveal, data changes morph
+  // each bar straight to its final box while the grid tweens the domain.
+  const yScale = useSettledYScale(yAxisId);
+  const reducedMotion = useReducedMotion();
   const {
     data,
     xScale,
@@ -138,6 +142,9 @@ export function SeriesBar({
     composedStackOffsets,
     composedStackGap,
     tooltipData,
+    chartPhase,
+    xDomain,
+    yDomainTweenDuration,
   } = useChart();
 
   const barKeys = useMemo(() => {
@@ -196,6 +203,16 @@ export function SeriesBar({
   const isLegendDimmed =
     legendHoveredIndex !== null && legendHoveredIndex !== seriesIndex;
   const hoveredIndex = tooltipData?.index ?? null;
+  // Brush zoom moves the x-domain continuously; bars track it directly.
+  const morphTransition = dataMorphTransition(
+    yDomainTweenDuration,
+    animate && !reducedMotion && chartPhase === "ready" && xDomain == null
+  );
+  const rowKeys = useMemo(
+    () => data.map((d) => String(xAccessor(d).getTime())),
+    [data, xAccessor]
+  );
+  const drawnKeys = useDrawnKeys(rowKeys);
 
   if (barScale) {
     console.warn(
@@ -261,6 +278,26 @@ export function SeriesBar({
           );
         }
 
+        if (morphTransition) {
+          return (
+            <MorphingSeriesBarRect
+              barHeight={barHeight}
+              barWidth={barWidth}
+              baselineY={originY}
+              fill={fill}
+              isNew={drawnKeys != null && !drawnKeys.has(categoryLabel)}
+              // Own key: switching from the plain-attribute rect below would
+              // strip x / y before Motion reads them.
+              key={`${categoryLabel}-morph`}
+              opacity={isFaded ? fadedOpacity : 1}
+              radius={effectiveRadius}
+              transition={morphTransition}
+              x={barLeft}
+              y={valueY}
+            />
+          );
+        }
+
         return (
           <m.rect
             animate={{ opacity: isFaded ? fadedOpacity : 1 }}
@@ -282,6 +319,46 @@ export function SeriesBar({
 }
 
 SeriesBar.displayName = "SeriesBar";
+
+/**
+ * A column after the reveal: data changes morph its box with Motion, and a
+ * column for a new date grows up from the baseline.
+ */
+function MorphingSeriesBarRect({
+  x,
+  y,
+  barWidth,
+  barHeight,
+  baselineY,
+  fill,
+  radius,
+  opacity,
+  isNew,
+  transition,
+}: {
+  x: number;
+  y: number;
+  barWidth: number;
+  barHeight: number;
+  baselineY: number;
+  fill: string;
+  radius: number;
+  opacity: number;
+  isNew: boolean;
+  transition: Transition;
+}) {
+  const box = { attrX: x, attrY: y, width: barWidth };
+  return (
+    <m.rect
+      animate={{ ...box, height: barHeight, opacity }}
+      fill={fill}
+      initial={isNew ? { ...box, attrY: baselineY, height: 0 } : false}
+      rx={radius}
+      ry={radius}
+      transition={{ ...transition, opacity: { duration: 0.12 } }}
+    />
+  );
+}
 
 interface SeriesBarRectProps {
   x: number;

@@ -110,6 +110,7 @@ export function Scatter({
         getPointOffset={jitter ? getPointOffset : undefined}
         inactiveBlur={inactiveMode === "blur" ? inactiveBlur : 0}
         inactiveOpacity={inactiveOpacity}
+        morphOnDataChange
         outlineColor={outlineColor}
         outlineWidth={outlineWidth}
         radius={radius}

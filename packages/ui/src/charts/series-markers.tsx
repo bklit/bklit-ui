@@ -1,5 +1,6 @@
 "use client";
 
+import { useReducedMotion } from "motion/react";
 import { type ReactNode, useCallback, useMemo } from "react";
 import { clipRevealTransition } from "./animation";
 import {
@@ -8,9 +9,11 @@ import {
   useChartHover,
   useChartHoverSelector,
   useChartStable,
+  useSettledYScale,
   useYScale,
 } from "./chart-context";
 import { useChartLegendHover } from "./chart-legend-hover";
+import { DATA_MORPH_CSS_EASE } from "./motion-utils";
 import {
   getSeriesMarkerVisualExtent,
   SeriesPointMarker,
@@ -32,6 +35,12 @@ export interface SeriesMarkersProps extends SeriesPointMarkerStyle {
     index: number,
     seriesIndex: number
   ) => { x: number; y: number };
+  /**
+   * After the reveal, place points on the settled y-scale and glide them to
+   * new positions when `data` changes (CSS transform transition, no JS per
+   * frame). Used by `Scatter`. Default: false
+   */
+  morphOnDataChange?: boolean;
 }
 
 interface PointAt {
@@ -67,6 +76,7 @@ export function SeriesMarkers({
   enterBlur = 2,
   showActiveHighlight = true,
   getPointOffset,
+  morphOnDataChange = false,
 }: SeriesMarkersProps) {
   // Stable slice only. Hover-driven dim + active-highlight live in the inner
   // <SeriesMarkersDimWrapper> / <SeriesMarkersActiveHighlight> components, so
@@ -81,7 +91,9 @@ export function SeriesMarkers({
     isLoaded,
     xAccessor,
     lines,
+    yDomainTweenDuration,
   } = useChartStable();
+  const reducedMotion = useReducedMotion();
 
   const seriesIndex = useMemo(() => {
     const index = lines.findIndex((line) => line.dataKey === dataKey);
@@ -89,7 +101,9 @@ export function SeriesMarkers({
   }, [lines, dataKey]);
 
   const seriesConfig = lines[seriesIndex];
-  const yScale = useYScale(seriesConfig?.yAxisId);
+  const liveYScale = useYScale(seriesConfig?.yAxisId);
+  const settledYScale = useSettledYScale(seriesConfig?.yAxisId);
+  const yScale = morphOnDataChange ? settledYScale : liveYScale;
   const seriesColor =
     defaultScatterColors[seriesIndex % defaultScatterColors.length] ??
     defaultScatterColors[0];
@@ -206,24 +220,50 @@ export function SeriesMarkers({
   // Plain dots render as bare circles (no component per point) — same
   // output as `StaticSeriesPointMarker`, a fraction of the mount cost.
   const plainDots = strokeWidth <= 0 && outlineWidth <= 0;
-  const baseMarkers = points.map((point) =>
-    plainDots ? (
+  const glide =
+    morphOnDataChange && animate && !reducedMotion && yDomainTweenDuration > 0
+      ? {
+          transition: `transform ${yDomainTweenDuration}ms ${DATA_MORPH_CSS_EASE}`,
+        }
+      : null;
+  const baseMarkers = points.map((point) => {
+    const key = `${dataKey}-${point.index}`;
+    if (glide) {
+      // Positioned by a CSS transform so a data change glides without a
+      // React render per frame.
+      return (
+        <g
+          key={key}
+          style={{
+            ...glide,
+            transform: `translate(${point.cx}px, ${point.cy}px)`,
+          }}
+        >
+          {plainDots ? (
+            <circle fill={resolvedFill} r={radius} />
+          ) : (
+            <StaticSeriesPointMarker cx={0} cy={0} {...markerStyle} />
+          )}
+        </g>
+      );
+    }
+    return plainDots ? (
       <circle
         cx={point.cx}
         cy={point.cy}
         fill={resolvedFill}
-        key={`${dataKey}-${point.index}`}
+        key={key}
         r={radius}
       />
     ) : (
       <StaticSeriesPointMarker
         cx={point.cx}
         cy={point.cy}
-        key={`${dataKey}-${point.index}`}
+        key={key}
         {...markerStyle}
       />
-    )
-  );
+    );
+  });
   const activeScale = showActiveHighlight ? 1.35 : 1;
 
   return (

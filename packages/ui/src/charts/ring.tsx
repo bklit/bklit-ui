@@ -16,6 +16,7 @@ import {
 } from "./ring-context";
 import { useEnterComplete } from "./use-enter-complete";
 import { useMountProgress } from "./use-mount-progress";
+import { useValueMorph } from "./use-value-morph";
 
 export type RingLineCap = "round" | "butt";
 
@@ -57,6 +58,55 @@ function RingProgressPath({
     return <path d={progressPath} fill={color} />;
   }
   return <m.path d={animatedProgressPath} fill={color} />;
+}
+
+/**
+ * After the reveal, a new value tweens the progress arc (and radii); the
+ * path is static again once the tween settles.
+ */
+function useRingProgressMorph({
+  progress,
+  radii,
+  startAngle,
+  arcRange,
+  lineCap,
+  enabled,
+}: {
+  progress: number;
+  radii: { innerRadius: number; outerRadius: number };
+  startAngle: number;
+  arcRange: number;
+  lineCap: RingProps["lineCap"];
+  enabled: boolean;
+}) {
+  const { values, morphing } = useValueMorph(
+    [progress, radii.innerRadius, radii.outerRadius],
+    { enabled }
+  );
+  const path = useTransform(values, ([value = 0, inner = 0, outer = 0]) => {
+    const currentEndAngle = startAngle + arcRange * value;
+    if (currentEndAngle <= startAngle + 0.01) {
+      return "";
+    }
+    const corner = lineCap === "round" ? (outer - inner) / 2 : 0;
+    return arcPath(inner, outer, startAngle, currentEndAngle, corner);
+  });
+  return { morphing, path };
+}
+
+function RingRestingProgress({
+  morph,
+  progressPath,
+  fill,
+}: {
+  morph: ReturnType<typeof useRingProgressMorph>;
+  progressPath: string;
+  fill: string;
+}) {
+  if (morph.morphing) {
+    return <m.path d={morph.path} fill={fill} />;
+  }
+  return progressPath ? <path d={progressPath} fill={fill} /> : null;
 }
 
 export const Ring = memo(function Ring({
@@ -124,6 +174,15 @@ export const Ring = memo(function Ring({
   });
 
   const enterScale = useTransform(expandProgress, [0, 1], [0, 1]);
+
+  const morph = useRingProgressMorph({
+    arcRange,
+    enabled: animate && expandComplete && progressComplete,
+    lineCap,
+    progress,
+    radii: getRingRadii(index),
+    startAngle,
+  });
 
   const handleMouseEnter = useCallback(
     () => setHoveredIndex(index),
@@ -218,7 +277,11 @@ export const Ring = memo(function Ring({
           }}
         >
           <path d={bgPath} fill={ringCssVars.ringBackground} />
-          {progressPath ? <path d={progressPath} fill={progressFill} /> : null}
+          <RingRestingProgress
+            fill={progressFill}
+            morph={morph}
+            progressPath={progressPath}
+          />
         </m.g>
       </g>
     );

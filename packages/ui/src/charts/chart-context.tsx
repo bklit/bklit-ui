@@ -664,7 +664,7 @@ export function useYScale(
 export function useSettledYScale(
   yAxisId?: string | number
 ): ScaleLinear<number, number> {
-  const { yDomainTargetByAxis, innerHeight } = useChartStable();
+  const { yDomainTargetByAxis } = useChartStable();
   const liveScale = useYScale(yAxisId);
   const id =
     yAxisId == null || yAxisId === "" ? DEFAULT_Y_AXIS_ID : String(yAxisId);
@@ -672,12 +672,16 @@ export function useSettledYScale(
     yDomainTargetByAxis?.[id] ?? yDomainTargetByAxis?.[DEFAULT_Y_AXIS_ID];
   const min = domain?.[0];
   const max = domain?.[1];
+  // The live scale's range (vertical `[innerHeight, 0]`, or `[0, innerWidth]`
+  // for a horizontal bar chart's value axis), read as primitives so the
+  // settled scale keeps its identity across y-domain tween frames.
+  const [rangeStart = 0, rangeEnd = 0] = liveScale.range();
   const settled = useMemo(
     () =>
       min == null || max == null
         ? null
-        : scaleLinear().domain([min, max]).range([innerHeight, 0]),
-    [min, max, innerHeight]
+        : scaleLinear().domain([min, max]).range([rangeStart, rangeEnd]),
+    [min, max, rangeStart, rangeEnd]
   );
   return settled ?? liveScale;
 }

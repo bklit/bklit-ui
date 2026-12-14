@@ -20,7 +20,7 @@ import {
 } from "./chart-context";
 import { useChartDataOverride } from "./chart-data-override";
 import { useElementSize } from "./chart-parent-size";
-import type { ChartPhase } from "./chart-phase";
+import { type ChartPhase, DEFAULT_Y_DOMAIN_TWEEN_MS } from "./chart-phase";
 import { Scatter, type ScatterProps } from "./scatter";
 import { ScatterChartInner } from "./scatter-chart-shell";
 import {
@@ -60,6 +60,13 @@ export interface ScatterChartProps {
    */
   formatXLabel?: (date: Date) => string;
   onPhaseChange?: (phase: ChartPhase) => void;
+  /**
+   * When `data` changes after the reveal, tween the y-axis and grid to the
+   * new domain while points glide to their new positions. Default: true
+   */
+  yDomainTween?: boolean;
+  /** Duration of the data-change tween in ms. Default: 500 */
+  yDomainTweenDuration?: number;
 }
 
 const DEFAULT_MARGIN: Margin = { top: 40, right: 40, bottom: 40, left: 40 };
@@ -123,6 +130,8 @@ interface ChartInnerProps {
   jitter: ResolvedScatterJitterConfig | null;
   formatXLabel?: (date: Date) => string;
   onPhaseChange?: (phase: ChartPhase) => void;
+  yDomainTween?: boolean;
+  yDomainTweenDuration?: number;
 }
 
 function ChartInner({
@@ -140,6 +149,8 @@ function ChartInner({
   jitter,
   formatXLabel,
   onPhaseChange,
+  yDomainTween,
+  yDomainTweenDuration,
 }: ChartInnerProps) {
   // Keyed by a string signature so new `children` identities (every parent
   // render) keep the same `lines` reference and skip the scale work.
@@ -168,6 +179,8 @@ function ChartInner({
       revealSignature={revealSignature}
       width={width}
       xDataKey={xDataKey}
+      yDomainTween={yDomainTween}
+      yDomainTweenDuration={yDomainTweenDuration}
     >
       {children}
     </ScatterChartInner>
@@ -188,6 +201,8 @@ export function ScatterChart({
   jitter: jitterProp,
   formatXLabel,
   onPhaseChange,
+  yDomainTween = true,
+  yDomainTweenDuration = DEFAULT_Y_DOMAIN_TWEEN_MS,
 }: ScatterChartProps) {
   const { data } = useChartDataOverride("ScatterChart", {
     data: dataProp,
@@ -228,6 +243,8 @@ export function ScatterChart({
             revealSignature={revealSignature}
             width={width}
             xDataKey={xDataKey}
+            yDomainTween={yDomainTween}
+            yDomainTweenDuration={yDomainTweenDuration}
           >
             {children}
           </ChartInner>

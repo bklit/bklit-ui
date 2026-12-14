@@ -299,6 +299,16 @@
           "target": "components/charts/use-mount-progress.ts"
         },
         {
+          "path": "src/charts/use-value-morph.ts",
+          "type": "registry:component",
+          "target": "components/charts/use-value-morph.ts"
+        },
+        {
+          "path": "src/charts/use-drawn-keys.ts",
+          "type": "registry:component",
+          "target": "components/charts/use-drawn-keys.ts"
+        },
+        {
           "path": "src/charts/use-enter-complete.ts",
           "type": "registry:component",
           "target": "components/charts/use-enter-complete.ts"

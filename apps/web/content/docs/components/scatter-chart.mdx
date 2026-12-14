@@ -7,6 +7,7 @@ import {
   ScatterChartDemo,
   ScatterJitterDemo,
 } from "@/components/docs/scatter-chart-demo";
+import { ScatterChartDataUpdateDemo } from "@/components/docs/scatter-chart-data-update-demo";
 
 <ComponentPreview registryName="scatter-chart">
   <ScatterChartDemo />
@@ -195,6 +196,28 @@ Color dots by vertical position with a chart-space gradient — lower values tow
   yGradient={{ from: "var(--color-red-500)", to: "var(--color-emerald-500)" }}
 />
 ```
+
+## Updating data smoothly
+
+When `data` changes after the reveal, points glide to their new positions instead of snapping, and the enter animation does not replay. The y-domain tweens with `yDomainTween` (on by default; `yDomainTweenDuration` sets the time, default `500`) so the grid and y-axis labels rescale while points move straight to their final place. Points are matched by row index. The glide is a CSS transform transition, so large scatter plots don't re-render every frame. With `prefers-reduced-motion` points snap.
+
+<ComponentShowcase
+  code={`const [week, setWeek] = useState<"w1" | "w2" | "w3">("w1");
+const data = useMemo(() => latencyByWeek[week], [week]);
+
+<ScatterChart data={data}>
+  <Grid horizontal />
+  <Scatter dataKey="p50" />
+  <Scatter dataKey="p95" />
+  <YAxis />
+  <XAxis />
+  <ChartTooltip />
+</ScatterChart>`}
+  liveChartPreview
+  previewMinHeight={360}
+>
+  <ScatterChartDataUpdateDemo />
+</ComponentShowcase>
 
 ## Props
 

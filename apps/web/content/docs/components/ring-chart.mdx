@@ -7,6 +7,7 @@ import {
   RingChartDemo,
   RingChartGridDemo,
 } from "@/components/docs/ring-chart-demo";
+import { RingChartDataUpdateDemo } from "@/components/docs/polar-data-update-demos";
 
 <ComponentPreview registryName="ring-chart">
   <RingChartDemo />
@@ -150,6 +151,25 @@ import { Ring, RingCenter, RingChart, RingGrid, RingLabels } from "@bklitui/ui/c
 ### Legend
 
 A composable legend component for ring charts, pie charts, and other visualizations. See the full [Legend documentation](/docs/components/legend) for all components and options.
+
+## Updating data smoothly
+
+When `data` changes after the reveal, each ring's progress arc sweeps to its new value instead of snapping, and the enter animation does not replay. The tween uses the same duration and ease as the cartesian charts' data morph, and the center value counts to the new total. With `prefers-reduced-motion` rings snap.
+
+<ComponentShowcase
+  code={`const [period, setPeriod] = useState<"q1" | "q2" | "q3">("q1");
+const data = byQuarter[period];
+
+<RingChart data={data}>
+  {data.map((item, index) => (
+    <Ring key={item.label} index={index} />
+  ))}
+</RingChart>`}
+  liveChartPreview
+  previewMinHeight={400}
+>
+  <RingChartDataUpdateDemo />
+</ComponentShowcase>
 
 ## Data Shape
 

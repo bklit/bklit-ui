@@ -56,3 +56,30 @@ export function springOptionsFromTransition(
     damping: Math.min(40, Math.max(12, 18 + duration * 4)),
   };
 }
+
+/**
+ * Duration and ease of a data-change morph — the same values as the
+ * y-domain tween (`DEFAULT_Y_DOMAIN_TWEEN_MS`, `LINE_LOADING_PULSE_EASE`),
+ * repeated here so polar charts can use them without the cartesian context.
+ */
+export const DATA_MORPH_DURATION_MS = 500;
+export const DATA_MORPH_EASE = [0.85, 0, 0.15, 1] as const;
+
+/**
+ * Transition for a data-change morph (bars, markers, slices): the same
+ * duration and ease as the y-domain tween, so shapes land with the axis.
+ * `null` when the morph is off (reduced motion, `animate={false}`, zero
+ * duration) — callers then render plain, snapping attributes.
+ */
+export function dataMorphTransition(
+  durationMs: number,
+  enabled: boolean
+): Transition | null {
+  if (!enabled || durationMs <= 0) {
+    return null;
+  }
+  return { duration: durationMs / 1000, ease: [...DATA_MORPH_EASE] };
+}
+
+/** {@link dataMorphTransition}'s ease as a CSS timing function. */
+export const DATA_MORPH_CSS_EASE = `cubic-bezier(${DATA_MORPH_EASE.join(", ")})`;

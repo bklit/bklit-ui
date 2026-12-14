@@ -526,6 +526,7 @@ export function Line({
     dataKey,
     durationMs: yDomainTweenDuration,
     enabled: useDataTransitionPath,
+    hoverKey: dataKey,
     innerWidth,
     renderData,
     settledYScale,

@@ -6,6 +6,7 @@ description: A composable React area chart with gradient fills, tooltips, and ho
 import { studioChartHref } from "@bklitui/studio";
 import { AreaChart, Area, Grid, XAxis, ChartTooltip, ChartBrush, ChartBrushLayout, PatternArea } from "@bklitui/ui/charts";
 import { AreaChartBrushDemo } from "@/components/docs/area-chart-brush-demo";
+import { AreaChartDataUpdateDemo } from "@/components/docs/area-chart-data-update-demo";
 import { AreaChartPatternDemo } from "@/components/docs/area-chart-pattern-demo";
 import { AreaGapsDemo, PercentAreaDemo, StackedAreaDemo } from "@/components/docs/stacked-area-demo";
 import { AreaChartYDomainDemo } from "@/components/docs/area-chart-y-domain-demo";
@@ -251,6 +252,33 @@ Renders the tooltip with crosshair, dots, and content box.
 | `content` | `(props) => ReactNode` | - | Custom content renderer |
 | `rows` | `(point) => TooltipRow[]` | - | Custom row generator |
 | `dateLabels` | `string[]` | — | Date-pill text per data row (pair with `XAxis` `labels`) |
+
+## Updating data smoothly
+
+When `data` changes (a date-range filter, an API refresh), the chart updates in place instead of replaying the enter animation. The y-domain tweens to the new scale (`yDomainTween`, on by default) — the grid and y-axis labels rescale, outgoing labels fade and new ones cascade in — and each area's edges morph into their new shape. Stacked areas morph their base edge too, so layers stay glued together. With `prefers-reduced-motion` the chart snaps to the new data.
+
+Keep `revealSignature` unchanged when updating data; it only replays the reveal.
+
+<ComponentShowcase
+  code={`const [range, setRange] = useState<"7d" | "30d" | "90d">("30d");
+const data = useMemo(
+  () => fullData.slice(-{ "7d": 7, "30d": 30, "90d": 90 }[range]),
+  [range]
+);
+
+<AreaChart data={data} stacked>
+  <Grid horizontal />
+  <Area dataKey="direct" />
+  <Area dataKey="referral" fill="var(--chart-line-secondary)" />
+  <YAxis />
+  <XAxis />
+  <ChartTooltip />
+</AreaChart>`}
+  liveChartPreview
+  previewMinHeight={360}
+>
+  <AreaChartDataUpdateDemo />
+</ComponentShowcase>
 
 ## Stacked areas
 
