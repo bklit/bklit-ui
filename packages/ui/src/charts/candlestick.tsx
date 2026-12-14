@@ -2,12 +2,15 @@
 
 import { bisector } from "d3-array";
 import type { Transition } from "motion/react";
-import { m } from "motion/react";
+import { m, useReducedMotion } from "motion/react";
 import { memo, useMemo } from "react";
-import { useChart, useYScale } from "./chart-context";
+import { useChart, useSettledYScale } from "./chart-context";
 import { useChartLegendHover } from "./chart-legend-hover";
 import { ohlcBucketStartTimes } from "./decimate-time-series";
-import { transitionWithDelay } from "./motion-utils";
+import { dataMorphTransition, transitionWithDelay } from "./motion-utils";
+
+/** Above this many drawn candles, data changes snap instead of morphing. */
+const MAX_MORPH_CANDLES = 160;
 
 const DEFAULT_POSITIVE = "url(#candlestick-positive)";
 const DEFAULT_NEGATIVE = "url(#candlestick-negative)";
@@ -149,10 +152,69 @@ const renderIndexForTime = bisector<CandleGeometry, number>(
   (geometry) => geometry.time
 ).left;
 
+/**
+ * A candle `<rect>`: plain attributes at rest, or a Motion rect whose box
+ * morphs to new data with `morph` (attribute animation, no re-render per
+ * frame).
+ */
+function CandleRect({
+  morph,
+  x,
+  y,
+  width,
+  height,
+  fill,
+  rounded = false,
+  stroke,
+  strokeWidth,
+}: {
+  morph: Transition | null;
+  x: number;
+  y: number;
+  width: number;
+  height: number;
+  fill: string;
+  rounded?: boolean;
+  stroke?: string;
+  strokeWidth?: number;
+}) {
+  const radius = rounded ? 1 : undefined;
+  if (!morph) {
+    return (
+      <rect
+        fill={fill}
+        height={height}
+        rx={radius}
+        ry={radius}
+        stroke={stroke}
+        strokeWidth={strokeWidth}
+        width={width}
+        x={x}
+        y={y}
+      />
+    );
+  }
+  return (
+    <m.rect
+      animate={{ attrX: x, attrY: y, width, height }}
+      fill={fill}
+      initial={false}
+      rx={radius}
+      ry={radius}
+      stroke={stroke}
+      strokeWidth={strokeWidth}
+      transition={morph}
+    />
+  );
+}
+
 const CandlestickBody = memo(function CandlestickBody({
   geometry,
+  morph = null,
 }: {
   geometry: CandleGeometry;
+  /** Data-change morph transition; `null` snaps. */
+  morph?: Transition | null;
 }) {
   const {
     wickLeft,
@@ -170,18 +232,19 @@ const CandlestickBody = memo(function CandlestickBody({
 
   return (
     <>
-      <rect
+      <CandleRect
         fill={wickFill}
         height={wickHeight}
+        morph={morph}
         width={WICK_WIDTH}
         x={wickLeft}
         y={wickTop}
       />
-      <rect
+      <CandleRect
         fill={bodySolidFill}
         height={bodyHeight}
-        rx={1}
-        ry={1}
+        morph={morph}
+        rounded
         stroke={bodySolidFill}
         strokeWidth={1}
         width={candleWidth}
@@ -189,22 +252,22 @@ const CandlestickBody = memo(function CandlestickBody({
         y={bodyTop}
       />
       {bodyPattern ? (
-        <rect
+        <CandleRect
           fill={bodyPattern}
           height={bodyHeight}
-          rx={1}
-          ry={1}
+          morph={morph}
+          rounded
           width={candleWidth}
           x={bodyLeft}
           y={bodyTop}
         />
       ) : null}
       {insideStrokeWidth > 0 ? (
-        <rect
+        <CandleRect
           fill="none"
           height={Math.max(0, bodyHeight - insideStrokeWidth)}
-          rx={1}
-          ry={1}
+          morph={morph}
+          rounded
           stroke={bodySolidFill}
           strokeWidth={insideStrokeWidth}
           width={Math.max(0, candleWidth - insideStrokeWidth)}
@@ -220,16 +283,20 @@ const CandlestickBodies = memo(function CandlestickBodies({
   geometries,
   fadedOpacity,
   legendHoveredIndex,
+  morph,
 }: {
   geometries: CandleGeometry[];
   fadedOpacity: number;
   legendHoveredIndex: number | null;
+  morph: Transition | null;
 }) {
   return (
     <>
       {geometries.map((geometry) => (
         <g
-          key={geometry.time}
+          // Morph mode gets its own keys: Motion rects must mount fresh
+          // rather than take over plain ones.
+          key={morph ? `m-${geometry.time}` : geometry.time}
           opacity={geometryDimOpacity(
             geometry,
             fadedOpacity,
@@ -237,7 +304,7 @@ const CandlestickBodies = memo(function CandlestickBodies({
           )}
           style={CANDLE_FADE_STYLE}
         >
-          <CandlestickBody geometry={geometry} />
+          <CandlestickBody geometry={geometry} morph={morph} />
         </g>
       ))}
     </>
@@ -339,8 +406,14 @@ export function Candlestick({
     columnWidth,
     hoveredCandleIndex: chartHoveredCandleIndex,
     tooltipData,
+    xDomain,
+    yDomainTweenDuration,
   } = useChart();
-  const yScale = useYScale(yAxisId);
+  // Candles lay out on the settled y-scale and morph there with Motion while
+  // the grid / axis tween the domain, so a data change never re-targets every
+  // candle on every tween frame.
+  const yScale = useSettledYScale(yAxisId);
+  const reducedMotion = useReducedMotion();
   const { hoveredIndex: legendHoveredIndex } = useChartLegendHover();
   // `CandlestickChart` publishes `bandWidth` and the default gradient defs;
   // inside other time-series shells (ComposedChart) size candles from the
@@ -430,6 +503,20 @@ export function Candlestick({
   const staggerDelayMs =
     geometries.length > 0 ? (animationDuration * 0.6) / geometries.length : 0;
 
+  // Brush zoom (`xDomain`) tracks the pointer directly, and very dense series
+  // snap: hundreds of per-candle Motion rects cost more than they show.
+  const morph = useMemo(
+    () =>
+      dataMorphTransition(
+        yDomainTweenDuration,
+        animate &&
+          !reducedMotion &&
+          xDomain == null &&
+          geometries.length <= MAX_MORPH_CANDLES
+      ),
+    [animate, geometries.length, reducedMotion, xDomain, yDomainTweenDuration]
+  );
+
   if (animate && !isLoaded) {
     return (
       <g className="chart-candlesticks">
@@ -460,6 +547,7 @@ export function Candlestick({
           fadedOpacity={fadedOpacity}
           geometries={geometries}
           legendHoveredIndex={legendHoveredIndex}
+          morph={morph}
         />
       </g>
       {highlightGeometry ? (

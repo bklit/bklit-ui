@@ -4,6 +4,7 @@ description: A composable React candlestick chart for OHLC data with gradients, 
 ---
 
 import { CandlestickChartDemo } from "@/components/docs/candlestick-chart-demo";
+import { CandlestickChartDataUpdateDemo } from "@/components/docs/candlestick-chart-data-update-demo";
 
 <ComponentPreview registryName="candlestick-chart">
   <CandlestickChartDemo />
@@ -80,3 +81,23 @@ Pass a custom `content` renderer to `ChartTooltip` that receives `{ point, index
 ### Background
 
 Use [`Background`](/docs/utility/background) instead of `Grid` for a pattern fill behind candles. See **Pattern Background** examples on the [candlestick chart gallery](/charts/candlestick-chart).
+
+## Updating data smoothly
+
+When `data` changes after the reveal (a range switch, a new ticker, a refresh), candles morph to their new bodies and wicks instead of snapping, and the enter animation does not replay. The price axis tweens to its new domain with `yDomainTween` (on by default; `yDomainTweenDuration` sets the time, default `500`), so the grid and y-axis labels rescale while each candle moves straight to its final position. During brush zoom (`xDomain`), and above 160 drawn candles, candles track the data directly instead. With `prefers-reduced-motion` everything snaps.
+
+<ComponentShowcase
+  code={`const [ticker, setTicker] = useState<"acme" | "nano">("acme");
+const data = useMemo(() => prices[ticker].slice(-30), [ticker]);
+
+<CandlestickChart data={data}>
+  <Grid horizontal />
+  <Candlestick />
+  <YAxis />
+  <XAxis />
+</CandlestickChart>`}
+  liveChartPreview
+  previewMinHeight={360}
+>
+  <CandlestickChartDataUpdateDemo />
+</ComponentShowcase>

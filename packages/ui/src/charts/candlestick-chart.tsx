@@ -34,14 +34,19 @@ import {
 import { useChartDataOverride } from "./chart-data-override";
 import { shortDateFmt } from "./chart-formatters";
 import { ParentSize } from "./chart-parent-size";
-import { DEFAULT_CHART_LIFECYCLE } from "./chart-phase";
+import {
+  DEFAULT_CHART_LIFECYCLE,
+  DEFAULT_Y_DOMAIN_TWEEN_MS,
+} from "./chart-phase";
 import {
   decimateOhlcData,
   maxRenderPointsForWidth,
 } from "./decimate-time-series";
 import { useReferenceAreaConfigs } from "./reference-area-config";
+import { useAnimatedYDomains } from "./use-animated-y-domains";
 import { useChartInteraction } from "./use-chart-interaction";
-import { wrapSingleYScale } from "./y-axis-scales";
+import { DEFAULT_Y_AXIS_ID, wrapSingleYScale } from "./y-axis-scales";
+import type { YDomain } from "./y-domain-utils";
 
 export interface OHLCDataPoint {
   date: Date;
@@ -80,6 +85,13 @@ export interface CandlestickChartProps {
   xDomainSlotCount?: number;
   /** Child components (Candlestick, Grid, XAxis, YAxis, ChartTooltip, etc.) */
   children: ReactNode;
+  /**
+   * When `data` changes after the reveal, tween the price axis and grid to
+   * the new domain while candles morph to their new size. Default: true
+   */
+  yDomainTween?: boolean;
+  /** Duration of the data-change tween in ms. Default: 500 */
+  yDomainTweenDuration?: number;
 }
 
 const DEFAULT_MARGIN: Margin = { top: 40, right: 40, bottom: 40, left: 40 };
@@ -99,6 +111,8 @@ interface ChartInnerProps {
   xDomainSlotCount?: number;
   children: ReactNode;
   containerRef: React.RefObject<HTMLDivElement | null>;
+  yDomainTween: boolean;
+  yDomainTweenDuration: number;
 }
 
 function ChartInner(props: ChartInnerProps) {
@@ -124,6 +138,8 @@ const ChartCore = memo(function ChartCore({
   xDomainSlotCount,
   children,
   containerRef,
+  yDomainTween,
+  yDomainTweenDuration,
 }: ChartInnerProps) {
   const [isLoaded, setIsLoaded] = useState(false);
   const [revealEpoch, setRevealEpoch] = useState(1);
@@ -159,7 +175,7 @@ const ChartCore = memo(function ChartCore({
       .range([padding, innerWidth - padding]);
   }, [innerWidth, data, xAccessor, slotWidth, xDomain]);
 
-  const yScale = useMemo(() => {
+  const targetYScale = useMemo(() => {
     let minVal = Number.POSITIVE_INFINITY;
     let maxVal = Number.NEGATIVE_INFINITY;
     for (const d of data) {
@@ -227,6 +243,31 @@ const ChartCore = memo(function ChartCore({
     return () => clearTimeout(timer);
   }, [animationDuration, revealSignature]);
 
+  // Data changes after the reveal tween the price domain (grid, axis labels,
+  // tooltip); candles lay out on the settled scale (`yDomainTargetByAxis`)
+  // and morph there with Motion.
+  const targetDomainsByAxis = useMemo(
+    () => ({
+      [DEFAULT_Y_AXIS_ID]: targetYScale.domain() as YDomain,
+    }),
+    [targetYScale]
+  );
+  const animatedDomainsByAxis = useAnimatedYDomains({
+    chartPhase: isLoaded ? "ready" : "revealing",
+    durationMs: yDomainTweenDuration,
+    enabled: yDomainTween,
+    skeletonByAxis: targetDomainsByAxis,
+    targetByAxis: targetDomainsByAxis,
+    tweenOnTargetChange: yDomainTween,
+  });
+  const animatedDomain = animatedDomainsByAxis[DEFAULT_Y_AXIS_ID];
+  const yScale = useMemo(
+    () =>
+      animatedDomain
+        ? targetYScale.copy().domain(animatedDomain)
+        : targetYScale,
+    [animatedDomain, targetYScale]
+  );
   const yScales = useMemo(() => wrapSingleYScale(yScale), [yScale]);
 
   const { hoverStore, interactionHandlers, interactionStyle } =
@@ -323,8 +364,14 @@ const ChartCore = memo(function ChartCore({
       clearSelection,
       bandWidth,
       hoveredCandleIndex,
+      xDomain,
+      yDomainTweenDuration,
+      yDomainTargetByAxis: targetDomainsByAxis,
     }),
     [
+      xDomain,
+      yDomainTweenDuration,
+      targetDomainsByAxis,
       data,
       renderData,
       xScale,
@@ -424,6 +471,8 @@ export function CandlestickChart({
   xDomain,
   xDomainSlotCount,
   children,
+  yDomainTween = true,
+  yDomainTweenDuration = DEFAULT_Y_DOMAIN_TWEEN_MS,
 }: CandlestickChartProps) {
   const { data } = useChartDataOverride("CandlestickChart", {
     data: dataProp,
@@ -455,6 +504,8 @@ export function CandlestickChart({
               xDataKey={xDataKey}
               xDomain={xDomain}
               xDomainSlotCount={xDomainSlotCount}
+              yDomainTween={yDomainTween}
+              yDomainTweenDuration={yDomainTweenDuration}
             >
               {children}
             </ChartInner>

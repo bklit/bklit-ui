@@ -3,7 +3,7 @@
 import type { ScaleBand as D3ScaleBand } from "d3-scale";
 import type { Transition } from "motion/react";
 import { m, useReducedMotion } from "motion/react";
-import { memo, useEffect, useId, useMemo, useRef } from "react";
+import { memo, useId, useMemo } from "react";
 import { barDepthAndRise, barDepthMaxDepth } from "./bar-depth-geometry";
 import {
   type BarValueLabelOrientation,
@@ -25,6 +25,7 @@ import {
   resolveDither,
 } from "./dither/dither-core";
 import { dataMorphTransition, transitionWithDelay } from "./motion-utils";
+import { useDrawnKeys } from "./use-drawn-keys";
 import { stackSegmentPosition } from "./y-domain-utils";
 
 type ScaleBand<Domain extends { toString(): string }> = D3ScaleBand<Domain>;
@@ -819,7 +820,7 @@ const BarInner = memo(function BarInner({
 
       result.push({
         // Use categoryValue as key since it's the unique identifier from data
-        key: `bar-${dataKey}-${categoryValue}`,
+        key: `bar-${categoryValue}`,
         index: i,
         x,
         y,
@@ -867,17 +868,16 @@ const BarInner = memo(function BarInner({
   ]);
 
   const animating = animate && !isLoaded;
-  const morphTransition = dataMorphTransition(
-    yDomainTweenDuration,
-    animate && !reducedMotion
+  // Memoized: `StaticBar` is memoized on its props, so a fresh transition
+  // object per render would re-render every bar on hover.
+  const morphTransition = useMemo(
+    () => dataMorphTransition(yDomainTweenDuration, animate && !reducedMotion),
+    [animate, reducedMotion, yDomainTweenDuration]
   );
-  // Keys drawn in the last commit: a bar whose category shows up after the
-  // reveal grows from its origin instead of popping in.
-  const drawnKeysRef = useRef<Set<string> | null>(null);
-  useEffect(() => {
-    drawnKeysRef.current = new Set(geometries.map((bar) => bar.key));
-  }, [geometries]);
-  const drawnKeys = drawnKeysRef.current;
+  // A bar whose category shows up after the reveal grows from its origin
+  // instead of popping in.
+  const barKeys = useMemo(() => geometries.map((bar) => bar.key), [geometries]);
+  const drawnKeys = useDrawnKeys(barKeys);
 
   const ditherConfig = useMemo(() => resolveDither(dither), [dither]);
   const ditherFrom = typeof dither === "object" ? dither.from : undefined;
