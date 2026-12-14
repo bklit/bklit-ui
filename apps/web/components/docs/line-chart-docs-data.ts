@@ -1,3 +1,5 @@
+import type { ChartMarker } from "@bklitui/ui/charts";
+
 /** Shared demo data for line-chart docs (kept out of MDX to reduce dev compile weight). */
 export const lineChartDocsData = [
   {
@@ -148,7 +150,7 @@ export const lineChartDocsData = [
   { date: new Date(), users: 2400, pageviews: 9000 },
 ];
 
-export const lineChartDocsMarkers = [
+export const lineChartDocsMarkers: ChartMarker[] = [
   {
     date: new Date(Date.now() - 5 * 24 * 60 * 60 * 1000),
     icon: "🚀",

@@ -7,9 +7,10 @@ import { studioChartHref } from "@bklitui/studio";
 import { LineChart, Line, Grid, ChartTooltip, XAxis } from "@bklitui/ui/charts";
 import { GridHorizontalDemo, GridVerticalDemo, GridBothDemo, GridSolidDemo, GridNoFadeDemo, GridDenseDemo, GridHideEdgeLinesDemo } from "@/components/docs/grid-demo";
 import { OpenInStudioButton } from "@/components/docs/open-in-studio-button";
+import { GridCustomize, GridCustomizePreview } from "@/components/docs/customize/pages/grid";
 
-<ComponentPreview registryName="grid">
-  <GridBothDemo />
+<ComponentPreview controls={<GridCustomize />} registryName="grid">
+  <GridCustomizePreview />
 </ComponentPreview>
 
 ## Installation

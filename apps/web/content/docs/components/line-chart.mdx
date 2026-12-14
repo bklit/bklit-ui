@@ -13,26 +13,18 @@ import { LineGapsDemo } from "@/components/docs/stacked-area-demo";
 import { ProjectionLineDemo } from "@/components/docs/projection-line-demo";
 import { BandRangeDemo } from "@/components/docs/band-demo";
 import { DateHighlightsLineDemo } from "@/components/docs/date-highlights-demo";
-import { MarkerContentDemo } from "@/components/docs/marker-content-demo";
 import { OpenInStudioButton } from "@/components/docs/open-in-studio-button";
+import {
+  LineChartCustomize,
+  LineChartCustomizePreview,
+} from "@/components/docs/customize/pages/line-chart";
 import {
   lineChartDocsData as chartData,
   lineChartDocsMarkers as demoMarkers,
 } from "@/components/docs/line-chart-docs-data";
 
-<ComponentPreview registryName="line-chart">
-  <div className="w-full">
-    <LineChart data={chartData}>
-      <Grid horizontal />
-      <Line dataKey="users" stroke="var(--chart-line-primary)" />
-      <Line dataKey="pageviews" stroke="var(--chart-line-secondary)" />
-      <ChartMarkers items={demoMarkers} />
-      <XAxis />
-      <ChartTooltip>
-        <MarkerContentDemo markers={demoMarkers} />
-      </ChartTooltip>
-    </LineChart>
-  </div>
+<ComponentPreview controls={<LineChartCustomize />} registryName="line-chart">
+  <LineChartCustomizePreview />
 </ComponentPreview>
 
 Use the Bklit UI line chart to plot time-series data as one or more lines. Build it from small parts (`LineChart`, `Line`, `Grid`, `XAxis`, `ChartTooltip`) and add markers, bands, projections, glow or brush zoom as you need them. It's a React component you install with the shadcn/ui CLI and own outright.
