@@ -57,6 +57,13 @@ function resolveFeatureFill(
   );
 }
 
+/**
+ * Resting regions cross-fade to a new colour when the data changes (timed
+ * like the cartesian data morph); `motion-safe` skips it for reduced motion.
+ */
+const STATIC_FEATURE_CLASS =
+  "cursor-pointer motion-safe:transition-[fill] motion-safe:duration-500 motion-safe:ease-[cubic-bezier(0.85,0,0.15,1)]";
+
 const StaticFeatureLayer = memo(function StaticFeatureLayer({
   records,
   stroke,
@@ -89,7 +96,7 @@ const StaticFeatureLayer = memo(function StaticFeatureLayer({
         {records.map((record) => (
           // biome-ignore lint/a11y/noStaticElementInteractions: SVG path used as hover hitbox
           <path
-            className="cursor-pointer"
+            className={STATIC_FEATURE_CLASS}
             d={record.path}
             fill={record.fill}
             key={`base-${record.index}`}
@@ -119,7 +126,7 @@ const StaticFeatureLayer = memo(function StaticFeatureLayer({
           .map((record) => (
             // biome-ignore lint/a11y/noStaticElementInteractions: SVG path used as hover hitbox
             <path
-              className="cursor-pointer"
+              className={STATIC_FEATURE_CLASS}
               d={record.path}
               fill={record.fill}
               key={`base-${record.index}`}
@@ -134,7 +141,7 @@ const StaticFeatureLayer = memo(function StaticFeatureLayer({
       {highlighted.map((record) => (
         // biome-ignore lint/a11y/noStaticElementInteractions: SVG path used as hover hitbox
         <path
-          className="cursor-pointer"
+          className={STATIC_FEATURE_CLASS}
           d={record.path}
           fill={record.fill}
           key={`highlight-${record.index}`}

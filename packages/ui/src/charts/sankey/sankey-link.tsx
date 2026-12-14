@@ -16,6 +16,23 @@ import {
 // Helper to get node index from link source/target
 type NodeOrIndex = SankeyNodeType<SankeyNodeDatum, SankeyLinkDatum> | number;
 
+/**
+ * React keys for links: endpoints plus an occurrence count for parallel
+ * links. Not the value — keying on it remounted a link (replaying its
+ * draw-in) on every data update.
+ */
+function linkKeys(links: readonly { source: unknown; target: unknown }[]) {
+  const seen = new Map<string, number>();
+  return links.map((link) => {
+    const source = getNodeIndex(link.source as NodeOrIndex) ?? -1;
+    const target = getNodeIndex(link.target as NodeOrIndex) ?? -1;
+    const pair = `${source}-${target}`;
+    const occurrence = seen.get(pair) ?? 0;
+    seen.set(pair, occurrence + 1);
+    return `link-${pair}-${occurrence}`;
+  });
+}
+
 function getNodeIndex(nodeOrIndex: NodeOrIndex): number | undefined {
   if (typeof nodeOrIndex === "number") {
     return nodeOrIndex;
@@ -255,6 +272,8 @@ export function SankeyLink({
     });
   }, [links, useGradient, stroke, getLinkColor, getNodeColorFn]);
 
+  const keys = useMemo(() => linkKeys(links), [links]);
+
   return (
     <g className="sankey-links">
       {/* Pattern and gradient definitions */}
@@ -324,7 +343,7 @@ export function SankeyLink({
             index={index}
             isFaded={isFaded}
             isHighlighted={isHighlighted}
-            key={`link-${sourceIdx}-${targetIdx}-${link.width ?? link.value ?? ""}`}
+            key={keys[index]}
             onMouseEnter={handleMouseEnter}
             onMouseLeave={handleMouseLeave}
             path={path}
