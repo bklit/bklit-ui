@@ -41,9 +41,7 @@ function LibraryCell({ id }: { id: BenchLibraryId }) {
         />
         <span className="text-foreground">{libraryName(id)}</span>
         <span className="font-mono font-normal text-muted-foreground text-xs">
-          {id === "bklit"
-            ? `@${REFERENCE_RUN.bklit.commit}`
-            : info?.version}
+          {id === "bklit" ? `@${REFERENCE_RUN.bklit.commit}` : info?.version}
           {info?.renderer === "canvas" ? " · canvas" : ""}
         </span>
       </span>
