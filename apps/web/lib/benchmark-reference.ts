@@ -224,11 +224,11 @@ export function getReferenceSummary(
     const values = `(${formatBytes(bklitBundle.total.gzipBytes)} vs ${formatBytes(otherBundle.gzipBytes)} gzip)`;
     let sentence: string;
     if (Math.abs(ratio - 1) <= SAME_THRESHOLD) {
-      sentence = `A minimal Bklit line chart ships about as much JavaScript as ${name}'s ${values}.`;
+      sentence = `A minimal Bklit line chart ships about as much JavaScript as ${name} ${values}.`;
     } else if (ratio > 1) {
-      sentence = `A minimal Bklit line chart is ${formatRatio(ratio)} smaller than ${name}'s ${values}.`;
+      sentence = `A minimal Bklit line chart is ${formatRatio(ratio)} smaller than a minimal ${name} line chart ${values}.`;
     } else {
-      sentence = `A minimal Bklit line chart is ${formatRatio(ratio)} larger than ${name}'s ${values}; without Motion, Bklit's own code is ${formatBytes(bklitBundle.withoutMotion.gzipBytes)}.`;
+      sentence = `A minimal Bklit line chart is ${formatRatio(ratio)} larger than a minimal ${name} line chart ${values}; without Motion, Bklit's own code is ${formatBytes(bklitBundle.withoutMotion.gzipBytes)}.`;
     }
     bundle = {
       bklitGzipBytes: bklitBundle.total.gzipBytes,
@@ -269,6 +269,18 @@ export function formatReferenceDate(iso: string = REFERENCE_RUN.date): string {
   }).format(new Date(iso));
 }
 
+const HEADLINE_VERBS: Record<ReferenceMetric, string> = {
+  mountMs: "mount",
+  updateMs: "update",
+  hoverMs: "handle hover",
+  domNodes: "render",
+};
+
+/** "Headless Linux server" → "headless Linux server". */
+export function lowerFirst(text: string): string {
+  return text.charAt(0).toLowerCase() + text.slice(1);
+}
+
 /**
  * One-line headline for llms.txt and similar: how many libraries Bklit beat
  * on mount, update and hover for the main line chart, with the range.
@@ -287,9 +299,9 @@ export function getReferenceHeadline(
         summary.comparisons.filter((c) => c.metric === metric.id)
       );
       const faster = comparisons.filter((c) => c.outcome === "faster").length;
-      return `${metric.label.split(" ")[0]?.toLowerCase()} faster than ${faster} of ${comparisons.length}`;
+      return `faster to ${HEADLINE_VERBS[metric.id]} than ${faster} of ${comparisons.length}`;
     }
   );
   const { environment } = REFERENCE_RUN;
-  return `Reference run (${formatReferenceDate()}, ${environment.browser.name} ${environment.browser.version.split(".")[0]} on a ${environment.device.toLowerCase()}), ${chartPhrase(kind, size).slice(2)}: Bklit was ${parts.join(", ")} other libraries (medians).`;
+  return `Reference run (${formatReferenceDate()}, ${environment.browser.name} ${environment.browser.version.split(".")[0]} on a ${lowerFirst(environment.device)}), ${chartPhrase(kind, size).slice(2)}: Bklit was ${parts.join(", ")} other libraries (medians).`;
 }

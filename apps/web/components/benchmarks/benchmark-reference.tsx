@@ -9,6 +9,7 @@ import {
   getReferenceLibraries,
   getReferenceResult,
   getReferenceSummary,
+  lowerFirst,
   REFERENCE_MAIN_SIZE,
   REFERENCE_METRICS,
   REFERENCE_RUN,
@@ -349,9 +350,7 @@ export function BenchmarkReference() {
             Reference run, {date}: Bklit UI {bklit.version}
             {bklit.commit ? ` (commit ${bklit.commit})` : ""} vs {versus}.{" "}
             {environment.browser.name} {environment.browser.version} on a{" "}
-            {environment.device.charAt(0).toLowerCase() +
-              environment.device.slice(1)}
-            .
+            {lowerFirst(environment.device)}.
           </>
         }
         title="Reference results"
@@ -364,13 +363,12 @@ export function BenchmarkReference() {
         >
           <BenchPanel className="text-sm">
             <p className="mb-4 text-muted-foreground">
-              Measured once on {date} on a {environment.device.toLowerCase()},
-              not on a typical laptop or phone, so absolute numbers will differ
-              on yours; the ratios between libraries are the useful part. This
-              is an informal comparison: every library here is excellent, and
-              each was set up from its own docs. Where Bklit is slower or
-              larger, it says so. Run the live benchmark below to check on your
-              device.
+              Measured once on {date} on a {lowerFirst(environment.device)}, not
+              on a typical laptop or phone, so absolute numbers will differ on
+              yours; the ratios between libraries are the useful part. This is
+              an informal comparison: every library here is excellent, and each
+              was set up from its own docs. Where Bklit is slower or larger, it
+              says so. Run the live benchmark below to check on your device.
             </p>
             <ul className="flex list-disc flex-col gap-1.5 pl-5">
               {summaries.map((summary) => (

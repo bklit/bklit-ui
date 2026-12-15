@@ -130,7 +130,7 @@ export const BENCH_LIBRARIES: Record<BenchLibraryId, BenchLibraryMeta> = {
     // Highcharts `plotOptions.series.animation.duration` default.
     initialAnimationMs: 1000,
     notes:
-      "SVG. The full highcharts package (there's no tree-shaken entry) through highcharts-react-official. spline/areaspline series (Highcharts has no monotone curve), point markers off on lines to match Bklit, shared tooltip with an x crosshair, datetime x axis, data as [x, y] arrays (the fast path), no boost module, credits left on. Highcharts is free for non-commercial use; commercial use needs a licence.",
+      "SVG. The full highcharts package (there's no tree-shaken entry) through highcharts-react-official. spline/areaspline series (Highcharts has no monotone curve), point markers off on lines to match Bklit, shared tooltip with an x crosshair, datetime x axis, data as [x, y] arrays (the fast path), no boost module, credits left on. Highcharts is commercial software: its licence covers non-commercial use separately, and other use (including on public websites) needs a paid licence; check its terms before using it yourself.",
   },
   plotly: {
     id: "plotly",
