@@ -3,7 +3,6 @@
 import { Icon, type IconName } from "@bklitui/icons";
 import { Badge } from "@/components/ui/badge";
 import { cn } from "@/lib/utils";
-import { BENCH_ADAPTERS } from "./adapters";
 import {
   BENCH_LIBRARY_COLORS,
   benchBundleSize,
@@ -21,6 +20,7 @@ import {
   headToHead,
   scoreBenchResults,
 } from "./benchmark-score";
+import { BENCH_LIBRARIES } from "./libraries";
 import type { BenchLibraryId, BenchResult } from "./types";
 
 const RANK_ICONS: Record<number, IconName> = {
@@ -65,7 +65,7 @@ function bundleGzipBytes(
 }
 
 function ScoreCard({ entry }: { entry: BenchLibraryScore }) {
-  const adapter = BENCH_ADAPTERS[entry.library];
+  const adapter = BENCH_LIBRARIES[entry.library];
   const rankIcon = entry.rank == null ? undefined : RANK_ICONS[entry.rank];
 
   return (
@@ -184,7 +184,7 @@ function HeadToHead({ scores }: { scores: BenchLibraryScore[] }) {
               name={HEAD_TO_HEAD_ICONS[result.direction]}
             />
             <span>
-              bklit{" "}
+              Bklit{" "}
               {result.direction === "equal" ? (
                 "scores the same as"
               ) : (
@@ -196,7 +196,7 @@ function HeadToHead({ scores }: { scores: BenchLibraryScore[] }) {
                   than
                 </>
               )}{" "}
-              {BENCH_ADAPTERS[other.library].name}
+              {BENCH_LIBRARIES[other.library].name}
             </span>
           </li>
         ))}
@@ -229,9 +229,10 @@ export function BenchmarkScores({ results }: { results: BenchResult[] }) {
             Mount is wall-clock time to the painted frame that shows the chart.
             Update and hover are main-thread work only (script, style, layout
             and paint up to that frame), without the idle wait for the display's
-            next frame. Bundle size with animation off uses TanStack's static
-            entry; bklit and Recharts ship one entry each, animation code
-            included.
+            next frame. Bundle size with animation off uses TanStack's and
+            visx's static entries; the other libraries ship one entry each,
+            animation code included. Canvas charts have almost no DOM, so they
+            win DOM nodes by design.
           </p>
           <p>
             The enter animation is reference only and never part of the score.

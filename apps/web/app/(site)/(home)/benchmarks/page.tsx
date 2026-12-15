@@ -1,12 +1,18 @@
 import type { Metadata } from "next";
 import { BenchmarkPageClient } from "@/components/benchmarks/benchmark-page-client";
-import { SiteDivider, SitePageHeader } from "@/components/design/site-chrome";
+import { BenchmarkReference } from "@/components/benchmarks/benchmark-reference";
+import {
+  SiteDivider,
+  SitePageHeader,
+  siteContainerClassName,
+} from "@/components/design/site-chrome";
 import { pageMetadata } from "@/lib/seo";
+import { cn } from "@/lib/utils";
 
 export const metadata: Metadata = pageMetadata({
   title: "React Chart Performance Benchmarks",
   description:
-    "Run live, in-browser performance benchmarks of Bklit UI charts against Recharts and TanStack Charts: mount, update, hover, and DOM size.",
+    "Bklit UI vs Recharts, TanStack Charts, ECharts, Nivo, Chart.js, ApexCharts, visx, MUI X Charts, Highcharts and Plotly: a dated reference run plus a live, in-browser benchmark of mount, update, hover, DOM size and bundle size.",
   path: "/benchmarks",
 });
 
@@ -16,7 +22,9 @@ export default function BenchmarksPage() {
       <SitePageHeader
         description={
           <>
-            Compare Bklit UI against Recharts and TanStack Charts on your own
+            Bklit UI against Recharts, TanStack Charts, ECharts, Nivo, Chart.js,
+            ApexCharts, visx, MUI X Charts, Highcharts and Plotly. Below is a
+            dated reference run, then the same benchmark live on your own
             device. Every run uses the same seeded data, size, and chart type.
             Enter animations are shown for reference but never counted in the
             scores.
@@ -24,13 +32,17 @@ export default function BenchmarksPage() {
               This is a basic, informal comparison, not an official benchmark.
               Results depend on your device and browser, and on how each chart
               is configured here, so they may not be fully accurate or show any
-              library at its best. Recharts and TanStack Charts are both
-              excellent libraries; see their docs for recommended setups.
+              library at its best. All of these are excellent libraries; see
+              their docs for recommended setups.
             </span>
           </>
         }
         title="Benchmarks"
       />
+      <SiteDivider />
+      <div className={cn(siteContainerClassName, "py-8 md:py-12")}>
+        <BenchmarkReference />
+      </div>
       <SiteDivider />
       <BenchmarkPageClient />
     </main>

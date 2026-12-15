@@ -1,5 +1,6 @@
 import type * as PageTree from "fumadocs-core/page-tree";
 import { SITE_SUMMARY } from "@/lib/agent/site-markdown";
+import { getReferenceHeadline } from "@/lib/benchmark-reference";
 import { compareLibraries } from "@/lib/compare";
 import { siteNavLinks } from "@/lib/site-nav-links";
 import { SITE_URL } from "@/lib/site-url";
@@ -138,7 +139,7 @@ export function GET() {
     `- [Charts gallery](${SITE_URL}/charts): Copy-paste examples for every chart type and variation.`,
     `- [Blocks](${SITE_URL}/blocks): Dashboard blocks composed from Bklit charts.`,
     `- [Studio](${SITE_URL}/studio): Interactive editor to tune chart props, palettes, and motion, then copy the code.`,
-    `- [Benchmarks](${SITE_URL}/benchmarks): Live in-browser performance benchmarks (mount, update, hover, DOM size) against Recharts and TanStack Charts.`,
+    `- [Benchmarks](${SITE_URL}/benchmarks): Dated reference run and live in-browser benchmarks (mount, update, hover, DOM size, bundle size) of Bklit UI vs Recharts, TanStack Charts, ECharts, Nivo, Chart.js, ApexCharts, visx, MUI X Charts, Highcharts and Plotly. ${getReferenceHeadline()}`,
     `- [Showcase](${SITE_URL}/showcase): Real dashboards and data experiences built with Bklit UI.`,
     `- [OpenAPI spec](${SITE_URL}/openapi.json): Machine-readable description of the docs search, shadcn registry, and Open Graph image endpoints.`,
     ""

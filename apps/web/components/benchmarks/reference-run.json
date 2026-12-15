@@ -1,0 +1,1872 @@
+{
+  "schemaVersion": 1,
+  "date": "2026-12-15T09:52:20.605Z",
+  "bklit": {
+    "version": "0.0.0",
+    "commit": "5a0220e6"
+  },
+  "libraries": {
+    "bklit": {
+      "name": "Bklit UI",
+      "packages": "@bklitui/ui",
+      "version": "0.0.0",
+      "renderer": "svg"
+    },
+    "recharts": {
+      "name": "Recharts",
+      "packages": "recharts",
+      "version": "3.10.1",
+      "renderer": "svg"
+    },
+    "tanstack": {
+      "name": "TanStack Charts",
+      "packages": "@tanstack/charts",
+      "version": "1.1.0",
+      "renderer": "svg"
+    },
+    "echarts": {
+      "name": "ECharts",
+      "packages": "echarts + echarts-for-react",
+      "version": "6.1.0",
+      "renderer": "canvas"
+    },
+    "nivo": {
+      "name": "Nivo",
+      "packages": "@nivo/line, @nivo/bar, @nivo/scatterplot",
+      "version": "0.99.0",
+      "renderer": "svg"
+    },
+    "chartjs": {
+      "name": "Chart.js",
+      "packages": "chart.js + react-chartjs-2",
+      "version": "4.6.3",
+      "renderer": "canvas"
+    },
+    "apexcharts": {
+      "name": "ApexCharts",
+      "packages": "apexcharts + react-apexcharts",
+      "version": "8.10.1",
+      "renderer": "svg"
+    },
+    "visx": {
+      "name": "visx",
+      "packages": "@visx/xychart",
+      "version": "4.0.0",
+      "renderer": "svg"
+    },
+    "mui": {
+      "name": "MUI X Charts",
+      "packages": "@mui/x-charts",
+      "version": "9.19.0",
+      "renderer": "svg"
+    },
+    "highcharts": {
+      "name": "Highcharts",
+      "packages": "highcharts + highcharts-react-official",
+      "version": "13.1.1",
+      "renderer": "svg"
+    },
+    "plotly": {
+      "name": "Plotly",
+      "packages": "plotly.js-basic-dist-min + react-plotly.js",
+      "version": "4.3.1",
+      "renderer": "svg"
+    }
+  },
+  "environment": {
+    "device": "Headless Linux server (no GPU, software rendering; other processes were running on the box)",
+    "browser": {
+      "name": "Chromium (headless shell)",
+      "version": "156.0.8078.4"
+    },
+    "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+    "os": "Ubuntu 24.04.5 LTS (Linux 6.8.0-139-generic)",
+    "cpu": {
+      "model": "Intel(R) Core(TM) i7-6700 CPU @ 3.40GHz",
+      "physicalCores": 4,
+      "logicalCores": 8
+    },
+    "memoryGb": 63,
+    "gpu": "None (headless, software rendering)",
+    "viewport": {
+      "width": 1280,
+      "height": 900,
+      "devicePixelRatio": 1
+    },
+    "build": "next build + next start (production)"
+  },
+  "config": {
+    "iterations": 5,
+    "warmupIterations": 1,
+    "hoverMoves": 40,
+    "seriesCount": 1,
+    "animate": false,
+    "width": 720,
+    "height": 320,
+    "statistic": "median"
+  },
+  "results": [
+    {
+      "kind": "line",
+      "size": 100,
+      "library": "bklit",
+      "mountMs": 17.5,
+      "updateMs": 8.5,
+      "hoverMs": 4.36,
+      "domNodes": 42,
+      "iterations": 5
+    },
+    {
+      "kind": "line",
+      "size": 100,
+      "library": "recharts",
+      "mountMs": 28,
+      "updateMs": 22.8,
+      "hoverMs": 3.99,
+      "domNodes": 97,
+      "iterations": 5
+    },
+    {
+      "kind": "line",
+      "size": 100,
+      "library": "tanstack",
+      "mountMs": 16.4,
+      "updateMs": 11.1,
+      "hoverMs": 4.93,
+      "domNodes": 47,
+      "iterations": 5
+    },
+    {
+      "kind": "line",
+      "size": 100,
+      "library": "echarts",
+      "mountMs": 16.5,
+      "updateMs": 11.7,
+      "hoverMs": 4.27,
+      "domNodes": 5,
+      "iterations": 5
+    },
+    {
+      "kind": "line",
+      "size": 100,
+      "library": "nivo",
+      "mountMs": 22,
+      "updateMs": 25.5,
+      "hoverMs": 3.68,
+      "domNodes": 129,
+      "iterations": 5
+    },
+    {
+      "kind": "line",
+      "size": 100,
+      "library": "chartjs",
+      "mountMs": 21.1,
+      "updateMs": 7.3,
+      "hoverMs": 1.78,
+      "domNodes": 2,
+      "iterations": 5
+    },
+    {
+      "kind": "line",
+      "size": 100,
+      "library": "apexcharts",
+      "mountMs": 36.8,
+      "updateMs": 14,
+      "hoverMs": 3.02,
+      "domNodes": 76,
+      "iterations": 5
+    },
+    {
+      "kind": "line",
+      "size": 100,
+      "library": "visx",
+      "mountMs": 20.5,
+      "updateMs": 6.4,
+      "hoverMs": 2.91,
+      "domNodes": 22,
+      "iterations": 5
+    },
+    {
+      "kind": "line",
+      "size": 100,
+      "library": "mui",
+      "mountMs": 24.4,
+      "updateMs": 27.5,
+      "hoverMs": 5.47,
+      "domNodes": 71,
+      "iterations": 5
+    },
+    {
+      "kind": "line",
+      "size": 100,
+      "library": "highcharts",
+      "mountMs": 61.5,
+      "updateMs": 24.6,
+      "hoverMs": 5.79,
+      "domNodes": 57,
+      "iterations": 5
+    },
+    {
+      "kind": "line",
+      "size": 100,
+      "library": "plotly",
+      "mountMs": 30.1,
+      "updateMs": 28.7,
+      "hoverMs": 1.65,
+      "domNodes": 121,
+      "iterations": 5
+    },
+    {
+      "kind": "line",
+      "size": 1000,
+      "library": "bklit",
+      "mountMs": 24.3,
+      "updateMs": 16.3,
+      "hoverMs": 4.5,
+      "domNodes": 45,
+      "iterations": 5
+    },
+    {
+      "kind": "line",
+      "size": 1000,
+      "library": "recharts",
+      "mountMs": 54.1,
+      "updateMs": 47.3,
+      "hoverMs": 4.9,
+      "domNodes": 102,
+      "iterations": 5
+    },
+    {
+      "kind": "line",
+      "size": 1000,
+      "library": "tanstack",
+      "mountMs": 25.7,
+      "updateMs": 24.4,
+      "hoverMs": 5.08,
+      "domNodes": 36,
+      "iterations": 5
+    },
+    {
+      "kind": "line",
+      "size": 1000,
+      "library": "echarts",
+      "mountMs": 38.9,
+      "updateMs": 27.7,
+      "hoverMs": 8.06,
+      "domNodes": 5,
+      "iterations": 5
+    },
+    {
+      "kind": "line",
+      "size": 1000,
+      "library": "nivo",
+      "mountMs": 69.3,
+      "updateMs": 48.8,
+      "hoverMs": 6.21,
+      "domNodes": 1052,
+      "iterations": 5
+    },
+    {
+      "kind": "line",
+      "size": 1000,
+      "library": "chartjs",
+      "mountMs": 30.7,
+      "updateMs": 19.9,
+      "hoverMs": 4.18,
+      "domNodes": 2,
+      "iterations": 5
+    },
+    {
+      "kind": "line",
+      "size": 1000,
+      "library": "apexcharts",
+      "mountMs": 43.9,
+      "updateMs": 34.7,
+      "hoverMs": 2.8,
+      "domNodes": 77,
+      "iterations": 5
+    },
+    {
+      "kind": "line",
+      "size": 1000,
+      "library": "visx",
+      "mountMs": 29.8,
+      "updateMs": 19.2,
+      "hoverMs": 4.57,
+      "domNodes": 51,
+      "iterations": 5
+    },
+    {
+      "kind": "line",
+      "size": 1000,
+      "library": "mui",
+      "mountMs": 30.2,
+      "updateMs": 36.9,
+      "hoverMs": 6.04,
+      "domNodes": 59,
+      "iterations": 5
+    },
+    {
+      "kind": "line",
+      "size": 1000,
+      "library": "highcharts",
+      "mountMs": 76.3,
+      "updateMs": 39.7,
+      "hoverMs": 6.07,
+      "domNodes": 55,
+      "iterations": 5
+    },
+    {
+      "kind": "line",
+      "size": 1000,
+      "library": "plotly",
+      "mountMs": 35.3,
+      "updateMs": 37.9,
+      "hoverMs": 1.92,
+      "domNodes": 118,
+      "iterations": 5
+    },
+    {
+      "kind": "line",
+      "size": 5000,
+      "library": "bklit",
+      "mountMs": 17.9,
+      "updateMs": 23.3,
+      "hoverMs": 4.73,
+      "domNodes": 41,
+      "iterations": 5
+    },
+    {
+      "kind": "line",
+      "size": 5000,
+      "library": "recharts",
+      "mountMs": 1207.2,
+      "updateMs": 102.1,
+      "hoverMs": 6.78,
+      "domNodes": 102,
+      "iterations": 5
+    },
+    {
+      "kind": "line",
+      "size": 5000,
+      "library": "tanstack",
+      "mountMs": 37.1,
+      "updateMs": 44.5,
+      "hoverMs": 7.76,
+      "domNodes": 29,
+      "iterations": 5
+    },
+    {
+      "kind": "line",
+      "size": 5000,
+      "library": "echarts",
+      "mountMs": 53.7,
+      "updateMs": 63.7,
+      "hoverMs": 30.29,
+      "domNodes": 5,
+      "iterations": 5
+    },
+    {
+      "kind": "line",
+      "size": 5000,
+      "library": "nivo",
+      "mountMs": 200,
+      "updateMs": 115.4,
+      "hoverMs": 15.75,
+      "domNodes": 5042,
+      "iterations": 5
+    },
+    {
+      "kind": "line",
+      "size": 5000,
+      "library": "chartjs",
+      "mountMs": 38.2,
+      "updateMs": 33.2,
+      "hoverMs": 14.78,
+      "domNodes": 2,
+      "iterations": 5
+    },
+    {
+      "kind": "line",
+      "size": 5000,
+      "library": "apexcharts",
+      "mountMs": 43.8,
+      "updateMs": 40.8,
+      "hoverMs": 3.04,
+      "domNodes": 78,
+      "iterations": 5
+    },
+    {
+      "kind": "line",
+      "size": 5000,
+      "library": "visx",
+      "mountMs": 29.2,
+      "updateMs": 42.9,
+      "hoverMs": 9.64,
+      "domNodes": 36,
+      "iterations": 5
+    },
+    {
+      "kind": "line",
+      "size": 5000,
+      "library": "mui",
+      "mountMs": 33.3,
+      "updateMs": 53,
+      "hoverMs": 6.71,
+      "domNodes": 69,
+      "iterations": 5
+    },
+    {
+      "kind": "line",
+      "size": 5000,
+      "library": "highcharts",
+      "mountMs": 78.5,
+      "updateMs": 66.6,
+      "hoverMs": 6.52,
+      "domNodes": 59,
+      "iterations": 5
+    },
+    {
+      "kind": "line",
+      "size": 5000,
+      "library": "plotly",
+      "mountMs": 41.2,
+      "updateMs": 52,
+      "hoverMs": 1.62,
+      "domNodes": 121,
+      "iterations": 5
+    },
+    {
+      "kind": "line",
+      "size": 10000,
+      "library": "bklit",
+      "mountMs": 12.5,
+      "updateMs": 14.9,
+      "hoverMs": 4.73,
+      "domNodes": 41,
+      "iterations": 5
+    },
+    {
+      "kind": "line",
+      "size": 10000,
+      "library": "recharts",
+      "mountMs": 2315.9,
+      "updateMs": 166.9,
+      "hoverMs": 9.11,
+      "domNodes": 107,
+      "iterations": 5
+    },
+    {
+      "kind": "line",
+      "size": 10000,
+      "library": "tanstack",
+      "mountMs": 50,
+      "updateMs": 78.2,
+      "hoverMs": 10.15,
+      "domNodes": 27,
+      "iterations": 5
+    },
+    {
+      "kind": "line",
+      "size": 10000,
+      "library": "echarts",
+      "mountMs": 78.6,
+      "updateMs": 90.6,
+      "hoverMs": 62.58,
+      "domNodes": 5,
+      "iterations": 5
+    },
+    {
+      "kind": "line",
+      "size": 10000,
+      "library": "nivo",
+      "mountMs": 375.5,
+      "updateMs": 221.5,
+      "hoverMs": 27.56,
+      "domNodes": 10039,
+      "iterations": 5
+    },
+    {
+      "kind": "line",
+      "size": 10000,
+      "library": "chartjs",
+      "mountMs": 49.4,
+      "updateMs": 46.6,
+      "hoverMs": 28.48,
+      "domNodes": 2,
+      "iterations": 5
+    },
+    {
+      "kind": "line",
+      "size": 10000,
+      "library": "apexcharts",
+      "mountMs": 48.5,
+      "updateMs": 53.3,
+      "hoverMs": 3.36,
+      "domNodes": 78,
+      "iterations": 5
+    },
+    {
+      "kind": "line",
+      "size": 10000,
+      "library": "visx",
+      "mountMs": 28,
+      "updateMs": 57.1,
+      "hoverMs": 18.45,
+      "domNodes": 32,
+      "iterations": 5
+    },
+    {
+      "kind": "line",
+      "size": 10000,
+      "library": "mui",
+      "mountMs": 40,
+      "updateMs": 71.4,
+      "hoverMs": 7.78,
+      "domNodes": 69,
+      "iterations": 5
+    },
+    {
+      "kind": "line",
+      "size": 10000,
+      "library": "highcharts",
+      "mountMs": 97.4,
+      "updateMs": 78.1,
+      "hoverMs": 9.52,
+      "domNodes": 56,
+      "iterations": 5
+    },
+    {
+      "kind": "line",
+      "size": 10000,
+      "library": "plotly",
+      "mountMs": 45.7,
+      "updateMs": 64.3,
+      "hoverMs": 1.82,
+      "domNodes": 119,
+      "iterations": 5
+    },
+    {
+      "kind": "area",
+      "size": 100,
+      "library": "bklit",
+      "mountMs": 12.7,
+      "updateMs": 4.5,
+      "hoverMs": 4.6,
+      "domNodes": 41,
+      "iterations": 5
+    },
+    {
+      "kind": "area",
+      "size": 100,
+      "library": "recharts",
+      "mountMs": 37,
+      "updateMs": 12.8,
+      "hoverMs": 4.04,
+      "domNodes": 99,
+      "iterations": 5
+    },
+    {
+      "kind": "area",
+      "size": 100,
+      "library": "tanstack",
+      "mountMs": 19.2,
+      "updateMs": 7.8,
+      "hoverMs": 4.62,
+      "domNodes": 47,
+      "iterations": 5
+    },
+    {
+      "kind": "area",
+      "size": 100,
+      "library": "echarts",
+      "mountMs": 18.4,
+      "updateMs": 6.9,
+      "hoverMs": 4.52,
+      "domNodes": 5,
+      "iterations": 5
+    },
+    {
+      "kind": "area",
+      "size": 100,
+      "library": "nivo",
+      "mountMs": 18.4,
+      "updateMs": 18.5,
+      "hoverMs": 3.59,
+      "domNodes": 131,
+      "iterations": 5
+    },
+    {
+      "kind": "area",
+      "size": 100,
+      "library": "chartjs",
+      "mountMs": 11,
+      "updateMs": 3.9,
+      "hoverMs": 1.99,
+      "domNodes": 2,
+      "iterations": 5
+    },
+    {
+      "kind": "area",
+      "size": 100,
+      "library": "apexcharts",
+      "mountMs": 17.8,
+      "updateMs": 7.1,
+      "hoverMs": 3.15,
+      "domNodes": 77,
+      "iterations": 5
+    },
+    {
+      "kind": "area",
+      "size": 100,
+      "library": "visx",
+      "mountMs": 20.2,
+      "updateMs": 5,
+      "hoverMs": 2.81,
+      "domNodes": 23,
+      "iterations": 5
+    },
+    {
+      "kind": "area",
+      "size": 100,
+      "library": "mui",
+      "mountMs": 16.5,
+      "updateMs": 21.4,
+      "hoverMs": 5.46,
+      "domNodes": 75,
+      "iterations": 5
+    },
+    {
+      "kind": "area",
+      "size": 100,
+      "library": "highcharts",
+      "mountMs": 62.8,
+      "updateMs": 22,
+      "hoverMs": 5.8,
+      "domNodes": 59,
+      "iterations": 5
+    },
+    {
+      "kind": "area",
+      "size": 100,
+      "library": "plotly",
+      "mountMs": 31.6,
+      "updateMs": 21.7,
+      "hoverMs": 1.59,
+      "domNodes": 122,
+      "iterations": 5
+    },
+    {
+      "kind": "area",
+      "size": 1000,
+      "library": "bklit",
+      "mountMs": 27.7,
+      "updateMs": 23.1,
+      "hoverMs": 4.05,
+      "domNodes": 44,
+      "iterations": 5
+    },
+    {
+      "kind": "area",
+      "size": 1000,
+      "library": "recharts",
+      "mountMs": 55.4,
+      "updateMs": 47.5,
+      "hoverMs": 4.7,
+      "domNodes": 104,
+      "iterations": 5
+    },
+    {
+      "kind": "area",
+      "size": 1000,
+      "library": "tanstack",
+      "mountMs": 37.3,
+      "updateMs": 31.4,
+      "hoverMs": 4.78,
+      "domNodes": 39,
+      "iterations": 5
+    },
+    {
+      "kind": "area",
+      "size": 1000,
+      "library": "echarts",
+      "mountMs": 41.3,
+      "updateMs": 33.8,
+      "hoverMs": 9.08,
+      "domNodes": 5,
+      "iterations": 5
+    },
+    {
+      "kind": "area",
+      "size": 1000,
+      "library": "nivo",
+      "mountMs": 77.7,
+      "updateMs": 66.3,
+      "hoverMs": 6.01,
+      "domNodes": 1054,
+      "iterations": 5
+    },
+    {
+      "kind": "area",
+      "size": 1000,
+      "library": "chartjs",
+      "mountMs": 30.7,
+      "updateMs": 15.2,
+      "hoverMs": 5.04,
+      "domNodes": 2,
+      "iterations": 5
+    },
+    {
+      "kind": "area",
+      "size": 1000,
+      "library": "apexcharts",
+      "mountMs": 42.1,
+      "updateMs": 33,
+      "hoverMs": 2.72,
+      "domNodes": 78,
+      "iterations": 5
+    },
+    {
+      "kind": "area",
+      "size": 1000,
+      "library": "visx",
+      "mountMs": 30.5,
+      "updateMs": 29.6,
+      "hoverMs": 6.71,
+      "domNodes": 52,
+      "iterations": 5
+    },
+    {
+      "kind": "area",
+      "size": 1000,
+      "library": "mui",
+      "mountMs": 32.4,
+      "updateMs": 42.6,
+      "hoverMs": 6.17,
+      "domNodes": 63,
+      "iterations": 5
+    },
+    {
+      "kind": "area",
+      "size": 1000,
+      "library": "highcharts",
+      "mountMs": 81.5,
+      "updateMs": 45.4,
+      "hoverMs": 6.05,
+      "domNodes": 57,
+      "iterations": 5
+    },
+    {
+      "kind": "area",
+      "size": 1000,
+      "library": "plotly",
+      "mountMs": 35.8,
+      "updateMs": 30.5,
+      "hoverMs": 1.76,
+      "domNodes": 120,
+      "iterations": 5
+    },
+    {
+      "kind": "area",
+      "size": 5000,
+      "library": "bklit",
+      "mountMs": 22.8,
+      "updateMs": 24.5,
+      "hoverMs": 4.48,
+      "domNodes": 40,
+      "iterations": 5
+    },
+    {
+      "kind": "area",
+      "size": 5000,
+      "library": "recharts",
+      "mountMs": 1198.6,
+      "updateMs": 103.1,
+      "hoverMs": 6.72,
+      "domNodes": 104,
+      "iterations": 5
+    },
+    {
+      "kind": "area",
+      "size": 5000,
+      "library": "tanstack",
+      "mountMs": 62.7,
+      "updateMs": 77,
+      "hoverMs": 6.52,
+      "domNodes": 32,
+      "iterations": 5
+    },
+    {
+      "kind": "area",
+      "size": 5000,
+      "library": "echarts",
+      "mountMs": 57.1,
+      "updateMs": 69,
+      "hoverMs": 34.55,
+      "domNodes": 5,
+      "iterations": 5
+    },
+    {
+      "kind": "area",
+      "size": 5000,
+      "library": "nivo",
+      "mountMs": 259.4,
+      "updateMs": 204.6,
+      "hoverMs": 13.97,
+      "domNodes": 5044,
+      "iterations": 5
+    },
+    {
+      "kind": "area",
+      "size": 5000,
+      "library": "chartjs",
+      "mountMs": 43.2,
+      "updateMs": 54.3,
+      "hoverMs": 20.1,
+      "domNodes": 2,
+      "iterations": 5
+    },
+    {
+      "kind": "area",
+      "size": 5000,
+      "library": "apexcharts",
+      "mountMs": 42.4,
+      "updateMs": 40.1,
+      "hoverMs": 3.03,
+      "domNodes": 79,
+      "iterations": 5
+    },
+    {
+      "kind": "area",
+      "size": 5000,
+      "library": "visx",
+      "mountMs": 47.7,
+      "updateMs": 61.1,
+      "hoverMs": 18.84,
+      "domNodes": 37,
+      "iterations": 5
+    },
+    {
+      "kind": "area",
+      "size": 5000,
+      "library": "mui",
+      "mountMs": 45.1,
+      "updateMs": 48.6,
+      "hoverMs": 7.4,
+      "domNodes": 73,
+      "iterations": 5
+    },
+    {
+      "kind": "area",
+      "size": 5000,
+      "library": "highcharts",
+      "mountMs": 95.8,
+      "updateMs": 86.7,
+      "hoverMs": 6.68,
+      "domNodes": 60,
+      "iterations": 5
+    },
+    {
+      "kind": "area",
+      "size": 5000,
+      "library": "plotly",
+      "mountMs": 40.5,
+      "updateMs": 56.2,
+      "hoverMs": 1.81,
+      "domNodes": 123,
+      "iterations": 5
+    },
+    {
+      "kind": "area",
+      "size": 10000,
+      "library": "bklit",
+      "mountMs": 17.2,
+      "updateMs": 27.6,
+      "hoverMs": 4.43,
+      "domNodes": 40,
+      "iterations": 5
+    },
+    {
+      "kind": "area",
+      "size": 10000,
+      "library": "recharts",
+      "mountMs": 2431.8,
+      "updateMs": 169.3,
+      "hoverMs": 9.28,
+      "domNodes": 109,
+      "iterations": 5
+    },
+    {
+      "kind": "area",
+      "size": 10000,
+      "library": "tanstack",
+      "mountMs": 109.9,
+      "updateMs": 115.4,
+      "hoverMs": 13.77,
+      "domNodes": 30,
+      "iterations": 5
+    },
+    {
+      "kind": "area",
+      "size": 10000,
+      "library": "echarts",
+      "mountMs": 91.7,
+      "updateMs": 112.5,
+      "hoverMs": 73.06,
+      "domNodes": 5,
+      "iterations": 5
+    },
+    {
+      "kind": "area",
+      "size": 10000,
+      "library": "nivo",
+      "mountMs": 573.3,
+      "updateMs": 391,
+      "hoverMs": 30.89,
+      "domNodes": 10041,
+      "iterations": 5
+    },
+    {
+      "kind": "area",
+      "size": 10000,
+      "library": "chartjs",
+      "mountMs": 63.2,
+      "updateMs": 76,
+      "hoverMs": 42.57,
+      "domNodes": 2,
+      "iterations": 5
+    },
+    {
+      "kind": "area",
+      "size": 10000,
+      "library": "apexcharts",
+      "mountMs": 50.9,
+      "updateMs": 71.6,
+      "hoverMs": 4.2,
+      "domNodes": 79,
+      "iterations": 5
+    },
+    {
+      "kind": "area",
+      "size": 10000,
+      "library": "visx",
+      "mountMs": 56.5,
+      "updateMs": 99.3,
+      "hoverMs": 37.23,
+      "domNodes": 33,
+      "iterations": 5
+    },
+    {
+      "kind": "area",
+      "size": 10000,
+      "library": "mui",
+      "mountMs": 72.9,
+      "updateMs": 90,
+      "hoverMs": 8.7,
+      "domNodes": 73,
+      "iterations": 5
+    },
+    {
+      "kind": "area",
+      "size": 10000,
+      "library": "highcharts",
+      "mountMs": 137.6,
+      "updateMs": 127.9,
+      "hoverMs": 11.58,
+      "domNodes": 54,
+      "iterations": 5
+    },
+    {
+      "kind": "area",
+      "size": 10000,
+      "library": "plotly",
+      "mountMs": 53,
+      "updateMs": 69.5,
+      "hoverMs": 1.96,
+      "domNodes": 121,
+      "iterations": 5
+    },
+    {
+      "kind": "bar",
+      "size": 12,
+      "library": "bklit",
+      "mountMs": 26.8,
+      "updateMs": 96.9,
+      "hoverMs": 4.33,
+      "domNodes": 87,
+      "iterations": 5
+    },
+    {
+      "kind": "bar",
+      "size": 12,
+      "library": "recharts",
+      "mountMs": 38.6,
+      "updateMs": 18.9,
+      "hoverMs": 2.3,
+      "domNodes": 133,
+      "iterations": 5
+    },
+    {
+      "kind": "bar",
+      "size": 12,
+      "library": "tanstack",
+      "mountMs": 15,
+      "updateMs": 9.9,
+      "hoverMs": 1.44,
+      "domNodes": 52,
+      "iterations": 5
+    },
+    {
+      "kind": "bar",
+      "size": 12,
+      "library": "echarts",
+      "mountMs": 18.1,
+      "updateMs": 11.6,
+      "hoverMs": 3.64,
+      "domNodes": 5,
+      "iterations": 5
+    },
+    {
+      "kind": "bar",
+      "size": 12,
+      "library": "nivo",
+      "mountMs": 24.1,
+      "updateMs": 20.4,
+      "hoverMs": 2.55,
+      "domNodes": 79,
+      "iterations": 5
+    },
+    {
+      "kind": "bar",
+      "size": 12,
+      "library": "chartjs",
+      "mountMs": 21,
+      "updateMs": 6.3,
+      "hoverMs": 0.57,
+      "domNodes": 2,
+      "iterations": 5
+    },
+    {
+      "kind": "bar",
+      "size": 12,
+      "library": "apexcharts",
+      "mountMs": 50.7,
+      "updateMs": 34.9,
+      "hoverMs": 5.09,
+      "domNodes": 111,
+      "iterations": 5
+    },
+    {
+      "kind": "bar",
+      "size": 12,
+      "library": "visx",
+      "mountMs": 25.4,
+      "updateMs": 12.5,
+      "hoverMs": 1.52,
+      "domNodes": 71,
+      "iterations": 5
+    },
+    {
+      "kind": "bar",
+      "size": 12,
+      "library": "mui",
+      "mountMs": 23.7,
+      "updateMs": 22.7,
+      "hoverMs": 3.92,
+      "domNodes": 72,
+      "iterations": 5
+    },
+    {
+      "kind": "bar",
+      "size": 12,
+      "library": "highcharts",
+      "mountMs": 79.7,
+      "updateMs": 24.3,
+      "hoverMs": 2,
+      "domNodes": 73,
+      "iterations": 5
+    },
+    {
+      "kind": "bar",
+      "size": 12,
+      "library": "plotly",
+      "mountMs": 34.4,
+      "updateMs": 29.3,
+      "hoverMs": 1.57,
+      "domNodes": 148,
+      "iterations": 5
+    },
+    {
+      "kind": "bar",
+      "size": 50,
+      "library": "bklit",
+      "mountMs": 27.9,
+      "updateMs": 111.3,
+      "hoverMs": 6.06,
+      "domNodes": 196,
+      "iterations": 5
+    },
+    {
+      "kind": "bar",
+      "size": 50,
+      "library": "recharts",
+      "mountMs": 46.8,
+      "updateMs": 24.3,
+      "hoverMs": 5.1,
+      "domNodes": 277,
+      "iterations": 5
+    },
+    {
+      "kind": "bar",
+      "size": 50,
+      "library": "tanstack",
+      "mountMs": 22,
+      "updateMs": 7.9,
+      "hoverMs": 4.58,
+      "domNodes": 133,
+      "iterations": 5
+    },
+    {
+      "kind": "bar",
+      "size": 50,
+      "library": "echarts",
+      "mountMs": 35.6,
+      "updateMs": 17.1,
+      "hoverMs": 4.76,
+      "domNodes": 5,
+      "iterations": 5
+    },
+    {
+      "kind": "bar",
+      "size": 50,
+      "library": "nivo",
+      "mountMs": 41.3,
+      "updateMs": 31.9,
+      "hoverMs": 4.02,
+      "domNodes": 148,
+      "iterations": 5
+    },
+    {
+      "kind": "bar",
+      "size": 50,
+      "library": "chartjs",
+      "mountMs": 15.7,
+      "updateMs": 4.8,
+      "hoverMs": 1.54,
+      "domNodes": 2,
+      "iterations": 5
+    },
+    {
+      "kind": "bar",
+      "size": 50,
+      "library": "apexcharts",
+      "mountMs": 109,
+      "updateMs": 82.7,
+      "hoverMs": 6.76,
+      "domNodes": 262,
+      "iterations": 5
+    },
+    {
+      "kind": "bar",
+      "size": 50,
+      "library": "visx",
+      "mountMs": 26.7,
+      "updateMs": 14.7,
+      "hoverMs": 2.9,
+      "domNodes": 112,
+      "iterations": 5
+    },
+    {
+      "kind": "bar",
+      "size": 50,
+      "library": "mui",
+      "mountMs": 19.8,
+      "updateMs": 27.2,
+      "hoverMs": 7.38,
+      "domNodes": 173,
+      "iterations": 5
+    },
+    {
+      "kind": "bar",
+      "size": 50,
+      "library": "highcharts",
+      "mountMs": 87.5,
+      "updateMs": 14.4,
+      "hoverMs": 5.74,
+      "domNodes": 134,
+      "iterations": 5
+    },
+    {
+      "kind": "bar",
+      "size": 50,
+      "library": "plotly",
+      "mountMs": 20.1,
+      "updateMs": 27.5,
+      "hoverMs": 1.56,
+      "domNodes": 219,
+      "iterations": 5
+    },
+    {
+      "kind": "bar",
+      "size": 200,
+      "library": "bklit",
+      "mountMs": 44.1,
+      "updateMs": 26.7,
+      "hoverMs": 7.54,
+      "domNodes": 651,
+      "iterations": 5
+    },
+    {
+      "kind": "bar",
+      "size": 200,
+      "library": "recharts",
+      "mountMs": 53.8,
+      "updateMs": 56.6,
+      "hoverMs": 4.72,
+      "domNodes": 727,
+      "iterations": 5
+    },
+    {
+      "kind": "bar",
+      "size": 200,
+      "library": "tanstack",
+      "mountMs": 41.5,
+      "updateMs": 25.2,
+      "hoverMs": 5.19,
+      "domNodes": 434,
+      "iterations": 5
+    },
+    {
+      "kind": "bar",
+      "size": 200,
+      "library": "echarts",
+      "mountMs": 40.1,
+      "updateMs": 21,
+      "hoverMs": 4.84,
+      "domNodes": 5,
+      "iterations": 5
+    },
+    {
+      "kind": "bar",
+      "size": 200,
+      "library": "nivo",
+      "mountMs": 104.2,
+      "updateMs": 76.3,
+      "hoverMs": 4.34,
+      "domNodes": 456,
+      "iterations": 5
+    },
+    {
+      "kind": "bar",
+      "size": 200,
+      "library": "chartjs",
+      "mountMs": 26.4,
+      "updateMs": 12.2,
+      "hoverMs": 2.03,
+      "domNodes": 2,
+      "iterations": 5
+    },
+    {
+      "kind": "bar",
+      "size": 200,
+      "library": "apexcharts",
+      "mountMs": 634.5,
+      "updateMs": 57.7,
+      "hoverMs": 8.68,
+      "domNodes": 863,
+      "iterations": 5
+    },
+    {
+      "kind": "bar",
+      "size": 200,
+      "library": "visx",
+      "mountMs": 37.5,
+      "updateMs": 32,
+      "hoverMs": 3.62,
+      "domNodes": 260,
+      "iterations": 5
+    },
+    {
+      "kind": "bar",
+      "size": 200,
+      "library": "mui",
+      "mountMs": 52.8,
+      "updateMs": 43.1,
+      "hoverMs": 8.96,
+      "domNodes": 470,
+      "iterations": 5
+    },
+    {
+      "kind": "bar",
+      "size": 200,
+      "library": "highcharts",
+      "mountMs": 111.8,
+      "updateMs": 76.2,
+      "hoverMs": 6.09,
+      "domNodes": 285,
+      "iterations": 5
+    },
+    {
+      "kind": "bar",
+      "size": 200,
+      "library": "plotly",
+      "mountMs": 49.7,
+      "updateMs": 34.6,
+      "hoverMs": 1.68,
+      "domNodes": 525,
+      "iterations": 5
+    },
+    {
+      "kind": "bar",
+      "size": 1000,
+      "library": "bklit",
+      "mountMs": 74.2,
+      "updateMs": 254.1,
+      "hoverMs": 18.73,
+      "domNodes": 3052,
+      "iterations": 5
+    },
+    {
+      "kind": "bar",
+      "size": 1000,
+      "library": "recharts",
+      "mountMs": 148.1,
+      "updateMs": 124.6,
+      "hoverMs": 6.12,
+      "domNodes": 3117,
+      "iterations": 5
+    },
+    {
+      "kind": "bar",
+      "size": 1000,
+      "library": "tanstack",
+      "mountMs": 86.5,
+      "updateMs": 66.6,
+      "hoverMs": 7.39,
+      "domNodes": 2033,
+      "iterations": 5
+    },
+    {
+      "kind": "bar",
+      "size": 1000,
+      "library": "echarts",
+      "mountMs": 46,
+      "updateMs": 40.5,
+      "hoverMs": 8.27,
+      "domNodes": 5,
+      "iterations": 5
+    },
+    {
+      "kind": "bar",
+      "size": 1000,
+      "library": "nivo",
+      "mountMs": 555.9,
+      "updateMs": 511.9,
+      "hoverMs": 12.21,
+      "domNodes": 2056,
+      "iterations": 5
+    },
+    {
+      "kind": "bar",
+      "size": 1000,
+      "library": "chartjs",
+      "mountMs": 39.8,
+      "updateMs": 19.6,
+      "hoverMs": 4.11,
+      "domNodes": 2,
+      "iterations": 5
+    },
+    {
+      "kind": "bar",
+      "size": 1000,
+      "library": "apexcharts",
+      "mountMs": null,
+      "updateMs": null,
+      "hoverMs": null,
+      "domNodes": null,
+      "iterations": 0,
+      "error": "The chart never finished drawing."
+    },
+    {
+      "kind": "bar",
+      "size": 1000,
+      "library": "visx",
+      "mountMs": 52.6,
+      "updateMs": 62.9,
+      "hoverMs": 5.58,
+      "domNodes": 1064,
+      "iterations": 5
+    },
+    {
+      "kind": "bar",
+      "size": 1000,
+      "library": "mui",
+      "mountMs": 108.2,
+      "updateMs": 103.1,
+      "hoverMs": 17.16,
+      "domNodes": 2070,
+      "iterations": 5
+    },
+    {
+      "kind": "bar",
+      "size": 1000,
+      "library": "highcharts",
+      "mountMs": 142.7,
+      "updateMs": 112.1,
+      "hoverMs": 6.89,
+      "domNodes": 1086,
+      "iterations": 5
+    },
+    {
+      "kind": "bar",
+      "size": 1000,
+      "library": "plotly",
+      "mountMs": 91.4,
+      "updateMs": 68.4,
+      "hoverMs": 1.63,
+      "domNodes": 2125,
+      "iterations": 5
+    },
+    {
+      "kind": "scatter",
+      "size": 100,
+      "library": "bklit",
+      "mountMs": 21.9,
+      "updateMs": 13.8,
+      "hoverMs": 4.5,
+      "domNodes": 134,
+      "iterations": 5
+    },
+    {
+      "kind": "scatter",
+      "size": 100,
+      "library": "recharts",
+      "mountMs": 58.2,
+      "updateMs": 52.2,
+      "hoverMs": 5.2,
+      "domNodes": 397,
+      "iterations": 5
+    },
+    {
+      "kind": "scatter",
+      "size": 100,
+      "library": "tanstack",
+      "mountMs": 25.2,
+      "updateMs": 15.2,
+      "hoverMs": 4.71,
+      "domNodes": 146,
+      "iterations": 5
+    },
+    {
+      "kind": "scatter",
+      "size": 100,
+      "library": "echarts",
+      "mountMs": 38.5,
+      "updateMs": 13.4,
+      "hoverMs": 0.23,
+      "domNodes": 5,
+      "iterations": 5
+    },
+    {
+      "kind": "scatter",
+      "size": 100,
+      "library": "nivo",
+      "mountMs": 54.2,
+      "updateMs": 42,
+      "hoverMs": 0.48,
+      "domNodes": 130,
+      "iterations": 5
+    },
+    {
+      "kind": "scatter",
+      "size": 100,
+      "library": "chartjs",
+      "mountMs": 21.1,
+      "updateMs": 12.4,
+      "hoverMs": 0.09,
+      "domNodes": 2,
+      "iterations": 5
+    },
+    {
+      "kind": "scatter",
+      "size": 100,
+      "library": "apexcharts",
+      "mountMs": 45.8,
+      "updateMs": 18.4,
+      "hoverMs": 5.11,
+      "domNodes": 174,
+      "iterations": 5
+    },
+    {
+      "kind": "scatter",
+      "size": 100,
+      "library": "visx",
+      "mountMs": 27.2,
+      "updateMs": 16,
+      "hoverMs": 2.51,
+      "domNodes": 121,
+      "iterations": 5
+    },
+    {
+      "kind": "scatter",
+      "size": 100,
+      "library": "mui",
+      "mountMs": 33.3,
+      "updateMs": 23.9,
+      "hoverMs": 6.74,
+      "domNodes": 167,
+      "iterations": 5
+    },
+    {
+      "kind": "scatter",
+      "size": 100,
+      "library": "highcharts",
+      "mountMs": 75.9,
+      "updateMs": 29.5,
+      "hoverMs": 8.39,
+      "domNodes": 155,
+      "iterations": 5
+    },
+    {
+      "kind": "scatter",
+      "size": 100,
+      "library": "plotly",
+      "mountMs": 40.6,
+      "updateMs": 31.2,
+      "hoverMs": 1.22,
+      "domNodes": 220,
+      "iterations": 5
+    },
+    {
+      "kind": "scatter",
+      "size": 1000,
+      "library": "bklit",
+      "mountMs": 48,
+      "updateMs": 203.1,
+      "hoverMs": 6.37,
+      "domNodes": 1037,
+      "iterations": 5
+    },
+    {
+      "kind": "scatter",
+      "size": 1000,
+      "library": "recharts",
+      "mountMs": 199.2,
+      "updateMs": 197.5,
+      "hoverMs": 12.1,
+      "domNodes": 3102,
+      "iterations": 5
+    },
+    {
+      "kind": "scatter",
+      "size": 1000,
+      "library": "tanstack",
+      "mountMs": 57.1,
+      "updateMs": 49.3,
+      "hoverMs": 5.71,
+      "domNodes": 1035,
+      "iterations": 5
+    },
+    {
+      "kind": "scatter",
+      "size": 1000,
+      "library": "echarts",
+      "mountMs": 48.8,
+      "updateMs": 37.8,
+      "hoverMs": 3.52,
+      "domNodes": 5,
+      "iterations": 5
+    },
+    {
+      "kind": "scatter",
+      "size": 1000,
+      "library": "nivo",
+      "mountMs": 288.4,
+      "updateMs": 237.5,
+      "hoverMs": 0.94,
+      "domNodes": 1053,
+      "iterations": 5
+    },
+    {
+      "kind": "scatter",
+      "size": 1000,
+      "library": "chartjs",
+      "mountMs": 17.2,
+      "updateMs": 12.4,
+      "hoverMs": 1.91,
+      "domNodes": 2,
+      "iterations": 5
+    },
+    {
+      "kind": "scatter",
+      "size": 1000,
+      "library": "apexcharts",
+      "mountMs": 99,
+      "updateMs": 104.3,
+      "hoverMs": 8.91,
+      "domNodes": 1075,
+      "iterations": 5
+    },
+    {
+      "kind": "scatter",
+      "size": 1000,
+      "library": "visx",
+      "mountMs": 46.3,
+      "updateMs": 51.9,
+      "hoverMs": 4.87,
+      "domNodes": 1050,
+      "iterations": 5
+    },
+    {
+      "kind": "scatter",
+      "size": 1000,
+      "library": "mui",
+      "mountMs": 48.1,
+      "updateMs": 52.5,
+      "hoverMs": 10.98,
+      "domNodes": 1056,
+      "iterations": 5
+    },
+    {
+      "kind": "scatter",
+      "size": 1000,
+      "library": "highcharts",
+      "mountMs": 88,
+      "updateMs": 73.2,
+      "hoverMs": 12.81,
+      "domNodes": 1053,
+      "iterations": 5
+    },
+    {
+      "kind": "scatter",
+      "size": 1000,
+      "library": "plotly",
+      "mountMs": 83.8,
+      "updateMs": 93.4,
+      "hoverMs": 2.38,
+      "domNodes": 1117,
+      "iterations": 5
+    },
+    {
+      "kind": "scatter",
+      "size": 5000,
+      "library": "bklit",
+      "mountMs": 128.2,
+      "updateMs": 133,
+      "hoverMs": 12.41,
+      "domNodes": 5033,
+      "iterations": 5
+    },
+    {
+      "kind": "scatter",
+      "size": 5000,
+      "library": "recharts",
+      "mountMs": 1964.1,
+      "updateMs": 852.6,
+      "hoverMs": 41.98,
+      "domNodes": 15102,
+      "iterations": 5
+    },
+    {
+      "kind": "scatter",
+      "size": 5000,
+      "library": "tanstack",
+      "mountMs": 160.5,
+      "updateMs": 190.4,
+      "hoverMs": 11.64,
+      "domNodes": 5028,
+      "iterations": 5
+    },
+    {
+      "kind": "scatter",
+      "size": 5000,
+      "library": "echarts",
+      "mountMs": 224.5,
+      "updateMs": 168.6,
+      "hoverMs": 5.2,
+      "domNodes": 6,
+      "iterations": 5
+    },
+    {
+      "kind": "scatter",
+      "size": 5000,
+      "library": "nivo",
+      "mountMs": 3440.9,
+      "updateMs": 3192.2,
+      "hoverMs": 1.97,
+      "domNodes": 5043,
+      "iterations": 5
+    },
+    {
+      "kind": "scatter",
+      "size": 5000,
+      "library": "chartjs",
+      "mountMs": 36.1,
+      "updateMs": 36.5,
+      "hoverMs": 18.26,
+      "domNodes": 2,
+      "iterations": 5
+    },
+    {
+      "kind": "scatter",
+      "size": 5000,
+      "library": "apexcharts",
+      "mountMs": 339.6,
+      "updateMs": 286.4,
+      "hoverMs": 28.05,
+      "domNodes": 5076,
+      "iterations": 5
+    },
+    {
+      "kind": "scatter",
+      "size": 5000,
+      "library": "visx",
+      "mountMs": 149.3,
+      "updateMs": 147.1,
+      "hoverMs": 11.76,
+      "domNodes": 5035,
+      "iterations": 5
+    },
+    {
+      "kind": "scatter",
+      "size": 5000,
+      "library": "mui",
+      "mountMs": 177.3,
+      "updateMs": 189.7,
+      "hoverMs": 27.53,
+      "domNodes": 5066,
+      "iterations": 5
+    },
+    {
+      "kind": "scatter",
+      "size": 5000,
+      "library": "highcharts",
+      "mountMs": 227.1,
+      "updateMs": 221.4,
+      "hoverMs": 24.28,
+      "domNodes": 5057,
+      "iterations": 5
+    },
+    {
+      "kind": "scatter",
+      "size": 5000,
+      "library": "plotly",
+      "mountMs": 315.5,
+      "updateMs": 316.4,
+      "hoverMs": 6.74,
+      "domNodes": 5122,
+      "iterations": 5
+    },
+    {
+      "kind": "scatter",
+      "size": 10000,
+      "library": "bklit",
+      "mountMs": 234.1,
+      "updateMs": 253.7,
+      "hoverMs": 17.9,
+      "domNodes": 10033,
+      "iterations": 5
+    },
+    {
+      "kind": "scatter",
+      "size": 10000,
+      "library": "recharts",
+      "mountMs": 4342.2,
+      "updateMs": 1675.2,
+      "hoverMs": 86.07,
+      "domNodes": 30107,
+      "iterations": 5
+    },
+    {
+      "kind": "scatter",
+      "size": 10000,
+      "library": "tanstack",
+      "mountMs": 273.7,
+      "updateMs": 354.7,
+      "hoverMs": 16.4,
+      "domNodes": 10026,
+      "iterations": 5
+    },
+    {
+      "kind": "scatter",
+      "size": 10000,
+      "library": "echarts",
+      "mountMs": 450.2,
+      "updateMs": 398.4,
+      "hoverMs": 7.46,
+      "domNodes": 6,
+      "iterations": 5
+    },
+    {
+      "kind": "scatter",
+      "size": 10000,
+      "library": "nivo",
+      "mountMs": null,
+      "updateMs": null,
+      "hoverMs": null,
+      "domNodes": null,
+      "iterations": 0,
+      "error": "The chart never finished drawing."
+    },
+    {
+      "kind": "scatter",
+      "size": 10000,
+      "library": "chartjs",
+      "mountMs": 51.8,
+      "updateMs": 66.8,
+      "hoverMs": 34.53,
+      "domNodes": 2,
+      "iterations": 5
+    },
+    {
+      "kind": "scatter",
+      "size": 10000,
+      "library": "apexcharts",
+      "mountMs": 642.8,
+      "updateMs": 556.1,
+      "hoverMs": 42.9,
+      "domNodes": 10076,
+      "iterations": 5
+    },
+    {
+      "kind": "scatter",
+      "size": 10000,
+      "library": "visx",
+      "mountMs": 260.9,
+      "updateMs": 329.8,
+      "hoverMs": 22.49,
+      "domNodes": 10031,
+      "iterations": 5
+    },
+    {
+      "kind": "scatter",
+      "size": 10000,
+      "library": "mui",
+      "mountMs": 334.8,
+      "updateMs": 359.1,
+      "hoverMs": 47.33,
+      "domNodes": 10066,
+      "iterations": 5
+    },
+    {
+      "kind": "scatter",
+      "size": 10000,
+      "library": "highcharts",
+      "mountMs": 412.1,
+      "updateMs": 461.5,
+      "hoverMs": 48.66,
+      "domNodes": 10054,
+      "iterations": 5
+    },
+    {
+      "kind": "scatter",
+      "size": 10000,
+      "library": "plotly",
+      "mountMs": 622.1,
+      "updateMs": 596.1,
+      "hoverMs": 27.98,
+      "domNodes": 10118,
+      "iterations": 5
+    }
+  ]
+}

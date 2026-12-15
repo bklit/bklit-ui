@@ -20,7 +20,7 @@ import { tooltip } from "@tanstack/charts/tooltip";
 import { scaleTime } from "d3-scale";
 import { curveMonotoneX } from "d3-shape";
 import { useMemo } from "react";
-import type { BenchChartProps, BenchLibraryAdapter, BenchRow } from "../types";
+import type { BenchChartComponents, BenchChartProps, BenchRow } from "../types";
 
 /** Same palette as the bklit and Recharts adapters. */
 const SERIES_COLORS = [
@@ -30,9 +30,6 @@ const SERIES_COLORS = [
   "var(--chart-4)",
   "var(--chart-5)",
 ];
-
-/** `motion()` renderer default: 1,100 ms tween (docs/reference/motion.md). */
-const TANSTACK_MOTION_ENTER_MS = 1100;
 
 const monotoneCurve = d3Curve(curveMonotoneX);
 const dateTick = new Intl.DateTimeFormat("en-US", {
@@ -298,17 +295,9 @@ function TanStackScatter({
   );
 }
 
-export const tanstackAdapter: BenchLibraryAdapter = {
-  id: "tanstack",
-  name: "TanStack Charts",
-  version: "1.1.0",
-  charts: {
-    line: TanStackLine,
-    area: TanStackArea,
-    bar: TanStackBar,
-    scatter: TanStackScatter,
-  },
-  initialAnimationMs: TANSTACK_MOTION_ENTER_MS,
-  notes:
-    'SVG. Animation off uses the default Chart (no entrance animation); animation on uses the opt-in motion() renderer (1,100 ms tween), with tooltip and crosshair motion off so hover snaps. focus: "group-x" scans every point per move (a spatialIndex is not consulted for group-x). The motion() renderer pre-renders one hidden focus ring <circle> per point, raising DOM nodes when animated. Time x uses d3-scale scaleTime; curves via d3Curve(curveMonotoneX).',
+export const charts: BenchChartComponents = {
+  line: TanStackLine,
+  area: TanStackArea,
+  bar: TanStackBar,
+  scatter: TanStackScatter,
 };
