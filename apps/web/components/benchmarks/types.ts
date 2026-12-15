@@ -3,7 +3,21 @@ import type { ComponentType } from "react";
 /** Chart types benchmarked across every library. */
 export type BenchChartKind = "line" | "area" | "bar" | "scatter";
 
-export type BenchLibraryId = "bklit" | "recharts" | "tanstack";
+export type BenchLibraryId =
+  | "bklit"
+  | "recharts"
+  | "tanstack"
+  | "echarts"
+  | "nivo"
+  | "chartjs"
+  | "apexcharts"
+  | "visx"
+  | "mui"
+  | "highcharts"
+  | "plotly";
+
+/** How a library draws by default. Canvas charts can't be checked by DOM marks. */
+export type BenchRenderer = "svg" | "canvas";
 
 /**
  * One generated row. Every library reads the same rows:
@@ -41,12 +55,22 @@ export interface BenchChartProps {
   animate: boolean;
 }
 
-export interface BenchLibraryAdapter {
+/**
+ * Static facts about a library. Imported eagerly by the page; the chart
+ * components (and the library itself) are loaded on demand, see
+ * `adapters/index.ts`.
+ */
+export interface BenchLibraryMeta {
   id: BenchLibraryId;
   name: string;
-  /** Exact installed version, shown on the page. */
+  /** npm package(s) the adapter uses, for display. */
+  packages: string;
+  /** Exact installed version of the main package, shown on the page. */
   version: string;
-  charts: Partial<Record<BenchChartKind, ComponentType<BenchChartProps>>>;
+  /** Chart kinds the adapter implements. */
+  kinds: readonly BenchChartKind[];
+  /** Default renderer, as configured here. */
+  renderer: BenchRenderer;
   /**
    * Default initial (enter) animation duration in ms when `animate` is true,
    * or `null` when the library has no enter animation by default.
@@ -59,9 +83,18 @@ export interface BenchLibraryAdapter {
   notes?: string;
 }
 
+export type BenchChartComponents = Partial<
+  Record<BenchChartKind, ComponentType<BenchChartProps>>
+>;
+
+/** Metadata plus the loaded chart components. */
+export interface BenchLibraryAdapter extends BenchLibraryMeta {
+  charts: BenchChartComponents;
+}
+
 /** Default enter animation for one chart kind (reference only). */
 export function resolveInitialAnimationMs(
-  adapter: BenchLibraryAdapter,
+  adapter: BenchLibraryMeta,
   kind: BenchChartKind
 ): number | null {
   const byKind = adapter.initialAnimationMsByKind?.[kind];
@@ -155,6 +188,24 @@ export type RunBenchmark = (
   onProgress: (event: BenchProgress) => void,
   signal: AbortSignal
 ) => Promise<BenchResult[]>;
+
+/**
+ * `window.__bklitBenchmark`, registered by the page with `?automation` in the
+ * URL (used by `scripts/benchmark-reference.ts`). Runs one configuration in
+ * the live stage; stage size and hover moves default to the page's.
+ */
+export interface BenchAutomation {
+  run: (
+    config: Omit<BenchRunConfig, "hoverMoves" | "width" | "height"> &
+      Partial<Pick<BenchRunConfig, "hoverMoves" | "width" | "height">>
+  ) => Promise<BenchResult[]>;
+}
+
+declare global {
+  interface Window {
+    __bklitBenchmark?: BenchAutomation;
+  }
+}
 
 /** Dataset sizes offered per chart kind (bars stay readable). */
 export const BENCH_SIZES: Record<BenchChartKind, readonly number[]> = {

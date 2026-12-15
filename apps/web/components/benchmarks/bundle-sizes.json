@@ -1,13 +1,23 @@
 {
   "bklit": {
     "entry": "export { ChartTooltip, Grid, Line, LineChart, XAxis } from \"@bklitui/ui/charts\";",
-    "minBytes": 238532,
-    "gzipBytes": 83958
+    "minBytes": 255554,
+    "gzipBytes": 91066,
+    "withoutMotion": {
+      "entry": "export { ChartTooltip, Grid, Line, LineChart, XAxis } from \"@bklitui/ui/charts\";",
+      "minBytes": 167118,
+      "gzipBytes": 58780
+    },
+    "motion": {
+      "entry": "export { AnimatePresence, JSAnimation, LazyMotion, MotionGlobalConfig, animate, cancelFrame, domAnimation, frame, frameData, m, useMotionValue, useReducedMotion, useReducedMotionConfig, useSpring, useTransform, useVelocity } from \"motion/react\";",
+      "minBytes": 90102,
+      "gzipBytes": 33109
+    }
   },
   "recharts": {
     "entry": "export { CartesianGrid, Line, LineChart, Tooltip, XAxis, YAxis } from \"recharts\";",
-    "minBytes": 365344,
-    "gzipBytes": 107899
+    "minBytes": 362691,
+    "gzipBytes": 107155
   },
   "tanstack": {
     "entry": "export { crosshair, defineChart, lineY } from \"@tanstack/charts\"; export { d3Curve } from \"@tanstack/charts/d3/shape\"; export { motion } from \"@tanstack/charts/motion\"; export { Chart as RendererChart } from \"@tanstack/charts/react/core\"; export { scaleLinear } from \"@tanstack/charts/scales/linear\"; export { tooltip } from \"@tanstack/charts/tooltip\"; export { scaleTime } from \"d3-scale\"; export { curveMonotoneX } from \"d3-shape\";",
@@ -18,5 +28,50 @@
       "minBytes": 146280,
       "gzipBytes": 51419
     }
+  },
+  "echarts": {
+    "entry": "export * as echarts from \"echarts/core\"; export { LineChart } from \"echarts/charts\"; export { GridComponent, TooltipComponent } from \"echarts/components\"; export { CanvasRenderer } from \"echarts/renderers\"; export { default as ReactEChartsCore } from \"echarts-for-react/lib/core\";",
+    "minBytes": 526617,
+    "gzipBytes": 180064
+  },
+  "nivo": {
+    "entry": "export { Line } from \"@nivo/line\";",
+    "minBytes": 292110,
+    "gzipBytes": 102271
+  },
+  "chartjs": {
+    "entry": "export {   CategoryScale,   Chart,   LinearScale,   LineController,   LineElement,   PointElement,   Tooltip, } from \"chart.js\"; export { Line } from \"react-chartjs-2\";",
+    "minBytes": 165920,
+    "gzipBytes": 58176
+  },
+  "apexcharts": {
+    "entry": "import \"apexcharts/line\"; export { default as ReactApexChart } from \"react-apexcharts/core\";",
+    "minBytes": 631141,
+    "gzipBytes": 190286
+  },
+  "visx": {
+    "entry": "export {   AnimatedAxis,   AnimatedGrid,   AnimatedLineSeries,   Tooltip,   XYChart, } from \"@visx/xychart\"; export { curveMonotoneX } from \"d3-shape\";",
+    "minBytes": 179724,
+    "gzipBytes": 64470,
+    "static": {
+      "entry": "export { Axis, Grid, LineSeries, Tooltip, XYChart } from \"@visx/xychart\"; export { curveMonotoneX } from \"d3-shape\";",
+      "minBytes": 154808,
+      "gzipBytes": 55023
+    }
+  },
+  "mui": {
+    "entry": "export { LineChart } from \"@mui/x-charts/LineChart\";",
+    "minBytes": 474514,
+    "gzipBytes": 153107
+  },
+  "highcharts": {
+    "entry": "export { default as Highcharts } from \"highcharts\"; export { default as HighchartsReact } from \"highcharts-react-official\";",
+    "minBytes": 285360,
+    "gzipBytes": 106273
+  },
+  "plotly": {
+    "entry": "export { default as Plotly } from \"plotly.js-basic-dist-min\"; export { default as createPlotlyComponent } from \"react-plotly.js/factory\";",
+    "minBytes": 1212119,
+    "gzipBytes": 407322
   }
 }

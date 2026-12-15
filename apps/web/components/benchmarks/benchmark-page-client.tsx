@@ -16,7 +16,6 @@ import {
   EmptyMedia,
   EmptyTitle,
 } from "@/components/ui/empty";
-import { Label } from "@/components/ui/label";
 import {
   RadioGroupPrimitive,
   RadioPrimitive,
@@ -25,9 +24,7 @@ import {
   SegmentedControl,
   SegmentedControlItem,
 } from "@/components/ui/segmented-control";
-import { Switch } from "@/components/ui/switch";
 import { cn } from "@/lib/utils";
-import { BENCH_ADAPTERS } from "./adapters";
 import {
   BENCH_BUNDLE_SIZES,
   BENCH_KIND_LABELS,
@@ -38,9 +35,16 @@ import { BenchFrame, BenchPanel } from "./benchmark-frame";
 import { BenchmarkMethodology } from "./benchmark-methodology";
 import { BenchmarkPreview } from "./benchmark-preview";
 import { BenchmarkResults } from "./benchmark-results";
+import {
+  BENCH_DEFAULT_LIBRARIES,
+  BENCH_LIBRARIES,
+  BENCH_LIBRARY_ORDER,
+  benchLibrarySupports,
+} from "./libraries";
 import { runBenchmark } from "./runner";
 import {
   BENCH_SIZES,
+  type BenchAutomation,
   type BenchChartKind,
   type BenchLibraryId,
   type BenchProgress,
@@ -50,7 +54,12 @@ import {
 } from "./types";
 
 const KINDS: BenchChartKind[] = ["line", "area", "bar", "scatter"];
-const LIBRARIES: BenchLibraryId[] = ["bklit", "recharts", "tanstack"];
+/**
+ * Libraries a visitor can run live. Highcharts is left out: its licence needs
+ * a paid licence for use on public websites. Its reference-run numbers (run
+ * offline in headless Chromium) are still published.
+ */
+const LIBRARIES = BENCH_LIBRARY_ORDER.filter((id) => id !== "highcharts");
 const SERIES_COUNTS = [1, 2, 3] as const;
 const ITERATION_OPTIONS = [5, 10, 20] as const;
 const ANIMATION_OPTIONS = ["off", "on"] as const;
@@ -84,12 +93,14 @@ const IDLE: RunState = {
 function ControlGroup({
   label,
   children,
+  className,
 }: {
   label: string;
   children: React.ReactNode;
+  className?: string;
 }) {
   return (
-    <div className="flex min-w-0 flex-col gap-2 max-sm:w-full">
+    <div className={cn("flex min-w-0 flex-col gap-2 max-sm:w-full", className)}>
       <span className="font-medium text-muted-foreground text-xs uppercase tracking-wide">
         {label}
       </span>
@@ -139,8 +150,66 @@ function BenchOptionControl<T extends string | number>({
   );
 }
 
+/**
+ * Multi-select for the compared libraries. Bklit is always on; each library's
+ * code is downloaded only when it's previewed or run.
+ */
+function LibraryPicker({
+  selected,
+  kind,
+  disabled,
+  onToggle,
+}: {
+  selected: readonly BenchLibraryId[];
+  kind: BenchChartKind;
+  disabled: boolean;
+  onToggle: (library: BenchLibraryId) => void;
+}) {
+  return (
+    <ul aria-label="Libraries to compare" className="flex flex-wrap gap-2">
+      {LIBRARIES.map((library) => {
+        const meta = BENCH_LIBRARIES[library];
+        const isSelected = selected.includes(library);
+        const supported = benchLibrarySupports(library, kind);
+        const locked = library === "bklit";
+        return (
+          <li key={library}>
+            <Button
+              aria-pressed={isSelected}
+              className={cn(
+                "gap-1.5",
+                !isSelected && "text-muted-foreground",
+                locked && "disabled:opacity-100"
+              )}
+              disabled={disabled || locked || !supported}
+              onClick={() => onToggle(library)}
+              size="sm"
+              title={
+                locked
+                  ? "Always included"
+                  : `${meta.packages} ${meta.version} (${meta.renderer.toUpperCase()})`
+              }
+              variant={isSelected ? "secondary" : "outline"}
+            >
+              <span
+                aria-hidden
+                className={cn(
+                  "size-2.5 rounded-full",
+                  !isSelected && "opacity-40"
+                )}
+                style={{ background: BENCH_LIBRARY_COLORS[library] }}
+              />
+              {meta.name}
+            </Button>
+          </li>
+        );
+      })}
+    </ul>
+  );
+}
+
 function progressLabel(event: Extract<BenchProgress, { type: "start" }>) {
-  const name = BENCH_ADAPTERS[event.library].name;
+  const name = BENCH_LIBRARIES[event.library].name;
   if (event.phase === "warmup") {
     return `${name}: warm-up`;
   }
@@ -198,7 +267,9 @@ export function BenchmarkPageClient() {
   // Off by default: the like-for-like comparison. On adds each library's
   // default enter/update animation (TanStack via its motion() renderer).
   const [animation, setAnimation] = useState<AnimationOption>("off");
-  const [libraries, setLibraries] = useState<BenchLibraryId[]>(LIBRARIES);
+  const [libraries, setLibraries] = useState<BenchLibraryId[]>(
+    BENCH_DEFAULT_LIBRARIES
+  );
   const [run, setRun] = useState<RunState>(IDLE);
   const [results, setResults] = useState<BenchResult[]>([]);
   const [resultsConfig, setResultsConfig] = useState<BenchRunConfig | null>(
@@ -214,6 +285,45 @@ export function BenchmarkPageClient() {
 
   useEffect(() => () => abortRef.current?.abort(), []);
 
+  // Automation hook for `scripts/benchmark-reference.ts` (opt-in with
+  // `?automation`): runs one configuration in the live stage and resolves
+  // with the results, without touching the page's own result state.
+  const [automating, setAutomating] = useState(false);
+  useEffect(() => {
+    if (!new URLSearchParams(window.location.search).has("automation")) {
+      return;
+    }
+    const automation: BenchAutomation = {
+      run: async (partial) => {
+        const stage = stageRef.current;
+        if (!stage) {
+          throw new Error("Benchmark stage is not mounted");
+        }
+        flushSync(() => setAutomating(true));
+        try {
+          stage.scrollIntoView({ behavior: "instant", block: "center" });
+          return await runBenchmark(
+            {
+              hoverMoves: HOVER_MOVES,
+              width: STAGE_MAX_WIDTH,
+              height: STAGE_MAX_HEIGHT,
+              ...partial,
+            },
+            stage,
+            () => undefined,
+            new AbortController().signal
+          );
+        } finally {
+          setAutomating(false);
+        }
+      },
+    };
+    window.__bklitBenchmark = automation;
+    return () => {
+      window.__bklitBenchmark = undefined;
+    };
+  }, []);
+
   const changeKind = (next: BenchChartKind) => {
     // Keep the same position in the size list when switching chart type.
     const index = BENCH_SIZES[kind].indexOf(size);
@@ -223,18 +333,22 @@ export function BenchmarkPageClient() {
     );
   };
 
-  const toggleLibrary = (library: BenchLibraryId, enabled: boolean) => {
+  const toggleLibrary = (library: BenchLibraryId) => {
+    // Bklit is always part of the run: it's what the others are compared to.
+    if (library === "bklit") {
+      return;
+    }
     setLibraries((previous) =>
-      enabled
-        ? LIBRARIES.filter((id) => id === library || previous.includes(id))
-        : previous.filter((id) => id !== library)
+      previous.includes(library)
+        ? previous.filter((id) => id !== library)
+        : LIBRARIES.filter((id) => id === library || previous.includes(id))
     );
   };
 
   const start = useCallback(async () => {
     const stage = stageRef.current;
-    const runLibraries = libraries.filter(
-      (id) => BENCH_ADAPTERS[id].charts[kind]
+    const runLibraries = libraries.filter((id) =>
+      benchLibrarySupports(id, kind)
     );
     if (!stage || runLibraries.length === 0) {
       return;
@@ -263,7 +377,7 @@ export function BenchmarkPageClient() {
         completedSteps: 0,
         // Per library: one warm-up, the measured iterations, one animation pass.
         totalSteps: runLibraries.length * (iterations + 2),
-        label: "Starting…",
+        label: "Loading chart libraries…",
       });
     });
 
@@ -341,10 +455,10 @@ export function BenchmarkPageClient() {
         (resultsConfig?.libraries ?? []).map((id) => [
           id,
           {
-            name: BENCH_ADAPTERS[id].name,
-            version: BENCH_ADAPTERS[id].version,
+            name: BENCH_LIBRARIES[id].name,
+            version: BENCH_LIBRARIES[id].version,
             initialAnimationMs: resolveInitialAnimationMs(
-              BENCH_ADAPTERS[id],
+              BENCH_LIBRARIES[id],
               resultsConfig?.kind ?? "line"
             ),
           },
@@ -474,38 +588,13 @@ export function BenchmarkPageClient() {
                   value={animation}
                 />
               </ControlGroup>
-              <ControlGroup label="Libraries">
-                <div className="flex flex-wrap gap-4">
-                  {LIBRARIES.map((library) => {
-                    const adapter = BENCH_ADAPTERS[library];
-                    const id = `bench-library-${library}`;
-                    return (
-                      <div className="flex items-center gap-2" key={library}>
-                        <Switch
-                          checked={libraries.includes(library)}
-                          disabled={isRunning || !adapter.charts[kind]}
-                          id={id}
-                          onCheckedChange={(checked) =>
-                            toggleLibrary(library, checked)
-                          }
-                        />
-                        <Label
-                          className="flex items-center gap-1.5"
-                          htmlFor={id}
-                        >
-                          <span
-                            aria-hidden
-                            className="size-2.5 rounded-full"
-                            style={{
-                              background: BENCH_LIBRARY_COLORS[library],
-                            }}
-                          />
-                          {adapter.name}
-                        </Label>
-                      </div>
-                    );
-                  })}
-                </div>
+              <ControlGroup className="w-full" label="Libraries">
+                <LibraryPicker
+                  disabled={isRunning}
+                  kind={kind}
+                  onToggle={toggleLibrary}
+                  selected={libraries}
+                />
               </ControlGroup>
             </div>
           </BenchPanel>
@@ -541,7 +630,7 @@ export function BenchmarkPageClient() {
                 {/* Idle placeholder: a sibling of the stage, unmounted for
                       the whole run so it adds no DOM, animation or main-thread
                       work to the measurements. */}
-                {isRunning ? null : (
+                {isRunning || automating ? null : (
                   <Empty className="pointer-events-none absolute inset-0 px-2 py-0 sm:px-6 md:py-0">
                     <EmptyHeader>
                       <EmptyMedia className="mb-4 sm:mb-6" variant="icon">
@@ -602,7 +691,11 @@ export function BenchmarkPageClient() {
           description="The same chart type and data in each library, so you can check they're comparable."
           title="What's being compared"
         />
-        <BenchmarkPreview kind={kind} seriesCount={seriesCount} />
+        <BenchmarkPreview
+          kind={kind}
+          libraries={libraries.filter((id) => benchLibrarySupports(id, kind))}
+          seriesCount={seriesCount}
+        />
       </section>
 
       <SiteDivider />

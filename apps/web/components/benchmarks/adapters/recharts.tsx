@@ -14,7 +14,7 @@ import {
   XAxis,
   YAxis,
 } from "recharts";
-import type { BenchChartProps, BenchLibraryAdapter } from "../types";
+import type { BenchChartComponents, BenchChartProps } from "../types";
 
 /** Same palette as the bklit and TanStack adapters. */
 const SERIES_COLORS = [
@@ -24,12 +24,6 @@ const SERIES_COLORS = [
   "var(--chart-4)",
   "var(--chart-5)",
 ];
-
-/**
- * Recharts defaults (recharts@3.10.1 es6/cartesian/*.js `defaultProps`):
- * Line and Area 1,500 ms, Bar and Scatter 400 ms, all `animationBegin: 0`.
- */
-const RECHARTS_LINE_AREA_ENTER_MS = 1500;
 
 const dateTick = new Intl.DateTimeFormat("en-US", {
   month: "short",
@@ -178,18 +172,9 @@ function RechartsScatter({
   );
 }
 
-export const rechartsAdapter: BenchLibraryAdapter = {
-  id: "recharts",
-  name: "Recharts",
-  version: "3.10.1",
-  charts: {
-    line: RechartsLine,
-    area: RechartsArea,
-    bar: RechartsBar,
-    scatter: RechartsScatter,
-  },
-  initialAnimationMs: RECHARTS_LINE_AREA_ENTER_MS,
-  initialAnimationMsByKind: { bar: 400, scatter: 400 },
-  notes:
-    "SVG. Default enter animation: 1,500 ms for Line/Area, 400 ms for Bar/Scatter. Fixed width/height (no ResponsiveContainer). Line dots disabled to match bklit; hover dot (activeDot) and Tooltip cursor are defaults. Time x reads a precomputed epoch-ms key. Hover is rAF-throttled by default (throttleDelay 'raf'). Scatter uses per-point (item) tooltips, so hover sweeps across rendered points.",
+export const charts: BenchChartComponents = {
+  line: RechartsLine,
+  area: RechartsArea,
+  bar: RechartsBar,
+  scatter: RechartsScatter,
 };
