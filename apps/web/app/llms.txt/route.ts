@@ -1,5 +1,6 @@
 import type * as PageTree from "fumadocs-core/page-tree";
 import { SITE_SUMMARY } from "@/lib/agent/site-markdown";
+import { compareLibraries } from "@/lib/compare";
 import { siteNavLinks } from "@/lib/site-nav-links";
 import { SITE_URL } from "@/lib/site-url";
 import { source } from "@/lib/source";
@@ -114,6 +115,22 @@ export function GET() {
     lines.push(`## ${section.title}`, "", ...section.entries.map(formatEntry));
     lines.push("");
   }
+
+  lines.push(
+    "## Platforms",
+    "",
+    `- [React (web)](${SITE_URL}/docs/installation): SVG charts for any React app set up for shadcn/ui (Next.js, Vite, React Router, TanStack Start).`,
+    `- [React Native and Expo (beta)](${SITE_URL}/docs/react-native): The same components and props on iOS and Android, drawn with Skia and animated with Reanimated. Bklit UI is not React-web-only.`,
+    "",
+    "## Compare",
+    "",
+    `- [Compare React chart libraries](${SITE_URL}/compare): Feature matrix of Bklit UI and ${compareLibraries.length} other chart libraries, with sourced facts.`,
+    ...compareLibraries.map(
+      (library) =>
+        `- [${library.heading}](${SITE_URL}/compare/${library.slug}): ${library.description}`
+    ),
+    ""
+  );
 
   lines.push(
     "## Optional",

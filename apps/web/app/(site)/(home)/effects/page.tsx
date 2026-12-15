@@ -6,8 +6,9 @@ import {
   siteContainerClassName,
 } from "@/components/design/site-chrome";
 import { EffectsGrid } from "@/components/effects/effects-grid";
+import { JsonLd } from "@/components/seo/json-ld";
 import { Button } from "@/components/ui/button";
-import { effectsOgImages, pageMetadata } from "@/lib/seo";
+import { breadcrumbJsonLd, effectsOgImages, pageMetadata } from "@/lib/seo";
 import { cn } from "@/lib/utils";
 
 export const metadata: Metadata = pageMetadata({
@@ -21,6 +22,12 @@ export const metadata: Metadata = pageMetadata({
 export default function EffectsPage() {
   return (
     <main className="flex flex-1 flex-col">
+      <JsonLd
+        data={breadcrumbJsonLd([
+          { name: "Home", path: "/" },
+          { name: "Effects", path: "/effects" },
+        ])}
+      />
       <SitePageHeader
         actions={
           <Button

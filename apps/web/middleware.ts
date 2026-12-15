@@ -1,4 +1,5 @@
 import { type NextRequest, NextResponse } from "next/server";
+import { compareMarkdown } from "@/lib/agent/compare-markdown";
 import {
   isUnknownTopLevelPath,
   prefersMarkdown,
@@ -37,10 +38,20 @@ export function middleware(request: NextRequest) {
 
   // Markdown content negotiation (https://acceptmarkdown.com): agents that
   // ask for `text/markdown` get the homepage, and 404s for paths no route can
-  // match, as Markdown. Everyone else keeps getting HTML.
+  // match, as Markdown, plus the `/compare` pages. Everyone else keeps
+  // getting HTML.
   if (prefersMarkdown(request.headers.get("accept"))) {
     if (pathname === "/") {
       const response = markdownResponse(homeMarkdown());
+      response.headers.set(
+        "Link",
+        `<${canonicalPageUrl.href}>; rel="canonical"`
+      );
+      return response;
+    }
+    const compareBody = compareMarkdown(pathname);
+    if (compareBody) {
+      const response = markdownResponse(compareBody);
       response.headers.set(
         "Link",
         `<${canonicalPageUrl.href}>; rel="canonical"`
@@ -54,7 +65,12 @@ export function middleware(request: NextRequest) {
 
   const response = NextResponse.next();
   // These responses vary by Accept (HTML vs Markdown); say so to caches.
-  if (pathname === "/" || isUnknownTopLevelPath(pathname)) {
+  if (
+    pathname === "/" ||
+    pathname === "/compare" ||
+    pathname.startsWith("/compare/") ||
+    isUnknownTopLevelPath(pathname)
+  ) {
     response.headers.set("Vary", "Accept");
   }
   response.headers.set("Link", `<${canonicalPageUrl.href}>; rel="canonical"`);

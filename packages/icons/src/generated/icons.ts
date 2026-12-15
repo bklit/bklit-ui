@@ -4,7 +4,7 @@
 /** Style variant baked into `icons` below. */
 export const iconStyle = {"join":"round","fill":"outlined","radius":"0","stroke":"1.5"} as const;
 
-/** Icon name -> [accessible title, inner SVG markup] (111 icons). */
+/** Icon name -> [accessible title, inner SVG markup] (113 icons). */
 export const icons = {
   IconAnimationEase: ["animation-ease", "<path d=\"M20.25 3.75C5.39793 4.66019 18.6021 19.3398 3.75 20.25\" stroke=\"currentColor\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/>"],
   IconAnimationEaseIn: ["animation-ease-in", "<path d=\"M3.75 20.25C13.0943 18.2218 18.2218 13.0943 20.25 3.75\" stroke=\"currentColor\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/>"],
@@ -36,7 +36,9 @@ export const icons = {
   IconChevronRightSmall: ["chevron-right-small", "<path d=\"M10 16L14 12L10 8\" stroke=\"currentColor\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/>"],
   IconChevronTopSmall: ["chevron-top-small", "<path d=\"M8 14L12 10L16 14\" stroke=\"currentColor\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/>"],
   IconCircleCheck: ["circle-check, check radio, circle, checkbox, check, checkmark, confirm", "<path d=\"M15 9.5L10.5 15L8.5 13M21.25 12C21.25 17.1086 17.1086 21.25 12 21.25C6.89137 21.25 2.75 17.1086 2.75 12C2.75 6.89137 6.89137 2.75 12 2.75C17.1086 2.75 21.25 6.89137 21.25 12Z\" stroke=\"currentColor\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/>"],
+  IconCircleHalfFill: ["circle-half-fill, contrast", "<path fill-rule=\"evenodd\" clip-rule=\"evenodd\" d=\"M12 20.5C16.6944 20.5 20.5 16.6944 20.5 12C20.5 7.30558 16.6944 3.5 12 3.5V20.5ZM22 12C22 17.5228 17.5228 22 12 22C11.7275 22 11.4573 21.9891 11.19 21.9676C6.04558 21.5549 2 17.2502 2 12C2 6.74975 6.04558 2.44515 11.19 2.03237C11.4573 2.01092 11.7275 2 12 2C17.5228 2 22 6.47715 22 12Z\" fill=\"currentColor\"/>"],
   IconCircleInfo: ["circle-info, info circle, tooltip, information", "<path d=\"M10.75 11H12L12 16.25M21.25 12C21.25 17.1086 17.1086 21.25 12 21.25C6.89137 21.25 2.75 17.1086 2.75 12C2.75 6.89137 6.89137 2.75 12 2.75C17.1086 2.75 21.25 6.89137 21.25 12Z\" stroke=\"currentColor\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M12 7.375C11.6548 7.375 11.375 7.65482 11.375 8C11.375 8.34518 11.6548 8.625 12 8.625C12.3452 8.625 12.625 8.34518 12.625 8C12.625 7.65482 12.3452 7.375 12 7.375Z\" fill=\"currentColor\" stroke=\"currentColor\" stroke-width=\"0.25\"/>"],
+  IconCircleMinus: ["circle-minus, remove", "<path d=\"M16.2426 12.0005H7.75736M21.25 12C21.25 17.1086 17.1086 21.25 12 21.25C6.89137 21.25 2.75 17.1086 2.75 12C2.75 6.89137 6.89137 2.75 12 2.75C17.1086 2.75 21.25 6.89137 21.25 12Z\" stroke=\"currentColor\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/>"],
   IconCircleX: ["circle-x, close, checkbox, remove, failed, cancel", "<path d=\"M15 9L9 15M15 15L9 9M21.25 12C21.25 17.1086 17.1086 21.25 12 21.25C6.89137 21.25 2.75 17.1086 2.75 12C2.75 6.89137 6.89137 2.75 12 2.75C17.1086 2.75 21.25 6.89137 21.25 12Z\" stroke=\"currentColor\" stroke-width=\"1.5\" stroke-linecap=\"round\"/>"],
   IconClipboard2: ["clipboard-2, copy, list", "<path d=\"M16.25 4.75H20.25V21.25H3.75V4.75H7.75M7.75 2.75H16.25V7.25H7.75V2.75Z\" stroke=\"currentColor\" stroke-width=\"1.5\" stroke-linecap=\"square\" stroke-linejoin=\"round\"/>"],
   IconClock: ["clock, time, timer", "<path d=\"M12 7.75V12L14.75 14.75M21.25 12C21.25 17.1086 17.1086 21.25 12 21.25C6.89137 21.25 2.75 17.1086 2.75 12C2.75 6.89137 6.89137 2.75 12 2.75C17.1086 2.75 21.25 6.89137 21.25 12Z\" stroke=\"currentColor\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/>"],

@@ -16,6 +16,7 @@ export const siteNavLinks = [
   { text: "Effects", url: "/effects" },
   { text: "Charts", url: "/charts/area-chart" },
   { text: "Benchmarks", url: "/benchmarks" },
+  { text: "Compare", url: "/compare" },
   { text: "Changelog", url: "/changelog" },
   { text: "Studio", url: "/studio" },
 ] as const satisfies readonly SiteNavLink[];
@@ -25,6 +26,7 @@ const SIDEBAR_ONLY_URLS = new Set<string>([
   "/showcase",
   "/effects",
   "/benchmarks",
+  "/compare",
   "/changelog",
 ]);
 
