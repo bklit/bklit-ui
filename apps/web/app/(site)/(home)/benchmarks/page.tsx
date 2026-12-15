@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { BenchmarkPageClient } from "@/components/benchmarks/benchmark-page-client";
 import { BenchmarkReference } from "@/components/benchmarks/benchmark-reference";
 import {
@@ -28,7 +29,15 @@ export default function BenchmarksPage() {
             (Highcharts is in the reference run only, as its licence needs a
             paid licence on public websites). Every run uses the same seeded
             data, size, and chart type. Enter animations are shown for reference
-            but never counted in the scores.
+            but never counted in the scores. For features, licences and React
+            Native support side by side, see{" "}
+            <Link
+              className="font-medium text-foreground underline decoration-border underline-offset-4 hover:decoration-foreground"
+              href="/compare"
+            >
+              Compare React chart libraries
+            </Link>
+            .
             <span className="mt-3 block text-muted-foreground/80 text-sm">
               This is a basic, informal comparison, not an official benchmark.
               Results depend on your device and browser, and on how each chart

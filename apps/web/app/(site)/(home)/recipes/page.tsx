@@ -5,7 +5,8 @@ import {
 } from "@/components/design/site-chrome";
 import { RecipesGallery } from "@/components/recipes/recipes-gallery";
 import { RecipesHero } from "@/components/recipes/recipes-hero";
-import { pageMetadata } from "@/lib/seo";
+import { JsonLd } from "@/components/seo/json-ld";
+import { breadcrumbJsonLd, pageMetadata } from "@/lib/seo";
 import { cn } from "@/lib/utils";
 
 export const metadata: Metadata = pageMetadata({
@@ -18,6 +19,12 @@ export const metadata: Metadata = pageMetadata({
 export default function RecipesPage() {
   return (
     <main className="flex flex-1 flex-col">
+      <JsonLd
+        data={breadcrumbJsonLd([
+          { name: "Home", path: "/" },
+          { name: "Recipes", path: "/recipes" },
+        ])}
+      />
       <RecipesHero />
       <SiteDivider />
       <section

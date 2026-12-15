@@ -10,8 +10,14 @@ import {
 import { DocsHighlightedCodeBlock } from "@/components/docs/docs-highlighted-code-block";
 import { InlineMarkdown } from "@/components/inline-markdown";
 import { Button } from "@/components/ui/button";
-import { bklitLineChartCode, type CompareLibrary } from "@/lib/compare";
+import {
+  bklitLineChartCode,
+  COMPARE_CHECKED_ON,
+  type CompareLibrary,
+  compareLibraries,
+} from "@/lib/compare";
 import { cn } from "@/lib/utils";
+import { CompareBenchmark } from "./compare-benchmark";
 
 function Section({
   id,
@@ -69,6 +75,41 @@ function CodeCard({ label, code }: { label: string; code: string }) {
   );
 }
 
+const textLinkClassName =
+  "font-medium text-foreground underline decoration-border underline-offset-4 hover:decoration-foreground";
+
+const checkedOnLabel = new Intl.DateTimeFormat("en-GB", {
+  day: "numeric",
+  month: "long",
+  year: "numeric",
+  timeZone: "UTC",
+}).format(new Date(COMPARE_CHECKED_ON));
+
+/** Visible trail matching the page's `BreadcrumbList` JSON-LD. */
+function CompareBreadcrumbs({ library }: { library: CompareLibrary }) {
+  return (
+    <nav aria-label="Breadcrumb">
+      <ol className="m-0 flex list-none flex-wrap items-center gap-1.5 p-0 text-muted-foreground text-sm">
+        <li>
+          <Link className="hover:text-foreground" href="/">
+            Home
+          </Link>
+        </li>
+        <li aria-hidden>/</li>
+        <li>
+          <Link className="hover:text-foreground" href="/compare">
+            Compare
+          </Link>
+        </li>
+        <li aria-hidden>/</li>
+        <li aria-current="page" className="text-foreground">
+          {library.name}
+        </li>
+      </ol>
+    </nav>
+  );
+}
+
 /** `/compare/[library]`: Bklit UI vs another React chart library. */
 export function CompareView({ library }: { library: CompareLibrary }) {
   return (
@@ -90,6 +131,7 @@ export function CompareView({ library }: { library: CompareLibrary }) {
           </div>
         }
         description={library.intro}
+        eyebrow={<CompareBreadcrumbs library={library} />}
         title={library.heading}
       />
       <SiteDivider />
@@ -146,21 +188,13 @@ export function CompareView({ library }: { library: CompareLibrary }) {
             </tbody>
           </table>
         </div>
-        {library.benchmarked ? (
-          <p className="mt-4 text-pretty text-muted-foreground text-sm">
-            Bundle sizes are measured at build time for a minimal line chart
-            (minified, React external). For mount, update and hover timings, run
-            the{" "}
-            <Link
-              className="font-medium text-foreground underline decoration-border underline-offset-4 hover:decoration-foreground"
-              href="/benchmarks"
-            >
-              live benchmark
-            </Link>{" "}
-            in your own browser.
-          </p>
-        ) : null}
+        <p className="mt-4 text-pretty text-muted-foreground text-sm">
+          Facts about {library.name} were checked against its own docs on{" "}
+          {checkedOnLabel} (sources below).
+        </p>
       </Section>
+
+      <CompareBenchmark library={library} />
 
       <Section
         description="Both are good libraries. Pick the one that fits how you build."
@@ -206,6 +240,78 @@ export function CompareView({ library }: { library: CompareLibrary }) {
             </div>
           ))}
         </dl>
+      </Section>
+
+      <Section
+        description={`Every comparison uses the same chart and the same rules: facts from each library's own docs, numbers only from our own benchmark.`}
+        id="also-compare"
+        title="Also compare"
+      >
+        <ul className="m-0 flex list-none flex-wrap gap-2 p-0">
+          {compareLibraries
+            .filter((other) => other.slug !== library.slug)
+            .map((other) => (
+              <li key={other.slug}>
+                <Link
+                  className="inline-flex rounded-full border border-border/64 bg-card/48 px-3 py-1.5 text-foreground text-sm transition-colors hover:border-border hover:bg-card"
+                  href={`/compare/${other.slug}`}
+                >
+                  Bklit UI vs {other.name}
+                </Link>
+              </li>
+            ))}
+          <li>
+            <Link
+              className="inline-flex rounded-full border border-border/64 px-3 py-1.5 font-medium text-foreground text-sm transition-colors hover:border-border hover:bg-card"
+              href="/compare#feature-matrix"
+            >
+              All libraries side by side
+            </Link>
+          </li>
+        </ul>
+        {library.related.length > 0 ? (
+          <p className="mt-6 mb-0 text-pretty text-muted-foreground text-sm">
+            Moving from {library.name}?{" "}
+            {library.related.map((link, index) => (
+              <span key={link.href}>
+                {index > 0 ? " · " : null}
+                <Link className={textLinkClassName} href={link.href}>
+                  {link.label}
+                </Link>
+              </span>
+            ))}
+          </p>
+        ) : null}
+      </Section>
+
+      <Section id="sources" title="Sources">
+        <p className="mt-0 mb-4 text-pretty text-muted-foreground text-sm">
+          What we read to write this page, checked on {checkedOnLabel}. Spot
+          something out of date?{" "}
+          <a
+            className={textLinkClassName}
+            href="https://github.com/bklit/bklit-ui/issues"
+            rel="noreferrer"
+            target="_blank"
+          >
+            Open an issue
+          </a>
+          .
+        </p>
+        <ul className="m-0 flex flex-col gap-1.5 pl-5 text-muted-foreground text-sm">
+          {library.sources.map((source) => (
+            <li key={source.href}>
+              <a
+                className={textLinkClassName}
+                href={source.href}
+                rel="noreferrer"
+                target="_blank"
+              >
+                {source.label}
+              </a>
+            </li>
+          ))}
+        </ul>
       </Section>
 
       <section className={cn(siteContainerClassName, "pt-12 md:pt-16")}>

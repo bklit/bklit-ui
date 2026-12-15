@@ -3,9 +3,10 @@ import {
   SiteDivider,
   siteContainerClassName,
 } from "@/components/design/site-chrome";
+import { JsonLd } from "@/components/seo/json-ld";
 import { ShowcaseGrid } from "@/components/showcase/showcase-grid";
 import { ShowcaseHero } from "@/components/showcase/showcase-hero";
-import { pageMetadata } from "@/lib/seo";
+import { breadcrumbJsonLd, pageMetadata } from "@/lib/seo";
 import { cn } from "@/lib/utils";
 
 export const metadata: Metadata = pageMetadata({
@@ -18,6 +19,12 @@ export const metadata: Metadata = pageMetadata({
 export default function ShowcasePage() {
   return (
     <main className="flex flex-1 flex-col">
+      <JsonLd
+        data={breadcrumbJsonLd([
+          { name: "Home", path: "/" },
+          { name: "Showcase", path: "/showcase" },
+        ])}
+      />
       <ShowcaseHero />
       <SiteDivider />
       <section className={cn(siteContainerClassName, "pt-8 pb-8 md:pt-12")}>

@@ -2,9 +2,19 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { CompareView } from "@/components/compare/compare-view";
 import { JsonLd } from "@/components/seo/json-ld";
-import { compareLibraries, getCompareLibrary } from "@/lib/compare";
+import {
+  COMPARE_CHECKED_ON,
+  compareLibraries,
+  getCompareLibrary,
+} from "@/lib/compare";
 import { inlineMarkdownText } from "@/lib/inline-markdown";
-import { breadcrumbJsonLd, pageMetadata } from "@/lib/seo";
+import {
+  absoluteUrl,
+  breadcrumbJsonLd,
+  DEFAULT_OG_IMAGE,
+  pageMetadata,
+  SITE_NAME,
+} from "@/lib/seo";
 
 interface Props {
   params: Promise<{ library: string }>;
@@ -26,6 +36,12 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     description: library.description,
     path: `/compare/${library.slug}`,
     ogType: "article",
+    images: [
+      {
+        ...DEFAULT_OG_IMAGE,
+        alt: `${library.heading}: React chart library comparison`,
+      },
+    ],
   });
 }
 
@@ -34,11 +50,44 @@ export default async function ComparePage({ params }: Props) {
   if (!library) {
     notFound();
   }
+  const path = `/compare/${library.slug}`;
 
   return (
     <>
       <JsonLd
         data={[
+          {
+            "@context": "https://schema.org",
+            "@type": "WebPage",
+            name: library.heading,
+            headline: library.heading,
+            description: library.description,
+            url: absoluteUrl(path),
+            dateModified: COMPARE_CHECKED_ON,
+            inLanguage: "en",
+            isPartOf: { "@id": absoluteUrl("/#website") },
+            about: [
+              {
+                "@type": "SoftwareApplication",
+                "@id": absoluteUrl("/#software"),
+                name: SITE_NAME,
+                applicationCategory: "DeveloperApplication",
+                operatingSystem: "Web, iOS, Android",
+              },
+              {
+                "@type": "SoftwareApplication",
+                name: library.name,
+                applicationCategory: "DeveloperApplication",
+                url: library.homepage,
+                sameAs: library.homepage,
+              },
+            ],
+            citation: library.sources.map((source) => ({
+              "@type": "CreativeWork",
+              name: source.label,
+              url: source.href,
+            })),
+          },
           {
             "@context": "https://schema.org",
             "@type": "FAQPage",
@@ -54,7 +103,7 @@ export default async function ComparePage({ params }: Props) {
           breadcrumbJsonLd([
             { name: "Home", path: "/" },
             { name: "Compare", path: "/compare" },
-            { name: library.heading, path: `/compare/${library.slug}` },
+            { name: library.heading, path },
           ]),
         ]}
       />

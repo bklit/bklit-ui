@@ -11,6 +11,7 @@ import {
 } from "@/components/design/site-chrome";
 import { BklitLogo } from "@/components/icons/bklit";
 import { NavBadge } from "@/components/nav-badge";
+import { compareIndex } from "@/lib/compare-index";
 import { getNavBadge } from "@/lib/nav-badges";
 import { sponsorLink } from "@/lib/sponsors";
 import { cn } from "@/lib/utils";
@@ -49,6 +50,14 @@ const chartLinks: FooterLink[] = [
   { text: "Sunburst Chart", href: "/docs/components/sunburst-chart" },
 ];
 
+const compareLinks: FooterLink[] = [
+  { text: "All comparisons", href: "/compare" },
+  ...compareIndex.map((library) => ({
+    text: `vs ${library.name}`,
+    href: `/compare/${library.slug}`,
+  })),
+];
+
 const footerColumns: FooterColumn[] = [
   {
     title: "Product",
@@ -69,14 +78,16 @@ const footerColumns: FooterColumn[] = [
     links: chartLinks,
   },
   {
+    title: "Compare",
+    links: compareLinks,
+  },
+  {
     title: "Resources",
     links: [
       { text: "Installation", href: "/docs/installation" },
       { text: "React Native Charts", href: "/docs/react-native" },
       { text: "Theming", href: "/docs/theming" },
       { text: "Agent Skills", href: "/docs/skills" },
-      { text: "Compare Libraries", href: "/compare" },
-      { text: "Recharts Alternative", href: "/compare/recharts" },
       { text: "Migrate from Recharts", href: "/docs/migrating-from-recharts" },
       { text: "Migrate from Chart.js", href: "/docs/migrating-from-chartjs" },
       { text: "Migrate from visx", href: "/docs/upgrading-from-visx" },
@@ -123,7 +134,7 @@ export function SiteFooter() {
       <SiteEdgeLines />
       <SiteDivider />
       <div className={cn(siteContainerClassName, "pt-12 pb-10 md:pt-16")}>
-        <div className="grid gap-12 sm:grid-cols-2 lg:grid-cols-[minmax(0,1.4fr)_repeat(4,minmax(0,1fr))]">
+        <div className="grid gap-12 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-[minmax(0,1.4fr)_repeat(5,minmax(0,1fr))]">
           <div className="flex flex-col gap-4">
             <Link
               className="inline-flex w-fit items-center gap-2.5 no-underline transition-opacity hover:opacity-80"
@@ -135,8 +146,9 @@ export function SiteFooter() {
               </span>
             </Link>
             <p className="max-w-xs text-pretty text-muted-foreground text-sm">
-              Open-source React charts and React Native charts. Copy-paste
-              components for shadcn/ui, built with d3 and Tailwind CSS.
+              Open-source, animated charts for React and React Native (Expo,
+              beta). Copy-paste components for shadcn/ui, built with d3, Motion
+              and Tailwind CSS.
             </p>
           </div>
 

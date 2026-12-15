@@ -5,7 +5,8 @@ import {
   SiteDivider,
   siteContainerClassName,
 } from "@/components/design/site-chrome";
-import { pageMetadata } from "@/lib/seo";
+import { JsonLd } from "@/components/seo/json-ld";
+import { breadcrumbJsonLd, pageMetadata } from "@/lib/seo";
 import { cn } from "@/lib/utils";
 
 export const metadata: Metadata = pageMetadata({
@@ -18,6 +19,12 @@ export const metadata: Metadata = pageMetadata({
 export default function BlocksPage() {
   return (
     <main className="flex flex-1 flex-col">
+      <JsonLd
+        data={breadcrumbJsonLd([
+          { name: "Home", path: "/" },
+          { name: "Blocks", path: "/blocks" },
+        ])}
+      />
       <BlocksHero />
       <SiteDivider />
       <section
