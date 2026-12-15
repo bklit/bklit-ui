@@ -41,7 +41,9 @@ function LibraryCell({ id }: { id: BenchLibraryId }) {
         />
         <span className="text-foreground">{libraryName(id)}</span>
         <span className="font-mono font-normal text-muted-foreground text-xs">
-          {info?.version}
+          {id === "bklit"
+            ? `@${REFERENCE_RUN.bklit.commit}`
+            : info?.version}
           {info?.renderer === "canvas" ? " · canvas" : ""}
         </span>
       </span>
@@ -347,8 +349,8 @@ export function BenchmarkReference() {
       <SiteSectionHeader
         description={
           <>
-            Reference run, {date}: Bklit UI {bklit.version}
-            {bklit.commit ? ` (commit ${bklit.commit})` : ""} vs {versus}.{" "}
+            Reference run, {date}: Bklit UI
+            {bklit.commit ? ` at commit ${bklit.commit}` : ""} vs {versus}.{" "}
             {environment.browser.name} {environment.browser.version} on a{" "}
             {lowerFirst(environment.device)}.
           </>
