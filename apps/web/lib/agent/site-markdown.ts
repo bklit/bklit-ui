@@ -3,13 +3,13 @@ import { MARKDOWN_CONTENT_TYPE } from "./markdown-negotiation";
 
 /** One-paragraph product summary shared by `/llms.txt` and the Markdown homepage. */
 export const SITE_SUMMARY =
-  "Bklit UI is an open-source React chart and data-viz component library (d3, Motion, Tailwind 4). Charts are composable primitives (line, area, bar, pie, heatmap, sankey, and more, plus tiny inline Line/Area/Bar sparklines for tables and KPI cards, and utilities like Band, Weekends, Deadline, Trend Line, markers, and tooltips) installed via the shadcn registry. Themes use CSS custom properties with multi-hue chart palettes. The interactive Studio tunes chart props and records animations.";
+  "Bklit UI is an open-source, animated chart and data-viz component library for React and React Native. It is not React-web-only: the web charts render SVG with d3, animate with Motion and theme with Tailwind 4 and CSS variables, and the React Native charts (beta) bring the same components and props to Expo apps on iOS and Android, drawn with Skia and animated with Reanimated. Charts are composable primitives (line, area, bar, pie, heatmap, sankey, and more, plus tiny inline Line/Area/Bar sparklines for tables and KPI cards, and utilities like Band, Weekends, Deadline, Trend Line, markers, and tooltips) installed as source via the shadcn registry. Line and area charts downsample long series to about 1.5 points per pixel. The interactive Studio tunes chart props and records animations; public Agent Skills (`npx skills add bklit/bklit-ui`) teach coding agents the API.";
 
 const GITHUB_URL = "https://github.com/bklit/bklit-ui";
 
 /** Markdown version of the homepage, served for `Accept: text/markdown`. */
 export function homeMarkdown(): string {
-  return `# Bklit UI - Charts & Data Visualization Components
+  return `# Bklit UI - Charts for React and React Native
 
 > ${SITE_SUMMARY}
 
@@ -32,7 +32,9 @@ Every component is a JSON registry item at \`${SITE_URL}/r/{name}.json\`; the fu
 - [Blocks](${SITE_URL}/blocks): Dashboard blocks composed from Bklit charts.
 - [Recipes](${SITE_URL}/recipes): Ready-made chart recipes.
 - [Studio](${SITE_URL}/studio): Interactive editor to tune chart props, palettes, and motion, then copy the code.
-- [Benchmarks](${SITE_URL}/benchmarks): Live in-browser performance benchmarks against Recharts and TanStack Charts.
+- [Benchmarks](${SITE_URL}/benchmarks): Live in-browser performance benchmarks against other React chart libraries.
+- [Compare](${SITE_URL}/compare): Feature matrix and side-by-side comparisons with Recharts, Chart.js, ECharts, TanStack Charts, Nivo, visx, ApexCharts, MUI X Charts, Highcharts, Plotly and Tremor.
+- [React Native](${SITE_URL}/docs/react-native): The same charts for Expo on iOS and Android (beta).
 - [Showcase](${SITE_URL}/showcase): Real dashboards built with Bklit UI.
 - [Changelog](${SITE_URL}/changelog): Release notes ([RSS](${SITE_URL}/changelog/rss.xml)).
 - [GitHub](${GITHUB_URL}): Source code, issues, and MIT license.
@@ -40,6 +42,7 @@ Every component is a JSON registry item at \`${SITE_URL}/r/{name}.json\`; the fu
 ## For agents
 
 - [llms.txt](${SITE_URL}/llms.txt): Index of every docs page.
+- [Agent Skills](${SITE_URL}/docs/skills): \`npx skills add bklit/bklit-ui\` installs skills for building, styling and migrating charts.
 - [OpenAPI spec](${SITE_URL}/openapi.json): Docs search, registry, and Open Graph image endpoints.
 - [Sitemap](${SITE_URL}/sitemap.xml)
 `;

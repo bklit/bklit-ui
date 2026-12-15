@@ -2,7 +2,7 @@
 name: bklit-ui
 description: >
   Install, compose, theme, and animate Bklit UI charts (the @bklit shadcn
-  registry) in a React / Next.js app. Use when the user wants a chart, graph,
+  registry) in a React / Next.js app, or a React Native / Expo app (beta). Use when the user wants a chart, graph,
   or data visualization: line, area, bar, live/streaming line, composed,
   scatter, candlestick/OHLC, pie, ring/donut, radial bar/clock, radar, gauge, heatmap, funnel,
   sankey, sunburst, or choropleth/world map; a sparkline or tiny inline
@@ -20,7 +20,7 @@ allowed-tools: Bash(npx shadcn@latest *), Bash(pnpm dlx shadcn@latest *), Bash(b
 
 # Bklit UI
 
-Composable React chart components (d3 + motion) distributed through the `@bklit` shadcn registry. `shadcn add` copies the **source** into the user's project — the user owns that code, and it is the source of truth for props.
+Composable chart components for React (d3 + motion, SVG) and React Native (Skia + Reanimated, beta), distributed through the `@bklit` shadcn registry. `shadcn add` copies the **source** into the user's project — the user owns that code, and it is the source of truth for props.
 
 > Run the shadcn CLI with the project's package runner: `npx shadcn@latest`, `pnpm dlx shadcn@latest`, `bunx --bun shadcn@latest`, or `yarn dlx shadcn@latest`.
 
@@ -217,6 +217,20 @@ export function UsersChart() {
   );
 }
 ```
+
+## React Native and Expo (beta)
+
+Bklit is not web-only. In a React Native or Expo app (no `react-dom`; `expo` or `react-native` in `package.json`), install the native charts instead of the web items:
+
+```bash
+npx shadcn@latest add @bklit/native-charts
+```
+
+- One item installs every native chart into `components/charts/`, with an `index.ts` barrel: `import { LineChart, Line, Grid, XAxis, ChartTooltip } from "@/components/charts"`.
+- Same component names and props as the web charts; drawn with React Native Skia, animated with Reanimated, gestures via Gesture Handler (wrap the app in `GestureHandlerRootView`).
+- Chart types: line, area, bar (vertical), candlestick, composed, scatter, live line, gauge, heatmap, radar, radial and ring. Anything else is web-only: say so rather than porting a web chart.
+- No Tailwind or CSS variables on native: charts follow the phone's light/dark mode, and colours are hex values on the root `theme` prop (`theme={{ linePrimary: "#0ea5e9" }}`). Needs the New Architecture (default in new Expo apps); works in Expo Go.
+- Beta: tested on iOS, Android expected to work. Full guide: https://ui.bklit.com/docs/react-native
 
 ## Related skills
 

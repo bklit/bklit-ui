@@ -7,7 +7,7 @@
 </p>
 </br>
 <p align="center">
-    A collection of Open Source charts and utility components that you can customize and extend.
+    Open-source, animated chart components for <strong>React</strong> (shadcn/ui) and <strong>React Native</strong> (Expo, beta). Copy them into your app, then customize and extend them.
     <br />
     <br />
     <a href="https://github.com/bklit/bklit-ui"><img src="https://www.shieldcn.dev/github/stars/bklit/bklit-ui.svg?variant=secondary&size=xs&theme=zinc" alt="GitHub Stars" /></a>
@@ -331,9 +331,13 @@ npx shadcn@latest add @bklit/line-chart
 
 See [Installation](https://ui.bklit.com/docs/installation) for registry setup and all components.
 
+Using a coding agent? Install the [Agent Skills](https://ui.bklit.com/docs/skills) with `npx skills add bklit/bklit-ui`, or point it at [llms.txt](https://ui.bklit.com/llms.txt).
+
+Choosing a chart library? See how Bklit UI [compares with Recharts, Chart.js, ECharts, TanStack Charts, Nivo, visx, ApexCharts, MUI X Charts, Highcharts, Plotly and Tremor](https://ui.bklit.com/compare), and run the [live benchmark](https://ui.bklit.com/benchmarks) in your own browser.
+
 ## React Native (beta)
 
-The line and area charts also run in **React Native and Expo**. They use the same components and props as the web charts, drawn with [React Native Skia](https://shopify.github.io/react-native-skia/) and animated on the UI thread with Reanimated: one-finger scrubbing, two-finger range selection, springs, morphs and the rolling date pill.
+Bklit UI is not web-only: 12 chart types also run in **React Native and Expo** on iOS and Android (beta): line, area, bar, candlestick, composed, scatter, live line, gauge, heatmap, radar, radial and ring. They use the same components and props as the web charts, drawn with [React Native Skia](https://shopify.github.io/react-native-skia/) and animated on the UI thread with Reanimated: one-finger scrubbing, two-finger range selection, springs, morphs and the rolling date pill.
 
 <table>
   <tr>

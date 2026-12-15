@@ -9,11 +9,12 @@ export function DesignHeroCanvas() {
       <div className="flex min-h-0 flex-col gap-4 sm:gap-6">
         <div className="flex flex-col items-start gap-3 sm:gap-5">
           <h1 className="max-w-3xl text-balance font-bold font-heading text-2xl sm:text-4xl md:text-5xl lg:text-6xl">
-            Design engineered React charts and data visualization
+            Design engineered charts for React and React Native
           </h1>
           <p className="max-w-2xl text-pretty text-muted-foreground sm:text-lg">
-            Open-source chart components for shadcn/ui and React Native. Copy
-            them into your app, then make them yours.
+            Open-source, animated chart components for shadcn/ui on the web and
+            Expo on iOS and Android (beta). Copy them into your app, then make
+            them yours.
           </p>
           <div className="flex flex-wrap items-start gap-2">
             <Button render={<Link href="/docs/installation" />} size="lg">

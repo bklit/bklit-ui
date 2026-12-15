@@ -12,13 +12,12 @@ import {
 import { UsedBySection } from "@/components/design/used-by-section";
 import { JsonLd } from "@/components/seo/json-ld";
 import {
-  absoluteUrl,
-  GITHUB_URL,
   homeOgImages,
   pageMetadata,
   SITE_DESCRIPTION,
   SITE_NAME,
   SITE_TITLE,
+  softwareJsonLd,
 } from "@/lib/seo";
 import { SITE_URL } from "@/lib/site-url";
 
@@ -40,21 +39,7 @@ const homeJsonLd = [
     description: SITE_DESCRIPTION,
     inLanguage: "en",
   },
-  {
-    "@context": "https://schema.org",
-    "@type": "SoftwareSourceCode",
-    name: SITE_NAME,
-    description: SITE_DESCRIPTION,
-    url: SITE_URL,
-    codeRepository: GITHUB_URL,
-    programmingLanguage: ["TypeScript", "React"],
-    runtimePlatform: ["React", "React Native"],
-    keywords:
-      "React charts, React chart library, React Native charts, shadcn/ui charts, data visualization",
-    license: "https://opensource.org/licenses/MIT",
-    isAccessibleForFree: true,
-    image: absoluteUrl("/opengraph-image.png"),
-  },
+  ...softwareJsonLd(),
 ];
 
 export default function HomePage() {

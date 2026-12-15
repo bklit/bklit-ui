@@ -18,7 +18,21 @@ export const SITE_TITLE =
   "Bklit UI – React Charts for shadcn/ui & React Native";
 
 export const SITE_DESCRIPTION =
-  "Beautiful, open-source React chart components for shadcn/ui: area, bar, line, pie and 20+ more, built with d3. Plus React Native charts for Expo.";
+  "Open-source, animated chart components for React and React Native (Expo, beta). 20+ charts for shadcn/ui, built with d3 and Motion, themed with Tailwind CSS.";
+
+/**
+ * Platforms Bklit UI runs on, for structured data. The React Native charts
+ * are in beta (`/docs/react-native`): tested on iOS, expected to work on
+ * Android.
+ */
+export const SITE_PLATFORMS = [
+  "React",
+  "React Native",
+  "Expo",
+  "Web browsers",
+  "iOS",
+  "Android",
+] as const;
 
 export const GITHUB_URL = "https://github.com/bklit/bklit-ui";
 
@@ -150,6 +164,50 @@ export function homeOgImages(alt?: string): OgImage[] {
 /** `/effects` OG images: lit shader reveal charts under an "Effects" title. */
 export function effectsOgImages(alt?: string): OgImage[] {
   return ogImages(effectsOgImagePath, alt);
+}
+
+/**
+ * `SoftwareSourceCode` + `SoftwareApplication` for the library itself, shared
+ * by the homepage and `/compare`, so search engines and LLMs read the same
+ * platform list (web React and React Native) everywhere.
+ */
+export function softwareJsonLd() {
+  return [
+    {
+      "@context": "https://schema.org",
+      "@type": "SoftwareSourceCode",
+      "@id": `${SITE_URL}/#source`,
+      name: SITE_NAME,
+      description: SITE_DESCRIPTION,
+      url: SITE_URL,
+      codeRepository: GITHUB_URL,
+      programmingLanguage: ["TypeScript", "React", "React Native"],
+      runtimePlatform: [...SITE_PLATFORMS],
+      keywords:
+        "React charts, React chart library, React Native charts, Expo charts, animated charts, shadcn/ui charts, data visualization",
+      license: "https://opensource.org/licenses/MIT",
+      isAccessibleForFree: true,
+      image: absoluteUrl("/opengraph-image.png"),
+    },
+    {
+      "@context": "https://schema.org",
+      "@type": "SoftwareApplication",
+      "@id": `${SITE_URL}/#software`,
+      name: SITE_NAME,
+      description: SITE_DESCRIPTION,
+      url: SITE_URL,
+      applicationCategory: "DeveloperApplication",
+      applicationSubCategory: "Chart and data visualization component library",
+      operatingSystem: "Web, iOS, Android",
+      softwareRequirements:
+        "React with shadcn/ui (web); React Native or Expo with Skia and Reanimated (mobile, beta)",
+      license: "https://opensource.org/licenses/MIT",
+      isAccessibleForFree: true,
+      offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
+      sameAs: [GITHUB_URL],
+      image: absoluteUrl("/opengraph-image.png"),
+    },
+  ];
 }
 
 export interface BreadcrumbItem {
