@@ -1,25 +1,26 @@
-import { BENCH_ADAPTERS } from "./adapters";
 import {
   BenchCollapsibleFrame,
   BenchFrame,
   BenchPanel,
 } from "./benchmark-frame";
-import type { BenchLibraryId } from "./types";
-
-const LIBRARY_ORDER: BenchLibraryId[] = ["bklit", "recharts", "tanstack"];
+import { BENCH_LIBRARIES, BENCH_LIBRARY_ORDER } from "./libraries";
 
 /** Cross-library caveats on how each chart was configured. */
 export const BENCH_FAIRNESS_NOTES: string[] = [
   "Every library draws the same chrome: horizontal grid, x axis, a hover tooltip with a cursor or crosshair, no legend, and a monotone curve for line and area. Each uses its own idiomatic, documented API at a fixed pixel size.",
-  "Timings stop at the frame that actually shows the chart, checked the same way for every library (an svg, tick labels and the expected marks), not at the first frame after React's render call. bklit sizes itself from its parent with a ResizeObserver and draws a frame or two after mount; those frames count against it.",
+  "Timings stop at the frame that actually shows the chart, checked the same way for every SVG library (an svg, tick labels and the expected marks), not at the first frame after React's render call. Canvas charts (ECharts and Chart.js by default) leave nothing to inspect in the DOM, so their adapters hook the library's own draw callback (ECharts' rendered event, a Chart.js afterDraw plugin) and mark the container on every frame drawn; timing stops at the painted frame after the last draw. Bklit sizes itself from its parent with a ResizeObserver and draws a frame or two after mount; those frames count against it.",
   "Animation can be switched off for a static comparison (each library's own off switch; TanStack's default Chart). With animation on, TanStack uses its opt-in motion() renderer, since its default component has no entrance animation, and its tooltip and crosshair tweens are turned off so hover snaps like the others.",
   "With animation on, TanStack's motion() renderer pre-renders a hidden focus ring per point, so its DOM node count is higher than its static renderer's.",
-  "bklit line and area charts downsample each series to 1.5 points per plot pixel (Largest-Triangle-Three-Buckets). From roughly 1,000 points up their paths hold fewer points than Recharts' or TanStack's, which draw every point. That is a bklit feature, and part of why it scales; bar and scatter draw every point in every library.",
-  'TanStack hover uses focus: "group-x", its documented setup for a shared x tooltip, which scans every point per move; a spatialIndex is not consulted for group-x. Recharts\' active-index lookup is also linear; bklit bisects.',
+  "Bklit line and area charts downsample each series to 1.5 points per plot pixel (Largest-Triangle-Three-Buckets). From roughly 1,000 points up their paths hold fewer points than Recharts' or TanStack's, which draw every point. That is a Bklit feature, and part of why it scales; bar and scatter draw every point in every library.",
+  'TanStack hover uses focus: "group-x", its documented setup for a shared x tooltip, which scans every point per move; a spatialIndex is not consulted for group-x. Recharts\' active-index lookup is also linear; Bklit bisects.',
   "TanStack grouped bars need one row per category and series, so its adapter reshapes the data. That cost is included in its mount and update times.",
   "TanStack areas are an areaY plus a decorative lineY edge per series, as its docs recommend, so each series gets a single tooltip row.",
-  "Recharts draws a dot on every line point by default. These are turned off (dot={false}) to match bklit, while the hover dot (activeDot) stays on. Recharts scatter points render as <path> elements, and its time axis reads a precomputed epoch-ms key, the string dataKey its performance guide recommends.",
+  "Recharts draws a dot on every line point by default. These are turned off (dot={false}) to match Bklit, while the hover dot (activeDot) stays on. Recharts scatter points render as <path> elements, and its time axis reads a precomputed epoch-ms key, the string dataKey its performance guide recommends.",
   "Recharts' default enter animation is 1,500 ms for line and area but 400 ms for bar and scatter. With animation on, Recharts skips bars until they start to grow, so animated bar charts count as drawn once the plot and axis are up. Recharts also skips animation when the OS prefers reduced motion, so run with that setting off.",
+  "Canvas charts have only a canvas (plus a tooltip element) in the DOM, so their DOM node counts aren't comparable with SVG charts'. On canvas scatter charts the runner can't find the points, so hover sweeps across the middle of the plot and many moves miss every point; their scatter hover times are lower bounds.",
+  "Plotly throttles hover to one update per 50 ms, so most of the 40 moves are coalesced and its per-move hover time reads low. Plotly has no enter or update animation by default, so the animation switch changes nothing for it.",
+  "A chart that hasn't finished drawing within 5 seconds of its render call is reported as failed at that size rather than timed.",
+  "The other libraries' notes above list where a default had to be changed to match the shared chrome (markers off on lines, data labels off, legends hidden).",
   "Hover sends what a real mouse would (over/out when the element under the pointer changes, then pointermove and mousemove) to the element actually under each point. Line, area and bar sweep across the plot; scatter moves across rendered points, because Recharts' scatter tooltip only reacts over a point. Each move starts right after a paint. A library that defers its hover render to a task or rAF is followed to the frame that paints it, and that work counts. Tooltip spring or tween motion after that frame is not counted.",
 ];
 
@@ -46,7 +47,7 @@ const METRICS = [
   {
     term: "Bundle (gzip)",
     detail:
-      "A minimal line chart per library, bundled with esbuild (minified, React external) and gzipped, with what each library ships for the chosen animation setting (TanStack adds its motion() renderer only when animation is on). With animation off, TanStack is measured from its separate static entry (default Chart, no motion() renderer), while bklit and Recharts each have a single entry, so their figures still include their animation code: Motion for bklit, Recharts' built-in animation. Measured at build time, not in your browser.",
+      "A minimal line chart per library, bundled with esbuild (minified, React external) and gzipped, with what each library ships for the chosen animation setting (TanStack adds its motion() renderer only when animation is on). With animation off, TanStack and visx are measured from their static entries (no motion() renderer, no Animated* components), while the other libraries have a single entry, so their figures still include their animation code: Motion for Bklit, each library's built-in animation for the rest. Measured at build time, not in your browser.",
   },
 ];
 
@@ -65,8 +66,8 @@ const CAVEATS = [
 ];
 
 export function BenchmarkMethodology() {
-  const adapterNotes = LIBRARY_ORDER.flatMap((library) => {
-    const adapter = BENCH_ADAPTERS[library];
+  const adapterNotes = BENCH_LIBRARY_ORDER.flatMap((library) => {
+    const adapter = BENCH_LIBRARIES[library];
     return adapter.notes ? [{ name: adapter.name, note: adapter.notes }] : [];
   });
 
@@ -108,7 +109,7 @@ export function BenchmarkMethodology() {
       >
         {adapterNotes.length > 0 ? (
           <BenchPanel className="text-sm" variant="ghost">
-            <dl className="grid grid-cols-1 gap-4 md:grid-cols-3">
+            <dl className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
               {adapterNotes.map(({ name, note }) => (
                 <div key={name}>
                   <dt className="font-medium">{name}</dt>

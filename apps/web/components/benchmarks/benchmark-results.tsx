@@ -4,7 +4,6 @@ import { Fragment, type ReactNode, useState } from "react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
-import { BENCH_ADAPTERS } from "./adapters";
 import {
   BENCH_LIBRARY_COLORS,
   benchBundleSize,
@@ -19,6 +18,7 @@ import {
   BenchmarkMetricChart,
 } from "./benchmark-metric-chart";
 import { BenchmarkScores } from "./benchmark-scores";
+import { BENCH_LIBRARIES } from "./libraries";
 import type { BenchResult } from "./types";
 
 const tableClassName =
@@ -37,7 +37,7 @@ function minSample(samples: number[]): number | undefined {
 }
 
 function LibraryName({ library }: { library: BenchResult["library"] }) {
-  const adapter = BENCH_ADAPTERS[library];
+  const adapter = BENCH_LIBRARIES[library];
   return (
     <span className="flex items-center gap-2 font-medium">
       <span
@@ -66,7 +66,7 @@ function ValueList({
         const isBest = value != null && best != null && value === best;
         return (
           <li className="flex items-center gap-1.5" key={library}>
-            <span>{BENCH_ADAPTERS[library].name}</span>
+            <span>{BENCH_LIBRARIES[library].name}</span>
             <span
               className={cn(
                 "font-mono text-foreground tabular-nums",
@@ -154,7 +154,7 @@ function timingFrame(
   const data = measured
     .filter((r) => isFiniteNumber(r.metrics[key]))
     .map((r) => ({
-      library: BENCH_ADAPTERS[r.library].name,
+      library: BENCH_LIBRARIES[r.library].name,
       libraryId: r.library,
       value: ROUND(r.metrics[key]),
       secondary: ROUND(minSample(r.samples[key]) ?? r.metrics[key]),
@@ -186,7 +186,7 @@ function MetricFrames({ results }: { results: BenchResult[] }) {
   const domData = measured
     .filter((r) => isFiniteNumber(r.metrics.domNodes))
     .map((r) => ({
-      library: BENCH_ADAPTERS[r.library].name,
+      library: BENCH_LIBRARIES[r.library].name,
       libraryId: r.library,
       value: r.metrics.domNodes,
     }));
@@ -200,7 +200,7 @@ function MetricFrames({ results }: { results: BenchResult[] }) {
     return bundle
       ? [
           {
-            library: BENCH_ADAPTERS[r.library].name,
+            library: BENCH_LIBRARIES[r.library].name,
             libraryId: r.library,
             value: Number((bundle.gzipBytes / 1024).toFixed(1)),
             secondary: Number((bundle.minBytes / 1024).toFixed(1)),
@@ -216,7 +216,7 @@ function MetricFrames({ results }: { results: BenchResult[] }) {
   const animationData = results
     .filter((r) => isFiniteNumber(r.animation.observedMs))
     .map((r) => ({
-      library: BENCH_ADAPTERS[r.library].name,
+      library: BENCH_LIBRARIES[r.library].name,
       libraryId: r.library,
       value: ROUND(r.animation.observedMs ?? 0),
       ...(r.animation.configuredMs == null
@@ -382,7 +382,7 @@ function ResultsTable({ results }: { results: BenchResult[] }) {
         </thead>
         <tbody>
           {results.map((result) => {
-            const adapter = BENCH_ADAPTERS[result.library];
+            const adapter = BENCH_LIBRARIES[result.library];
             const bundle = benchBundleSize(result.library, result.animate);
             const isOpen = expanded.has(result.library);
             return (

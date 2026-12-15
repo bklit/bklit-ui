@@ -3,8 +3,9 @@
 import { createElement } from "react";
 import { flushSync } from "react-dom";
 import { createRoot, type Root } from "react-dom/client";
-import { BENCH_ADAPTERS } from "./adapters/index";
+import { loadBenchAdapters } from "./adapters/index";
 import { generateBenchDataset, nextBenchDataset } from "./data";
+import { BENCH_LIBRARIES } from "./libraries";
 import type {
   BenchAnimationReference,
   BenchChartKind,
@@ -13,6 +14,7 @@ import type {
   BenchLibraryAdapter,
   BenchLibraryId,
   BenchMetrics,
+  BenchRenderer,
   BenchResult,
   BenchRunConfig,
   RunBenchmark,
@@ -295,13 +297,27 @@ const LONG_PATH_CHARS = 100;
  * series; scatter one element per point. Animated bars are exempt from the
  * mark count: Recharts skips zero-height bars until they start to grow, which
  * is its enter animation, not missing work.
+ *
+ * Canvas charts have no marks or text in the DOM. Their adapters report each
+ * frame the library draws (its own draw hook sets `data-bench-drawn`, see
+ * `adapters/shared.ts`), so a canvas chart counts as drawn once a sized
+ * canvas exists and the library has drawn into it at least once.
  */
 function isChartDrawn(
   container: HTMLElement,
   kind: BenchChartKind,
   marks: number,
-  animate: boolean
+  animate: boolean,
+  renderer: BenchRenderer
 ): boolean {
+  if (renderer === "canvas") {
+    const canvas = container.querySelector("canvas");
+    return (
+      canvas != null &&
+      canvas.width > 0 &&
+      container.querySelector("[data-bench-drawn]") != null
+    );
+  }
   if (!container.querySelector("svg")) {
     return false;
   }
@@ -728,7 +744,8 @@ async function runIteration(
   const mountData = freshDataset(dataset);
   const updateData = freshDataset(nextDataset);
   const marks = expectedMarks(kind, dataset);
-  const isDrawn = () => isChartDrawn(chart.container, kind, marks, animate);
+  const isDrawn = () =>
+    isChartDrawn(chart.container, kind, marks, animate, adapter.renderer);
   try {
     // Timing stops once the chart is drawn, so the enter animation's
     // duration is excluded.
@@ -781,7 +798,14 @@ async function measureAnimation(
     await timeToDrawn(
       chart.container,
       () => chart.render(freshDataset(dataset)),
-      () => isChartDrawn(chart.container, config.kind, marks, true),
+      () =>
+        isChartDrawn(
+          chart.container,
+          config.kind,
+          marks,
+          true,
+          adapter.renderer
+        ),
       true
     );
     const settle = await observeSettle(chart.container, performance.now());
@@ -807,7 +831,7 @@ function emptyResult(
     animation: {
       avgFrameMs: null,
       configuredMs: resolveInitialAnimationMs(
-        BENCH_ADAPTERS[library],
+        BENCH_LIBRARIES[library],
         config.kind
       ),
       longFrames: null,
@@ -860,8 +884,11 @@ export const runBenchmark: RunBenchmark = async (
     BENCH_SEED
   );
   const nextDataset = nextBenchDataset(dataset);
-  const states: LibraryState[] = config.libraries.map((library) => {
-    const adapter = BENCH_ADAPTERS[library];
+  // Each library's code is fetched on demand, before anything is timed.
+  const adapters = await loadBenchAdapters(config.libraries);
+  throwIfAborted(signal);
+  const states: LibraryState[] = adapters.map((adapter) => {
+    const library = adapter.id;
     return {
       library,
       adapter,

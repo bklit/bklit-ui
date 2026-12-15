@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
-import { BENCH_ADAPTERS } from "./adapters";
+import { loadBenchAdapter } from "./adapters";
 import {
   BENCH_KIND_LABELS,
   BENCH_LIBRARY_COLORS,
@@ -10,12 +10,44 @@ import {
 } from "./benchmark-format";
 import { BenchFrame, BenchPanel } from "./benchmark-frame";
 import { generateBenchDataset } from "./data";
-import type { BenchChartKind, BenchLibraryId } from "./types";
+import { BENCH_LIBRARIES, benchLibrarySupports } from "./libraries";
+import type {
+  BenchChartKind,
+  BenchLibraryAdapter,
+  BenchLibraryId,
+} from "./types";
 import { BENCH_SIZES, resolveInitialAnimationMs } from "./types";
 
 const PREVIEW_HEIGHT = 200;
 const PREVIEW_SEED = 7;
-const LIBRARY_ORDER: BenchLibraryId[] = ["bklit", "recharts", "tanstack"];
+
+/** Loads a library's chart code once the preview is on screen. */
+function useBenchAdapter(library: BenchLibraryId, enabled: boolean) {
+  const [adapter, setAdapter] = useState<BenchLibraryAdapter | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  useEffect(() => {
+    if (!enabled) {
+      return;
+    }
+    let cancelled = false;
+    loadBenchAdapter(library).then(
+      (loaded) => {
+        if (!cancelled) {
+          setAdapter(loaded);
+        }
+      },
+      (reason: unknown) => {
+        if (!cancelled) {
+          setError(reason instanceof Error ? reason.message : String(reason));
+        }
+      }
+    );
+    return () => {
+      cancelled = true;
+    };
+  }, [library, enabled]);
+  return { adapter, error };
+}
 
 function useElementWidth<T extends HTMLElement>() {
   const ref = useRef<T>(null);
@@ -45,9 +77,11 @@ function PreviewCell({
   kind: BenchChartKind;
   seriesCount: number;
 }) {
-  const adapter = BENCH_ADAPTERS[library];
-  const Chart = adapter.charts[kind];
+  const meta = BENCH_LIBRARIES[library];
+  const supported = benchLibrarySupports(library, kind);
   const [ref, width] = useElementWidth<HTMLDivElement>();
+  const { adapter, error } = useBenchAdapter(library, supported && width > 0);
+  const Chart = adapter?.charts[kind];
   const data = useMemo(
     () =>
       generateBenchDataset(
@@ -59,14 +93,14 @@ function PreviewCell({
     [kind, seriesCount]
   );
 
-  const enterMs = resolveInitialAnimationMs(adapter, kind);
+  const enterMs = resolveInitialAnimationMs(meta, kind);
 
   return (
     <BenchFrame
       description={BENCH_LIBRARY_TAGLINES[library]}
       footer={
         enterMs == null
-          ? "No enter animation by default."
+          ? "No fixed-duration enter animation by default."
           : `Default enter animation: ${formatMs(enterMs)} (${BENCH_KIND_LABELS[kind].toLowerCase()} chart).`
       }
       title={
@@ -76,9 +110,9 @@ function PreviewCell({
             className="size-2.5 rounded-full"
             style={{ background: BENCH_LIBRARY_COLORS[library] }}
           />
-          {adapter.name}
+          {meta.name}
           <span className="font-mono font-normal text-muted-foreground text-xs">
-            v{adapter.version}
+            v{meta.version}
           </span>
         </span>
       }
@@ -95,11 +129,16 @@ function PreviewCell({
               width={width}
             />
           ) : null}
-          {Chart ? null : (
+          {supported ? null : (
             <p className="flex h-full items-center justify-center text-muted-foreground text-sm">
               No {BENCH_KIND_LABELS[kind].toLowerCase()} chart for this library.
             </p>
           )}
+          {error ? (
+            <p className="flex h-full items-center justify-center text-destructive-foreground text-sm">
+              Couldn't load {meta.name}: {error}
+            </p>
+          ) : null}
         </div>
       </BenchPanel>
     </BenchFrame>
@@ -110,13 +149,16 @@ function PreviewCell({
 export function BenchmarkPreview({
   kind,
   seriesCount,
+  libraries,
 }: {
   kind: BenchChartKind;
   seriesCount: number;
+  /** Selected libraries; each one's code loads only when it's shown. */
+  libraries: readonly BenchLibraryId[];
 }) {
   return (
     <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3 lg:gap-6">
-      {LIBRARY_ORDER.map((library) => (
+      {libraries.map((library) => (
         <PreviewCell
           key={library}
           kind={kind}
