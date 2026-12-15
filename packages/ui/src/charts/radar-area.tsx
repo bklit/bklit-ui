@@ -2,7 +2,7 @@
 
 import type { MotionValue } from "motion/react";
 import { m, useTransform } from "motion/react";
-import { memo, useMemo } from "react";
+import { memo, useEffect, useMemo } from "react";
 import { radarCssVars, useRadarHover, useRadarStable } from "./radar-context";
 import { useEnterComplete } from "./use-enter-complete";
 import { useMountProgress } from "./use-mount-progress";
@@ -58,6 +58,7 @@ const RadarPoint = memo(function RadarPoint({
         cy={target.y}
         fill={color}
         key={metricKey}
+        pointerEvents="none"
         r={isHovered ? 6 : 4}
         stroke={radarCssVars.background}
         strokeWidth={2}
@@ -71,6 +72,7 @@ const RadarPoint = memo(function RadarPoint({
       cy={cy}
       fill={color}
       key={metricKey}
+      pointerEvents="none"
       r={isHovered ? 6 : 4}
       stroke={radarCssVars.background}
       strokeWidth={2}
@@ -101,8 +103,17 @@ export const RadarArea = memo(function RadarArea({
     motionReplayKey,
     getColor,
     getPointPosition,
+    registerPointSeries,
   } = useRadarStable();
-  const { hoveredIndex, setHoveredIndex } = useRadarHover();
+  const { hoveredIndex, setHoveredIndex, onAreaEnter, onAreaLeave } =
+    useRadarHover();
+
+  useEffect(() => {
+    registerPointSeries?.(index, showPoints);
+    return () => {
+      registerPointSeries?.(index, false);
+    };
+  }, [index, registerPointSeries, showPoints]);
 
   const durationFactor = enterDurationMs / 1100;
   const areaData = data[index];
@@ -155,9 +166,14 @@ export const RadarArea = memo(function RadarArea({
         scale: isHovered ? 1.05 : 1,
       }}
       className={className}
+      data-radar-index={index}
       initial={{ opacity: animate ? 0 : 1 }}
-      onMouseEnter={() => setHoveredIndex(index)}
-      onMouseLeave={() => setHoveredIndex(null)}
+      onMouseEnter={(event) =>
+        onAreaEnter ? onAreaEnter(index, event) : setHoveredIndex(index)
+      }
+      onMouseLeave={(event) =>
+        onAreaLeave ? onAreaLeave(index, event) : setHoveredIndex(null)
+      }
       style={{ transformOrigin: "0px 0px", cursor: "pointer" }}
       transition={{
         opacity: { duration: 0.15 },
