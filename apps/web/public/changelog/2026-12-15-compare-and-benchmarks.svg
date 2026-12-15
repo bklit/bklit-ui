@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" fill="none" stroke="#000" stroke-linecap="round">
+  <rect x="260" y="196" width="700" height="508" fill="#000" fill-opacity="0.04" stroke="none"/>
+  <path d="M960 186V714" stroke-width="2" stroke-opacity="0.35" stroke-dasharray="6 10"/>
+  <path d="M260 186V714" stroke-width="2" stroke-opacity="0.2"/>
+  <path d="M260 230H596" stroke-width="3" stroke-opacity="0.9"/>
+  <circle cx="212" cy="230" r="5" fill="#000" fill-opacity="0.9" stroke="none"/>
+  <path d="M260 274H624" stroke-width="3" stroke-opacity="0.4"/>
+  <circle cx="212" cy="274" r="4" fill="#000" fill-opacity="0.2" stroke="none"/>
+  <path d="M260 318H680" stroke-width="3" stroke-opacity="0.38"/>
+  <circle cx="212" cy="318" r="4" fill="#000" fill-opacity="0.2" stroke="none"/>
+  <path d="M260 362H680" stroke-width="3" stroke-opacity="0.36"/>
+  <circle cx="212" cy="362" r="4" fill="#000" fill-opacity="0.2" stroke="none"/>
+  <path d="M260 406H694" stroke-width="3" stroke-opacity="0.34"/>
+  <circle cx="212" cy="406" r="4" fill="#000" fill-opacity="0.2" stroke="none"/>
+  <path d="M260 450H750" stroke-width="3" stroke-opacity="0.32"/>
+  <circle cx="212" cy="450" r="4" fill="#000" fill-opacity="0.2" stroke="none"/>
+  <path d="M260 494H806" stroke-width="3" stroke-opacity="0.3"/>
+  <circle cx="212" cy="494" r="4" fill="#000" fill-opacity="0.2" stroke="none"/>
+  <path d="M260 538H876" stroke-width="3" stroke-opacity="0.28"/>
+  <circle cx="212" cy="538" r="4" fill="#000" fill-opacity="0.2" stroke="none"/>
+  <path d="M260 582H1016" stroke-width="3" stroke-opacity="0.26"/>
+  <circle cx="212" cy="582" r="4" fill="#000" fill-opacity="0.2" stroke="none"/>
+  <path d="M260 626H1226" stroke-width="3" stroke-opacity="0.24"/>
+  <circle cx="212" cy="626" r="4" fill="#000" fill-opacity="0.2" stroke="none"/>
+  <path d="M260 670H1324" stroke-width="3" stroke-opacity="0.22"/>
+  <circle cx="212" cy="670" r="4" fill="#000" fill-opacity="0.2" stroke="none"/>
+  <circle cx="596" cy="230" r="9" stroke-width="2" stroke-opacity="0.9"/>
+</svg>

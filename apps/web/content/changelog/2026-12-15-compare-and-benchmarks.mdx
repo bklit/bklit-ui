@@ -1,0 +1,32 @@
+---
+title: Library comparisons and benchmarks
+description: Compare Bklit UI with 11 React chart libraries, with a dated benchmark against 10 of them.
+date: 2026-12-15
+image: /changelog/2026-12-15-compare-and-benchmarks.svg
+imageAlt: Eleven thin horizontal bars of growing length, the shortest one dark and circled, inside a faint shaded zone with a dashed edge
+tags: [compare, benchmarks, react-native]
+---
+
+Picking a chart library usually means reading eleven docs sites and guessing at performance. [Compare](/compare) puts Bklit UI next to Recharts, Chart.js, ECharts, TanStack Charts, Nivo, visx, ApexCharts, MUI X Charts, Highcharts, Plotly and Tremor in one table, and [Benchmarks](/benchmarks) times them side by side.
+
+## One table, every library
+
+Each library gets one row, scored on the same 8 features: motion by default, React Native, Tailwind and CSS variables, dark mode, agent skills, a visual editor, free commercial use and framework support. Partial answers carry a numbered note. Select a row to see that library's profile laid over Bklit's. Above the table, four charts show mount time, update time, bundle size and feature coverage.
+
+## A page for each library
+
+Every library also has its own page, such as [Bklit UI vs Recharts](/compare/recharts). Each one has a feature table, when to pick each library, the same two-series line chart written in both, an FAQ and the sources behind every claim, checked on December 15, 2026. The pages for the 10 benchmarked libraries also show their numbers, and say so where Bklit UI is slower.
+
+## A dated reference run
+
+The benchmark now covers 11 libraries. A reference run from December 15, 2026 records the median of 5 runs in headless Chromium 156 on a Linux server with no GPU. On a 1,000-point line chart, Bklit UI mounted and updated faster than all 10 others. On hover, Chart.js, ApexCharts and Plotly were faster. You can still run the whole benchmark live in your own browser.
+
+## Bundle size, with Motion split out
+
+A minimal Bklit line chart is 88.9 KB gzip, or 57.4 KB without Motion, the animation engine many React apps already ship. Chart.js, visx and TanStack Charts are smaller in total.
+
+## React and React Native
+
+Bklit UI isn't React-only. The same components and props run on iOS and Android with Expo (beta), and the site, the docs and llms.txt now say so.
+
+See [Compare](/compare) and [Benchmarks](/benchmarks).
