@@ -1,7 +1,9 @@
 import { Icon } from "@bklitui/icons";
 import type { Metadata } from "next";
 import Link from "next/link";
-import { CompareMatrixTable } from "@/components/compare/compare-matrix-table";
+import { CompareLedger } from "@/components/compare/compare-ledger";
+import { MotionOrbit } from "@/components/compare/motion-orbit";
+import { WhyBklit } from "@/components/compare/why-bklit";
 import {
   SiteDivider,
   SitePageHeader,
@@ -15,7 +17,6 @@ import {
   compareHubFaq,
   compareHubTitle,
   compareLibraries,
-  whyBklit,
 } from "@/lib/compare";
 import { compareMatrixColumns } from "@/lib/compare-matrix";
 import { inlineMarkdownText } from "@/lib/inline-markdown";
@@ -101,51 +102,15 @@ export default function CompareHubPage() {
           </>
         }
         description="How Bklit UI compares with the other React chart libraries, feature by feature. Every claim about another library is checked against its own docs, and the only performance numbers we quote come from our open benchmark."
+        illustration={
+          <MotionOrbit className="pointer-events-none hidden w-full max-w-[28rem] select-none justify-self-end text-foreground lg:block" />
+        }
         title="Compare React chart libraries"
       />
       <SiteDivider />
 
-      <section
-        aria-labelledby="why-bklit"
-        className={cn(siteContainerClassName, "pt-12 md:pt-16")}
-      >
-        <SiteSectionHeader
-          description="Bklit UI is an open-source chart library for React and React Native (beta). Here is what it leads with."
-          title="Why Bklit UI"
-          titleId="why-bklit"
-        />
-        <ul className="m-0 grid list-none gap-3 p-0 sm:grid-cols-2 lg:grid-cols-3">
-          {whyBklit.map((item) => (
-            <li
-              className="flex flex-col gap-2 rounded-xl border border-border/64 bg-card/48 p-5"
-              key={item.title}
-            >
-              <h3 className="m-0 font-heading font-semibold text-foreground text-lg">
-                {item.title}
-              </h3>
-              <p className="m-0 text-pretty text-muted-foreground text-sm leading-relaxed">
-                <InlineMarkdown source={item.body} />
-              </p>
-            </li>
-          ))}
-        </ul>
-      </section>
-
-      <section
-        aria-labelledby="feature-matrix-heading"
-        className={cn(
-          siteContainerClassName,
-          "scroll-mt-(--site-header-height) pt-12 md:pt-16"
-        )}
-        id="feature-matrix"
-      >
-        <SiteSectionHeader
-          description="Bklit UI and 11 other chart libraries you can use in React. Scroll sideways on small screens. Facts were checked against each library's own docs; numbered notes explain the partial cases."
-          title="Feature matrix"
-          titleId="feature-matrix-heading"
-        />
-        <CompareMatrixTable />
-      </section>
+      <CompareLedger />
+      <WhyBklit />
 
       <section
         aria-labelledby="comparisons"

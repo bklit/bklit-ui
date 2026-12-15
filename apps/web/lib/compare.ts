@@ -7,9 +7,10 @@ import { type CompareSlug, compareIndex } from "@/lib/compare-index";
  * hub copy.
  *
  * Keep every claim about another library factual and checkable against its
- * own docs, and only quote numbers we measure ourselves (`bundle-sizes.json`
- * and the live `/benchmarks` page). Don't invent figures; link to
- * `/benchmarks` instead. Each library lists the `sources` its claims came
+ * own docs, and only quote numbers we measure ourselves: `bundle-sizes.json`
+ * and the dated reference run (`reference-run.json`, read through
+ * `lib/compare-benchmarks.ts`), the same data `/benchmarks` shows. Don't
+ * invent figures. Each library lists the `sources` its claims came
  * from; when you re-check them, bump `COMPARE_CHECKED_ON`.
  *
  * Checked on 2026-12-15 against: recharts 3.11.3, chart.js 4.6.3,
@@ -62,11 +63,10 @@ export interface CompareLibrary {
   related: CompareLink[];
   /** Primary sources (the library's own docs, repo, licence) for the claims. */
   sources: CompareLink[];
-  benchmarked: boolean;
   faq: CompareFaq[];
 }
 
-const bklitBundle = formatKb(bundleSizes.bklit.gzipBytes);
+const bklitBundle = `${formatKb(bundleSizes.bklit.gzipBytes)} (${formatKb(bundleSizes.bklit.withoutMotion.gzipBytes)} without Motion)`;
 const rechartsBundle = formatKb(bundleSizes.recharts.gzipBytes);
 
 /** Bklit's side of the shared code sample. */
@@ -220,7 +220,6 @@ export function RevenueChart() {
         href: "https://www.npmjs.com/package/recharts",
       },
     ],
-    benchmarked: true,
     faq: [
       {
         question: "Is Bklit UI a drop-in replacement for Recharts?",
@@ -362,7 +361,6 @@ export function RevenueChart() {
         href: "https://github.com/reactchartjs/react-chartjs-2",
       },
     ],
-    benchmarked: true,
     faq: [
       {
         question: "Should I use SVG or canvas charts in React?",
@@ -493,7 +491,6 @@ export function RevenueChart() {
         href: "https://github.com/wuba/react-native-echarts",
       },
     ],
-    benchmarked: true,
     faq: [
       {
         question: "What is a good ECharts alternative for React?",
@@ -644,7 +641,6 @@ export function RevenueChart() {
         href: "https://github.com/TanStack/charts/blob/main/docs/guides/dynamic-data-and-animation.md",
       },
     ],
-    benchmarked: true,
     faq: [
       {
         question: "Is TanStack Charts a competitor to Bklit UI?",
@@ -773,7 +769,6 @@ export function RevenueChart() {
         href: "https://nivo.rocks/guides/theming/",
       },
     ],
-    benchmarked: true,
     faq: [
       {
         question: "How do Nivo props map to Bklit UI?",
@@ -895,7 +890,6 @@ export function RevenueChart() {
         href: "https://www.npmjs.com/package/@visx/xychart",
       },
     ],
-    benchmarked: true,
     faq: [
       {
         question: "Did Bklit UI use visx?",
@@ -1013,7 +1007,6 @@ export function RevenueChart() {
         href: "https://github.com/apexcharts/react-apexcharts",
       },
     ],
-    benchmarked: true,
     faq: [
       {
         question: "Is ApexCharts free for commercial use?",
@@ -1123,7 +1116,6 @@ export function RevenueChart() {
         href: "https://mui.com/x/react-charts/styling/",
       },
     ],
-    benchmarked: true,
     faq: [
       {
         question: "Is MUI X Charts free?",
@@ -1244,7 +1236,6 @@ export function RevenueChart() {
         href: "https://github.com/highcharts/highcharts-react-native",
       },
     ],
-    benchmarked: true,
     faq: [
       {
         question: "Is Highcharts free for commercial use?",
@@ -1351,7 +1342,6 @@ export function RevenueChart() {
         href: "https://github.com/plotly/react-plotly.js",
       },
     ],
-    benchmarked: true,
     faq: [
       {
         question: "Is Plotly good for React dashboards?",
@@ -1462,7 +1452,6 @@ export function RevenueChart() {
         href: "https://www.npmjs.com/package/@tremor/react",
       },
     ],
-    benchmarked: true,
     faq: [
       {
         question: "Can I use Bklit UI and Tremor together?",

@@ -1,3 +1,4 @@
+import { formatReferenceDate, REFERENCE_RUN } from "../benchmark-reference";
 import {
   bklitLineChartCode,
   COMPARE_CHECKED_ON,
@@ -8,6 +9,7 @@ import {
   getCompareLibrary,
   whyBklit,
 } from "../compare";
+import { getCompareReference } from "../compare-benchmarks";
 import {
   compareMatrix,
   compareMatrixCellText,
@@ -21,6 +23,23 @@ import { SITE_URL } from "../site-url";
  * middleware for `Accept: text/markdown`. Built from the same data as the
  * HTML pages, so the two never drift.
  */
+
+/** The reference-run result for one library, as plain sentences. */
+function measuredMarkdown(library: CompareLibrary): string {
+  const summary = getCompareReference(library.slug);
+  if (!summary) {
+    return `${library.name} isn't in the benchmark: its charts are built on Recharts, so the Recharts comparison has the closest numbers (${SITE_URL}/compare/recharts).`;
+  }
+  const sentences = [
+    ...summary.comparisons.map((comparison) => comparison.sentence),
+    summary.bundle?.sentence,
+  ].filter(Boolean);
+  return `Reference run of ${formatReferenceDate(summary.date)} (median of ${REFERENCE_RUN.config.iterations} runs, ${summary.name} ${summary.version}):
+
+${sentences.map((sentence) => `- ${sentence}`).join("\n")}
+
+Run it in your own browser: ${SITE_URL}/benchmarks`;
+}
 
 const TRAILING_SLASHES = /\/+$/;
 const COMPARE_PATH = /^\/compare\/([^/]+)$/;
@@ -114,7 +133,11 @@ function libraryMarkdown(library: CompareLibrary): string {
 | --- | --- | --- |
 ${rows}
 
-Facts about ${library.name} were checked against its own docs on ${COMPARE_CHECKED_ON}.${library.benchmarked ? ` For mount, update and hover timings, run the live benchmark: ${SITE_URL}/benchmarks` : ""}
+Facts about ${library.name} were checked against its own docs on ${COMPARE_CHECKED_ON}.
+
+## Measured
+
+${measuredMarkdown(library)}
 
 ## Which should you choose?
 

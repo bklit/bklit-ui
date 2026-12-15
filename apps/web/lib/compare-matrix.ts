@@ -1,3 +1,12 @@
+import type { BenchLibraryId } from "@/components/benchmarks/types";
+import {
+  formatReferenceDate,
+  formatReferenceValue,
+  getReferenceResult,
+  REFERENCE_MAIN_SIZE,
+  REFERENCE_RUN,
+} from "@/lib/benchmark-reference";
+import { compareBenchmarkId } from "@/lib/compare-benchmarks";
 import { type CompareSlug, compareIndex } from "@/lib/compare-index";
 
 /**
@@ -79,9 +88,17 @@ const notes = {
     "llms.txt only: MUI X publishes one for its docs; Plotly publishes a company-wide one.",
   noAgent:
     "No llms.txt at the docs site root and no published agent skills found when checked.",
-  benchmark:
-    "Bklit's open benchmark at /benchmarks measures libraries side by side in your own browser.",
+  benchmark: `Median of ${REFERENCE_RUN.config.iterations} runs in Bklit's reference run (${formatReferenceDate()}, headless Chromium); lower is faster. Mount, update, hover, DOM and bundle size for every library are at /benchmarks.`,
 } as const;
+
+/** Headline mount time from the dated reference run. */
+function mountCell(id: BenchLibraryId): CompareMatrixCell {
+  const ms = getReferenceResult(id, "line", REFERENCE_MAIN_SIZE.line)?.mountMs;
+  return text(
+    ms == null ? "Not measured" : formatReferenceValue(ms, "ms"),
+    notes.benchmark
+  );
+}
 
 const yes = (text?: string, note?: string): CompareMatrixCell => ({
   support: "yes",
@@ -304,21 +321,19 @@ export const compareMatrix: CompareMatrixRow[] = [
   },
   {
     id: "benchmark",
-    feature: "Live open benchmark",
+    feature: "Mount, 1,000-point line chart (reference run)",
     cells: {
-      bklit: yes("Ships one at /benchmarks"),
-      recharts: text("Measured at /benchmarks", notes.benchmark),
-      chartjs: text("Measured at /benchmarks", notes.benchmark),
-      echarts: text("Measured at /benchmarks", notes.benchmark),
-      "tanstack-charts": text("Measured at /benchmarks", notes.benchmark),
-      nivo: text("Measured at /benchmarks", notes.benchmark),
-      visx: text("Measured at /benchmarks", notes.benchmark),
-      apexcharts: text("Measured at /benchmarks", notes.benchmark),
-      "mui-x-charts": text("Measured at /benchmarks", notes.benchmark),
-      highcharts: text("Measured at /benchmarks", notes.benchmark),
-      plotly: text("Measured at /benchmarks", notes.benchmark),
-      tremor: text("Measured at /benchmarks", notes.benchmark),
-    },
+      bklit: mountCell("bklit"),
+      ...Object.fromEntries(
+        compareIndex.map((library) => {
+          const id = compareBenchmarkId(library.slug);
+          return [
+            library.slug,
+            id ? mountCell(id) : text("Not benchmarked (built on Recharts)"),
+          ];
+        })
+      ),
+    } as Record<CompareMatrixColumnId, CompareMatrixCell>,
   },
 ];
 

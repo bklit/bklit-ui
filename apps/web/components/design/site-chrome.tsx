@@ -86,6 +86,7 @@ export function SitePageHeader({
   className,
   headingClassName,
   titleAs: Title = "h1",
+  illustration,
 }: {
   title: ReactNode;
   description?: ReactNode;
@@ -95,9 +96,21 @@ export function SitePageHeader({
   headingClassName?: string;
   /** Use `"p"` when the page's `h1` lives further down (e.g. a permalink). */
   titleAs?: "h1" | "p";
+  /**
+   * Decorative art beside the copy from `lg` up, in the header's empty right
+   * half. It owns its own visibility (e.g. `hidden lg:block`).
+   */
+  illustration?: ReactNode;
 }) {
   return (
-    <section className={cn(siteContainerClassName, className)}>
+    <section
+      className={cn(
+        siteContainerClassName,
+        illustration &&
+          "lg:grid lg:grid-cols-[minmax(0,42rem)_1fr] lg:items-center lg:gap-10",
+        className
+      )}
+    >
       <div className="flex max-w-2xl flex-col items-start gap-2 py-8 md:py-12 lg:py-16 xl:gap-4">
         {eyebrow}
         <Title
@@ -117,6 +130,7 @@ export function SitePageHeader({
           <div className="mt-2 flex flex-wrap gap-2">{actions}</div>
         ) : null}
       </div>
+      {illustration}
     </section>
   );
 }

@@ -32,6 +32,7 @@ test("compareMarkdown serves the hub and every comparison", () => {
     const page = compareMarkdown(`/compare/${library.slug}/`);
     assert.ok(page?.startsWith(`# ${library.heading}`));
     assert.ok(page?.includes("## Sources"));
+    assert.ok(page?.includes("## Measured"));
   }
   assert.equal(compareMarkdown("/compare/nope"), undefined);
   assert.equal(compareMarkdown("/docs"), undefined);

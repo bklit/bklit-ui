@@ -17,6 +17,7 @@ import {
   compareLibraries,
 } from "@/lib/compare";
 import { cn } from "@/lib/utils";
+import { CompareBenchmark } from "./compare-benchmark";
 
 function Section({
   id,
@@ -190,19 +191,10 @@ export function CompareView({ library }: { library: CompareLibrary }) {
         <p className="mt-4 text-pretty text-muted-foreground text-sm">
           Facts about {library.name} were checked against its own docs on{" "}
           {checkedOnLabel} (sources below).
-          {library.benchmarked ? (
-            <>
-              {" "}
-              For mount, update and hover timings, DOM size and bundle size, run
-              the{" "}
-              <Link className={textLinkClassName} href="/benchmarks">
-                live benchmark
-              </Link>{" "}
-              in your own browser.
-            </>
-          ) : null}
         </p>
       </Section>
+
+      <CompareBenchmark library={library} />
 
       <Section
         description="Both are good libraries. Pick the one that fits how you build."
