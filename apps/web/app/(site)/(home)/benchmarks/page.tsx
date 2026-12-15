@@ -24,10 +24,11 @@ export default function BenchmarksPage() {
           <>
             Bklit UI against Recharts, TanStack Charts, ECharts, Nivo, Chart.js,
             ApexCharts, visx, MUI X Charts, Highcharts and Plotly. Below is a
-            dated reference run, then the same benchmark live on your own
-            device. Every run uses the same seeded data, size, and chart type.
-            Enter animations are shown for reference but never counted in the
-            scores.
+            dated reference run, then the same benchmark live on your own device
+            (Highcharts is in the reference run only, as its licence needs a
+            paid licence on public websites). Every run uses the same seeded
+            data, size, and chart type. Enter animations are shown for reference
+            but never counted in the scores.
             <span className="mt-3 block text-muted-foreground/80 text-sm">
               This is a basic, informal comparison, not an official benchmark.
               Results depend on your device and browser, and on how each chart
