@@ -54,7 +54,12 @@ import {
 } from "./types";
 
 const KINDS: BenchChartKind[] = ["line", "area", "bar", "scatter"];
-const LIBRARIES = BENCH_LIBRARY_ORDER;
+/**
+ * Libraries a visitor can run live. Highcharts is left out: its licence needs
+ * a paid licence for use on public websites. Its reference-run numbers (run
+ * offline in headless Chromium) are still published.
+ */
+const LIBRARIES = BENCH_LIBRARY_ORDER.filter((id) => id !== "highcharts");
 const SERIES_COUNTS = [1, 2, 3] as const;
 const ITERATION_OPTIONS = [5, 10, 20] as const;
 const ANIMATION_OPTIONS = ["off", "on"] as const;
