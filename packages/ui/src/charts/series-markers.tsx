@@ -41,6 +41,60 @@ export interface SeriesMarkersProps extends SeriesPointMarkerStyle {
    * frame). Used by `Scatter`. Default: false
    */
   morphOnDataChange?: boolean;
+  /**
+   * Enter choreography.
+   * - `"sweep"` — left → right with the line clip reveal (line / area markers)
+   * - `"bloom"` — radiate out from the plot centre with a short lift (scatter)
+   * Default: `"sweep"`
+   */
+  entrance?: SeriesMarkersEntrance;
+}
+
+export type SeriesMarkersEntrance = "sweep" | "bloom";
+
+/*
+ * Scatter "bloom" entrance — tuned in /lab/scatter-entrance at the default
+ * 1100ms chart duration, stored as fractions of it so the whole entrance
+ * (spread + per-dot) always lands before the chart hands off to static
+ * markers (0.5 + 0.31 = 0.81 of `animationDuration`).
+ */
+const BLOOM_SPREAD_RATIO = 0.5;
+const BLOOM_DURATION_RATIO = 0.31;
+/** Seeded randomness mixed into the radial order so rings don't look stamped. */
+const BLOOM_ORDER_JITTER = 0.15;
+const BLOOM_EASING = "cubic-bezier(0.25, 1, 0.5, 1)";
+/** Dots rise into place from this many px below. */
+const BLOOM_OFFSET_Y = 4;
+
+/** Deterministic [0, 1) per point. */
+function pointHash(seriesIndex: number, index: number): number {
+  const v =
+    Math.sin(seriesIndex * 78.233 + index * 37.719 + 4127) * 43_758.5453;
+  return v - Math.floor(v);
+}
+
+/**
+ * Start delay (s) for a bloom entrance: distance from the plot centre, a
+ * little jitter, then an ease-out stagger so the reveal builds towards the
+ * edges instead of trailing off.
+ */
+function bloomDelay(
+  cx: number,
+  cy: number,
+  innerWidth: number,
+  innerHeight: number,
+  seriesIndex: number,
+  index: number,
+  spreadSec: number
+): number {
+  const halfW = innerWidth / 2;
+  const halfH = innerHeight / 2;
+  const maxDist = Math.max(1, Math.hypot(halfW, halfH));
+  const dist = Math.min(1, Math.hypot(cx - halfW, cy - halfH) / maxDist);
+  const order =
+    (1 - BLOOM_ORDER_JITTER) * dist +
+    BLOOM_ORDER_JITTER * pointHash(seriesIndex, index);
+  return (1 - (1 - order) * (1 - order)) * spreadSec;
 }
 
 interface PointAt {
@@ -77,6 +131,7 @@ export function SeriesMarkers({
   showActiveHighlight = true,
   getPointOffset,
   morphOnDataChange = false,
+  entrance = "sweep",
 }: SeriesMarkersProps) {
   // Stable slice only. Hover-driven dim + active-highlight live in the inner
   // <SeriesMarkersDimWrapper> / <SeriesMarkersActiveHighlight> components, so
@@ -92,6 +147,7 @@ export function SeriesMarkers({
     xAccessor,
     lines,
     yDomainTweenDuration,
+    innerHeight,
   } = useChartStable();
   const reducedMotion = useReducedMotion();
 
@@ -125,7 +181,11 @@ export function SeriesMarkers({
 
   const revealDurationSec =
     clipRevealTransition(enterTransition).duration ?? animationDuration / 1000;
-  const enterDuration = 0.5;
+  const isBloom = entrance === "bloom";
+  const bloomSpreadSec = (animationDuration / 1000) * BLOOM_SPREAD_RATIO;
+  const enterDuration = isBloom
+    ? (animationDuration / 1000) * BLOOM_DURATION_RATIO
+    : 0.5;
   const isRevealing = animate && !isLoaded;
 
   // Stacked areas plot at their cumulative top (`plotKey`), not the raw value.
@@ -149,13 +209,23 @@ export function SeriesMarkers({
         }
         const offset = getPointOffset?.(index, seriesIndex);
         const cx = (xScale(xAccessor(d)) ?? 0) + (offset?.x ?? 0);
-        const leadingEdge = Math.max(0, cx - visualExtent);
-        const revealDelay =
-          innerWidth > 0 && isRevealing
-            ? (leadingEdge / innerWidth) * revealDurationSec
-            : 0;
+        const pointY = cy + (offset?.y ?? 0);
+        let revealDelay = 0;
+        if (innerWidth > 0 && isRevealing) {
+          revealDelay = isBloom
+            ? bloomDelay(
+                cx,
+                pointY,
+                innerWidth,
+                innerHeight,
+                seriesIndex,
+                index,
+                bloomSpreadSec
+              )
+            : (Math.max(0, cx - visualExtent) / innerWidth) * revealDurationSec;
+        }
 
-        return [{ index, cx, cy: cy + (offset?.y ?? 0), revealDelay }];
+        return [{ index, cx, cy: pointY, revealDelay }];
       }),
     [
       data,
@@ -163,7 +233,10 @@ export function SeriesMarkers({
       xScale,
       xAccessor,
       innerWidth,
+      innerHeight,
       isRevealing,
+      isBloom,
+      bloomSpreadSec,
       revealDurationSec,
       visualExtent,
       getPointOffset,
@@ -204,6 +277,8 @@ export function SeriesMarkers({
             dataKey={dataKey}
             enterBlur={enterBlur}
             enterDuration={enterDuration}
+            enterEasing={isBloom ? BLOOM_EASING : undefined}
+            enterOffsetY={isBloom ? BLOOM_OFFSET_Y : 0}
             index={point.index}
             key={`${dataKey}-${point.index}`}
             revealDelay={point.revealDelay}

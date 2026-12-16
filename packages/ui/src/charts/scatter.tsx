@@ -16,7 +16,10 @@ export interface ScatterProps
   extends Omit<SeriesMarkersProps, "animate" | "getPointOffset"> {
   /** Y-scale group id (Recharts `yAxisId`). Default: `"left"`. */
   yAxisId?: string | number;
-  /** Whether to animate points with clip reveal. Default: true */
+  /**
+   * Animate points in on mount: they bloom out from the plot centre, scaled
+   * to the chart's `animationDuration`. Default: true
+   */
   animate?: boolean;
   /**
    * Outer ring stroke width in px. Rings are opt-in — set e.g. `2` to draw an
@@ -53,7 +56,7 @@ export function Scatter({
   inactiveOpacity = 0.3,
   inactiveMode = "opacity",
   inactiveBlur = 2,
-  enterBlur = 2,
+  enterBlur = 1,
   showActiveHighlight = true,
   yGradient,
 }: ScatterProps) {
@@ -105,6 +108,7 @@ export function Scatter({
         animate={animate}
         dataKey={dataKey}
         enterBlur={enterBlur}
+        entrance="bloom"
         fadeOnHover={fadeOnHover}
         fill={resolvedFill}
         getPointOffset={jitter ? getPointOffset : undefined}
