@@ -6,6 +6,10 @@ import type { Metadata, Viewport } from "next";
 import { Source_Serif_4 } from "next/font/google";
 import localFont from "next/font/local";
 import type { ReactNode } from "react";
+import {
+  GOOGLE_TAG_ID,
+  GoogleTagScript,
+} from "@/components/analytics/google-tag-script";
 import { OpenPanelScript } from "@/components/analytics/openpanel-script";
 import { ChartThemeProvider } from "@/components/chart-theme/chart-theme-provider";
 import { ChartThemeScript } from "@/components/chart-theme/chart-theme-script";
@@ -139,6 +143,9 @@ export default function RootLayout({ children }: { children: ReactNode }) {
       <body className="relative flex min-h-screen flex-col">
         {openPanelClientId ? (
           <OpenPanelScript clientId={openPanelClientId} />
+        ) : null}
+        {process.env.VERCEL_ENV === "production" ? (
+          <GoogleTagScript id={GOOGLE_TAG_ID} />
         ) : null}
         <GithubStatsProvider>
           <RootProvider
