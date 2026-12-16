@@ -132,6 +132,10 @@ export interface SeriesPointMarkerProps extends SeriesPointMarkerStyle {
   revealDelay: number;
   revealEpoch: number;
   enterDuration: number;
+  /** CSS easing for the enter. Default: the chart enter curve */
+  enterEasing?: string;
+  /** Rise into place from this many px below (0 = fade only). Default: 0 */
+  enterOffsetY?: number;
 }
 
 /** Marker style once the enter fade has finished (what Motion left inline). */
@@ -159,6 +163,8 @@ export function SeriesPointMarker({
   revealDelay,
   revealEpoch,
   enterDuration,
+  enterEasing = DEFAULT_ANIMATION_EASING,
+  enterOffsetY = 0,
   fill,
   stroke,
   strokeWidth = 2,
@@ -168,8 +174,20 @@ export function SeriesPointMarker({
   radius = 5,
 }: SeriesPointMarkerProps) {
   const enterRef = useRef<SVGGElement>(null);
-  const timingRef = useRef({ enterBlur, revealDelay, enterDuration });
-  timingRef.current = { enterBlur, revealDelay, enterDuration };
+  const timingRef = useRef({
+    enterBlur,
+    revealDelay,
+    enterDuration,
+    enterEasing,
+    enterOffsetY,
+  });
+  timingRef.current = {
+    enterBlur,
+    revealDelay,
+    enterDuration,
+    enterEasing,
+    enterOffsetY,
+  };
 
   // Replays per reveal epoch only; the timing is read when it starts.
   useLayoutEffect(() => {
@@ -183,18 +201,21 @@ export function SeriesPointMarker({
       return;
     }
     const timing = timingRef.current;
-    const animation = element.animate(
-      [
-        { opacity: 0, filter: `blur(${timing.enterBlur}px)` },
-        MARKER_ENTERED_STYLE,
-      ],
-      {
-        delay: timing.revealDelay * 1000,
-        duration: timing.enterDuration * 1000,
-        easing: DEFAULT_ANIMATION_EASING,
-        fill: "backwards",
-      }
-    );
+    const from: Keyframe = {
+      opacity: 0,
+      filter: `blur(${timing.enterBlur}px)`,
+    };
+    const to: Keyframe = { ...MARKER_ENTERED_STYLE };
+    if (timing.enterOffsetY !== 0) {
+      from.transform = `translate(0px, ${timing.enterOffsetY}px)`;
+      to.transform = "translate(0px, 0px)";
+    }
+    const animation = element.animate([from, to], {
+      delay: timing.revealDelay * 1000,
+      duration: timing.enterDuration * 1000,
+      easing: timing.enterEasing,
+      fill: "backwards",
+    });
     return () => animation.cancel();
   }, [revealEpoch]);
 

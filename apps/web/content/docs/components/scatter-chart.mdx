@@ -200,6 +200,10 @@ Color dots by vertical position with a chart-space gradient — lower values tow
 />
 ```
 
+## Enter animation
+
+On mount, points bloom out from the middle of the plot: each dot fades in, unblurs and rises a few pixels into place, with a little seeded randomness in the order so the rings don't look stamped. The timing scales with `animationDuration` (default `1100`): dots start over the first half and every dot has landed by about 80% of it, before the chart becomes interactive. Set `animate={false}` on a `Scatter` to show points immediately.
+
 ## Updating data smoothly
 
 When `data` changes after the reveal, points glide to their new positions instead of snapping, and the enter animation does not replay. The y-domain tweens with `yDomainTween` (on by default; `yDomainTweenDuration` sets the time, default `500`) so the grid and y-axis labels rescale while points move straight to their final place. Points are matched by row index. The glide is a CSS transform transition, so large scatter plots don't re-render every frame. With `prefers-reduced-motion` points snap.
@@ -231,7 +235,7 @@ const data = useMemo(() => latencyByWeek[week], [week]);
 | `data` | `Record<string, unknown>[]` | required | Rows with a date (or `xDataKey`) and numeric series fields |
 | `xDataKey` | `string` | `"date"` | Field used for the time x-axis |
 | `margin` | `Partial<Margin>` | `40` all sides | Chart margins |
-| `animationDuration` | `number` | `1100` | Enter animation duration (ms) |
+| `animationDuration` | `number` | `1100` | Enter animation duration (ms); the point bloom scales to it |
 | `enterTransition` | `Transition` | line-chart default | Motion tween for enter |
 | `aspectRatio` | `string` | `"2 / 1"` | Container aspect ratio |
 | `jitter` | `boolean \| number \| { x?: number; y?: number; seed?: number }` | — | Deterministic spread for overlapping points (strip plot). `x` = fraction of band step, `y` = px. Hover snaps to the nearest point and `ChartTooltip` hides its crosshair by default |
@@ -253,6 +257,8 @@ const data = useMemo(() => latencyByWeek[week], [week]);
 | `inactiveMode` | `"opacity" \| "blur"` | `"opacity"` | De-emphasis style; `"blur"` adds `inactiveBlur` on top of opacity |
 | `inactiveBlur` | `number` | `2` | Blur (px) for dimmed points when `inactiveMode="blur"` |
 | `showActiveHighlight` | `boolean` | `true` | Scale up the active point |
+| `animate` | `boolean` | `true` | Bloom points in on mount (see [Enter animation](#enter-animation)) |
+| `enterBlur` | `number` | `1` | Starting blur (px) for the enter animation |
 | `yGradient` | `boolean \| { from?: string; to?: string }` | — | Color dots by y-position (default red → green) |
 
 ## Shared Components
