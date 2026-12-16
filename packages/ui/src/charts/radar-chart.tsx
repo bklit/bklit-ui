@@ -3,15 +3,25 @@
 import { scaleLinear } from "d3-scale";
 import type { Transition } from "motion/react";
 import { domAnimation, LazyMotion } from "motion/react";
-import { type ReactNode, useCallback, useState } from "react";
+import {
+  type ReactNode,
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
 import { cn } from "@/lib/utils";
 import { useChartDataOverride } from "./chart-data-override";
 import { ParentSize } from "./chart-parent-size";
 import {
+  createRadarInteractionController,
   defaultRadarColors,
+  isPointInPolygon,
   type RadarContextValue,
   type RadarData,
   type RadarMetric,
+  type RadarPointerEventLike,
   RadarProvider,
 } from "./radar-context";
 
@@ -40,6 +50,12 @@ export interface RadarChartProps {
   hoveredIndex?: number | null;
   /** Callback when hover state changes */
   onHoverChange?: (index: number | null) => void;
+  /** Delay in ms before switching hover when another radar is already active. Default: 350 */
+  hoverChangeDelayMs?: number;
+  /** Lock radar activation on point click until leaving the chart or clicking another point. Default: true */
+  lockOnPointClick?: boolean;
+  /** Callback when a radar data point is clicked */
+  onPointClick?: (index: number, metricKey: string) => void;
   /** Additional class name for the container */
   className?: string;
   /** Child components (RadarGrid, RadarAxis, RadarLabels, RadarArea) */
@@ -61,6 +77,9 @@ interface RadarChartInnerProps {
   children: ReactNode;
   hoveredIndexProp?: number | null;
   onHoverChange?: (index: number | null) => void;
+  hoverChangeDelayMs: number;
+  lockOnPointClick: boolean;
+  onPointClickProp?: (index: number, metricKey: string) => void;
 }
 
 function RadarChartInner({
@@ -78,6 +97,9 @@ function RadarChartInner({
   children,
   hoveredIndexProp,
   onHoverChange,
+  hoverChangeDelayMs,
+  lockOnPointClick,
+  onPointClickProp,
 }: RadarChartInnerProps) {
   const [internalHoveredIndex, setInternalHoveredIndex] = useState<
     number | null
@@ -96,6 +118,65 @@ function RadarChartInner({
     },
     [isControlled, onHoverChange]
   );
+
+  const setHoveredIndexRef = useRef(setHoveredIndex);
+  setHoveredIndexRef.current = setHoveredIndex;
+
+  const activeIndexRef = useRef<number | null>(hoveredIndex);
+  activeIndexRef.current = hoveredIndex;
+
+  const svgRef = useRef<SVGSVGElement | null>(null);
+
+  const initialHoverChangeDelayMsRef = useRef(hoverChangeDelayMs);
+  const initialLockOnPointClickRef = useRef(lockOnPointClick);
+
+  const controller = useMemo(
+    () =>
+      createRadarInteractionController({
+        onActiveChange: (index) => {
+          activeIndexRef.current = index;
+          setHoveredIndexRef.current(index);
+        },
+        switchDelayMs: initialHoverChangeDelayMsRef.current,
+        lockOnPointClick: initialLockOnPointClickRef.current,
+      }),
+    []
+  );
+
+  useEffect(() => {
+    controller.setSwitchDelayMs(hoverChangeDelayMs);
+  }, [controller, hoverChangeDelayMs]);
+
+  useEffect(() => {
+    controller.setLockOnPointClick(lockOnPointClick);
+  }, [controller, lockOnPointClick]);
+
+  const prevHoveredIndexPropRef = useRef<number | null | undefined>(undefined);
+  useEffect(() => {
+    if (!isControlled) {
+      return;
+    }
+    if (prevHoveredIndexPropRef.current !== hoveredIndexProp) {
+      prevHoveredIndexPropRef.current = hoveredIndexProp;
+      controller.syncActiveIndex(hoveredIndexProp ?? null);
+    }
+  }, [controller, hoveredIndexProp, isControlled]);
+
+  useEffect(() => () => controller.dispose(), [controller]);
+
+  const [pointSeriesIndices, setPointSeriesIndices] = useState<number[]>([]);
+  const registerPointSeries = useCallback((index: number, enabled: boolean) => {
+    setPointSeriesIndices((prev) => {
+      const hasIndex = prev.includes(index);
+      if (enabled === hasIndex) {
+        return prev;
+      }
+      if (enabled) {
+        return [...prev, index].sort((a, b) => a - b);
+      }
+      return prev.filter((item) => item !== index);
+    });
+  }, []);
 
   // Use the smaller dimension
   const size = Math.min(width, height);
@@ -133,6 +214,71 @@ function RadarChartInner({
     [getAngle, yScale]
   );
 
+  const isPointerInsideActive = useCallback(
+    (event?: RadarPointerEventLike) => {
+      const active = activeIndexRef.current;
+      const svg = svgRef.current;
+      if (active === null || !svg || !event) {
+        return false;
+      }
+      const activeData = data[active];
+      if (!activeData || metrics.length < 3) {
+        return false;
+      }
+      const rect = svg.getBoundingClientRect();
+      const scaleX = rect.width > 0 ? size / rect.width : 1;
+      const scaleY = rect.height > 0 ? size / rect.height : 1;
+      const localX = (event.clientX - rect.left) * scaleX - size / 2;
+      const localY = (event.clientY - rect.top) * scaleY - size / 2;
+      const polygon = metrics.map((metric, i) => {
+        const pos = getPointPosition(i, activeData.values[metric.key] ?? 0);
+        return { x: pos.x * 1.05, y: pos.y * 1.05 };
+      });
+      return isPointInPolygon({ x: localX, y: localY }, polygon);
+    },
+    [data, getPointPosition, metrics, size]
+  );
+
+  const onAreaEnter = useCallback(
+    (index: number, event?: RadarPointerEventLike) =>
+      controller.enterArea(index, isPointerInsideActive(event)),
+    [controller, isPointerInsideActive]
+  );
+  const onAreaLeave = useCallback(
+    (index: number, event?: RadarPointerEventLike) =>
+      controller.leaveArea(index, isPointerInsideActive(event)),
+    [controller, isPointerInsideActive]
+  );
+  const onPointEnter = useCallback(
+    (index: number) => controller.enterPoint(index),
+    [controller]
+  );
+  const onPointLeave = useCallback(
+    (index: number, event?: RadarPointerEventLike) =>
+      controller.leavePoint(index, isPointerInsideActive(event)),
+    [controller, isPointerInsideActive]
+  );
+  const onPointClickPropRef = useRef(onPointClickProp);
+  onPointClickPropRef.current = onPointClickProp;
+
+  const handlePointClick = useCallback(
+    (index: number, metricKey: string) => {
+      controller.clickPoint(index);
+      onPointClickPropRef.current?.(index, metricKey);
+    },
+    [controller]
+  );
+  const handleChartMouseMove = useCallback(
+    (event: RadarPointerEventLike) => {
+      controller.updatePointer(isPointerInsideActive(event));
+    },
+    [controller, isPointerInsideActive]
+  );
+  const handleChartMouseLeave = useCallback(
+    () => controller.leaveChart(),
+    [controller]
+  );
+
   // Get color for a data index
   const getColor = useCallback(
     (index: number) => {
@@ -150,6 +296,11 @@ function RadarChartInner({
     return null;
   }
 
+  const pointHitRadius = Math.min(
+    18,
+    Math.max(8, Math.ceil(radius * 0.05) + 6)
+  );
+
   const contextValue: RadarContextValue = {
     data,
     metrics,
@@ -158,6 +309,8 @@ function RadarChartInner({
     levels,
     hoveredIndex,
     setHoveredIndex,
+    onAreaEnter,
+    onAreaLeave,
     animate,
     enterDurationMs,
     staggerScale,
@@ -167,18 +320,63 @@ function RadarChartInner({
     getAngle,
     getPointPosition,
     yScale,
+    registerPointSeries,
   };
 
   return (
     <RadarProvider value={contextValue}>
       <svg
         aria-hidden="true"
+        data-radar-active={hoveredIndex === null ? undefined : hoveredIndex}
+        data-radar-chart=""
         height={size}
+        onMouseLeave={handleChartMouseLeave}
+        onMouseMove={handleChartMouseMove}
+        ref={svgRef}
         style={{ overflow: "visible" }}
         width={size}
       >
         {/* Same transform string visx Group emitted (note the space). */}
-        <g transform={`translate(${size / 2}, ${size / 2})`}>{children}</g>
+        <g transform={`translate(${size / 2}, ${size / 2})`}>
+          {children}
+          {pointSeriesIndices.length > 0 && (
+            <g className="radar-point-hits">
+              {pointSeriesIndices.map((seriesIndex) => {
+                const seriesData = data[seriesIndex];
+                if (!seriesData) {
+                  return null;
+                }
+                return (
+                  <g key={`radar-point-hits-${seriesIndex}`}>
+                    {metrics.map((metric, metricIndex) => {
+                      const value = seriesData.values[metric.key] ?? 0;
+                      const pos = getPointPosition(metricIndex, value);
+                      return (
+                        // biome-ignore lint/a11y/noStaticElementInteractions: SVG circle used as hover/click hitbox inside aria-hidden chart
+                        <circle
+                          cx={pos.x}
+                          cy={pos.y}
+                          fill="transparent"
+                          key={metric.key}
+                          onClick={(event) => {
+                            event.stopPropagation();
+                            handlePointClick(seriesIndex, metric.key);
+                          }}
+                          onMouseEnter={() => onPointEnter(seriesIndex)}
+                          onMouseLeave={(event) =>
+                            onPointLeave(seriesIndex, event)
+                          }
+                          r={pointHitRadius}
+                          style={{ cursor: "pointer" }}
+                        />
+                      );
+                    })}
+                  </g>
+                );
+              })}
+            </g>
+          )}
+        </g>
       </svg>
     </RadarProvider>
   );
@@ -198,6 +396,9 @@ export function RadarChart({
   className = "",
   hoveredIndex,
   onHoverChange,
+  hoverChangeDelayMs = 350,
+  lockOnPointClick = true,
+  onPointClick,
   children,
 }: RadarChartProps) {
   const { data, metrics } = useChartDataOverride("RadarChart", {
@@ -218,12 +419,15 @@ export function RadarChart({
             enterDurationMs={enterDurationMs}
             enterTransition={enterTransition}
             height={fixedSize}
+            hoverChangeDelayMs={hoverChangeDelayMs}
             hoveredIndexProp={hoveredIndex}
             levels={levels}
+            lockOnPointClick={lockOnPointClick}
             margin={margin}
             metrics={metrics}
             motionReplayKey={motionReplayKey}
             onHoverChange={onHoverChange}
+            onPointClickProp={onPointClick}
             staggerScale={staggerScale}
             width={fixedSize}
           >
@@ -246,12 +450,15 @@ export function RadarChart({
               enterDurationMs={enterDurationMs}
               enterTransition={enterTransition}
               height={height}
+              hoverChangeDelayMs={hoverChangeDelayMs}
               hoveredIndexProp={hoveredIndex}
               levels={levels}
+              lockOnPointClick={lockOnPointClick}
               margin={margin}
               metrics={metrics}
               motionReplayKey={motionReplayKey}
               onHoverChange={onHoverChange}
+              onPointClickProp={onPointClick}
               staggerScale={staggerScale}
               width={width}
             >

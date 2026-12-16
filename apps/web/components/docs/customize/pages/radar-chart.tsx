@@ -30,6 +30,20 @@ export function RadarChartCustomize() {
           step: 50,
           suffix: "ms",
         },
+        {
+          type: "slider",
+          key: "hoverChangeDelayMs",
+          label: "Hover change delay",
+          min: 0,
+          max: 1000,
+          step: 50,
+          suffix: "ms",
+        },
+        {
+          type: "toggle",
+          key: "lockOnPointClick",
+          label: "Lock on point click",
+        },
         { studio: "showLegend", label: "Legend", componentId: "radar.legend" },
         {
           studio: "legendShowMarker",

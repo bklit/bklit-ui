@@ -240,6 +240,7 @@ export function ShaderReveal(props: ShaderRevealProps<AnyShaderRevealEffect>) {
    * Bar charts: every series' bar at the hovered index. Elsewhere (pie,
    * radar, ring): the mark under the pointer. Boxes are client px.
    */
+  // biome-ignore lint/complexity/noExcessiveCognitiveComplexity: branches across cartesian, radar, and DOM mark hit-testing
   const hoverTargets = (v: typeof live.current) => {
     const out: HoverTarget[] = [];
     if (!svg) {
@@ -247,12 +248,41 @@ export function ShaderReveal(props: ShaderRevealProps<AnyShaderRevealEffect>) {
     }
     const tip = hoverStore?.getSnapshot().tooltipData ?? null;
     const p = pointer.current;
-    if (!((tip && v.margin) || p.inside)) {
+    const radarActive = svg.getAttribute("data-radar-active");
+    const isRadar = svg.hasAttribute("data-radar-chart");
+    if (!((tip && v.margin) || p.inside || radarActive !== null)) {
       return out;
     }
     const list = collectMarks(svg, v.marks);
     const els: SVGGraphicsElement[] = [];
-    if (tip && v.margin) {
+    if (isRadar) {
+      if (radarActive !== null) {
+        let matchEl: SVGGraphicsElement | null = null;
+        let matchId = 0;
+        for (let i = 0; i < list.length; i++) {
+          const item = list[i];
+          if (!item) {
+            continue;
+          }
+          const group = item.el.closest("[data-radar-index]");
+          if (group?.getAttribute("data-radar-index") !== radarActive) {
+            continue;
+          }
+          if (item.el.tagName.toLowerCase() === "path" || !matchEl) {
+            matchEl = item.el;
+            matchId = Math.min(255, i + 1);
+            if (item.el.tagName.toLowerCase() === "path") {
+              break;
+            }
+          }
+        }
+        if (matchEl) {
+          const b = matchEl.getBoundingClientRect();
+          out.push([b.left, b.top, b.right, b.bottom, matchId, 2]);
+          els.push(matchEl);
+        }
+      }
+    } else if (tip && v.margin) {
       const s = svg.getBoundingClientRect();
       const left = s.left + v.margin.left;
       const top = s.top + v.margin.top;
@@ -385,7 +415,7 @@ export function ShaderReveal(props: ShaderRevealProps<AnyShaderRevealEffect>) {
     // Focus mask: the hovered marks' coverage + inner rim, repainted when
     // they change or move (a pie slice sliding out on hover).
     if (focusEls.current.length > 0) {
-      let key = `${maskW}x${maskH}`;
+      let key = `${maskW}x${maskH}:${svg.getAttribute("data-radar-active") ?? ""}`;
       for (const el of focusEls.current) {
         const b = el.getBoundingClientRect();
         key += `|${b.left.toFixed(1)},${b.top.toFixed(1)},${b.width.toFixed(1)},${b.height.toFixed(1)}`;

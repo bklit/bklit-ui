@@ -44,9 +44,274 @@ export interface RadarData {
   values: Record<string, number>;
 }
 
+export interface RadarPointPosition {
+  x: number;
+  y: number;
+}
+
+export function isPointInPolygon(
+  point: RadarPointPosition,
+  polygon: readonly RadarPointPosition[]
+): boolean {
+  if (polygon.length < 3) {
+    return false;
+  }
+  let inside = false;
+  for (let i = 0, j = polygon.length - 1; i < polygon.length; j = i++) {
+    const pi = polygon[i];
+    const pj = polygon[j];
+    if (!(pi && pj)) {
+      continue;
+    }
+    const intersects =
+      pi.y > point.y !== pj.y > point.y &&
+      point.x < ((pj.x - pi.x) * (point.y - pi.y)) / (pj.y - pi.y) + pi.x;
+    if (intersects) {
+      inside = !inside;
+    }
+  }
+  return inside;
+}
+
+export interface RadarInteractionController {
+  syncActiveIndex: (index: number | null) => void;
+  setSwitchDelayMs: (delayMs: number) => void;
+  setLockOnPointClick: (enabled: boolean) => void;
+  enterArea: (index: number, isInsideActive?: boolean) => void;
+  leaveArea: (index: number, isInsideActive?: boolean) => void;
+  enterPoint: (index: number) => void;
+  leavePoint: (index: number, isInsideActive?: boolean) => void;
+  updatePointer: (isInsideActive: boolean) => void;
+  clickPoint: (index: number) => void;
+  leaveChart: () => void;
+  dispose: () => void;
+}
+
+/** Coordinates radar hover switching, active-polygon containment, and point-click locking. */
+export function createRadarInteractionController({
+  onActiveChange,
+  switchDelayMs = 350,
+  lockOnPointClick = true,
+}: {
+  onActiveChange: (index: number | null) => void;
+  switchDelayMs?: number;
+  lockOnPointClick?: boolean;
+}): RadarInteractionController {
+  let switchDelayMsCurrent = Math.max(0, switchDelayMs);
+  let lockOnPointClickCurrent = lockOnPointClick;
+  let activeIndex: number | null = null;
+  let lockedIndex: number | null = null;
+  let pendingIndex: number | null = null;
+  let hoveredAreaIndex: number | null = null;
+  let hoveredPointIndex: number | null = null;
+  let lastInsideActive = false;
+  let switchTimer: ReturnType<typeof setTimeout> | null = null;
+  let leaveTimer: ReturnType<typeof setTimeout> | null = null;
+
+  function clearSwitchTimer() {
+    if (switchTimer !== null) {
+      globalThis.clearTimeout(switchTimer);
+      switchTimer = null;
+    }
+    pendingIndex = null;
+  }
+
+  function clearLeaveTimer() {
+    if (leaveTimer !== null) {
+      globalThis.clearTimeout(leaveTimer);
+      leaveTimer = null;
+    }
+  }
+
+  function setActive(next: number | null) {
+    if (activeIndex === next) {
+      return;
+    }
+    activeIndex = next;
+    onActiveChange(next);
+  }
+
+  function scheduleSwitch(index: number) {
+    if (switchDelayMsCurrent === 0) {
+      clearSwitchTimer();
+      setActive(index);
+      return;
+    }
+
+    if (pendingIndex === index && switchTimer !== null) {
+      return;
+    }
+
+    clearSwitchTimer();
+    pendingIndex = index;
+    switchTimer = globalThis.setTimeout(() => {
+      switchTimer = null;
+      const target = pendingIndex;
+      pendingIndex = null;
+      if (lockedIndex === null && target !== null) {
+        setActive(target);
+      }
+    }, switchDelayMsCurrent);
+  }
+
+  function handleHoverEnter(
+    index: number,
+    source: "area" | "point",
+    isInsideActive: boolean
+  ) {
+    clearLeaveTimer();
+
+    if (lockedIndex !== null) {
+      return;
+    }
+
+    if (activeIndex === null) {
+      clearSwitchTimer();
+      setActive(index);
+      return;
+    }
+
+    if (activeIndex === index) {
+      clearSwitchTimer();
+      return;
+    }
+
+    if (source === "area" && isInsideActive) {
+      if (hoveredPointIndex === null) {
+        clearSwitchTimer();
+      }
+      return;
+    }
+
+    scheduleSwitch(index);
+  }
+
+  function scheduleLeaveCheck() {
+    if (lockedIndex !== null) {
+      return;
+    }
+    clearLeaveTimer();
+    leaveTimer = globalThis.setTimeout(() => {
+      leaveTimer = null;
+      if (lockedIndex !== null) {
+        return;
+      }
+      if (hoveredPointIndex !== null) {
+        handleHoverEnter(hoveredPointIndex, "point", lastInsideActive);
+        return;
+      }
+      if (lastInsideActive) {
+        clearSwitchTimer();
+        return;
+      }
+      if (hoveredAreaIndex !== null) {
+        handleHoverEnter(hoveredAreaIndex, "area", false);
+        return;
+      }
+      clearSwitchTimer();
+      setActive(null);
+    }, 0);
+  }
+
+  return {
+    syncActiveIndex(index: number | null) {
+      activeIndex = index;
+      if (index === null) {
+        lockedIndex = null;
+        clearSwitchTimer();
+      } else if (lockedIndex !== null && lockedIndex !== index) {
+        lockedIndex = null;
+      }
+    },
+    setSwitchDelayMs(delayMs: number) {
+      switchDelayMsCurrent = Math.max(0, delayMs);
+    },
+    setLockOnPointClick(enabled: boolean) {
+      lockOnPointClickCurrent = enabled;
+      if (!enabled && lockedIndex !== null) {
+        lockedIndex = null;
+      }
+    },
+    enterArea(index: number, isInsideActive = false) {
+      hoveredAreaIndex = index;
+      lastInsideActive = isInsideActive;
+      handleHoverEnter(index, "area", isInsideActive);
+    },
+    leaveArea(index: number, isInsideActive = false) {
+      if (hoveredAreaIndex === index) {
+        hoveredAreaIndex = null;
+      }
+      lastInsideActive = isInsideActive;
+      scheduleLeaveCheck();
+    },
+    enterPoint(index: number) {
+      hoveredPointIndex = index;
+      handleHoverEnter(index, "point", true);
+    },
+    leavePoint(index: number, isInsideActive = false) {
+      if (hoveredPointIndex === index) {
+        hoveredPointIndex = null;
+      }
+      lastInsideActive = isInsideActive;
+      scheduleLeaveCheck();
+    },
+    updatePointer(isInsideActive: boolean) {
+      lastInsideActive = isInsideActive;
+      if (
+        lockedIndex !== null ||
+        activeIndex === null ||
+        hoveredPointIndex !== null
+      ) {
+        return;
+      }
+      if (isInsideActive) {
+        clearSwitchTimer();
+        return;
+      }
+      if (hoveredAreaIndex !== null && hoveredAreaIndex !== activeIndex) {
+        scheduleSwitch(hoveredAreaIndex);
+        return;
+      }
+      if (hoveredAreaIndex === null) {
+        clearSwitchTimer();
+        setActive(null);
+      }
+    },
+    clickPoint(index: number) {
+      if (!lockOnPointClickCurrent) {
+        return;
+      }
+      clearLeaveTimer();
+      clearSwitchTimer();
+      lockedIndex = index;
+      setActive(index);
+    },
+    leaveChart() {
+      hoveredAreaIndex = null;
+      hoveredPointIndex = null;
+      lastInsideActive = false;
+      clearLeaveTimer();
+      clearSwitchTimer();
+      lockedIndex = null;
+      setActive(null);
+    },
+    dispose() {
+      clearLeaveTimer();
+      clearSwitchTimer();
+    },
+  };
+}
+
+export interface RadarPointerEventLike {
+  clientX: number;
+  clientY: number;
+}
+
 export interface RadarHoverContextValue {
   hoveredIndex: number | null;
   setHoveredIndex: (index: number | null) => void;
+  onAreaEnter?: (index: number, event?: RadarPointerEventLike) => void;
+  onAreaLeave?: (index: number, event?: RadarPointerEventLike) => void;
 }
 
 export interface RadarStableContextValue {
@@ -78,6 +343,7 @@ export interface RadarStableContextValue {
     value: number
   ) => { x: number; y: number };
   yScale: (value: number) => number;
+  registerPointSeries?: (index: number, enabled: boolean) => void;
 }
 
 export type RadarContextValue = RadarStableContextValue &
@@ -109,6 +375,7 @@ export function RadarProvider({
       getAngle: value.getAngle,
       getPointPosition: value.getPointPosition,
       yScale: value.yScale,
+      registerPointSeries: value.registerPointSeries,
     }),
     [
       value.data,
@@ -125,6 +392,7 @@ export function RadarProvider({
       value.getAngle,
       value.getPointPosition,
       value.yScale,
+      value.registerPointSeries,
     ]
   );
 
@@ -132,8 +400,15 @@ export function RadarProvider({
     () => ({
       hoveredIndex: value.hoveredIndex,
       setHoveredIndex: value.setHoveredIndex,
+      onAreaEnter: value.onAreaEnter,
+      onAreaLeave: value.onAreaLeave,
     }),
-    [value.hoveredIndex, value.setHoveredIndex]
+    [
+      value.hoveredIndex,
+      value.setHoveredIndex,
+      value.onAreaEnter,
+      value.onAreaLeave,
+    ]
   );
 
   return (

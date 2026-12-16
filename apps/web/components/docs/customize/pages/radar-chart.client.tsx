@@ -101,6 +101,8 @@ const DEFAULTS = {
   radarShowStroke: true,
   radarShowGlow: false,
   enterDurationMs: 1100,
+  hoverChangeDelayMs: 350,
+  lockOnPointClick: true,
   showLegend: true,
   legendShowMarker: true,
   legendShowValue: true,
@@ -118,9 +120,11 @@ export function RadarChartCustomizePreview() {
         className="w-full max-w-[400px] lg:w-[400px] lg:shrink-0"
         data={campaignData}
         enterDurationMs={values.enterDurationMs}
+        hoverChangeDelayMs={values.hoverChangeDelayMs}
         hoveredIndex={hoveredIndex}
         key={replay}
         levels={values.radarLevels}
+        lockOnPointClick={values.lockOnPointClick}
         margin={values.radarMargin}
         metrics={metrics}
         onHoverChange={setHoveredIndex}
@@ -176,6 +180,8 @@ function radarSnippet(values: Values) {
       prop("levels", values.radarLevels, 5),
       prop("margin", values.radarMargin, 60),
       prop("enterDurationMs", values.enterDurationMs, 1100),
+      prop("hoverChangeDelayMs", values.hoverChangeDelayMs, 350),
+      prop("lockOnPointClick", values.lockOnPointClick, true),
       values.showLegend ? "hoveredIndex={hoveredIndex}" : null,
       values.showLegend ? "onHoverChange={setHoveredIndex}" : null,
     ],

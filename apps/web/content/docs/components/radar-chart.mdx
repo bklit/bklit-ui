@@ -65,8 +65,12 @@ The root container that provides context to all children.
 | `levels` | `number` | `5` | Number of grid circles |
 | `margin` | `number` | `60` | Margin around chart |
 | `animate` | `boolean` | `true` | Enable animations |
+| `enterDurationMs` | `number` | `1100` | Enter animation budget in ms |
 | `hoveredIndex` | `number \| null` | - | Controlled hover state |
 | `onHoverChange` | `(index: number \| null) => void` | - | Hover callback |
+| `hoverChangeDelayMs` | `number` | `350` | Delay in ms before switching hover when another radar is already active |
+| `lockOnPointClick` | `boolean` | `true` | Lock radar activation on point click until leaving the chart or clicking another point |
+| `onPointClick` | `(index: number, metricKey: string) => void` | - | Callback when a radar data point is clicked |
 | `className` | `string` | `""` | Additional CSS class |
 
 ### RadarGrid
@@ -154,6 +158,12 @@ function CustomComponent() {
 }
 ```
 
+## Interactions
+
+- **Point priority** — Data points sit above overlapping polygons, so hovering or clicking an inner point activates that point's radar. Moving across overlapping areas while staying inside the active radar's polygon keeps it active.
+- **Hover change delay** — When no radar is active, hovering an area or point activates it immediately. When another radar is already active, switching to a radar outside the active polygon or to another point waits `hoverChangeDelayMs` (default `350` ms).
+- **Lock on point click** — When `lockOnPointClick` is `true` (default), clicking a point activates and locks that radar until the pointer leaves the chart or another point is clicked. Pass `onPointClick` to handle point clicks directly.
+
 ## Animation
 
 The radar chart features a multi-phase animation on mount:
@@ -163,7 +173,7 @@ The radar chart features a multi-phase animation on mount:
 3. **Label Fade** - Metric labels fade in
 4. **Area Expansion** - Data polygons animate from center to values
 
-All animations use spring physics for natural motion. Hover interactions are instant with no delays.
+All animations use spring physics for natural motion. Hover transitions use `hoverChangeDelayMs` (default `350` ms) when switching between active series.
 
 ## Dependencies
 
