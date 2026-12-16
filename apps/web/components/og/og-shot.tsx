@@ -3,6 +3,7 @@
 import { MotionGlobalConfig } from "motion/react";
 import {
   type CSSProperties,
+  Fragment,
   useCallback,
   useEffect,
   useMemo,
@@ -22,6 +23,7 @@ import {
   TileChart,
   useWorldDataReady,
 } from "@/components/og/chart-og-tile";
+import { OgLight, OgVignette } from "@/components/og/og-atmosphere";
 import {
   type OgShotConfig,
   seededRandom,
@@ -232,7 +234,8 @@ function visibleTiles(
   tiles: readonly Placed[],
   config: OgShotConfig,
   cam: ReturnType<typeof camera>,
-  size: { width: number; height: number }
+  size: { width: number; height: number },
+  margin = CULL_MARGIN
 ): Placed[] {
   const ax = (cam.rotateX * Math.PI) / 180;
   const az = (cam.rotateZ * Math.PI) / 180;
@@ -273,10 +276,10 @@ function visibleTiles(
     const xs = corners.map((c) => (c as { x: number }).x);
     const ys = corners.map((c) => (c as { y: number }).y);
     return (
-      Math.max(...xs) > -CULL_MARGIN &&
-      Math.min(...xs) < size.width + CULL_MARGIN &&
-      Math.max(...ys) > -CULL_MARGIN &&
-      Math.min(...ys) < size.height + CULL_MARGIN
+      Math.max(...xs) > -margin &&
+      Math.min(...xs) < size.width + margin &&
+      Math.max(...ys) > -margin &&
+      Math.min(...ys) < size.height + margin
     );
   });
 }
@@ -293,6 +296,68 @@ function focusMask(config: OgShotConfig, layer: number, layers: number) {
 
 const FOCUS_LAYERS = 4;
 
+/**
+ * Blur for focus layer `layer` (1 = nearest the band). Layers stack (each
+ * blurs what the ones below already blurred, and Gaussian blurs add in
+ * quadrature), so each adds just enough that the total past layer k is
+ * `max · k / layers`: a linear ramp ending at exactly `max` px.
+ */
+function FocusBlur({ config }: { config: OgShotConfig }) {
+  if (config.blur <= 0) {
+    return null;
+  }
+  return Array.from({ length: FOCUS_LAYERS }, (_, i) => {
+    const mask = focusMask(config, i + 1, FOCUS_LAYERS);
+    const blur = layerBlur(config.blur, i + 1);
+    return (
+      <div
+        aria-hidden
+        className="pointer-events-none absolute inset-0"
+        key={i}
+        style={{
+          backdropFilter: `blur(${blur}px)`,
+          WebkitBackdropFilter: `blur(${blur}px)`,
+          maskImage: mask,
+          WebkitMaskImage: mask,
+        }}
+      />
+    );
+  });
+}
+
+/**
+ * Editing aid over the tilt-shift: clear inside the focus band, a tint that
+ * deepens with the blur ramp, and lines at the band edge (blur starts) and
+ * band + falloff (full blur). Same geometry as `focusMask`.
+ */
+function FocusGuide({ config }: { config: OgShotConfig }) {
+  const c = config.focusCenter * 100;
+  const half = (config.focusWidth * 100) / 2;
+  const f = config.focusFalloff * 100;
+  const tint = 0.12 + 0.5 * Math.min(1, config.blur / 12);
+  const color = (a: number) => `rgb(255 64 129 / ${a})`;
+  const line = (at: number, a: number) =>
+    `transparent ${at - 0.15}%, ${color(a)} ${at - 0.15}%, ${color(a)} ${at + 0.15}%, transparent ${at + 0.15}%`;
+  const angle = config.focusAngle + 180;
+  const ramp = `linear-gradient(${angle}deg, ${color(tint)} 0%, ${color(tint)} ${c - half - f}%, ${color(0)} ${c - half}%, ${color(0)} ${c + half}%, ${color(tint)} ${c + half + f}%, ${color(tint)} 100%)`;
+  const lines = [c - half - f, c - half, c, c + half, c + half + f].map(
+    (at, i) =>
+      `linear-gradient(${angle}deg, transparent 0%, ${line(at, i === 2 ? 0.5 : 0.9)}, transparent 100%)`
+  );
+  return (
+    <div
+      aria-hidden
+      className="pointer-events-none absolute inset-0"
+      style={{ backgroundImage: [...lines, ramp].join(", ") }}
+    />
+  );
+}
+
+function layerBlur(max: number, layer: number): number {
+  const total = (k: number) => (max * k) / FOCUS_LAYERS;
+  return Math.sqrt(total(layer) ** 2 - total(layer - 1) ** 2);
+}
+
 const WORDMARK = {
   wide: { x: 56, y: 48, mark: 36, text: 40 },
   square: { x: 80, y: 72, mark: 48, text: 54 },
@@ -303,14 +368,34 @@ export function OgShot({
   subject,
   freeze = false,
   className,
+  size: sizeOverride,
+  animate = false,
+  replayKey = 0,
+  cullMargin,
+  focusGuide = false,
 }: {
   config: OgShotConfig;
   subject: OgShotSubject;
   /** Screenshot pages: stop every loop once the frame is final. */
   freeze?: boolean;
   className?: string;
+  /** Any canvas size (social formats); defaults to `config.format`'s. */
+  size?: { width: number; height: number };
+  /**
+   * Let charts animate (video exports): no motion freeze, and tiles mount
+   * without the static-preview flag so entrances play.
+   */
+  animate?: boolean;
+  /** Changing it remounts every tile's chart (replays its entrance). */
+  replayKey?: number;
+  /** Keep tiles this far (px) outside the frame (camera moves reveal them). */
+  cullMargin?: number;
+  /** Editing aid: tint where the tilt-shift blurs, with its band edges. */
+  focusGuide?: boolean;
 }) {
-  const size = CHART_OG_SIZES[config.format];
+  const size = sizeOverride ?? CHART_OG_SIZES[config.format];
+  /** Wordmark / headline / pill placement: portrait-ish canvases use square's. */
+  const look = size.height >= size.width ? "square" : "wide";
   const layout = useMemo(
     () => computeLayout(subject, config),
     // Layout depends on these only; camera / tone knobs never remount tiles.
@@ -331,10 +416,10 @@ export function OgShot({
   // frame change the set (and remount the plane).
   const shown = {
     ...layout,
-    tiles: visibleTiles(layout.tiles, config, cam, size),
+    tiles: visibleTiles(layout.tiles, config, cam, size, cullMargin),
   };
   const tilesKey = shown.tiles.map((t) => t.key).join(",");
-  const layoutKey = `${subject.id}|${examplesKey}|${config.mode}|${config.seed}|${config.tiles}|${config.tileWidth}|${config.gap}|${config.format}|${config.compactPadding}|${config.widePadding}|${tilesKey}`;
+  const layoutKey = `${subject.id}|${examplesKey}|${config.mode}|${config.seed}|${config.tiles}|${config.tileWidth}|${config.gap}|${size.width}x${size.height}|${config.compactPadding}|${config.widePadding}|${animate}|${tilesKey}`;
   const showHeadline = config.headline && subject.headline !== undefined;
   const [ready, setReady] = useState(false);
   const onPlaneReady = useCallback(() => setReady(true), []);
@@ -367,7 +452,7 @@ export function OgShot({
         } as CSSProperties
       }
     >
-      <style>{freezeMotionCss}</style>
+      {animate ? null : <style>{freezeMotionCss}</style>}
 
       <div
         aria-hidden
@@ -375,48 +460,35 @@ export function OgShot({
         style={{
           perspective: config.perspective,
           perspectiveOrigin: `${cam.x}px ${cam.y}px`,
+          // Social videos drift the camera here (set on an ancestor).
+          transform: "var(--og-camera-drift, none)",
         }}
       >
         <Plane
+          animate={animate}
           camera={cam}
           config={config}
           key={layoutKey}
           layout={shown}
           needsWorld={subject.needsWorld === true}
           onReady={onPlaneReady}
+          replayKey={replayKey}
           subject={subject}
         />
       </div>
 
       {/* Tilt-shift: progressively stronger blur away from the focus band. */}
-      {config.blur > 0
-        ? Array.from({ length: FOCUS_LAYERS }, (_, i) => {
-            const mask = focusMask(config, i + 1, FOCUS_LAYERS);
-            const blur = (config.blur * (i + 1)) / 10;
-            return (
-              <div
-                aria-hidden
-                className="pointer-events-none absolute inset-0"
-                key={i}
-                style={{
-                  backdropFilter: `blur(${blur}px)`,
-                  WebkitBackdropFilter: `blur(${blur}px)`,
-                  maskImage: mask,
-                  WebkitMaskImage: mask,
-                }}
-              />
-            );
-          })
-        : null}
+      <FocusBlur config={config} />
+      {focusGuide ? <FocusGuide config={config} /> : null}
 
-      {/* Vignette into the background. */}
-      <div
-        aria-hidden
-        className="pointer-events-none absolute inset-0"
-        style={{
-          opacity: config.vignette,
-          backgroundImage: `radial-gradient(ellipse 75% 85% at ${cam.x}px ${cam.y}px, transparent 30%, var(--sidebar) 100%)`,
-        }}
+      {/* Vignette into the background (dithered canvas: no banding). */}
+      <OgVignette
+        centerX={cam.x}
+        centerY={cam.y}
+        height={size.height}
+        seed={config.seed}
+        strength={config.vignette}
+        width={size.width}
       />
 
       {/* Headline scrim: the plane fades out under the title. */}
@@ -432,13 +504,15 @@ export function OgShot({
         />
       ) : null}
 
-      {/* Light spill. */}
-      <div
-        aria-hidden
-        className="pointer-events-none absolute inset-0 mix-blend-screen"
-        style={{
-          backgroundImage: `radial-gradient(circle at ${config.lightX * 100}% ${config.lightY * 100}%, rgb(255 255 255 / ${config.lightIntensity}) 0%, transparent ${config.lightSize}%)`,
-        }}
+      {/* Light spill (dithered canvas). */}
+      <OgLight
+        height={size.height}
+        intensity={config.lightIntensity}
+        seed={config.seed}
+        size={config.lightSize}
+        width={size.width}
+        x={config.lightX}
+        y={config.lightY}
       />
 
       {/* Grain (seeded). */}
@@ -468,12 +542,13 @@ export function OgShot({
         </svg>
       ) : null}
 
-      {config.wordmark ? <OgWordmark {...WORDMARK[config.format]} /> : null}
+      {config.wordmark ? <OgWordmark {...WORDMARK[look]} /> : null}
 
       {showHeadline && subject.headline ? (
         <OgHeadline
           config={config}
           headline={subject.headline}
+          look={look}
           width={size.width}
         />
       ) : null}
@@ -482,9 +557,9 @@ export function OgShot({
         <div
           className="absolute rounded-full bg-foreground px-[0.7em] py-[0.3em] font-medium text-background leading-none shadow-[0_6px_24px_-6px_rgb(0_0_0/0.8)]"
           style={{
-            left: config.format === "square" ? 80 : 56,
-            bottom: config.format === "square" ? 72 : 48,
-            fontSize: config.format === "square" ? 30 : 22,
+            left: look === "square" ? 80 : 56,
+            bottom: look === "square" ? 72 : 48,
+            fontSize: look === "square" ? 30 : 22,
           }}
         >
           {subject.path}
@@ -502,14 +577,16 @@ const HEADLINE_INSET = {
 /** Eyebrow + title, bottom-left over the scrim. */
 function OgHeadline({
   config,
+  look,
   headline,
   width,
 }: {
   config: OgShotConfig;
+  look: "wide" | "square";
   headline: OgShotHeadline;
   width: number;
 }) {
-  const inset = HEADLINE_INSET[config.format];
+  const inset = HEADLINE_INSET[look];
   const size = config.headlineSize;
   return (
     <div
@@ -555,6 +632,8 @@ function Plane({
   subject,
   needsWorld,
   onReady,
+  animate,
+  replayKey,
 }: {
   layout: Layout;
   config: OgShotConfig;
@@ -562,6 +641,8 @@ function Plane({
   subject: OgShotSubject;
   needsWorld: boolean;
   onReady: () => void;
+  animate: boolean;
+  replayKey: number;
 }) {
   const dataReady = useWorldDataReady(needsWorld);
   const [mounted, setMounted] = useState(false);
@@ -602,7 +683,8 @@ function Plane({
         height: 0,
         transformStyle: "preserve-3d",
         transform: tilted
-          ? `scale(${config.zoom}) rotateX(${cam.rotateX}deg) rotateZ(${cam.rotateZ}deg)`
+          ? // Camera moves (social videos) set the orbit / pan variables.
+            `scale(${config.zoom}) rotateX(${cam.rotateX}deg) rotateZ(${cam.rotateZ}deg) rotateZ(var(--og-orbit, 0deg)) translate3d(var(--og-pan-x, 0px), var(--og-pan-y, 0px), 0)`
           : `scale(${config.zoom})`,
         // Opacity, not visibility: compact tiles fit to their painted marks,
         // and `visibility: hidden` would read as unpainted to every child.
@@ -695,8 +777,9 @@ function Plane({
                   layout={tile.example.previewLayout}
                   onReady={onTileReady}
                   padding={fitPadding(tile, config)}
+                  staticPreview={!animate}
                 >
-                  {tile.example.render()}
+                  <Fragment key={replayKey}>{tile.example.render()}</Fragment>
                 </TileChart>
               </FramePanel>
             </Frame>
