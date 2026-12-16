@@ -133,10 +133,13 @@ export function TileChart({
   children,
   onReady,
   padding: paddingOverride,
+  staticPreview = true,
 }: {
   layout: ChartExamplePreviewLayout;
   children: ReactNode;
   onReady: () => void;
+  /** Skip enter reveals (default). Off for animated (video) renders. */
+  staticPreview?: boolean;
   /** Fit padding (px) for zoomed / scaled layouts; stretched layouts ignore it. */
   padding?: number;
 }) {
@@ -217,7 +220,11 @@ export function TileChart({
         ref={contentRef}
         style={width === null ? undefined : { width, ...fit }}
       >
-        <StaticChartPreviewProvider>{children}</StaticChartPreviewProvider>
+        {staticPreview ? (
+          <StaticChartPreviewProvider>{children}</StaticChartPreviewProvider>
+        ) : (
+          children
+        )}
       </div>
     </div>
   );
