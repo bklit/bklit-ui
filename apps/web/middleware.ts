@@ -76,6 +76,10 @@ export function middleware(request: NextRequest) {
 
   const response = NextResponse.next();
   // These responses vary by Accept (HTML vs Markdown); say so to caches.
+  // Next (and Vercel's prerender output) replace Vary on app page responses,
+  // so the HTML usually reaches clients without it. The Markdown variants
+  // carry their own `Vary: Accept`, which keeps shared caches from serving
+  // Markdown to browsers; Vercel's CDN keys on Accept anyway.
   if (
     pathname === "/" ||
     pathname === "/compare" ||

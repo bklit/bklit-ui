@@ -69,7 +69,7 @@ test("docs code imports installed files, not @bklitui/ui", () => {
       problems.push(`${page}: mentions ${PRIVATE_PACKAGE}`);
     }
     for (const [, file] of md.matchAll(CHART_IMPORT_RE)) {
-      if (!installed.has(file)) {
+      if (!(file && installed.has(file))) {
         problems.push(`${page}: @/components/charts/${file} is not installed`);
       }
     }
