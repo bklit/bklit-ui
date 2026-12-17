@@ -33,15 +33,23 @@ const nextConfig = {
     ];
   },
   async rewrites() {
-    if (!ogImagesBaseUrl) {
-      return [];
-    }
-    return [
-      {
-        source: "/og-images/:path*",
-        destination: `${ogImagesBaseUrl}/og/:path*`,
-      },
-    ];
+    return {
+      // Agent Markdown for every docs page: `/docs.md`, `/docs/<slug>.md`
+      // (served by app/llms.mdx, prerendered from the compiled MDX).
+      beforeFiles: [
+        { source: "/docs.md", destination: "/llms.mdx" },
+        { source: "/docs/:path*.md", destination: "/llms.mdx/:path*" },
+      ],
+      afterFiles: ogImagesBaseUrl
+        ? [
+            {
+              source: "/og-images/:path*",
+              destination: `${ogImagesBaseUrl}/og/:path*`,
+            },
+          ]
+        : [],
+      fallback: [],
+    };
   },
   async headers() {
     // Internal OG render surfaces: never index or follow (also disallowed in

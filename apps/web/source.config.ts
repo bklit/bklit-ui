@@ -5,7 +5,12 @@ import {
   frontmatterSchema,
 } from "fumadocs-mdx/config";
 import { z } from "zod";
+import {
+  AGENT_MARKDOWN_EXPORT,
+  remarkAgentMarkdown,
+} from "./lib/agent/remark-agent-markdown";
 import { codeThemes } from "./lib/code-theme";
+import { SITE_URL } from "./lib/site-url";
 
 export const docs = defineDocs({
   dir: "content/docs",
@@ -49,5 +54,9 @@ export default defineConfig({
     rehypeCodeOptions: {
       themes: codeThemes,
     },
+    // Agent Markdown for `/docs/<slug>.md` and `/llms-full.txt`, compiled into
+    // each page as `export const agentMarkdown` so no route reads `content/`.
+    remarkPlugins: [[remarkAgentMarkdown, { siteUrl: SITE_URL }]],
+    valueToExport: [AGENT_MARKDOWN_EXPORT],
   },
 });

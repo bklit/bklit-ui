@@ -1,10 +1,8 @@
-import type * as PageTree from "fumadocs-core/page-tree";
+import { docsSections } from "@/lib/agent/docs-index";
 import { SITE_SUMMARY } from "@/lib/agent/site-markdown";
 import { getReferenceHeadline } from "@/lib/benchmark-reference";
 import { compareLibraries } from "@/lib/compare";
-import { siteNavLinks } from "@/lib/site-nav-links";
 import { SITE_URL } from "@/lib/site-url";
-import { source } from "@/lib/source";
 
 /**
  * `/llms.txt` (https://llmstxt.org) — generated at build time from the docs
@@ -22,98 +20,28 @@ interface DocEntry {
   description?: string;
 }
 
-interface Section {
-  title: string;
-  entries: DocEntry[];
-}
-
-const pagesByUrl = new Map(
-  source.getPages().map((page) => [page.url, page] as const)
-);
-
-function toEntry(url: string): DocEntry | undefined {
-  const page = pagesByUrl.get(url);
-  if (!page) {
-    return;
-  }
-  return {
-    title: page.data.title ?? page.url,
-    url: page.url,
-    description: page.data.description,
-  };
-}
-
-function collectEntries(node: PageTree.Node, entries: DocEntry[]) {
-  if (node.type === "page") {
-    const entry = toEntry(node.url);
-    if (entry) {
-      entries.push(entry);
-    }
-    return;
-  }
-  if (node.type === "folder") {
-    if (node.index) {
-      collectEntries(node.index, entries);
-    }
-    for (const child of node.children) {
-      if (child.type === "page" && child.url === node.index?.url) {
-        continue;
-      }
-      collectEntries(child, entries);
-    }
-  }
-}
-
-function buildSections(): Section[] {
-  const sections: Section[] = [];
-  for (const node of source.pageTree.children) {
-    if (node.type === "separator") {
-      sections.push({ title: String(node.name ?? "Docs"), entries: [] });
-      continue;
-    }
-    if (sections.length === 0) {
-      sections.push({ title: "Docs", entries: [] });
-    }
-    const current = sections.at(-1);
-    if (current) {
-      collectEntries(node, current.entries);
-    }
-  }
-
-  // Docs pages that aren't in the sidebar tree (introduction, installation,
-  // components overview), ordered like the sidebar's "Getting Started" links.
-  const listed = new Set(
-    sections.flatMap((section) => section.entries.map((entry) => entry.url))
-  );
-  const navRank = (url: string) => {
-    if (url === "/docs") {
-      return -1;
-    }
-    const index = siteNavLinks.findIndex((link) => link.url === url);
-    return index === -1 ? siteNavLinks.length : index;
-  };
-  const gettingStarted = [...pagesByUrl.keys()]
-    .filter((url) => !listed.has(url))
-    .sort((a, b) => navRank(a) - navRank(b) || a.localeCompare(b))
-    .map(toEntry)
-    .filter((entry): entry is DocEntry => Boolean(entry));
-
-  return [
-    { title: "Getting Started", entries: gettingStarted },
-    ...sections,
-  ].filter((section) => section.entries.length > 0);
-}
-
 function formatEntry({ title, url, description }: DocEntry) {
   const link = `- [${title}](${SITE_URL}${url})`;
   return description ? `${link}: ${description}` : link;
 }
 
 export function GET() {
-  const lines = ["# Bklit UI", "", `> ${SUMMARY}`, ""];
+  const lines = [
+    "# Bklit UI",
+    "",
+    `> ${SUMMARY}`,
+    "",
+    `Every docs page is also available as Markdown: add \`.md\` to its URL (e.g. ${SITE_URL}/docs/installation.md) or request it with \`Accept: text/markdown\`. [llms-full.txt](${SITE_URL}/llms-full.txt) has the full content of every docs page in one file.`,
+    "",
+  ];
 
-  for (const section of buildSections()) {
-    lines.push(`## ${section.title}`, "", ...section.entries.map(formatEntry));
+  for (const section of docsSections()) {
+    const entries: DocEntry[] = section.pages.map((page) => ({
+      title: page.data.title ?? page.url,
+      url: page.url,
+      description: page.data.description,
+    }));
+    lines.push(`## ${section.title}`, "", ...entries.map(formatEntry));
     lines.push("");
   }
 

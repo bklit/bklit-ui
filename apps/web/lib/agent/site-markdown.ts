@@ -42,6 +42,7 @@ Every component is a JSON registry item at \`${SITE_URL}/r/{name}.json\`; the fu
 ## For agents
 
 - [llms.txt](${SITE_URL}/llms.txt): Index of every docs page.
+- [llms-full.txt](${SITE_URL}/llms-full.txt): Full content of every docs page as Markdown. Any single docs page is also available at its URL plus \`.md\`.
 - [Agent Skills](${SITE_URL}/docs/skills): \`npx skills add bklit/bklit-ui\` installs skills for building, styling and migrating charts.
 - [OpenAPI spec](${SITE_URL}/openapi.json): Docs search, registry, and Open Graph image endpoints.
 - [Sitemap](${SITE_URL}/sitemap.xml)
