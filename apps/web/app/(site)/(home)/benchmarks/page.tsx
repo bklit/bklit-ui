@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { BenchmarkPageClient } from "@/components/benchmarks/benchmark-page-client";
 import { BenchmarkReference } from "@/components/benchmarks/benchmark-reference";
+import { BenchmarkReproduce } from "@/components/benchmarks/benchmark-reproduce";
 import {
   SiteDivider,
   SitePageHeader,
@@ -29,8 +30,15 @@ export default function BenchmarksPage() {
             (Highcharts is in the reference run only, as its licence needs a
             paid licence on public websites). Every run uses the same seeded
             data, size, and chart type. Enter animations are shown for reference
-            but never counted in the scores. For features, licences and React
-            Native support side by side, see{" "}
+            but never counted in the scores, and you can{" "}
+            <Link
+              className="font-medium text-foreground underline decoration-border underline-offset-4 hover:decoration-foreground"
+              href="#reproduce"
+            >
+              reproduce the reference run
+            </Link>{" "}
+            with one command. For features, licences and React Native support
+            side by side, see{" "}
             <Link
               className="font-medium text-foreground underline decoration-border underline-offset-4 hover:decoration-foreground"
               href="/compare"
@@ -55,6 +63,13 @@ export default function BenchmarksPage() {
       </div>
       <SiteDivider />
       <BenchmarkPageClient />
+      <SiteDivider />
+      <div
+        className={cn(siteContainerClassName, "scroll-mt-20 py-8 md:py-12")}
+        id="reproduce"
+      >
+        <BenchmarkReproduce />
+      </div>
     </main>
   );
 }

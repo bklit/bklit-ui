@@ -191,6 +191,10 @@ const runFooter = (
     a {referenceRunLabel.device}, {referenceRunLabel.date}.{" "}
     <Link className={compareLinkClassName} href="/benchmarks">
       Run it in your browser
+    </Link>{" "}
+    or{" "}
+    <Link className={compareLinkClassName} href="/benchmarks#reproduce">
+      reproduce it
     </Link>
     .
   </>
@@ -227,6 +231,18 @@ function Scoreboard() {
             value={formatScore(featureScore("bklit"))}
           />
         </dl>
+        <p className="mt-4 text-muted-foreground text-xs">
+          Timings from the dated reference run ({referenceRunLabel.browser} on a{" "}
+          {referenceRunLabel.device}, {referenceRunLabel.date}).{" "}
+          <Link className={compareLinkClassName} href="/benchmarks">
+            See every result
+          </Link>{" "}
+          or{" "}
+          <Link className={compareLinkClassName} href="/benchmarks#reproduce">
+            reproduce it
+          </Link>
+          .
+        </p>
       </div>
 
       <div className="grid items-stretch gap-3 lg:grid-cols-2">
@@ -268,7 +284,11 @@ function Scoreboard() {
           footer={
             <>
               Motion is the animation engine many React apps already ship.{" "}
-              {listNames(smallerBundleNames)} are smaller in total.
+              {listNames(smallerBundleNames)} are smaller in total.{" "}
+              <Link className={compareLinkClassName} href="/benchmarks">
+                Bundle sizes for every library
+              </Link>
+              .
             </>
           }
           title="Bundle size"

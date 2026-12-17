@@ -12,6 +12,7 @@
     "check-types": "turbo run check-types",
     "test": "turbo run test",
     "prepare": "husky",
+    "bench": "pnpm --filter web bench",
     "registry:build": "pnpm --filter @bklitui/ui registry:build",
     "registry:verify": "node packages/ui/scripts/verify-registry-files.mjs && node packages/ui/scripts/verify-registry-deps.mjs && node packages/ui/scripts/verify-registry-sync.mjs"
   },

@@ -13,6 +13,7 @@
     "check-types": "tsc --noEmit",
     "test": "node scripts/run-tests.mjs",
     "test:og": "node scripts/verify-studio-og-images.mjs",
+    "bench": "node scripts/bench.mjs",
     "bench:bundle-sizes": "node scripts/bench-bundle-sizes.mjs",
     "bench:reference": "node --import tsx scripts/benchmark-reference.ts"
   },

@@ -368,7 +368,8 @@ export function BenchmarkReference() {
               yours; the ratios between libraries are the useful part. This is
               an informal comparison: every library here is excellent, and each
               was set up from its own docs. Where Bklit is slower or larger, it
-              says so. Run the live benchmark below to check on your device.
+              says so. Run the live benchmark below to check on your device, or
+              reproduce this run with <code>pnpm bench</code>.
             </p>
             <ul className="flex list-disc flex-col gap-1.5 pl-5">
               {summaries.map((summary) => (
@@ -439,7 +440,11 @@ export function BenchmarkReference() {
           {environment.viewport.devicePixelRatio}× pixel ratio;{" "}
           {environment.build}. Raw data:{" "}
           <code>apps/web/components/benchmarks/reference-run.json</code>,
-          produced by <code>pnpm --filter web bench:reference</code>.
+          produced by <code>pnpm bench</code> (
+          <a className="underline underline-offset-4" href="#reproduce">
+            reproduce it
+          </a>
+          ).
         </p>
       </div>
     </section>
