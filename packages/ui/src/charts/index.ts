@@ -617,11 +617,15 @@ export {
 } from "./markers";
 export {
   PARTICLE_LINE_GOLD,
+  PARTICLE_LINE_SEGMENTS,
   PARTICLE_LINE_TRANSITIONS,
   ParticleLine,
   type ParticleLineEffect,
   type ParticleLineHighlight,
   type ParticleLineProps,
+  type ParticleLineSegment,
+  type ParticleLineSegmentMode,
+  type ParticleLineSegmentSettings,
   type ParticleLineTransition,
   type ParticleLineTransitionMode,
   type ParticleLineTransitionOrder,

@@ -173,6 +173,18 @@
         "If it covers other charts, points to `DitherPattern` + `fill=\"url(#id)\"`, not `DitherPattern` for the area itself",
         "Does not suggest `PatternPreset` / `PatternArea` or a custom gradient as the fix"
       ]
+    },
+    {
+      "id": 15,
+      "prompt": "When I click and drag across my line chart a shaded box appears between two dashed lines. What's that called, and can the particle line react to it?",
+      "expected_output": "Segment → SegmentBackground + SegmentLineFrom / SegmentLineTo (selection from useChart). ParticleLine's segment prop turns the line inside it into particles (swarm or fill). Distinguishes it from Brush.",
+      "files": [],
+      "expectations": [
+        "Leads with the term **Segment**",
+        "Maps the box and edges to `SegmentBackground` and `SegmentLineFrom` / `SegmentLineTo`",
+        "Mentions `ParticleLine` `segment` (mode `swarm` or `fill`)",
+        "Does not call it a Brush or suggest `ChartBrush`"
+      ]
     }
   ]
 }

@@ -1,7 +1,14 @@
 "use client";
 
 import { type CurveFactory, curveMonotoneX } from "d3-shape";
-import { animate, m, useMotionValue, useReducedMotion } from "motion/react";
+import {
+  animate,
+  type MotionValue,
+  m,
+  useMotionValue,
+  useReducedMotion,
+  useTransform,
+} from "motion/react";
 import {
   useCallback,
   useEffect,
@@ -25,6 +32,7 @@ import { HighlightSegment } from "./highlight-segment";
 import { linePathD } from "./line-path";
 import { SeriesHoverDim } from "./series-hover-dim";
 import { useAnimatedSeriesPath } from "./use-animated-series-path";
+import type { ChartSelection } from "./use-chart-interaction";
 import { useHighlightSegment } from "./use-highlight-segment";
 
 /** Molten gold — the classic After Effects logo-reveal look. */
@@ -85,6 +93,111 @@ export interface ParticleLineProps {
    * y-domain tween like `<Line>`. Default: `{ mode: "shatter" }`.
    */
   transition?: false | ParticleLineTransition;
+  /**
+   * While a segment is dragged across the chart, the stretch of line inside it
+   * breaks into live particles that drift and get pushed around by the
+   * segment's moving edges. On release they land back on the line. Pass a
+   * `mode` (and any knobs to override its preset), or `false` to turn it off.
+   * Default: `{ mode: "swarm" }`.
+   */
+  segment?: false | ParticleLineSegment;
+}
+
+/**
+ * - `swarm` — the stretch lifts off into a cloud that drifts around the line.
+ * - `fill` — particles pour from the line down to the plot floor, like a
+ *   particle area, while the line stays lit.
+ */
+export type ParticleLineSegmentMode = "swarm" | "fill";
+
+/** Every knob of the segment effect. `ParticleLineSegment` makes them optional. */
+export interface ParticleLineSegmentSettings {
+  mode: ParticleLineSegmentMode;
+  /** `swarm`: how far the cloud spreads off the line, px. `fill`: unused. */
+  force: number;
+  /** Drift while lifted, px. */
+  turbulence: number;
+  /** How hard the segment's moving edges shove nearby particles. 0 = not at all. */
+  reactivity: number;
+  /** Particles per px of line. */
+  density: number;
+  /** Particle size range, px. */
+  size: readonly [number, number];
+  /** Opacity the line keeps inside the segment (0–1). */
+  lineOpacity: number;
+  /** Warm glow on the particles (0–1.5). */
+  heat: number;
+  /** Shimmer (0–1). */
+  twinkle: number;
+  /** Time for the particles to lift off once a drag starts, ms. */
+  liftDuration: number;
+  /** Time for them to land back on the line after release, ms. */
+  landDuration: number;
+  /**
+   * Mark the segment in the line's colours: dashed edge lines and a tinted
+   * background that fades towards the floor. Fades out as the particles land.
+   */
+  frame: boolean;
+  /** Strength of the frame's background tint at the top (0–1). */
+  frameOpacity: number;
+}
+
+/** A segment `mode` plus any knobs to override on its preset. */
+export type ParticleLineSegment = Partial<ParticleLineSegmentSettings>;
+
+/** Each mode's tuned defaults — `segment={{ mode }}` starts from these. */
+export const PARTICLE_LINE_SEGMENTS: Record<
+  ParticleLineSegmentMode,
+  ParticleLineSegmentSettings
+> = {
+  swarm: {
+    mode: "swarm",
+    force: 22,
+    turbulence: 7,
+    reactivity: 1,
+    density: 6,
+    size: [1, 2.8],
+    lineOpacity: 0.12,
+    heat: 0.45,
+    twinkle: 0.45,
+    liftDuration: 450,
+    landDuration: 800,
+    frame: true,
+    frameOpacity: 0.16,
+  },
+  fill: {
+    mode: "fill",
+    force: 0,
+    turbulence: 2.5,
+    reactivity: 1,
+    density: 16,
+    size: [0.8, 2.2],
+    lineOpacity: 1,
+    heat: 0.3,
+    twinkle: 0.5,
+    liftDuration: 600,
+    landDuration: 700,
+    frame: true,
+    frameOpacity: 0.16,
+  },
+};
+
+/** Preset for the mode, with the caller's knobs on top. `null` = off. */
+function resolveSegment(
+  segment: false | ParticleLineSegment | undefined
+): ParticleLineSegmentSettings | null {
+  if (segment === false) {
+    return null;
+  }
+  const merged: ParticleLineSegmentSettings = {
+    ...PARTICLE_LINE_SEGMENTS[segment?.mode ?? "swarm"],
+  };
+  for (const [key, value] of Object.entries(segment ?? {})) {
+    if (value !== undefined) {
+      (merged as unknown as Record<string, unknown>)[key] = value;
+    }
+  }
+  return merged;
 }
 
 /**
@@ -350,6 +463,12 @@ const MORPH_ORDERS: Record<MorphOrder, number> = {
 };
 /** Share of the transition the stagger sweep can use (rest is each spot's own flight). */
 const MORPH_SWEEP_SHARE = 0.55;
+/** Soft edge of the dragged segment, px — line and particles fade over it. */
+const SWARM_EDGE_PX = 10;
+/** pos(2) nrm(2) u(1) rand(4) */
+const SWARM_STRIDE = 9;
+/** px/s → px of shove for particles right at a moving segment edge. */
+const SWARM_SHOVE = 0.05;
 
 /* -------------------------------------------------------------------------- */
 /* Shaders                                                                    */
@@ -532,6 +651,9 @@ uniform float u_hover;
 uniform vec2 u_seg;
 uniform float u_segFade;
 uniform float u_dim;
+uniform float u_swarm;
+uniform vec2 u_swarmSeg;
+uniform float u_swarmLine;
 void main() {
   vec4 core = texture2D(u_core, v_uv);
   vec4 glow = texture2D(u_glow, v_uv) * u_glowOpacity * (1.0 - u_hover);
@@ -540,7 +662,12 @@ void main() {
   float inSegment =
     clamp((x - u_seg.x) / u_segFade, 0.0, 1.0) *
     clamp((u_seg.y - x) / u_segFade, 0.0, 1.0);
-  gl_FragColor = line * mix(1.0, mix(u_dim, 1.0, inSegment), u_hover);
+  // Dragged segment: the line there has turned into particles.
+  float inSwarm =
+    clamp((x - u_swarmSeg.x) / ${SWARM_EDGE_PX.toFixed(1)}, 0.0, 1.0) *
+    clamp((u_swarmSeg.y - x) / ${SWARM_EDGE_PX.toFixed(1)}, 0.0, 1.0);
+  float swarmKeep = mix(1.0, u_swarmLine, inSwarm * u_swarm);
+  gl_FragColor = line * mix(1.0, mix(u_dim, 1.0, inSegment), u_hover) * swarmKeep;
 }`;
 
 /**
@@ -723,6 +850,89 @@ void main() {
   v_heat = clamp(env * u_heatAmt, 0.0, 1.0);
   v_s = a_u;
   gl_PointSize = mix(u_size.x, u_size.y, a_rand.w * a_rand.z) * (0.7 + 0.6 * env) * u_dpr;
+  vec2 clip = (pos / u_res) * 2.0 - 1.0;
+  gl_Position = vec4(clip.x, -clip.y, 0.0, 1.0);
+}`;
+
+/**
+ * Segment particles: the stretch of line inside a dragged segment, lifted
+ * into a living cloud. Stateless like the others — position is a function of
+ * the lift amount, the clock and the segment edges (and how fast they move).
+ */
+const SWARM_VS = `
+attribute vec2 a_pos;
+attribute vec2 a_nrm;
+attribute float a_u;
+attribute vec4 a_rand;
+uniform vec2 u_res;
+uniform float u_dpr;
+uniform float u_time;
+uniform float u_amount;
+uniform vec2 u_seg;
+uniform vec2 u_vel;
+uniform float u_mode;
+uniform float u_force;
+uniform float u_turb;
+uniform float u_react;
+uniform float u_floor;
+uniform vec2 u_size;
+uniform float u_heatAmt;
+uniform float u_twinkle;
+varying float v_alpha;
+varying float v_heat;
+varying float v_s;
+
+void main() {
+  float x = a_pos.x;
+  float edge = ${SWARM_EDGE_PX.toFixed(1)};
+  float inside =
+    clamp((x - u_seg.x) / edge, 0.0, 1.0) * clamp((u_seg.y - x) / edge, 0.0, 1.0);
+  float fill = step(0.5, u_mode);
+  // Fill: 0 on the line → 1 on the floor, bunched up near the line.
+  float depth = a_rand.y * a_rand.y * fill;
+  // Each particle peels off at its own moment; in fill the deep ones go last,
+  // so the stretch pours downward.
+  float start = mix(a_rand.x, depth, fill) * 0.55;
+  float lift = clamp((u_amount * inside - start) / 0.45, 0.0, 1.0);
+  if (lift <= 0.0) {
+    gl_Position = vec4(2.0, 2.0, 2.0, 1.0);
+    gl_PointSize = 0.0;
+    return;
+  }
+  float e = lift * lift * (3.0 - 2.0 * lift);
+  float t = u_time;
+  float angle = a_rand.z * 6.2831853;
+  vec2 rnd = vec2(cos(angle), sin(angle));
+  vec2 offset;
+  if (fill < 0.5) {
+    // Swarm: off the line either side, each circling its own anchor.
+    vec2 side = a_nrm * (a_rand.w < 0.5 ? -1.0 : 1.0);
+    float orbitA = t * mix(0.5, 1.4, a_rand.w) + angle;
+    vec2 orbit = vec2(cos(orbitA), sin(orbitA)) * u_force * 0.35 * a_rand.x;
+    offset = normalize(mix(side, rnd, 0.35) + 1e-4) * u_force * mix(0.15, 1.0, a_rand.y) + orbit;
+  } else {
+    offset = vec2(rnd.x * 1.5, max(u_floor - a_pos.y, 0.0) * depth);
+  }
+  vec2 wobble = vec2(
+    sin(t * 2.1 + a_rand.y * 40.0 + a_u * 30.0),
+    cos(t * 1.7 + a_rand.w * 40.0 + a_u * 24.0)
+  ) * u_turb;
+  // Moving edges shove the particles near them along, and kick them up.
+  float nearStart = exp(-abs(x - u_seg.x) / 36.0);
+  float nearEnd = exp(-abs(x - u_seg.y) / 36.0);
+  float shove =
+    (u_vel.x * nearStart + u_vel.y * nearEnd) * ${SWARM_SHOVE.toFixed(3)} * u_react * mix(0.4, 1.0, a_rand.z);
+  vec2 push = vec2(shove, -abs(shove) * (a_rand.w - 0.3));
+  vec2 pos = a_pos + (offset + wobble + push) * e;
+
+  float excite = clamp(
+    (abs(u_vel.x) * nearStart + abs(u_vel.y) * nearEnd) / 600.0, 0.0, 1.0
+  ) * u_react;
+  float twinkle = 1.0 - u_twinkle * (0.5 + 0.5 * sin(t * 14.0 + a_rand.w * 60.0));
+  v_alpha = smoothstep(0.0, 0.25, lift) * twinkle * mix(1.0, 0.3, depth);
+  v_heat = clamp(u_heatAmt * e * (1.0 - depth) + excite, 0.0, 1.0);
+  v_s = a_u;
+  gl_PointSize = mix(u_size.x, u_size.y, a_rand.w * a_rand.z) * (0.8 + 0.4 * v_heat) * u_dpr;
   vec2 clip = (pos / u_res) * 2.0 - 1.0;
   gl_Position = vec4(clip.x, -clip.y, 0.0, 1.0);
 }`;
@@ -1369,12 +1579,45 @@ function buildMorphParticles(
   return out;
 }
 
+/** Segment swarm: particles spread along the whole line; the shader lifts only those inside the segment. */
+function buildSwarmParticles(
+  samples: LineSamples,
+  density: number,
+  strokeWidth: number,
+  seed: number
+): Float32Array {
+  const count = Math.min(
+    MAX_PARTICLES,
+    Math.max(1, Math.round(samples.total * density))
+  );
+  const random = seededRandom(seed + 31_337);
+  const out = new Float32Array(count * SWARM_STRIDE);
+  const last = samples.lengths.length - 1;
+  for (let p = 0; p < count; p++) {
+    const i = Math.min(last, Math.round(random() * last));
+    const [tx, ty] = tangentAt(samples, i);
+    const across = (random() - 0.5) * strokeWidth * 1.2;
+    const o = p * SWARM_STRIDE;
+    out[o] = (samples.points[i * 2] ?? 0) - ty * across;
+    out[o + 1] = (samples.points[i * 2 + 1] ?? 0) + tx * across;
+    out[o + 2] = -ty;
+    out[o + 3] = tx;
+    out[o + 4] = xFraction(samples, i);
+    out[o + 5] = random();
+    out[o + 6] = random();
+    out[o + 7] = random();
+    out[o + 8] = random();
+  }
+  return out;
+}
+
 /* -------------------------------------------------------------------------- */
 /* Renderer                                                                   */
 /* -------------------------------------------------------------------------- */
 
 interface RenderSettings {
   morph: MorphSettings | null;
+  segment: ParticleLineSegmentSettings | null;
   glowOpacity: number;
   glowBlur: number;
   glowWidth: number;
@@ -1414,6 +1657,22 @@ interface Frame {
   flareAlpha: number;
   /** Seconds into the data transition; null while revealing / at rest. */
   morphTime: number | null;
+  swarm: SwarmFrame;
+}
+
+interface SwarmFrame {
+  /** 0 = on the line, 1 = fully lifted (eases in on drag, out on release). */
+  amount: number;
+  /** Segment left / right in canvas px. */
+  start: number;
+  end: number;
+  /** Smoothed edge speeds, px/s. */
+  velStart: number;
+  velEnd: number;
+  /** Free-running clock for the drift, s. */
+  time: number;
+  /** Plot bottom in canvas px (`fill` pours down to it). */
+  floor: number;
 }
 
 interface Renderer {
@@ -1428,6 +1687,7 @@ interface Renderer {
     toRibbon: Float32Array,
     particles: Float32Array
   ) => void;
+  setSwarmGeometry: (particles: Float32Array) => void;
   setColors: (colors: readonly string[], darkSurface: boolean) => void;
   draw: (frame: Frame) => void;
   /** Blank the canvas (at rest the SVG line shows; the context stays warm). */
@@ -1500,6 +1760,8 @@ function createRenderer(
   const particles = link(gl, PARTICLE_VS, PARTICLE_FS);
   const flare = link(gl, FLARE_VS, FLARE_FS);
   const morphParticles = link(gl, MORPH_VS, PARTICLE_FS);
+  const swarmParticles = link(gl, SWARM_VS, PARTICLE_FS);
+  const swarmBuffer = gl.createBuffer();
   const fromBuffer = gl.createBuffer();
   const toBuffer = gl.createBuffer();
   const morphBuffer = gl.createBuffer();
@@ -1520,6 +1782,8 @@ function createRenderer(
       particles &&
       flare &&
       morphParticles &&
+      swarmParticles &&
+      swarmBuffer &&
       fromBuffer &&
       toBuffer &&
       morphBuffer &&
@@ -1551,6 +1815,7 @@ function createRenderer(
   let fromCount = 0;
   let toCount = 0;
   let morphCount = 0;
+  let swarmCount = 0;
   let cssWidth = 0;
   let cssHeight = 0;
   let dpr = 0;
@@ -1683,6 +1948,12 @@ function createRenderer(
     gl.uniform2f(u("u_seg"), frame.hover.start, frame.hover.end);
     gl.uniform1f(u("u_segFade"), frame.hover.fade);
     gl.uniform1f(u("u_dim"), frame.hover.dim);
+    gl.uniform1f(
+      u("u_swarm"),
+      settings.current.segment ? frame.swarm.amount : 0
+    );
+    gl.uniform2f(u("u_swarmSeg"), frame.swarm.start, frame.swarm.end);
+    gl.uniform1f(u("u_swarmLine"), settings.current.segment?.lineOpacity ?? 1);
     drawQuad(composite);
   };
 
@@ -1775,6 +2046,42 @@ function createRenderer(
     disable(enabled);
   };
 
+  const drawSwarm = (frame: Frame, s: RenderSettings) => {
+    const seg = s.segment;
+    if (!seg || frame.swarm.amount <= 0 || swarmCount === 0) {
+      return;
+    }
+    const w = frame.swarm;
+    gl.enable(gl.BLEND);
+    gl.blendFunc(gl.ONE, gl.ONE);
+    gl.useProgram(swarmParticles.program);
+    gl.bindBuffer(gl.ARRAY_BUFFER, swarmBuffer);
+    const enabled = bindAttribs(gl, swarmParticles, [
+      ["a_pos", 2],
+      ["a_nrm", 2],
+      ["a_u", 1],
+      ["a_rand", 4],
+    ]);
+    const u = swarmParticles.uniform;
+    gl.uniform2f(u("u_res"), cssWidth, cssHeight);
+    gl.uniform1f(u("u_dpr"), dpr);
+    gl.uniform1f(u("u_time"), w.time);
+    gl.uniform1f(u("u_amount"), w.amount);
+    gl.uniform2f(u("u_seg"), w.start, w.end);
+    gl.uniform2f(u("u_vel"), w.velStart, w.velEnd);
+    gl.uniform1f(u("u_mode"), seg.mode === "fill" ? 1 : 0);
+    gl.uniform1f(u("u_force"), seg.force);
+    gl.uniform1f(u("u_turb"), seg.turbulence);
+    gl.uniform1f(u("u_react"), seg.reactivity);
+    gl.uniform1f(u("u_floor"), w.floor);
+    gl.uniform2f(u("u_size"), seg.size[0], seg.size[1]);
+    gl.uniform1f(u("u_heatAmt"), seg.heat);
+    gl.uniform1f(u("u_twinkle"), seg.twinkle);
+    usePalette(swarmParticles);
+    gl.drawArrays(gl.POINTS, 0, swarmCount);
+    disable(enabled);
+  };
+
   const drawFlare = (frame: Frame, s: RenderSettings) => {
     headData[0] = frame.head[0];
     headData[1] = frame.head[1];
@@ -1848,6 +2155,11 @@ function createRenderer(
       gl.bufferData(gl.ARRAY_BUFFER, particleData, gl.DYNAMIC_DRAW);
       morphCount = particleData.length / MORPH_STRIDE;
     },
+    setSwarmGeometry: (particleData) => {
+      gl.bindBuffer(gl.ARRAY_BUFFER, swarmBuffer);
+      gl.bufferData(gl.ARRAY_BUFFER, particleData, gl.STATIC_DRAW);
+      swarmCount = particleData.length / SWARM_STRIDE;
+    },
     setColors: (colors, darkSurface) => {
       palette = [0, 1, 2, 3].map((i) =>
         hexToRgb(colors[i % Math.max(colors.length, 1)] ?? "#ffffff")
@@ -1882,6 +2194,7 @@ function createRenderer(
         drawBlur(scratchTarget, glowTarget, 0, 1);
         drawComposite(frame);
         drawMorphParticles(frame, s);
+        drawSwarm(frame, s);
         return;
       }
       // Line: stroke + glow source offscreen, blur the glow, composite.
@@ -1900,12 +2213,14 @@ function createRenderer(
       if (s.effect.flare > 0 && frame.flareAlpha > 0) {
         drawFlare(frame, s);
       }
+      drawSwarm(frame, s);
     },
     dispose: () => {
       for (const buffer of [
         fromBuffer,
         toBuffer,
         morphBuffer,
+        swarmBuffer,
         narrowBuffer,
         wideBuffer,
         quadBuffer,
@@ -1926,6 +2241,7 @@ function createRenderer(
         particles,
         flare,
         morphParticles,
+        swarmParticles,
       ]) {
         gl.deleteProgram(program.program);
       }
@@ -2031,6 +2347,110 @@ const GLOW = {
 const SEED = 73_313;
 
 /** Old + new line of a transition, sampled once when the data changes. */
+/** Plot-space left / right of a drag segment wide enough to show; else null. */
+function segmentEdges(
+  selection: ChartSelection | null | undefined
+): [number, number] | null {
+  if (!selection?.active || Math.abs(selection.endX - selection.startX) <= 5) {
+    return null;
+  }
+  return [
+    Math.min(selection.startX, selection.endX),
+    Math.max(selection.startX, selection.endX),
+  ];
+}
+
+/**
+ * The dragged segment, marked in the line's colours: a tint that fades to the
+ * floor and dashed edges. Positions are motion values, so a drag never
+ * re-renders it.
+ */
+function SegmentFrame({
+  id,
+  colors,
+  x,
+  width,
+  height,
+  opacity,
+  tint,
+  plotWidth,
+}: {
+  plotWidth: number;
+  id: string;
+  colors: readonly string[];
+  x: MotionValue<number>;
+  width: MotionValue<number>;
+  height: number;
+  opacity: MotionValue<number>;
+  tint: number;
+}) {
+  const right = useTransform(() => x.get() + width.get());
+  const stops = colors.map((color, i) => (
+    <stop
+      key={`${i}-${color}`}
+      offset={i / Math.max(colors.length - 1, 1)}
+      stopColor={color}
+    />
+  ));
+  return (
+    <m.g pointerEvents="none" style={{ opacity }}>
+      <defs>
+        {/* Plot-wide, so each edge takes the line's colour at its x. */}
+        <linearGradient
+          gradientUnits="userSpaceOnUse"
+          id={`${id}-x`}
+          x1={0}
+          x2={Math.max(plotWidth, 1)}
+          y1={0}
+          y2={0}
+        >
+          {stops}
+        </linearGradient>
+        <linearGradient id={`${id}-fade`} x1="0" x2="0" y1="0" y2="1">
+          <stop offset="0" stopColor="#fff" stopOpacity={1} />
+          <stop offset="1" stopColor="#fff" stopOpacity={0.25} />
+        </linearGradient>
+        <mask id={`${id}-mask`} maskContentUnits="userSpaceOnUse">
+          <m.rect
+            fill={`url(#${id}-fade)`}
+            height={height}
+            width={width}
+            x={x}
+            y={0}
+          />
+        </mask>
+      </defs>
+      <m.rect
+        fill={`url(#${id}-x)`}
+        fillOpacity={tint}
+        height={height}
+        mask={`url(#${id}-mask)`}
+        width={width}
+        x={x}
+        y={0}
+      />
+      <m.line
+        stroke={`url(#${id}-x)`}
+        strokeDasharray="4 4"
+        strokeOpacity={0.85}
+        x1={x}
+        x2={x}
+        y1={0}
+        y2={height}
+      />
+      <m.line
+        stroke={`url(#${id}-x)`}
+        strokeDasharray="4 4"
+        strokeOpacity={0.85}
+        x1={right}
+        x2={right}
+        y1={0}
+        y2={height}
+      />
+    </m.g>
+  );
+}
+
 interface MorphSamples {
   /** Plot box the samples were taken in (margins + width). */
   box: string;
@@ -2068,6 +2488,7 @@ export function ParticleLine({
   trail = 90,
   highlight,
   transition,
+  segment,
 }: ParticleLineProps) {
   const {
     data,
@@ -2107,7 +2528,9 @@ export function ParticleLine({
    * paying for a new context + 7 shader links each time.
    */
   const [glWarm, setGlWarm] = useState(true);
-  const canvasMounted = phase === "webgl" || glWarm;
+  /** Canvas stays up while a segment is dragged or its particles are landing. */
+  const [swarmLive, setSwarmLive] = useState(false);
+  const canvasMounted = phase === "webgl" || glWarm || swarmLive;
   const [play, setPlay] = useState<Play>({ kind: "reveal", id: 0 });
   const playRef = useRef(play);
   playRef.current = play;
@@ -2115,13 +2538,16 @@ export function ParticleLine({
   const gradientId = `particle-line-${uniqueId}`;
   const glowFilterId = `${gradientId}-glow`;
   const svgPathRef = useRef<SVGPathElement>(null);
-  const seriesY = useChartHoverStore()?.seriesY;
+  const hoverStore = useChartHoverStore();
+  const seriesY = hoverStore?.seriesY;
   /** Old + new line of the running transition — the tooltip's dots ride between them. */
   const morphSamplesRef = useRef<MorphSamples | null>(null);
 
   const preset = EFFECTS[effect];
   const morph = resolveTransition(transition);
   const reducedMotion = useReducedMotion() ?? false;
+  const segmentSettings = reducedMotion ? null : resolveSegment(segment);
+  const segmentOn = segmentSettings !== null;
   const duration = durationProp ?? animationDuration;
   const chartEase = resolveChartEase(enterTransition?.ease, animationEasing);
   const ease = easing ?? chartEase;
@@ -2132,6 +2558,7 @@ export function ParticleLine({
   const narrowHalfWidth = (strokeWidth * GLOW.width) / 2 + 1.5;
   const settings: RenderSettings = {
     morph,
+    segment: segmentSettings,
     glowOpacity: GLOW.opacity,
     glowBlur: GLOW.blur,
     glowWidth: GLOW.width,
@@ -2332,6 +2759,139 @@ export function ParticleLine({
     };
   }, [hoverAmount, segmentWidth, segmentX]);
 
+  // Segment swarm: a drag lifts the line inside the segment into particles.
+  const swarmAmount = useMotionValue(0);
+  /** Segment left edge + width in plot px, for the SVG frame. */
+  const frameX = useMotionValue(0);
+  const frameWidth = useMotionValue(0);
+  const swarmRef = useRef({
+    active: false,
+    start: 0,
+    end: 0,
+    velStart: 0,
+    velEnd: 0,
+    /** performance.now() of the last read; 0 = no edges yet. */
+    stamp: 0,
+    /** Edges as of the last read, to measure their speed. */
+    seen: { start: 0, end: 0 },
+  });
+  const swarmTimingRef = useRef({ lift: 450, land: 800 });
+  swarmTimingRef.current = {
+    lift: segmentSettings?.liftDuration ?? 450,
+    land: segmentSettings?.landDuration ?? 800,
+  };
+  const swarmGeometryRef = useRef<{
+    renderer: Renderer | null;
+    samples: LineSamples | null;
+    key: string;
+  }>({ renderer: null, samples: null, key: "" });
+  const swarmDensity = segmentSettings?.density ?? 0;
+  const plotFloorRef = useRef(margin.top + innerHeight);
+  plotFloorRef.current = margin.top + innerHeight;
+
+  useEffect(() => {
+    if (!(hoverStore && segmentOn)) {
+      return;
+    }
+    const state = swarmRef.current;
+    let controls: ReturnType<typeof animate> | null = null;
+    const sync = () => {
+      const edges = segmentEdges(hoverStore.getSnapshot().selection);
+      const active = edges !== null;
+      if (edges) {
+        // Held after release, so the particles land where they lifted off.
+        state.start = edges[0] + hoverRef.current.marginLeft;
+        state.end = edges[1] + hoverRef.current.marginLeft;
+        frameX.set(edges[0]);
+        frameWidth.set(edges[1] - edges[0]);
+      }
+      if (active === state.active) {
+        return;
+      }
+      state.active = active;
+      controls?.stop();
+      if (active) {
+        // A new drag starts its edge-speed tracking from rest.
+        state.stamp = 0;
+        state.velStart = 0;
+        state.velEnd = 0;
+        setSwarmLive(true);
+      }
+      const { lift, land } = swarmTimingRef.current;
+      const tween = active
+        ? { to: 1, duration: lift / 1000, ease: "easeOut" as const }
+        : { to: 0, duration: land / 1000, ease: "easeInOut" as const };
+      controls = animate(swarmAmount, tween.to, {
+        duration: tween.duration,
+        ease: tween.ease,
+        onComplete: () => {
+          if (!state.active) {
+            setSwarmLive(false);
+          }
+        },
+      });
+    };
+    sync();
+    const unsubscribe = hoverStore.subscribe(sync);
+    return () => {
+      unsubscribe();
+      controls?.stop();
+      state.active = false;
+      swarmAmount.set(0);
+      setSwarmLive(false);
+    };
+  }, [frameWidth, frameX, hoverStore, segmentOn, swarmAmount]);
+
+  /** Segment edges + their smoothed speed, advanced to now. */
+  const readSwarm = useCallback((): SwarmFrame => {
+    const state = swarmRef.current;
+    const now = performance.now();
+    const dt = state.stamp > 0 ? (now - state.stamp) / 1000 : 0;
+    if (state.stamp === 0) {
+      state.seen = { start: state.start, end: state.end };
+      state.stamp = now;
+    } else if (dt > 0.004) {
+      const step = Math.min(dt, 0.1);
+      const clampVel = (v: number) => Math.min(Math.max(v, -2000), 2000);
+      const rawStart = clampVel((state.start - state.seen.start) / step);
+      const rawEnd = clampVel((state.end - state.seen.end) / step);
+      const k = 1 - Math.exp(-step * 10);
+      state.velStart += (rawStart - state.velStart) * k;
+      state.velEnd += (rawEnd - state.velEnd) * k;
+      state.seen = { start: state.start, end: state.end };
+      state.stamp = now;
+    }
+    return {
+      amount: swarmAmount.get(),
+      start: state.start,
+      end: state.end,
+      velStart: state.velStart,
+      velEnd: state.velEnd,
+      time: (now / 1000) % 10_000,
+      floor: plotFloorRef.current,
+    };
+  }, [swarmAmount]);
+
+  /** (Re)build the swarm's particles when the line or renderer changed. */
+  const ensureSwarmGeometry = useCallback(
+    (renderer: Renderer, samples: LineSamples) => {
+      const built = swarmGeometryRef.current;
+      const key = `${swarmDensity}|${strokeWidth}`;
+      if (
+        built.renderer === renderer &&
+        built.samples === samples &&
+        built.key === key
+      ) {
+        return;
+      }
+      swarmGeometryRef.current = { renderer, samples, key };
+      renderer.setSwarmGeometry(
+        buildSwarmParticles(samples, swarmDensity, strokeWidth, SEED)
+      );
+    },
+    [strokeWidth, swarmDensity]
+  );
+
   /** Draw one frame at `time` seconds since the reveal / transition started. */
   const drawAt = useCallback(
     (time: number) => {
@@ -2339,6 +2899,10 @@ export function ParticleLine({
       const samples = samplesRef.current;
       if (!(renderer && samples)) {
         return;
+      }
+      const swarm = readSwarm();
+      if (swarm.amount > 0) {
+        ensureSwarmGeometry(renderer, samples);
       }
       if (playRef.current.kind === "morph") {
         renderer.draw({
@@ -2352,6 +2916,7 @@ export function ParticleLine({
           xStart: samples.xStart,
           xSpan: samples.xEnd - samples.xStart,
           morphTime: time,
+          swarm,
         });
         seriesY?.invalidate();
         return;
@@ -2378,9 +2943,10 @@ export function ParticleLine({
         xStart: samples.xStart,
         xSpan: samples.xEnd - samples.xStart,
         morphTime: null,
+        swarm,
       });
     },
-    [readHover, seriesY]
+    [ensureSwarmGeometry, readHover, readSwarm, seriesY]
   );
 
   // A finished (or replaced) transition hands the tooltip back to the scale.
@@ -2395,15 +2961,16 @@ export function ParticleLine({
   }, [dataKey, morphOn, morphing, resolvePlainY, seriesY]);
   useEffect(() => () => seriesY?.set(dataKey, null), [dataKey, seriesY]);
 
+  const canvasActive = phase === "webgl" || swarmLive;
   useEffect(() => {
-    if (phase === "webgl") {
+    if (canvasActive) {
       setGlWarm(true);
       return;
     }
     rendererRef.current?.clear();
     const timer = window.setTimeout(() => setGlWarm(false), GL_KEEP_ALIVE_MS);
     return () => window.clearTimeout(timer);
-  }, [phase]);
+  }, [canvasActive]);
 
   // Clock starts once per reveal / transition, before its first frame is drawn.
   const startedRef = useRef<Play | null>(null);
@@ -2424,6 +2991,8 @@ export function ParticleLine({
     cancelContextRelease(canvas);
     const renderer = createRenderer(canvas, settingsRef);
     rendererRef.current = renderer;
+    // A fresh context has no buffers yet — make the geometry pass upload them.
+    geometryKeyRef.current = "";
     setCanvasReady(renderer !== null);
     return () => {
       renderer?.dispose();
@@ -2585,6 +3154,28 @@ export function ParticleLine({
     setPhase("webgl");
   }, [revealEpoch]);
 
+  // Segment swarm: the particles drift, so draw every frame while it's up
+  // (the reveal / transition loop already does while that runs).
+  useEffect(() => {
+    if (!(canvasReady && swarmLive)) {
+      return;
+    }
+    let frame = 0;
+    const tick = () => {
+      if (!animatingRef.current) {
+        drawAt(Math.min(currentTime(), stopAt));
+      }
+      frame = requestAnimationFrame(tick);
+    };
+    frame = requestAnimationFrame(tick);
+    return () => {
+      cancelAnimationFrame(frame);
+      if (phaseRef.current === "svg") {
+        rendererRef.current?.clear();
+      }
+    };
+  }, [canvasReady, currentTime, drawAt, stopAt, swarmLive]);
+
   // Hover redraws: one frame per spring change, batched to the next paint.
   useEffect(() => {
     if (!canvasReady) {
@@ -2629,7 +3220,9 @@ export function ParticleLine({
   const glowWidth = strokeWidth * GLOW.width;
   // Hold the old SVG line until the transition canvas has its first frame.
   const holdOld = isMorph && phase === "webgl" && !canvasReady;
-  const showSvg = phase === "svg" || holdOld;
+  // While the segment swarm owns a resting line, the canvas draws it.
+  const swarmShowing = swarmLive && canvasReady;
+  const showSvg = (phase === "svg" && !swarmShowing) || holdOld;
   let svgD = lineD;
   if (holdOld && play.kind === "morph") {
     svgD = play.fromD;
@@ -2641,6 +3234,18 @@ export function ParticleLine({
 
   return (
     <>
+      {swarmLive && segmentSettings?.frame ? (
+        <SegmentFrame
+          colors={palette}
+          height={innerHeight}
+          id={`${gradientId}-segment`}
+          opacity={swarmAmount}
+          plotWidth={innerWidth}
+          tint={segmentSettings.frameOpacity}
+          width={frameWidth}
+          x={frameX}
+        />
+      ) : null}
       {showSvg ? (
         <>
           <defs>
@@ -2711,7 +3316,8 @@ export function ParticleLine({
               style={{
                 width,
                 height,
-                visibility: phase === "webgl" ? "visible" : "hidden",
+                visibility:
+                  phase === "webgl" || swarmShowing ? "visible" : "hidden",
               }}
             />,
             container
