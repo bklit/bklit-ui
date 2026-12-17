@@ -5,7 +5,7 @@ description: >
   feels sluggish in /studio (pan, slider ticks, legend hover) but siblings
   like pie-chart feel fine.
 metadata:
-  internal: "true"
+  internal: true
 ---
 
 # Studio chart performance

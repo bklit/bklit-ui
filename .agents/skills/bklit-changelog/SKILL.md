@@ -2,7 +2,7 @@
 name: bklit-changelog
 description: bklit-ui monorepo contributors only — write a changelog entry for the website (markdown article + abstract geometric cover art) at apps/web/content/changelog.
 metadata:
-  internal: "true"
+  internal: true
 ---
 
 # Bklit Changelog Skill

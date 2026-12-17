@@ -7,7 +7,7 @@ description: |
   user asks to commit, push,
   open a PR, "ship it", or run the full pre-PR checklist.
 metadata:
-  internal: "true"
+  internal: true
 ---
 
 # PR Open Skill

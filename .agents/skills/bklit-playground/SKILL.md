@@ -5,7 +5,7 @@ description: >
   chart development workflow for bklit-ui contributors.
 disable-model-invocation: true
 metadata:
-  internal: "true"
+  internal: true
 ---
 
 # Deprecated: bklit-playground

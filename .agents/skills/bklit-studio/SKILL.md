@@ -5,7 +5,7 @@ description: >
   charts, tuning props/animation, or prototyping in Studio (/studio). Replaces
   the deprecated local /playground route.
 metadata:
-  internal: "true"
+  internal: true
 ---
 
 # Bklit Studio Skill (chart development)

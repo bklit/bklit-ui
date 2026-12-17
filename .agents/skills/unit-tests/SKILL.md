@@ -5,7 +5,7 @@ description: |
   user mentions unit test, unit tests, tests, test coverage, add tests, write tests,
   vitest, jest, or asks whether something should be tested.
 metadata:
-  internal: "true"
+  internal: true
 ---
 
 # Unit Tests (bklit-ui)
