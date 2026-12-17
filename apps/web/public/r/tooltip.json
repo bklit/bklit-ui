@@ -1,0 +1,11 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "tooltip",
+  "type": "registry:component",
+  "title": "Tooltip",
+  "description": "Alias for @bklit/chart-tooltip. Installs the same files: composable tooltip components for charts",
+  "registryDependencies": [
+    "@bklit/chart-tooltip"
+  ],
+  "files": []
+}
