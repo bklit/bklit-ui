@@ -18,7 +18,5 @@
     "data-visualization",
     "recharts-migration"
   ],
-  "documentationUrl": "https://bklit.com/docs/skills",
-  "supportUrl": "https://github.com/bklit/bklit-ui/issues",
   "icon": "./.claude-plugin/icon.png"
 }
