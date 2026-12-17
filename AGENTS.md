@@ -48,6 +48,7 @@ Read `.agents/skills/bklit-ship/SKILL.md` when the chart API is stable in `packa
 
 - **Public** skills for app developers live in `skills/` (`bklit-ui`, `bklit-ui-design`, `bklit-ui-migrate`, `bklit-ui-vocabulary`) and install with `npx skills add bklit/bklit-ui`. Keep them in sync with `packages/ui` and `apps/web/content/docs/skills.mdx`.
 - The **Claude Code plugin** (`.claude-plugin/marketplace.json`, `/plugin install bklit@bklit-ui`) ships the whole `skills/` folder through a `git-subdir` source, so a new public skill is picked up automatically. Never point it at `.agents/skills/`. Run `claude plugin validate .` after editing the manifest.
+- The **Cursor plugin** (`.cursor-plugin/plugin.json`, with its MCP config in `.cursor-plugin/mcp.json`) sets `"skills": "./skills/"`. Never point it at `.agents/skills/`.
 - **Contributor** skills in `.agents/skills/` must keep `metadata: { internal: "true" }` in their frontmatter so the skills CLI does not ship them to users. Each skill's `name` must equal its folder name.
 
 `bklit-playground` is **deprecated** — see `.agents/skills/bklit-playground/SKILL.md` for the redirect to `bklit-studio`.

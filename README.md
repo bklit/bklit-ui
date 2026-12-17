@@ -14,6 +14,7 @@
     <a href="https://github.com/bklit/bklit-ui/actions"><img src="https://www.shieldcn.dev/github/ci/bklit/bklit-ui.svg?variant=secondary&size=xs&theme=zinc" alt="CI" /></a>
     <a href="https://discord.gg/75s4frfE8X"><img src="https://www.shieldcn.dev/discord/members/75s4frfE8X.svg?variant=secondary&size=xs&theme=zinc" alt="Discord Members" /></a>
     <a href="https://x.com/uixmat"><img src="https://www.shieldcn.dev/x/follow/uixmat.svg?variant=branded&size=xs&theme=zinc" alt="X Follow" /></a>
+    <a href="https://skills.sh/bklit/bklit-ui"><img src="https://skills.sh/b/bklit/bklit-ui" alt="skills.sh" /></a>
     <a href="https://vercel.com/oss"><img src="https://shieldcn.dev/badge/Vercel_OSS_Program_Member.svg?variant=branded&size=xs&theme=zinc&logo=vercel" alt="Vercel OSS Program Member" /></a>
   </p>
 </p>
@@ -331,7 +332,14 @@ npx shadcn@latest add @bklit/line-chart
 
 See [Installation](https://bklit.com/docs/installation) for registry setup and all components.
 
-Using a coding agent? Install the [Agent Skills](https://bklit.com/docs/skills) with `npx skills add bklit/bklit-ui`, or point it at [llms.txt](https://bklit.com/llms.txt).
+Using a coding agent? Give it the [Agent Skills](https://bklit.com/docs/skills) one of these ways:
+
+- **Any agent (skills CLI):** `npx skills add bklit/bklit-ui`
+- **Claude Code plugin:** `/plugin marketplace add bklit/bklit-ui`, then `/plugin install bklit@bklit-ui`
+- **Cursor plugin:** install **Bklit UI** from the [Cursor Marketplace](https://cursor.com/marketplace). It bundles the same skills and the shadcn MCP server. See [Cursor plugin](https://bklit.com/docs/skills#cursor-plugin).
+- **MCP:** set up the shadcn MCP server to search and install `@bklit` charts. See [MCP](https://bklit.com/docs/mcp).
+
+Or point it at [llms.txt](https://bklit.com/llms.txt).
 
 Choosing a chart library? See how Bklit UI [compares with Recharts, Chart.js, ECharts, TanStack Charts, Nivo, visx, ApexCharts, MUI X Charts, Highcharts, Plotly and Tremor](https://bklit.com/compare), and run the [live benchmark](https://bklit.com/benchmarks) in your own browser or [reproduce it locally](#reproduce-these-numbers).
 
