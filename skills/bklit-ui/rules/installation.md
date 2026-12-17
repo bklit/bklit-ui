@@ -16,12 +16,12 @@ npx shadcn@latest info --json # framework, aliases, installed components
 ```json
 {
   "registries": {
-    "@bklit": "https://ui.bklit.com/r/{name}.json"
+    "@bklit": "https://bklit.com/r/{name}.json"
   }
 }
 ```
 
-(`https://bklit.com/r/{name}.json` serves the same files.) Without a namespace you can still install by URL: `npx shadcn@latest add https://ui.bklit.com/r/area-chart.json`.
+Without a namespace you can still install by URL: `npx shadcn@latest add https://bklit.com/r/area-chart.json`.
 
 ## Install
 

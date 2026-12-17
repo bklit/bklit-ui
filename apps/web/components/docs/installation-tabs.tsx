@@ -130,7 +130,7 @@ function CodeFilesContent({
       Visit the{" "}
       <a
         className="font-medium underline underline-offset-4"
-        href={`https://ui.bklit.com/r/${name}.json`}
+        href={`https://bklit.com/r/${name}.json`}
         rel="noopener noreferrer"
         target="_blank"
       >
