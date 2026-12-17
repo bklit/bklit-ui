@@ -63,29 +63,52 @@ const TAG_RANK = (() => {
   ]);
 })();
 
+/**
+ * Chart types whose recipes all sit in one category (every Gauge recipe is a
+ * Gauges recipe, every Gantt recipe a Timelines one). The tag cloud shows only
+ * the category; it reads as on while either filter is active.
+ */
+const CHART_CATEGORY = (() => {
+  const homes = new Map<string, Set<RecipeCategory>>();
+  for (const recipe of orderedRecipes) {
+    for (const chart of recipe.charts) {
+      const set = homes.get(chart.id) ?? new Set();
+      set.add(recipe.category);
+      homes.set(chart.id, set);
+    }
+  }
+  return new Map(
+    [...homes]
+      .filter(([, set]) => set.size === 1)
+      .map(([id, set]) => [id, [...set][0] as RecipeCategory] as const)
+  );
+})();
+
 const TRAILING_S = /s$/;
 const NON_LETTERS = /[^A-Za-z]+/;
 const singular = (word: string) => word.toLowerCase().replace(TRAILING_S, "");
+const CATEGORY_WORDS = new Set(
+  recipeCategories.flatMap((category) =>
+    category.title.split(NON_LETTERS).filter(Boolean).map(singular)
+  )
+);
 
 /**
- * Chart-type tags whose name a category already carries ("Gauge" next to
- * "Gauges", "Pie" and "Ring" next to "Pie & ring"). The cloud keeps the
- * category and drops the chart type, unless that chart filter is active (then
- * it shows, toggled on, so it can be turned off). The Filters menu and search
- * still offer every chart type.
+ * Chart types that get their own cloud tag: those no category covers and no
+ * category names (Area, Line, Bar span many categories; Ring is named by
+ * "Pie & ring"). Every chart type stays in the Filters menu and search.
  */
-const SHADOWED = (() => {
-  const categoryWords = new Set(
-    recipeCategories.flatMap((category) =>
-      category.title.split(NON_LETTERS).filter(Boolean).map(singular)
+const CLOUD_CHARTS = new Set(
+  search.chartTypes
+    .filter(
+      (type) =>
+        !(
+          CHART_CATEGORY.has(type.id) ||
+          CATEGORY_WORDS.has(singular(type.label))
+        )
     )
-  );
-  return new Set(
-    search.chartTypes
-      .filter((type) => categoryWords.has(singular(type.label)))
-      .map((type) => `chart:${type.id}`)
-  );
-})();
+    .map((type) => type.id)
+);
 
 interface GalleryState {
   q: string;
@@ -255,6 +278,26 @@ function RecipesGalleryView({
     }
   };
 
+  /**
+   * Cloud tags: a category tag stands in for the chart types it covers, so
+   * turning it off clears the category and those chart filters together.
+   */
+  const toggleTag = (key: string) => {
+    const [group, id] = key.split(":") as [string, string];
+    const covered = (chart: string) => CHART_CATEGORY.get(chart) === id;
+    if (
+      group === "category" &&
+      (categories.includes(id as RecipeCategory) || charts.some(covered))
+    ) {
+      updateFilters({
+        category: categories.filter((category) => category !== id),
+        chart: charts.filter((chart) => !covered(chart)),
+      });
+    } else {
+      toggleFilter(key);
+    }
+  };
+
   const selectSuggestion = (suggestion: RecipeSuggestion) => {
     if (suggestion.kind === "chart") {
       updateFilters({
@@ -357,10 +400,24 @@ function RecipesGalleryView({
       : plural(orderedRecipes.length, "recipe"),
     tagCloud: (
       <RecipesTagCloud
-        onToggle={toggleFilter}
+        onToggle={toggleTag}
         options={filterGroups
           .flatMap((group) => group.options)
-          .filter((option) => option.checked || !SHADOWED.has(option.key))
+          .flatMap((option) => {
+            const [group, id] = option.key.split(":") as [string, string];
+            if (group === "category") {
+              const on =
+                option.checked ||
+                charts.some((chart) => CHART_CATEGORY.get(chart) === id);
+              return [{ ...option, checked: on }];
+            }
+            // An active chart filter with no tag of its own (Ring) still
+            // shows, toggled on, so it can be turned off from the cloud.
+            const own =
+              CLOUD_CHARTS.has(id) ||
+              (option.checked && !CHART_CATEGORY.has(id));
+            return own ? [option] : [];
+          })
           .sort(
             (a, b) => (TAG_RANK.get(b.key) ?? 0) - (TAG_RANK.get(a.key) ?? 0)
           )}

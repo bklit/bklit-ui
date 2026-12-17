@@ -13,9 +13,14 @@
 // Geometry lives in recipe-reel-geometry.ts; this file only writes opacity
 // and clip widths through refs, once per frame.
 //
-// Reduced motion and the server render show the Hatched backdrop frame, and
-// the loop starts on that same frame, so nothing swaps after hydration. The
-// loop pauses off-screen and in background tabs.
+// The whole drawing plane sways in 3D (CSS keyframes `recipes-sway`, transform
+// only, 18 s round trip): about 20° of yaw, a few degrees of pitch. The recipe
+// overlay sits on its own SVG 12px in front of the skeleton, so the two layers
+// part slightly as it turns. The caption stays flat, outside the plane.
+//
+// Reduced motion and the server render show the Hatched backdrop frame with no
+// sway, and the loop starts on that same frame, so nothing swaps after
+// hydration. The loop and the sway pause off-screen and in background tabs.
 import { useEffect, useId, useRef, useState } from "react";
 import { cn } from "@/lib/utils";
 import {
@@ -144,15 +149,16 @@ export function RecipesTreatmentsIllustration({
   className?: string;
 }) {
   const id = useId().replace(/[^a-zA-Z0-9-]/g, "");
-  const svgRef = useRef<SVGSVGElement>(null);
+  const rootRef = useRef<HTMLDivElement>(null);
+  const planeRef = useRef<HTMLDivElement>(null);
   const layerRefs = useRef<(SVGGElement | null)[]>([]);
   const clipRefs = useRef<(SVGRectElement | null)[]>([]);
   const penRef = useRef<SVGPathElement>(null);
   const [index, setIndex] = useState<number>(STILL_INDEX);
 
   useEffect(() => {
-    const svg = svgRef.current;
-    if (!svg) {
+    const root = rootRef.current;
+    if (!root) {
       return;
     }
     const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
@@ -197,7 +203,12 @@ export function RecipesTreatmentsIllustration({
       raf = requestAnimationFrame(tick);
     };
     const sync = () => {
-      const run = inView && !document.hidden && !motion.matches;
+      const visible = inView && !document.hidden;
+      planeRef.current?.style.setProperty(
+        "animation-play-state",
+        visible ? "running" : "paused"
+      );
+      const run = visible && !motion.matches;
       if (run && !raf) {
         last = null;
         raf = requestAnimationFrame(tick);
@@ -215,7 +226,7 @@ export function RecipesTreatmentsIllustration({
       inView = Boolean(entry?.isIntersecting);
       sync();
     });
-    io.observe(svg);
+    io.observe(root);
     document.addEventListener("visibilitychange", sync);
     motion.addEventListener("change", sync);
     return () => {
@@ -233,64 +244,80 @@ export function RecipesTreatmentsIllustration({
         "pointer-events-none flex select-none flex-col gap-2",
         className
       )}
+      ref={rootRef}
     >
-      <svg
-        aria-hidden
-        className="w-full"
-        fill="none"
-        ref={svgRef}
-        stroke="currentColor"
-        strokeWidth={1}
-        viewBox={VIEWBOX}
-      >
-        <defs>
-          {LAYERS.map((layer, i) => (
-            <clipPath id={`${id}-clip-${i}`} key={layer.key}>
-              <rect
-                height={VB.h}
-                ref={(el) => {
-                  clipRefs.current[i] = el;
-                }}
-                width={VB.w}
-                x={VB.x}
-                y={VB.y}
-              />
-            </clipPath>
-          ))}
-        </defs>
-        <path
-          d={drops}
-          opacity={0.14}
-          strokeDasharray={DASH}
-          vectorEffect={NS}
-        />
-        <path
-          d={peakGuide}
-          opacity={0.14}
-          strokeDasharray={DASH}
-          vectorEffect={NS}
-        />
-        {LAYERS.map((layer, i) => (
-          <g
-            clipPath={`url(#${id}-clip-${i})`}
-            key={layer.key}
-            opacity={i === STILL_INDEX ? 1 : 0}
-            ref={(el) => {
-              layerRefs.current[i] = el;
-            }}
+      <div className="perspective-[1400px]">
+        <div
+          className="transform-3d grid motion-safe:animate-recipes-sway [&>svg]:col-start-1 [&>svg]:row-start-1"
+          ref={planeRef}
+        >
+          <svg
+            aria-hidden
+            className="w-full"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth={1}
+            viewBox={VIEWBOX}
           >
-            {layer}
-          </g>
-        ))}
-        <path d={axes} opacity={0.32} vectorEffect={NS} />
-        <path d={ticks} opacity={0.32} vectorEffect={NS} />
-        <path d={dimension} opacity={0.32} vectorEffect={NS} />
-        <path d={series} vectorEffect={NS} />
-        {nodes.map(([cx, cy]) => (
-          <circle cx={cx} cy={cy} key={cx} r={NODE_R} vectorEffect={NS} />
-        ))}
-        <path d="" opacity={0} ref={penRef} vectorEffect={NS} />
-      </svg>
+            <path
+              d={drops}
+              opacity={0.14}
+              strokeDasharray={DASH}
+              vectorEffect={NS}
+            />
+            <path
+              d={peakGuide}
+              opacity={0.14}
+              strokeDasharray={DASH}
+              vectorEffect={NS}
+            />
+            <path d={axes} opacity={0.32} vectorEffect={NS} />
+            <path d={ticks} opacity={0.32} vectorEffect={NS} />
+            <path d={dimension} opacity={0.32} vectorEffect={NS} />
+            <path d={series} vectorEffect={NS} />
+            {nodes.map(([cx, cy]) => (
+              <circle cx={cx} cy={cy} key={cx} r={NODE_R} vectorEffect={NS} />
+            ))}
+          </svg>
+          <svg
+            aria-hidden
+            className="translate-z-3 w-full"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth={1}
+            viewBox={VIEWBOX}
+          >
+            <defs>
+              {LAYERS.map((layer, i) => (
+                <clipPath id={`${id}-clip-${i}`} key={layer.key}>
+                  <rect
+                    height={VB.h}
+                    ref={(el) => {
+                      clipRefs.current[i] = el;
+                    }}
+                    width={VB.w}
+                    x={VB.x}
+                    y={VB.y}
+                  />
+                </clipPath>
+              ))}
+            </defs>
+            {LAYERS.map((layer, i) => (
+              <g
+                clipPath={`url(#${id}-clip-${i})`}
+                key={layer.key}
+                opacity={i === STILL_INDEX ? 1 : 0}
+                ref={(el) => {
+                  layerRefs.current[i] = el;
+                }}
+              >
+                {layer}
+              </g>
+            ))}
+            <path d="" opacity={0} ref={penRef} vectorEffect={NS} />
+          </svg>
+        </div>
+      </div>
       <p className="ps-[8%] text-muted-foreground text-xs">
         <span className="text-foreground/72">{RECIPES[index]}</span>
         <span className="tabular-nums">
