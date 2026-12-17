@@ -1,0 +1,34 @@
+{
+  "$schema": "https://skills.sh/schemas/skills.sh.schema.json",
+  "notGrouped": "bottom",
+  "groupings": [
+    {
+      "title": "Bklit UI",
+      "description": "Install with npx skills add bklit/bklit-ui. Build, style, migrate and name Bklit UI charts in your React or React Native app.",
+      "skills": [
+        "bklit-ui",
+        "bklit-ui-design",
+        "bklit-ui-migrate",
+        "bklit-ui-vocabulary"
+      ]
+    },
+    {
+      "title": "Contributors only",
+      "description": "Internal workflows for working on the bklit-ui repo itself. You don't need these to use Bklit UI, and the CLI doesn't install them.",
+      "skills": [
+        "bklit-studio",
+        "bklit-ship",
+        "bklit-studio-chart-performance",
+        "bklit-changelog",
+        "bklit-playground",
+        "pr-open",
+        "unit-tests",
+        "turborepo",
+        "shadcn",
+        "add-x-tweet",
+        "wiki-llms-text",
+        "wiki-llms-txt"
+      ]
+    }
+  ]
+}
