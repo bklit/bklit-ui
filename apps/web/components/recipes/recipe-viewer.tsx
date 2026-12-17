@@ -281,19 +281,24 @@ export function RecipeViewer({ recipe }: { recipe: Recipe }) {
     <TooltipProvider>
       <article
         aria-labelledby={`${recipe.id}-title`}
-        className="flex scroll-mt-[calc(var(--site-header-height)+1rem)] flex-col gap-4"
+        className="flex scroll-mt-[calc(var(--site-header-height)+1rem)] flex-col gap-2.5"
         id={recipe.id}
       >
-        <header className="flex flex-col gap-1 px-1">
+        <header className="flex min-w-0 flex-col gap-0.5 px-1">
           <h3
-            className="font-heading font-semibold text-foreground text-xl tracking-tight"
+            className="font-heading font-medium text-base text-foreground/90"
             id={`${recipe.id}-title`}
           >
             <a className="hover:underline" href={`#${recipe.id}`}>
               {recipe.title}
             </a>
           </h3>
-          <p className="text-muted-foreground text-sm">{recipe.description}</p>
+          <p
+            className="truncate text-muted-foreground text-sm"
+            title={recipe.description}
+          >
+            {recipe.description}
+          </p>
         </header>
 
         <Frame className="min-w-0">

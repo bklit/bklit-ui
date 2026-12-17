@@ -1,7 +1,6 @@
 import type { ReactNode } from "react";
 import { siteContainerClassName } from "@/components/design/site-chrome";
 import { cn } from "@/lib/utils";
-import type { RecipeFilterOption } from "./recipes-filters";
 import { RecipesTreatmentsIllustration } from "./recipes-treatments-illustration";
 
 export const RECIPES_HERO_TITLE = "Recipes";
@@ -15,9 +14,8 @@ export interface RecipesHeroSlots {
   activeFilters: ReactNode;
   /** "63 recipes" or "3 recipes found". */
   count: string;
-  /** Category filter options (same keys as the Filters menu). */
-  categories: RecipeFilterOption[];
-  onToggleFilter: (key: string) => void;
+  /** Chart-type and category tags as one-click filters. */
+  tagCloud: ReactNode;
 }
 
 export function RecipesCount({
@@ -40,20 +38,21 @@ export function RecipesCount({
 /**
  * /recipes header: title and lead, then search, filters and the result count
  * straight underneath, so the first recipe sits well inside the first screen.
- * The plotter drawing fills the empty right half from `lg` up, at 400px or
- * wider so its 11-unit labels stay legible; its own margins absorb the padding.
+ * A fading tag cloud offers one-click filters below. The plotter drawing (its
+ * compact, label-free view) fills the right column from `lg` up.
  */
 export function RecipesHero({
   search,
   filterMenu,
   activeFilters,
   count,
+  tagCloud,
 }: RecipesHeroSlots) {
   return (
     <section
       className={cn(
         siteContainerClassName,
-        "grid gap-8 py-8 md:py-10 lg:grid-cols-[minmax(0,1fr)_25rem] lg:items-center lg:gap-12 xl:grid-cols-[minmax(0,1fr)_28rem]"
+        "grid gap-8 py-8 md:py-10 lg:grid-cols-[minmax(0,1fr)_20rem] lg:items-center lg:gap-16 xl:grid-cols-[minmax(0,1fr)_22rem]"
       )}
     >
       <div className="flex min-w-0 flex-col gap-6 md:gap-8">
@@ -75,8 +74,9 @@ export function RecipesHero({
           </div>
           {activeFilters}
         </div>
+        <div className="max-w-2xl">{tagCloud}</div>
       </div>
-      <RecipesTreatmentsIllustration className="pointer-events-none hidden w-full select-none justify-self-end text-foreground lg:-my-6 lg:block" />
+      <RecipesTreatmentsIllustration className="pointer-events-none hidden w-full select-none justify-self-end text-foreground lg:block" />
     </section>
   );
 }

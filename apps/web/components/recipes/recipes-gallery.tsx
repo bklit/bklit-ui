@@ -27,7 +27,6 @@ import {
 import type { Recipe, RecipeCategory } from "@/lib/recipes/types";
 import { cn } from "@/lib/utils";
 import { recipeCategories, recipes } from "./definitions";
-import { RECIPES_HERO_PROTO, RecipesHeroProto } from "./hero-proto/picker";
 import { RecipeViewer } from "./recipe-viewer";
 import {
   type RecipeFilterGroup,
@@ -41,6 +40,7 @@ import {
   RecipesSearch,
 } from "./recipes-search";
 import { recipesSearchParams } from "./recipes-search-params";
+import { RecipesTagCloud } from "./recipes-tag-cloud";
 
 const categoryOrder = new Map(
   recipeCategories.map((category, index) => [category.id, index])
@@ -53,6 +53,19 @@ const orderedRecipes = [...recipes].sort(
 );
 
 const search = createRecipeSearch(orderedRecipes, recipeCategories);
+
+/** Tag cloud order: unfiltered recipe count per tag, so tags never reshuffle. */
+const TAG_RANK = (() => {
+  const counts = search.facetCounts({ query: "", charts: [], categories: [] });
+  return new Map<string, number>([
+    ...[...counts.charts].map(
+      ([id, facet]) => [`chart:${id}`, facet.count] as const
+    ),
+    ...[...counts.categories].map(
+      ([id, facet]) => [`category:${id}`, facet.count] as const
+    ),
+  ]);
+})();
 
 interface GalleryState {
   q: string;
@@ -332,24 +345,26 @@ function RecipesGalleryView({
     count: filtering
       ? `${plural(filtered.length, "recipe")} found`
       : plural(orderedRecipes.length, "recipe"),
-    categories: filterGroups[1]?.options ?? [],
-    onToggleFilter: toggleFilter,
+    tagCloud: (
+      <RecipesTagCloud
+        onToggle={toggleFilter}
+        options={filterGroups
+          .flatMap((group) => group.options)
+          .sort(
+            (a, b) => (TAG_RANK.get(b.key) ?? 0) - (TAG_RANK.get(a.key) ?? 0)
+          )}
+      />
+    ),
   };
 
   return (
     <>
-      {/* PROTO(recipes-hero) start: swap back to <RecipesHero {...heroSlots} /> */}
-      {RECIPES_HERO_PROTO ? (
-        <RecipesHeroProto {...heroSlots} />
-      ) : (
-        <RecipesHero {...heroSlots} />
-      )}
-      {/* PROTO(recipes-hero) end */}
+      <RecipesHero {...heroSlots} />
       <SiteDivider />
       <section
         className={cn(
           siteContainerClassName,
-          "flex scroll-mt-(--site-header-height) flex-col gap-10 pt-8 pb-12 md:gap-14 md:pt-10"
+          "flex scroll-mt-(--site-header-height) flex-col gap-12 pt-6 pb-12 md:gap-16 md:pt-8"
         )}
         id="recipes"
       >
@@ -377,23 +392,26 @@ function RecipesGalleryView({
         {sections.map((section) => (
           <section
             aria-labelledby={`section-${section.id}-title`}
-            className="flex scroll-mt-[calc(var(--site-header-height)+1rem)] flex-col gap-8 md:gap-10"
+            className="flex scroll-mt-[calc(var(--site-header-height)+1rem)] flex-col gap-5 md:gap-6"
             data-recipe-section={section.id}
             id={`section-${section.id}`}
             key={section.id}
           >
-            <header className="flex flex-col gap-1 border-border border-b px-1 pb-3">
+            <header className="flex min-w-0 items-baseline gap-3 border-border/64 border-b px-1 pb-2">
               <h2
-                className="font-heading font-semibold text-2xl text-foreground tracking-tight"
+                className="shrink-0 font-medium text-foreground/80 text-sm"
                 id={`section-${section.id}-title`}
               >
                 {section.title}
               </h2>
-              <p className="text-muted-foreground text-sm">
+              <p
+                className="min-w-0 truncate text-muted-foreground/80 text-xs"
+                title={section.description}
+              >
                 {section.description}
               </p>
             </header>
-            <div className="flex flex-col gap-12 md:gap-16">
+            <div className="flex flex-col gap-10 md:gap-12">
               {section.recipes.map((recipe) => (
                 <RecipeViewer key={recipe.id} recipe={recipe} />
               ))}

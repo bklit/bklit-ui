@@ -1,119 +1,200 @@
-// "One dataset, many treatments" (plotter, 560 × 440). Six values project
-// straight down through a line, rounded bars and a highlighted area: the
-// positions never move, only the treatment does — which is what a recipe is.
-// The inspected source is illustrations/one-data-many-treatments.svg; this
-// component derives the same geometry from the same numbers.
+"use client";
 
-const XS = [176, 232, 288, 344, 400, 456] as const;
-const VALUES = [20, 36, 28, 52, 44, 60] as const;
-/** Baselines of the line, bars and area bands. */
-const BASE = [152, 268, 384] as const;
-const DATA_Y = 48;
-const DOT_R = 3;
-const BAR_HALF = 12;
-const BAR_R = 6;
-const DIM_X = 492;
+// "One dataset, three treatments" (plotter), compact hero version. The full
+// 560 × 440 drawing with its labels is illustrations/one-data-many-treatments.svg;
+// at hero size (≈ 400px) its 11-unit labels drop to ~8px, so this is the
+// compact view the plotter skill prescribes: the same geometry cropped to the
+// kept forms, no text, non-scaling 1px strokes.
+//
+// Motion: the flat bands hold, then slide onto one baseline and separate in
+// depth (orthographic orbit, as on /compare), so each projection guide becomes
+// a level rail through the same value on all three planes — a recipe changes
+// the treatment, never the data. Then it returns. Geometry lives in
+// recipes-treatments-geometry.ts; this file only writes path data through refs.
+// Paused off-screen and in background tabs; with prefers-reduced-motion it
+// stays on the flat drawing (also the server render).
+import { useEffect, useRef } from "react";
+import {
+  COMPACT_VIEWBOX,
+  DOT_R,
+  easeInOut,
+  treatmentsFrame,
+} from "./recipes-treatments-geometry";
 
-const points = XS.map((x, i) => [x, VALUES[i] ?? 0] as const);
-const polyline = (base: number) =>
-  points.map(([x, v]) => `${x} ${base - v}`).join("L");
+/** Loop timing (ms). */
+const TIMING = { holdFlat: 2600, go: 1800, hold3d: 2600, back: 1800 };
+const CYCLE = TIMING.holdFlat + TIMING.go + TIMING.hold3d + TIMING.back;
 
-const guides = points
-  .map(([x, v]) => {
-    const [b0, b1, b2] = BASE;
-    return `M${x} ${DATA_Y + 8}V${b0 - v - DOT_R}M${x} ${b0 - v + DOT_R}V${b1 - v}M${x} ${b1}V${b2 - v}`;
-  })
-  .join("");
+function poseAt(elapsed: number) {
+  const { holdFlat, go, hold3d, back } = TIMING;
+  let t = elapsed % CYCLE;
+  if (t < holdFlat) {
+    return 0;
+  }
+  t -= holdFlat;
+  if (t < go) {
+    return easeInOut(t / go);
+  }
+  t -= go;
+  if (t < hold3d) {
+    return 1;
+  }
+  t -= hold3d;
+  return 1 - easeInOut(Math.min(1, t / back));
+}
 
-const bars = points
-  .map(([x, v]) => {
-    const l = x - BAR_HALF;
-    const r = x + BAR_HALF;
-    const t = BASE[1] - v;
-    return `M${l} ${BASE[1]}V${t + BAR_R}A${BAR_R} ${BAR_R} 0 0 1 ${l + BAR_R} ${t}H${r - BAR_R}A${BAR_R} ${BAR_R} 0 0 1 ${r} ${t + BAR_R}V${BASE[1]}`;
-  })
-  .join("");
-
-const first = XS[0];
-const last = XS.at(-1) ?? first;
-const areaTop = polyline(BASE[2]);
-const peak = VALUES.at(-1) ?? 0;
-const peakTop = BASE[1] - peak;
-
-const LABEL = {
-  fill: "currentColor",
-  stroke: "none",
-  fontSize: 11,
-} as const;
+const FLAT = treatmentsFrame(0);
+const GUIDE_INK = 0.14;
+const PLANE_INK = 0.14;
+const BASE_INK = 0.32;
+const VIEWBOX = `${COMPACT_VIEWBOX.x} ${COMPACT_VIEWBOX.y} ${COMPACT_VIEWBOX.w} ${COMPACT_VIEWBOX.h}`;
 
 export function RecipesTreatmentsIllustration({
   className,
 }: {
   className?: string;
 }) {
+  const svgRef = useRef<SVGSVGElement>(null);
+  const planesRef = useRef<SVGPathElement>(null);
+  const guidesRef = useRef<SVGPathElement>(null);
+  const baselinesRef = useRef<SVGPathElement>(null);
+  const lineRef = useRef<SVGPathElement>(null);
+  const barsRef = useRef<SVGPathElement>(null);
+  const areaFillRef = useRef<SVGPathElement>(null);
+  const areaLineRef = useRef<SVGPathElement>(null);
+  const dotRefs = useRef<(SVGCircleElement | null)[]>([]);
+
+  useEffect(() => {
+    const svg = svgRef.current;
+    if (!svg) {
+      return;
+    }
+    const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
+
+    const apply = (s: number) => {
+      const fr = treatmentsFrame(s);
+      planesRef.current?.setAttribute("d", fr.planes);
+      planesRef.current?.setAttribute(
+        "opacity",
+        (PLANE_INK * fr.depthOpacity).toFixed(3)
+      );
+      guidesRef.current?.setAttribute("d", fr.guides);
+      baselinesRef.current?.setAttribute("d", fr.baselines);
+      lineRef.current?.setAttribute("d", fr.line);
+      barsRef.current?.setAttribute("d", fr.bars);
+      areaFillRef.current?.setAttribute("d", fr.areaFill);
+      areaLineRef.current?.setAttribute("d", fr.areaLine);
+      fr.dots.forEach(([x, y], i) => {
+        const dot = dotRefs.current[i];
+        dot?.setAttribute("cx", x.toFixed(2));
+        dot?.setAttribute("cy", y.toFixed(2));
+      });
+    };
+
+    let raf = 0;
+    let last: number | null = null;
+    let elapsed = 0;
+    let pose = 0;
+    let inView = false;
+
+    const tick = (now: number) => {
+      elapsed += last == null ? 0 : now - last;
+      last = now;
+      const next = poseAt(elapsed);
+      if (next !== pose) {
+        apply(next);
+        pose = next;
+      }
+      raf = requestAnimationFrame(tick);
+    };
+    const sync = () => {
+      const run = inView && !document.hidden && !motion.matches;
+      if (run && !raf) {
+        last = null;
+        raf = requestAnimationFrame(tick);
+      } else if (!run && raf) {
+        cancelAnimationFrame(raf);
+        raf = 0;
+      }
+      // Reduced motion switched on mid-loop: back to the chosen still.
+      if (motion.matches && pose !== 0) {
+        elapsed = 0;
+        pose = 0;
+        apply(0);
+      }
+    };
+    const io = new IntersectionObserver(([entry]) => {
+      inView = Boolean(entry?.isIntersecting);
+      sync();
+    });
+    io.observe(svg);
+    document.addEventListener("visibilitychange", sync);
+    motion.addEventListener("change", sync);
+    return () => {
+      io.disconnect();
+      document.removeEventListener("visibilitychange", sync);
+      motion.removeEventListener("change", sync);
+      cancelAnimationFrame(raf);
+    };
+  }, []);
+
   return (
     <svg
       aria-hidden
       className={className}
       fill="none"
+      ref={svgRef}
       stroke="currentColor"
       strokeWidth={1}
-      viewBox="0 0 560 440"
+      viewBox={VIEWBOX}
     >
-      <path d={guides} opacity={0.14} />
-      <path d={BASE.map((b) => `M152 ${b}H480`).join("")} opacity={0.32} />
-
-      <path d={`M${polyline(BASE[0])}`} />
-      <g fill="currentColor" stroke="none">
-        {points.map(([x, v]) => (
-          <circle cx={x} cy={BASE[0] - v} key={x} r={DOT_R} />
-        ))}
+      <g>
+        <path
+          d={FLAT.planes}
+          opacity={0}
+          ref={planesRef}
+          vectorEffect="non-scaling-stroke"
+        />
+        <path
+          d={FLAT.guides}
+          opacity={GUIDE_INK}
+          ref={guidesRef}
+          vectorEffect="non-scaling-stroke"
+        />
+        <path
+          d={FLAT.baselines}
+          opacity={BASE_INK}
+          ref={baselinesRef}
+          vectorEffect="non-scaling-stroke"
+        />
+        <path d={FLAT.line} ref={lineRef} vectorEffect="non-scaling-stroke" />
+        <g fill="currentColor" stroke="none">
+          {FLAT.dots.map(([cx, cy], i) => (
+            <circle
+              cx={cx.toFixed(2)}
+              cy={cy.toFixed(2)}
+              key={cx}
+              r={DOT_R}
+              ref={(el) => {
+                dotRefs.current[i] = el;
+              }}
+            />
+          ))}
+        </g>
+        <path d={FLAT.bars} ref={barsRef} vectorEffect="non-scaling-stroke" />
+        <path
+          d={FLAT.areaFill}
+          fill="currentColor"
+          fillOpacity={0.055}
+          ref={areaFillRef}
+          stroke="none"
+        />
+        <path
+          d={FLAT.areaLine}
+          ref={areaLineRef}
+          vectorEffect="non-scaling-stroke"
+        />
       </g>
-
-      <path d={bars} />
-
-      <path
-        d={`M${areaTop}V${BASE[2]}H${first}Z`}
-        fill="currentColor"
-        fillOpacity={0.055}
-        stroke="none"
-      />
-      <path
-        d={`M${first} ${BASE[2]}V${BASE[2] - (VALUES[0] ?? 0)}L${points
-          .slice(1)
-          .map(([x, v]) => `${x} ${BASE[2] - v}`)
-          .join("L")}V${BASE[2]}`}
-      />
-
-      <path
-        d={`M${DIM_X} ${peakTop}V${BASE[1]}M${DIM_X - 4} ${peakTop + 4}l8 -8M${DIM_X - 4} ${BASE[1] + 4}l8 -8M${last + BAR_HALF + 8} ${peakTop}H${DIM_X + 8}M${DIM_X - 8} ${BASE[1]}H${DIM_X + 8}`}
-        opacity={0.32}
-      />
-
-      <g {...LABEL} opacity={0.72} textAnchor="end">
-        <text x={136} y={DATA_Y + 4}>
-          Data
-        </text>
-        <text x={136} y={BASE[0] + 4}>
-          Line
-        </text>
-        <text x={136} y={BASE[1] + 4}>
-          Rounded bars
-        </text>
-        <text x={136} y={BASE[2] + 4}>
-          Area
-        </text>
-      </g>
-      <g {...LABEL} opacity={0.5} textAnchor="middle">
-        {points.map(([x, v]) => (
-          <text key={x} x={x} y={DATA_Y + 4}>
-            {v}
-          </text>
-        ))}
-      </g>
-      <text {...LABEL} opacity={0.5} x={DIM_X + 8} y={peakTop + peak / 2 + 4}>
-        {peak}
-      </text>
     </svg>
   );
 }
