@@ -336,7 +336,6 @@ Using a coding agent? Give it the [Agent Skills](https://bklit.com/docs/skills) 
 
 - **Any agent (skills CLI):** `npx skills add bklit/bklit-ui`
 - **Claude Code plugin:** `/plugin marketplace add bklit/bklit-ui`, then `/plugin install bklit@bklit-ui`
-- **Cursor plugin:** install **Bklit UI** from the [Cursor Marketplace](https://cursor.com/marketplace). It bundles the same skills and the shadcn MCP server. See [Cursor plugin](https://bklit.com/docs/skills#cursor-plugin).
 - **MCP:** set up the shadcn MCP server to search and install `@bklit` charts. See [MCP](https://bklit.com/docs/mcp).
 
 Or point it at [llms.txt](https://bklit.com/llms.txt).
