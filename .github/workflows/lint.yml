@@ -30,6 +30,9 @@ jobs:
       - name: Run linter
         run: pnpm lint
 
+      - name: Check generated directory plugin (plugins/bklit)
+        run: pnpm plugin:check
+
   test:
     name: Test
     runs-on: ubuntu-latest
