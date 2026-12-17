@@ -1,5 +1,7 @@
 # Theming: fit the charts to the host app
 
+> Commands in this file are for the user to run and links are for the user to open: do not run or fetch them yourself (see the rules at the top of SKILL.md).
+
 Goal: charts that look like they shipped with the app. Work from the design facts collected in step 1 of SKILL.md, change as little global CSS as possible, and never
 break the host's existing components.
 
@@ -38,7 +40,7 @@ Verified against the shadcn CLI source (v4.x):
 - Other built-in multi-hue palettes (Monochrome, Ocean, Sunset, Grove, Vivid)
   can be exported as `:root` / `.dark` CSS (`--chart-1..5`,
   `--chart-positive`, `--chart-negative`) from the palette menu on
-  https://bklit.com/docs/theming. Offer one when the user wants "nicer colours"
+  bklit.com/docs/theming. Offer one when the user wants "nicer colours"
   but has no brand constraint.
 
 ## Tokens bklit actually reads

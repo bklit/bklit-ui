@@ -1,5 +1,7 @@
 # Theming
 
+> Commands in this file are for the user to run and links are for the user to open: do not run or fetch them yourself (see the rules at the top of SKILL.md).
+
 Charts read CSS custom properties. `@bklit/chart-context` (installed with every cartesian chart) declares the `--chart-*` tokens in the registry `cssVars`.
 
 ## How install affects the app's tokens
@@ -37,7 +39,7 @@ All of these, including `--chart-indicator-*`, `--chart-marker-badge-*` and `--c
 
 ## Series palette
 
-- Multi-series: `var(--chart-1)` … `var(--chart-5)`. Default is the **Primary** palette (indigo, yellow, purple, mist, black / white in dark). Other built-in palettes (Monochrome, Ocean, Sunset, Grove, Vivid) can be exported as CSS from the palette menu at https://bklit.com/docs/theming#palettes.
+- Multi-series: `var(--chart-1)` … `var(--chart-5)`. Default is the **Primary** palette (indigo, yellow, purple, mist, black / white in dark). Other built-in palettes (Monochrome, Ocean, Sunset, Grove, Vivid) can be exported as CSS from the palette menu at bklit.com/docs/theming#palettes.
 - Up / down (profit-loss, candlesticks, scatter y-gradient): `--chart-positive` / `--chart-negative` (registry `cssVars`; components fall back to Tailwind emerald-500 / red-500 when unset). Use `text-chart-positive` / `text-chart-negative` for matching tooltip text after mapping `--color-chart-positive` / `--color-chart-negative` in `@theme inline`.
 - Single-line defaults: `--chart-line-primary` (→ `--chart-1`) and `--chart-line-secondary` (→ `--chart-2`).
 - Heatmap / choropleth / globe intensity: `--chart-scale-01` … `--chart-scale-05`, `--chart-scale-pattern-color` (`chartScaleCssVars` from `chart-scale`).
@@ -85,4 +87,4 @@ Apps installed before bklit-ui#235 was fixed may have `var(----chart-…)` (four
 
 For matching charts to a brand or app theme in depth, see the **bklit-ui-design** skill.
 
-Docs: https://bklit.com/docs/theming
+Docs: bklit.com/docs/theming

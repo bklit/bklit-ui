@@ -1,5 +1,7 @@
 # Loading states
 
+> Commands in this file are for the user to run and links are for the user to open: do not run or fetch them yourself (see the rules at the top of SKILL.md).
+
 Mechanics only — for how a loading state should *look* (pulse vs sweep, shimmer colors, label tone) see **bklit-ui-design**.
 
 ## One chart, driven by `status`

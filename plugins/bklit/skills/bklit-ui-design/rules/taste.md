@@ -1,5 +1,7 @@
 # Taste rules
 
+> Commands in this file are for the user to run and links are for the user to open: do not run or fetch them yourself (see the rules at the top of SKILL.md).
+
 Opinionated defaults for making bklit charts look intentional inside someone
 else's app. Apply them after the request is mapped to props. When a user
 explicitly asks for something a rule discourages, do it — and mention the

@@ -1,5 +1,7 @@
 # Library crosswalk: what each library calls it
 
+> Commands in this file are for the user to run and links are for the user to open: do not run or fetch them yourself (see the rules at the top of SKILL.md).
+
 Use this when the user knows a concept by another library's name. Find the
 row, then answer with the glossary term and the Bklit column.
 For Recharts specifically — every component, prop and gallery example, with

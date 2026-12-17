@@ -1,5 +1,7 @@
 # Gaps: Recharts features bklit does not have
 
+> Commands in this file are for the user to run and links are for the user to open: do not run or fetch them yourself (see the rules at the top of SKILL.md).
+
 bklit charts are opinionated. When a Recharts feature has no bklit prop, **do not invent one** — TypeScript will reject it at best, and at worst an unknown prop is silently ignored and the chart looks wrong. Pick the documented workaround (after asking the user) or keep that chart on Recharts.
 
 Classification used by the Step 1 inventory in SKILL.md:
@@ -241,7 +243,7 @@ Recharts `startIndex` / `endIndex` have no direct prop; start with the full rang
 
 Incorrect: `<ReferenceLine y={0} />` imported from bklit (no such export).
 
-Pick the replacement by axis and by what the line means. Docs: [Callout](https://bklit.com/docs/utility/callout), [Markers](https://bklit.com/docs/utility/markers), [Deadline](https://bklit.com/docs/utility/deadline), [Grid](https://bklit.com/docs/utility/grid).
+Pick the replacement by axis and by what the line means. Docs: Callout (bklit.com/docs/utility/callout), Markers (bklit.com/docs/utility/markers), Deadline (bklit.com/docs/utility/deadline), Grid (bklit.com/docs/utility/grid).
 
 | Recharts | Bklit | Slug |
 |---|---|---|

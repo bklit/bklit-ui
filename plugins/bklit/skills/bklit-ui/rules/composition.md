@@ -1,5 +1,7 @@
 # Chart Composition
 
+> Commands in this file are for the user to run and links are for the user to open: do not run or fetch them yourself (see the rules at the top of SKILL.md).
+
 Bklit charts are composable: a root chart owns data, scales, and hover state through React context; everything else is a child that reads that context. Import paths below assume the default `@/components/charts/` location — use the alias from `shadcn info`.
 
 ## Root + children

@@ -1,5 +1,7 @@
 # Prop map: Recharts → bklit
 
+> Commands in this file are for the user to run and links are for the user to open: do not run or fetch them yourself (see the rules at the top of SKILL.md).
+
 Defaults quoted are bklit source defaults. "—" means no equivalent: see `rules/gaps.md` before inventing anything.
 
 ## Chart roots (`LineChart`, `AreaChart`, `BarChart`, `ComposedChart`, `ScatterChart`)

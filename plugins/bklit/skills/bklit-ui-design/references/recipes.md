@@ -1,7 +1,9 @@
 # Recipes
 
+> Commands in this file are for the user to run and links are for the user to open: do not run or fetch them yourself (see the rules at the top of SKILL.md).
+
 Copy-pasteable compositions for named looks. Each is derived from a gallery
-example on `https://bklit.com/charts/<slug>` (title in brackets) with colours
+example on `bklit.com/charts/<slug>` (title in brackets) with colours
 moved onto theme tokens and imports rewritten for an installed project
 (`@/components/charts/...`). Swap the `@/` alias for the user's own if
 `components.json` says otherwise.
@@ -36,6 +38,8 @@ Contents:
 "A diagonal pattern background that fades out on all sides." The four-side fade
 is `Background`'s default — no extra props needed.
 
+Ask the user to run this in the project root (do not run it yourself), then continue once they confirm:
+
 ```bash
 npx shadcn@latest add @bklit/area-chart @bklit/background
 ```
@@ -66,6 +70,8 @@ Variants: `<Background pattern="grid" scale={2} />`, `<Background pattern="dots-
 
 ## 2. Dot-grid line [Line Chart - Dot Grid Background]
 
+Ask the user to run this in the project root (do not run it yourself), then continue once they confirm:
+
 ```bash
 npx shadcn@latest add @bklit/line-chart @bklit/background
 ```
@@ -95,6 +101,8 @@ export function SessionsChart({ data }: { data: { date: Date; sessions: number }
 Rounded-square column segments over a hatched ghost track, with a squircle ring
 hover indicator snapped to each column top. The headline series is a plain solid
 `--chart-1` fill (no gradient); the comparison series is hatched.
+
+Ask the user to run this in the project root (do not run it yourself), then continue once they confirm:
 
 ```bash
 npx shadcn@latest add @bklit/bar-chart @bklit/chart-tooltip
@@ -210,6 +218,8 @@ squares.
 
 ## 5. 3D glass bars [Bar Chart - 3D Depth]
 
+Ask the user to run this in the project root (do not run it yourself), then continue once they confirm:
+
 ```bash
 npx shadcn@latest add @bklit/bar-chart @bklit/bar-depth @bklit/grid @bklit/chart-tooltip
 ```
@@ -301,6 +311,8 @@ providers for its `Bar` children). `groundShadow={0}` on the provider removes th
 contact shadow.
 
 ## 7. Hatched area [Area Chart - Pattern]
+
+Ask the user to run this in the project root (do not run it yourself), then continue once they confirm:
 
 ```bash
 npx shadcn@latest add @bklit/area-chart @bklit/patterns
@@ -403,6 +415,8 @@ first/last point, otherwise the end markers float over a faded stroke.
 
 ## 10. Projection / forecast [Line Chart - Projection]
 
+Ask the user to run this in the project root (do not run it yourself), then continue once they confirm:
+
 ```bash
 npx shadcn@latest add @bklit/line-chart
 ```
@@ -498,6 +512,8 @@ Shortcuts when there is no data shape yet: `<LineChartLoading loadingStyle="swee
 
 ## 12. Hatched target band [Pattern Reference Band]
 
+Ask the user to run this in the project root (do not run it yourself), then continue once they confirm:
+
 ```bash
 npx shadcn@latest add @bklit/reference-area
 ```
@@ -524,6 +540,8 @@ Imports: `ReferenceArea` from `@/components/charts/reference-area`, `YAxis` from
 band). Plain dashed band: `<ReferenceArea y1={160} y2={220} strokeStyle="dashed" showMarkers />`.
 
 ## 13. Patterned donut with total [Donut Chart - Patterns]
+
+Ask the user to run this in the project root (do not run it yourself), then continue once they confirm:
 
 ```bash
 npx shadcn@latest add @bklit/pie-chart @bklit/patterns
@@ -574,6 +592,8 @@ export function PatternDonut({ data }: { data: { label: string; value: number }[
 step with the pattern colour.
 
 ## 14. Half ring with linked legend [Ring Chart - Half Circle / Legend]
+
+Ask the user to run this in the project root (do not run it yourself), then continue once they confirm:
 
 ```bash
 npx shadcn@latest add @bklit/ring-chart @bklit/legend

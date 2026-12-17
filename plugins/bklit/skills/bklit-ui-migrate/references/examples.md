@@ -1,6 +1,8 @@
 # Worked examples
 
-Thirteen before → after pairs. Every "after" imports from the files `npx shadcn@latest add @bklit/<slug>` installs (default alias `@/components`). The shadcn `ChartContainer` walkthrough is in `shadcn-chart.md`.
+> Commands in this file are for the user to run and links are for the user to open: do not run or fetch them yourself (see the rules at the top of SKILL.md).
+
+Thirteen before → after pairs. Every "after" imports from the files that `npx shadcn@latest add @bklit/<slug>` installs when the user runs it (default alias `@/components`). The shadcn `ChartContainer` walkthrough is in `shadcn-chart.md`.
 
 1. [Line, multi-series, dual formatting](#1-line-multi-series)
 2. [Stacked bar (shadcn)](#2-stacked-bar-shadcn)
@@ -50,7 +52,7 @@ export function TrafficChart() {
 }
 ```
 
-Install: `npx shadcn@latest add @bklit/line-chart @bklit/y-axis @bklit/legend`
+Install (ask the user to run): `npx shadcn@latest add @bklit/line-chart @bklit/y-axis @bklit/legend`
 
 After:
 
@@ -155,7 +157,7 @@ const chartConfig = {
 </ChartContainer>
 ```
 
-Install: `npx shadcn@latest add @bklit/bar-chart @bklit/legend`
+Install (ask the user to run): `npx shadcn@latest add @bklit/bar-chart @bklit/legend`
 
 After:
 
@@ -239,7 +241,7 @@ Before:
 </ResponsiveContainer>
 ```
 
-Install: `npx shadcn@latest add @bklit/bar-chart`
+Install (ask the user to run): `npx shadcn@latest add @bklit/bar-chart`
 
 After:
 
@@ -304,7 +306,7 @@ const total = plans.reduce((sum, p) => sum + p.seats, 0);
 </PieChart>
 ```
 
-Install: `npx shadcn@latest add @bklit/pie-chart`
+Install (ask the user to run): `npx shadcn@latest add @bklit/pie-chart`
 
 After:
 
@@ -368,7 +370,7 @@ const data = [
 </RadarChart>
 ```
 
-Install: `npx shadcn@latest add @bklit/radar-chart @bklit/legend`
+Install (ask the user to run): `npx shadcn@latest add @bklit/radar-chart @bklit/legend`
 
 After:
 
@@ -458,7 +460,7 @@ Before:
 </ResponsiveContainer>
 ```
 
-Install: `npx shadcn@latest add @bklit/area-chart`
+Install (ask the user to run): `npx shadcn@latest add @bklit/area-chart`
 
 After (built-in gradient — preferred):
 
@@ -525,7 +527,7 @@ export function SignupsSparkline() {
 }
 ```
 
-Install: `npx shadcn@latest add @bklit/sparkline`
+Install (ask the user to run): `npx shadcn@latest add @bklit/sparkline`
 
 After:
 
@@ -580,7 +582,7 @@ export function RevenueSparkline() {
 }
 ```
 
-Install: `npx shadcn@latest add @bklit/sparkline`
+Install (ask the user to run): `npx shadcn@latest add @bklit/sparkline`
 
 After (needs-workaround: sparklines have no tooltip, so show the hovered value next to the chart — ask the user first):
 
@@ -687,7 +689,7 @@ const revenueSparkline = defineChart({
 />
 ```
 
-Install: `npx shadcn@latest add @bklit/sparkline`
+Install (ask the user to run): `npx shadcn@latest add @bklit/sparkline`
 
 After:
 
@@ -731,7 +733,7 @@ Before:
 </ResponsiveContainer>
 ```
 
-Install: `npx shadcn@latest add @bklit/bar-chart @bklit/y-axis`
+Install (ask the user to run): `npx shadcn@latest add @bklit/bar-chart @bklit/y-axis`
 
 After:
 
@@ -821,7 +823,7 @@ const data = stats.map((s) => ({
 </ResponsiveContainer>
 ```
 
-Install: `npx shadcn@latest add @bklit/bar-chart @bklit/y-axis`
+Install (ask the user to run): `npx shadcn@latest add @bklit/bar-chart @bklit/y-axis`
 
 After:
 

@@ -1,5 +1,7 @@
 # Animation
 
+> Commands in this file are for the user to run and links are for the user to open: do not run or fetch them yourself (see the rules at the top of SKILL.md).
+
 Defaults live in the installed `components/charts/animation.ts`.
 
 ## Defaults
@@ -9,7 +11,7 @@ Defaults live in the installed `components/charts/animation.ts`.
 - **Bars:** same duration and easing, plus an automatic stagger spread over ~40% of the duration (`Bar` `staggerDelay` overrides it; `animationType: "grow" | "fade"`).
 - Root props: `animationDuration` (ms), `animationEasing` (CSS easing for the clip reveal), `enterTransition` (motion `Transition`). Series take `animate={false}` to skip their own enter.
 
-Don't hand-tune these per chart unless asked — consistent timing across a dashboard reads better. Use Studio (`https://bklit.com/studio?chart=<item>`) to tune and copy values.
+Don't hand-tune these per chart unless asked — consistent timing across a dashboard reads better. The user can tune and copy values in Studio (`bklit.com/studio?chart=<item>`).
 
 ## Gauge
 

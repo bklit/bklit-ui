@@ -1,8 +1,10 @@
 # Component map: Recharts → bklit
 
+> Commands in this file are for the user to run and links are for the user to open: do not run or fetch them yourself (see the rules at the top of SKILL.md).
+
 Every bklit name below is an export of the file the `@bklit/<slug>` registry item copies into the user's project (`target` in the registry JSON). Paths assume the default shadcn alias `@/components` — check `aliases.components` in `components.json` and adjust. **Never import from `@bklitui/ui/charts`** (that is the private monorepo package).
 
-Docs: `https://bklit.com/docs/components/<slug>`.
+Docs: `bklit.com/docs/components/<slug>`.
 
 **Tiny charts are sparklines.** A Recharts `LineChart` / `AreaChart` / `BarChart` with a single series and no `XAxis` / `YAxis` / `CartesianGrid` / `Legend`, rendered small (a `ResponsiveContainer` or root `height` around 120px or less, or `maxWidth` / `width` around 200px or less), maps to `LineSparkline` / `AreaSparkline` / `BarSparkline` from `@bklit/sparkline` — not the full chart. The Step 1 inventory in SKILL.md flags these. Sparklines have no tooltip, axes, grid, legend or multiple series; see `rules/gaps.md`. TanStack Charts sources: `tanstack-charts.md`.
 
@@ -65,11 +67,11 @@ Docs: `https://bklit.com/docs/components/<slug>`.
 | `Legend` | `Legend` + `LegendItem` + `LegendMarker` + `LegendLabel` (+ `LegendValue`) | `@bklit/legend` | `@/components/charts/legend` | HTML, rendered **outside** the chart root. Exported as `LegendItem` here (the monorepo alias `LegendItemComponent` does not exist in the registry file). |
 | `ReferenceArea` | `ReferenceArea` | `@bklit/reference-area` | `@/components/charts/reference-area` | `x1`, `x2` (`Date \| number`; on `BarChart` also a category label like `"Feb"` — covers whole bars), `y1`, `y2` (values), `fill`, `fillOpacity`, `stroke`, `strokeStyle`. On horizontal bars swap Recharts' axes: its `x1/x2` values → `y1/y2`. |
 | `Area dataKey={[lo, hi]}` (range / BandedChart) | `Band` | `@bklit/line-chart` | `@/components/charts/band` | Split the range into two keys: `upperKey`, `lowerKey`. Inside `LineChart`, before the `Line` (no `Line` needed for a standalone range area). Tooltip shows `low – high` under `label`; `showInTooltip={false}` to hide. |
-| `ReferenceLine x={date}` (event, with `label`) | `ChartMarkers` | `@bklit/markers` | `@/components/charts/markers` | `{ date, icon, title: label }`; see https://bklit.com/docs/utility/markers and `rules/gaps.md`. Also on `BarChart` with date categories (centred on the bar). |
+| `ReferenceLine x={date}` (event, with `label`) | `ChartMarkers` | `@bklit/markers` | `@/components/charts/markers` | `{ date, icon, title: label }`; see bklit.com/docs/utility/markers and `rules/gaps.md`. Also on `BarChart` with date categories (centred on the bar). |
 | `ReferenceLine x="Mar"` (category, `BarChart`) | `ReferenceArea x1="Mar" x2="Mar"` | `@bklit/reference-area` | `@/components/charts/reference-area` | Shades that bar's slot; a thin line needs a custom layer. |
 | `ReferenceLine x={date}` (plain line / boundary) | `Deadline fillType="none"` | `@bklit/deadline` | `@/components/charts/deadline` | `label`, `color`, `stroke`, `strokeDasharray`, `strokeWidth` carry over. |
 | `ReferenceLine y={v}` | `Grid highlightRowValues={[v]}` | — | grid | No label. With a label → custom `useChartStable` layer (`rules/gaps.md`); goal line → `ProjectionLine target`. |
-| `ReferenceDot` (+ `Label`) | `ChartCallout` | `@bklit/chart-callout` | `@/components/charts/chart-callout` | `x` (date, or category on `BarChart`), `y` or `dataKey`, `label` (required), `direction`, `marker` (`"square" \| "circle" \| "diamond" \| "none"`), `filled`. Recharts `r` → `markerSize` (diameter). See https://bklit.com/docs/utility/callout. |
+| `ReferenceDot` (+ `Label`) | `ChartCallout` | `@bklit/chart-callout` | `@/components/charts/chart-callout` | `x` (date, or category on `BarChart`), `y` or `dataKey`, `label` (required), `direction`, `marker` (`"square" \| "circle" \| "diamond" \| "none"`), `filled`. Recharts `r` → `markerSize` (diameter). See bklit.com/docs/utility/callout. |
 | `Brush` | `ChartBrush` + `ChartBrushLayout` | `@bklit/brush` | `@/components/charts/chart-brush`, `@/components/charts/chart-brush-layout` | Time-series area / line only. Wraps the chart instead of nesting inside it; see `rules/gaps.md`. |
 | `defs > linearGradient` | `Area` built-in gradient, or a gradient child + `fill="url(#id)"` | — | — | See `prop-map.md`. |
 | `LabelList` on `Bar` / `Area` | `showValue` on `Bar` / `Area` | — | — | Built-in value labels; see `rules/gaps.md`. |

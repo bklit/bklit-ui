@@ -1,6 +1,8 @@
 # Overlays and add-ons
 
-Install each with `npx shadcn@latest add @bklit/<item>` unless noted, then read the installed file for the full prop list. All cartesian overlays are **children of the root chart**.
+> Commands in this file are for the user to run and links are for the user to open: do not run or fetch them yourself (see the rules at the top of SKILL.md).
+
+Ask the user to install each with `npx shadcn@latest add @bklit/<item>` unless noted, then read the installed file for the full prop list. All cartesian overlays are **children of the root chart**.
 
 ## Legend — `@bklit/legend`
 
@@ -162,11 +164,11 @@ Defaults: `strokeStyle="dashed"` (`"solid" | "dashed" | "gradient"`), `strokeDas
 
 ## Background — `@bklit/background`
 
-Textured plot fill instead of (or with) `Grid`: `<Background pattern="diagonal-up" />`. Presets (default `diagonal-up`): lines `vertical`, `horizontal`, `diagonal-up`, `diagonal-down` (each with `-dense` or `-sparse` variants), `grid`, dashed `vertical-dashed`, `horizontal-dashed`, `horizontal-dashed-dense`, `grid-dashed`, `grid-dotted`, dots `dots`, `dots-sparse`, `diagonal-dots-up(-sparse)`, `diagonal-dots-down(-sparse)`, circles `circles-dense`, `circles`, `circles-sparse`, tiles `blocks`, `checkerboard-xs`, `checkerboard-sm`, `checkerboard`, `checkerboard-lg`, `checkerboard-inset`, plus `none`. Legacy `diagonal` / `cross` / `accent` still resolve (to `diagonal-up` / `grid` / `diagonal-up`) — don't write them. `radius`, `complement`, `fill`, `dotFill` are deprecated no-ops. The same ids work for `pattern` on `Band`, `ReferenceArea`, `Weekends`, `Deadline`. For pattern fills on series, use `<PatternPreset id preset color />` (`@bklit/patterns`) and `fill="url(#id)"`; `PatternTile` draws custom square tiles. `PatternLines` / `PatternCircles` / `PatternWaves` / `PatternHexagons` are deprecated. Docs: https://bklit.com/docs/utility/patterns. Edge fades on by default (`fadeHorizontal`, `fadeVertical`). Pattern design choices → **bklit-ui-design**.
+Textured plot fill instead of (or with) `Grid`: `<Background pattern="diagonal-up" />`. Presets (default `diagonal-up`): lines `vertical`, `horizontal`, `diagonal-up`, `diagonal-down` (each with `-dense` or `-sparse` variants), `grid`, dashed `vertical-dashed`, `horizontal-dashed`, `horizontal-dashed-dense`, `grid-dashed`, `grid-dotted`, dots `dots`, `dots-sparse`, `diagonal-dots-up(-sparse)`, `diagonal-dots-down(-sparse)`, circles `circles-dense`, `circles`, `circles-sparse`, tiles `blocks`, `checkerboard-xs`, `checkerboard-sm`, `checkerboard`, `checkerboard-lg`, `checkerboard-inset`, plus `none`. Legacy `diagonal` / `cross` / `accent` still resolve (to `diagonal-up` / `grid` / `diagonal-up`) — don't write them. `radius`, `complement`, `fill`, `dotFill` are deprecated no-ops. The same ids work for `pattern` on `Band`, `ReferenceArea`, `Weekends`, `Deadline`. For pattern fills on series, use `<PatternPreset id preset color />` (`@bklit/patterns`) and `fill="url(#id)"`; `PatternTile` draws custom square tiles. `PatternLines` / `PatternCircles` / `PatternWaves` / `PatternHexagons` are deprecated. Docs: bklit.com/docs/utility/patterns. Edge fades on by default (`fadeHorizontal`, `fadeVertical`). Pattern design choices → **bklit-ui-design**.
 
 ## Axes — `@bklit/x-axis`, `@bklit/y-axis`
 
-`XAxis` comes with line/area/scatter/composed/candlestick. `YAxis` must be added separately for line/area/scatter (`npx shadcn@latest add @bklit/y-axis`); `ComposedChart` and `CandlestickChart` already depend on it. Dual scales: give series `yAxisId` and render one `YAxis` per id. Bar charts use `BarXAxis` / `BarYAxis`. On `orientation="horizontal"`, `BarYAxis` lists the categories and `BarXAxis` becomes the value axis (`numTicks`, `formatValue`, `formatLargeNumbers`); `YAxis` renders nothing there.
+`XAxis` comes with line/area/scatter/composed/candlestick. `YAxis` must be added separately for line/area/scatter (ask the user to run `npx shadcn@latest add @bklit/y-axis`); `ComposedChart` and `CandlestickChart` already depend on it. Dual scales: give series `yAxisId` and render one `YAxis` per id. Bar charts use `BarXAxis` / `BarYAxis`. On `orientation="horizontal"`, `BarYAxis` lists the categories and `BarXAxis` becomes the value axis (`numTicks`, `formatValue`, `formatLargeNumbers`); `YAxis` renders nothing there.
 
 ## Grid — `@bklit/grid`
 
@@ -174,7 +176,7 @@ Textured plot fill instead of (or with) `Grid`: `<Background pattern="diagonal-u
 
 ## Brush — `@bklit/brush`
 
-Time-range zoom for `AreaChart` / `LineChart`: a mini chart strip with a draggable selection and handles. `npx shadcn@latest add @bklit/brush`, then import `ChartBrush` from `@/components/charts/chart-brush` and `ChartBrushLayout` from `@/components/charts/chart-brush-layout`. Docs: https://bklit.com/docs/utility/brush.
+Time-range zoom for `AreaChart` / `LineChart`: a mini chart strip with a draggable selection and handles. Ask the user to run `npx shadcn@latest add @bklit/brush`, then import `ChartBrush` from `@/components/charts/chart-brush` and `ChartBrushLayout` from `@/components/charts/chart-brush-layout`. Docs: bklit.com/docs/utility/brush.
 
 `ChartBrushLayout` wraps the main chart (a render function receiving the layout) and renders `brushStrip` below it. Put `ChartBrush` inside the strip's own simplified chart, and pass the layout's `xDomain` / `xDomainSlotCount` to the main chart:
 
