@@ -46,8 +46,32 @@ test("unknown path: HTML clients still get the HTML not-found page", () => {
   assert.equal(response.headers.get("x-middleware-next"), "1");
 });
 
-test("known pages are untouched by Markdown negotiation", () => {
-  const response = middleware(request("/docs/installation", "text/markdown"));
+test("docs: Accept text/markdown rewrites to the docs Markdown route", () => {
+  const page = middleware(
+    request("/docs/utility/axis/x-axis", "text/markdown")
+  );
+  assert.equal(
+    page.headers.get("x-middleware-rewrite"),
+    "https://bklit.com/llms.mdx/utility/axis/x-axis"
+  );
+  assert.equal(page.headers.get("vary"), "Accept");
+  assert.ok(page.headers.get("link")?.includes("/docs/utility/axis/x-axis>"));
+
+  const index = middleware(request("/docs", "text/markdown"));
+  assert.equal(
+    index.headers.get("x-middleware-rewrite"),
+    "https://bklit.com/llms.mdx"
+  );
+});
+
+test("docs: HTML clients get the page with Vary: Accept", () => {
+  const response = middleware(request("/docs/installation", "text/html"));
+  assert.equal(response.headers.get("x-middleware-next"), "1");
+  assert.equal(response.headers.get("vary"), "Accept");
+});
+
+test("other known pages are untouched by Markdown negotiation", () => {
+  const response = middleware(request("/charts/area-chart", "text/markdown"));
   assert.equal(response.headers.get("x-middleware-next"), "1");
   assert.equal(response.headers.get("vary"), null);
 });

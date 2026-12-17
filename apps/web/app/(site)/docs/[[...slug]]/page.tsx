@@ -1,5 +1,3 @@
-import { readFile } from "node:fs/promises";
-import { join } from "node:path";
 import { flattenTree } from "fumadocs-core/server";
 import type { TOCItemType } from "fumadocs-core/toc";
 import defaultMdxComponents from "fumadocs-ui/mdx";
@@ -24,6 +22,7 @@ import { StudioEmbedPreview } from "@/components/docs/studio-embed-preview";
 import { TableOfContents } from "@/components/docs/toc";
 import { JsonLd } from "@/components/seo/json-ld";
 import { Frame, FramePanel } from "@/components/ui/frame";
+import { docsMarkdownPath, docsPageMarkdown } from "@/lib/agent/docs-markdown";
 import { isOgDocsSlug } from "@/lib/chart-og";
 import {
   breadcrumbJsonLd,
@@ -69,16 +68,9 @@ export default async function Page(props: {
       ? {}
       : { previous: docPages[pageIndex - 1], next: docPages[pageIndex + 1] };
 
-  // Read raw MDX content for copy functionality
-  const slugPath = params.slug?.join("/") || "index";
-  const mdxPath = join(process.cwd(), "content/docs", `${slugPath}.mdx`);
-  let rawContent = "";
-  try {
-    rawContent = await readFile(mdxPath, "utf-8");
-  } catch {
-    // Fallback if file read fails
-    rawContent = "";
-  }
+  // "Copy page" copies the same agent Markdown as `/docs/<slug>.md`, built
+  // from the compiled MDX (production doesn't ship `content/`).
+  const pageMarkdown = docsPageMarkdown(page);
 
   const slugs = params.slug ?? [];
   const pageUrl = `${SITE_URL}${page.url}`;
@@ -127,7 +119,7 @@ export default async function Page(props: {
                 )}
                 <div className="flex items-center justify-between gap-2 pt-3">
                   <CopyPageButton
-                    content={rawContent}
+                    content={pageMarkdown}
                     title={data.title}
                     url={page.url}
                   />
@@ -230,11 +222,19 @@ export async function generateMetadata(props: {
   const description =
     data.description ?? `${data.title} — Bklit UI documentation.`;
 
-  return pageMetadata({
+  const metadata = pageMetadata({
     title,
     description,
     path: page.url,
     ogType: "article",
     images: docsOgImages(slugs, `${title} | ${SITE_NAME}`),
   });
+  // <link rel="alternate" type="text/markdown"> for agents.
+  return {
+    ...metadata,
+    alternates: {
+      ...metadata.alternates,
+      types: { "text/markdown": docsMarkdownPath(page.url) },
+    },
+  };
 }

@@ -88,6 +88,8 @@ export const KNOWN_TOP_LEVEL_SEGMENTS: ReadonlySet<string> = new Set([
   "docs-tree.json",
   "effects",
   "lab",
+  "llms-full.txt",
+  "llms.mdx",
   "llms.txt",
   "og",
   "openapi.json",
@@ -124,4 +126,21 @@ export function isUnknownTopLevelPath(pathname: string): boolean {
     return true;
   }
   return !KNOWN_TOP_LEVEL_SEGMENTS.has(decoded);
+}
+
+const TRAILING_SLASHES = /\/+$/;
+
+/**
+ * Internal route that serves a docs page as Markdown (`app/llms.mdx`), or
+ * `undefined` when `pathname` isn't a docs page path. `/docs/a/b` →
+ * `/llms.mdx/a/b`.
+ */
+export function docsMarkdownRewritePath(pathname: string): string | undefined {
+  const path = pathname.replace(TRAILING_SLASHES, "");
+  if (path === "/docs") {
+    return "/llms.mdx";
+  }
+  if (path.startsWith("/docs/")) {
+    return `/llms.mdx${path.slice("/docs".length)}`;
+  }
 }
