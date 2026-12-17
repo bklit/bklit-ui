@@ -26,7 +26,8 @@ Use the Bklit UI pie chart to show parts of a whole. Set `innerRadius` to turn i
 The Pie Chart uses a composable API similar to other charts in the library. Build charts by combining components:
 
 ```tsx
-import { PieChart, PieSlice } from "@bklitui/ui/charts";
+import { PieChart } from "@/components/charts/pie-chart";
+import { PieSlice } from "@/components/charts/pie-slice";
 
 const data = [
   { label: "Electronics", value: 4250, color: "#0ea5e9" },

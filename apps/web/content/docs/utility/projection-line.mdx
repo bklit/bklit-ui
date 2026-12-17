@@ -40,16 +40,13 @@ import { OpenInStudioButton } from "@/components/docs/open-in-studio-button";
 Build the path with `buildProjectionPath`, or pass manual `{ date, value }[]` points. Pair with [`LineSeriesTerminalMarker`](/docs/utility/projection-line#terminal-marker) at the anchor when you want a ring at the hand-off.
 
 ```tsx
-import {
-  buildProjectionPath,
-  ChartTooltip,
-  Grid,
-  Line,
-  LineChart,
-  LineSeriesTerminalMarker,
-  ProjectionLine,
-  XAxis,
-} from "@bklitui/ui/charts";
+import { buildProjectionPath } from "@/components/charts/projection-utils";
+import { ChartTooltip } from "@/components/charts/tooltip";
+import { Grid } from "@/components/charts/grid";
+import { Line, LineChart } from "@/components/charts/line-chart";
+import { LineSeriesTerminalMarker } from "@/components/charts/line-series-terminal-marker";
+import { ProjectionLine } from "@/components/charts/projection-line";
+import { XAxis } from "@/components/charts/x-axis";
 
 const projectionPath = buildProjectionPath({
   sourceData: chartData,

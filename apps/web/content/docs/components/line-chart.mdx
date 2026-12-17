@@ -38,7 +38,10 @@ Use the Bklit UI line chart to plot time-series data as one or more lines. Build
 Build charts by composing components. See the [charts gallery](/charts/line-chart) for interactive examples.
 
 ```tsx
-import { LineChart, Line, Grid, XAxis, ChartTooltip } from "@bklitui/ui/charts";
+import { LineChart, Line } from "@/components/charts/line-chart";
+import { Grid } from "@/components/charts/grid";
+import { XAxis } from "@/components/charts/x-axis";
+import { ChartTooltip } from "@/components/charts/tooltip";
 
 const data = [
   { date: new Date("2025-01-01"), users: 1200 },
@@ -93,7 +96,9 @@ Layer a sky behind the line with `LineBackdrop`: a radial gradient clipped to th
 On the `Line`, `strokeGradient` paints a left → right colour ramp (it composes with `fadeEdges`) and `glow` adds a blurred copy of the stroke behind it. `highlight` styles the hover segment that follows the cursor along the curve: `fadeLength` gives it soft ends, `glow` makes it bloom, `span` sets how many points either side it covers, and `dimOpacity` controls how far the rest of the line dims. It keeps the line's `strokeGradient` unless you pass `highlight.stroke` / `highlight.strokeGradient`. On the tooltip, `indicatorEnd="point"` stops the crosshair at the hovered point, `indicatorEndColor` ramps its colour top → bottom, and `dotHaloBlur` softens the dot halo into a glow.
 
 <ComponentShowcase
-  code={`import { ChartTooltip, Line, LineBackdrop, LineChart } from "@bklitui/ui/charts";
+  code={`import { ChartTooltip } from "@/components/charts/tooltip";
+import { Line, LineChart } from "@/components/charts/line-chart";
+import { LineBackdrop } from "@/components/charts/line-backdrop";
 
 <LineChart
   data={data}
@@ -339,11 +344,9 @@ Projections extend the x-domain to the horizon and are not supported together wi
 </div>
 
 <ComponentShowcase
-  code={`import {
-  buildProjectionPath,
-  LineSeriesTerminalMarker,
-  ProjectionLine,
-} from "@bklitui/ui/charts";
+  code={`import { buildProjectionPath } from "@/components/charts/projection-utils";
+import { LineSeriesTerminalMarker } from "@/components/charts/line-series-terminal-marker";
+import { ProjectionLine } from "@/components/charts/projection-line";
 
 const projectionPath = buildProjectionPath({
   sourceData: chartData,
@@ -380,7 +383,7 @@ Open [Studio with a projection](/studio?chart=line-chart) via **Settings → Pro
 Shade a range between two per-row values — min/max, a confidence interval, or Bollinger bands — with [`Band`](/docs/utility/band). Place it before your `Line`s; it reveals and morphs with them and extends the y-domain to fit both edges. Use `withBollingerBands` to derive the edges from a series.
 
 <ComponentShowcase
-  code={`import { Band } from "@bklitui/ui/charts";
+  code={`import { Band } from "@/components/charts/band";
 
 // Each row: { date, value, valueUpper, valueLower }
 <LineChart data={data}>
@@ -401,7 +404,8 @@ Point `upperKey` / `lowerKey` at two series (actual vs projected, this year vs l
 Shade weekends with [`Weekends`](/docs/utility/weekends) and mark a due date with [`Deadline`](/docs/utility/deadline) — a line at the date plus a striped region that fades out to the right. Both render behind the series and only draw what is inside the visible x-domain, so they work with [brush zoom](#brush-zoom).
 
 <ComponentShowcase
-  code={`import { Deadline, Weekends } from "@bklitui/ui/charts";
+  code={`import { Deadline } from "@/components/charts/deadline";
+import { Weekends } from "@/components/charts/weekends";
 
 <LineChart data={data}>
   <Grid horizontal />
@@ -597,7 +601,9 @@ By default a line joins across rows whose value is `null`, `undefined` or `NaN`.
 Add markers to annotate specific dates on the chart:
 
 ```tsx
-import { LineChart, Line, ChartTooltip, ChartMarkers, MarkerTooltipContent, useActiveMarkers, type ChartMarker } from "@bklitui/ui/charts";
+import { LineChart, Line } from "@/components/charts/line-chart";
+import { ChartTooltip } from "@/components/charts/tooltip";
+import { ChartMarkers, MarkerTooltipContent, useActiveMarkers, type ChartMarker } from "@/components/charts/markers";
 
 const markers: ChartMarker[] = [
   {
@@ -668,7 +674,11 @@ Add click-drag and touch segment selection with composable components. The line 
 Click and drag (or two-finger touch on mobile) to select a range:
 
 ```tsx
-import { LineChart, Line, Grid, XAxis, ChartTooltip, SegmentBackground, SegmentLineFrom, SegmentLineTo } from "@bklitui/ui/charts";
+import { LineChart, Line } from "@/components/charts/line-chart";
+import { Grid } from "@/components/charts/grid";
+import { XAxis } from "@/components/charts/x-axis";
+import { ChartTooltip } from "@/components/charts/tooltip";
+import { SegmentBackground, SegmentLineFrom, SegmentLineTo } from "@/components/charts/segment";
 
 <LineChart data={data}>
   <Grid horizontal />
@@ -688,7 +698,7 @@ Use `SegmentBackground`, `SegmentLineFrom`, and `SegmentLineTo` independently �
 Use the `useChart` hook inside a child component to read the active selection:
 
 ```tsx
-import { useChart } from "@bklitui/ui/charts";
+import { useChart } from "@/components/charts/chart-context";
 
 function SelectionStats({ onSelectionChange }) {
   const { selection, data, xAccessor } = useChart();

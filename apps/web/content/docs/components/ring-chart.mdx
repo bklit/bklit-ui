@@ -25,7 +25,9 @@ Use the Bklit UI ring chart to show progress towards several goals at once, each
 The Ring Chart uses a composable API similar to other charts in the library. Build charts by combining components:
 
 ```tsx
-import { RingChart, Ring, RingCenter } from "@bklitui/ui/charts";
+import { RingChart } from "@/components/charts/ring-chart";
+import { Ring } from "@/components/charts/ring";
+import { RingCenter } from "@/components/charts/ring-center";
 
 const data = [
   { label: "Organic", value: 4250, maxValue: 5000, color: "#0ea5e9" },
@@ -127,7 +129,11 @@ Labels fade in as their ring starts filling and dim with the rings on hover.
 </ComponentPreview>
 
 ```tsx
-import { Ring, RingCenter, RingChart, RingGrid, RingLabels } from "@bklitui/ui/charts";
+import { Ring } from "@/components/charts/ring";
+import { RingCenter } from "@/components/charts/ring-center";
+import { RingChart } from "@/components/charts/ring-chart";
+import { RingGrid } from "@/components/charts/ring-grid";
+import { RingLabels } from "@/components/charts/ring-labels";
 
 // Three-quarter arc: 6 o'clock → 3 o'clock, labels in the open quadrant
 <RingChart data={data} startAngle={-Math.PI} endAngle={Math.PI / 2}>

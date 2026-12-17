@@ -33,7 +33,9 @@ A **dither** is a fill made of square cells. Each cell is on or off, and an orde
 `Area` and `Bar` take a `dither` prop. Pass `true` for the defaults or an object to tune it.
 
 ```tsx
-import { Area, AreaChart, Bar, BarChart } from "@bklitui/ui/charts";
+import { Area, AreaChart } from "@/components/charts/area-chart";
+import { Bar } from "@/components/charts/bar";
+import { BarChart } from "@/components/charts/bar-chart";
 
 <AreaChart data={data}>
   <Area dataKey="deployments" dither />
@@ -53,7 +55,9 @@ On a bar, each bar is solid at its value end and thins toward its base. It works
 For every other chart, use `DitherPattern`. It renders SVG `<pattern>` definitions, like [`PatternPreset`](/docs/utility/patterns). Put it inside the chart's children, give it an `id`, and reference it with `fill="url(#id)"`.
 
 ```tsx
-import { DitherPattern, PieChart, PieSlice } from "@bklitui/ui/charts";
+import { DitherPattern } from "@/components/charts/dither";
+import { PieChart } from "@/components/charts/pie-chart";
+import { PieSlice } from "@/components/charts/pie-slice";
 
 const fills = data.map((d, i) => ({ ...d, fill: `url(#pie-dither-${i})` }));
 

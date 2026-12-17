@@ -1820,11 +1820,9 @@ function makeAreaExamples(): ChartExample[] {
       title: "Area Chart - Projection Area",
       description:
         "History hands off to a hatched, fading forecast that crosses a dashed goal line",
-      code: `import {
-  buildProjectionPath,
-  LineSeriesTerminalMarker,
-  ProjectionLine,
-} from "@bklitui/ui/charts";
+      code: `import { buildProjectionPath } from "@/components/charts/projection-utils";
+import { LineSeriesTerminalMarker } from "@/components/charts/line-series-terminal-marker";
+import { ProjectionLine } from "@/components/charts/projection-line";
 
 const projectionPath = buildProjectionPath({
   sourceData: chartData,
@@ -2174,7 +2172,7 @@ const projectionPath = buildProjectionPath({
       title: "Area Chart - Loading",
       description:
         "Shimmering grid, pulsing foreground segment, and shimmer label while data loads",
-      code: `import { AreaChartLoading } from "@bklitui/ui/charts";
+      code: `import { AreaChartLoading } from "@/components/charts/area-chart-loading";
 
 <AreaChartLoading
   gridShimmerSync
@@ -3677,7 +3675,7 @@ function makeComposedExamples(): ChartExample[] {
       title: "Composed Chart — Pattern fills",
       description:
         "One SeriesBar with a fuchsia-400 diagonal pattern, one solid bar on theme colors; revenue line unchanged",
-      code: `import { PatternPreset } from "@bklitui/ui/charts";
+      code: `import { PatternPreset } from "@/components/charts/pattern-preset";
 
 <ComposedChart margin={{ top: 8, right: 8, bottom: 40, left: 8 }} data={data} aspectRatio="3 / 2" barGap={0} maxBarSize={22}>
   <PatternPreset
@@ -3785,7 +3783,7 @@ function makeComposedExamples(): ChartExample[] {
       title: "Composed Chart - Dither",
       description:
         "SeriesBar filled with a linear DitherPattern: dense at the top of the plot, breaking up toward the axis",
-      code: `import { DitherPattern } from "@bklitui/ui/charts";
+      code: `import { DitherPattern } from "@/components/charts/dither";
 
 <ComposedChart margin={{ top: 8, right: 8, bottom: 40, left: 8 }} data={data} xDataKey="date" aspectRatio="3 / 2" barGap={0} maxBarSize={22}>
   <DitherPattern color="var(--chart-3)" id="composed-dither" to={0.15} />
@@ -3937,11 +3935,9 @@ function makeLineExamples(): ChartExample[] {
       title: "Line Chart - Projection",
       description:
         "Target and auto forecasts with gradient dashed beziers and a terminal marker",
-      code: `import {
-  buildProjectionPath,
-  LineSeriesTerminalMarker,
-  ProjectionLine,
-} from "@bklitui/ui/charts";
+      code: `import { buildProjectionPath } from "@/components/charts/projection-utils";
+import { LineSeriesTerminalMarker } from "@/components/charts/line-series-terminal-marker";
+import { ProjectionLine } from "@/components/charts/projection-line";
 
 const targetProjectionPath = buildProjectionPath({
   sourceData: chartData,
@@ -4156,7 +4152,7 @@ const autoProjectionPath = buildProjectionPath({
       title: "Line Chart - Loading",
       description:
         "Shimmering grid, pulsing foreground segment, and shimmer label while data loads",
-      code: `import { LineChartLoading } from "@bklitui/ui/charts";
+      code: `import { LineChartLoading } from "@/components/charts/line-chart-loading";
 
 <LineChartLoading
   gridShimmerSync
@@ -5654,7 +5650,7 @@ function makePieExamples(): ChartExample[] {
       title: "Pie Chart - Dither",
       description:
         "Radial dither per slice: sparse at the centre, solid at the rim",
-      code: `import { DitherPattern } from "@bklitui/ui/charts";
+      code: `import { DitherPattern } from "@/components/charts/dither";
 
 const data = pieData.map((item, index) => ({
   ...item,
@@ -6016,7 +6012,7 @@ function makeRingExamples(): ChartExample[] {
       title: "Ring Chart - Dither",
       description:
         "Angular dither on each progress arc: a comet tail that turns solid at the value",
-      code: `import { DitherPattern } from "@bklitui/ui/charts";
+      code: `import { DitherPattern } from "@/components/charts/dither";
 
 const data = ringData.map((item, index) => ({
   ...item,
@@ -6998,7 +6994,7 @@ function makeGaugeExamples(): ChartExample[] {
       title: "Gauge - Dither",
       description:
         "A flat dither tone as the sector paint, with a progress ring outside",
-      code: `import { DitherPattern } from "@bklitui/ui/charts";
+      code: `import { DitherPattern } from "@/components/charts/dither";
 
 <Gauge
   arcStyle="none"
@@ -7177,7 +7173,7 @@ function makeSankeyExamples(): ChartExample[] {
       title: "Sankey Chart - Dither",
       description:
         "Links dithered in their source node's colour instead of a gradient",
-      code: `import { DitherPattern } from "@bklitui/ui/charts";
+      code: `import { DitherPattern } from "@/components/charts/dither";
 
 <SankeyChart data={data} ${sankeyLabeledExampleMarginSnippet} nodePadding={24} nodeWidth={16}>
   <SankeyLink
@@ -7361,7 +7357,7 @@ const levelStyles = [
       title: "Heatmap Chart - Loading",
       description:
         "Skeleton grid with cell shimmer while data loads (six months)",
-      code: `import { HeatmapChartLoading } from "@bklitui/ui/charts";
+      code: `import { HeatmapChartLoading } from "@/components/charts/heatmap";
 
 <HeatmapChartLoading
   data={data}
@@ -7426,7 +7422,7 @@ const levelStyles = [
       title: "Heatmap Chart - Monday Start",
       description:
         "Week starts on Monday with M–S labels and faded weekend rows (six months)",
-      code: `import { buildHeatmapRowOpacity } from "@bklitui/ui/charts";
+      code: `import { buildHeatmapRowOpacity } from "@/components/charts/heatmap";
 
 const weekendOpacity = buildHeatmapRowOpacity((row) => row >= 5, 0.35);
 
@@ -7470,7 +7466,8 @@ const weekendOpacity = buildHeatmapRowOpacity((row) => row >= 5, 0.35);
       title: "Heatmap Chart - Dither",
       description:
         "Levels as flat dither tones of one colour, like a one-ink print (six months)",
-      code: `import { DitherPattern, HEATMAP_DEFAULT_LEVEL_STYLES } from "@bklitui/ui/charts";
+      code: `import { DitherPattern } from "@/components/charts/dither";
+import { HEATMAP_DEFAULT_LEVEL_STYLES } from "@/components/charts/heatmap";
 
 const tones = [0.25, 0.5, 0.75, 1];
 
@@ -7638,7 +7635,7 @@ function makeChoroplethExamples(): ChartExample[] {
       title: "Choropleth Chart - Dither",
       description:
         "Visitor tiers as flat dither tones of one colour instead of a colour scale",
-      code: `import { DitherPattern } from "@bklitui/ui/charts";
+      code: `import { DitherPattern } from "@/components/charts/dither";
 
 const tones = [1, 0.7, 0.45, 0.25];
 
@@ -9109,7 +9106,7 @@ function makeFunnelExamples(): ChartExample[] {
       title: "Funnel Chart - Dither",
       description:
         "Each segment's core ring as a flat dither tone in its own colour, with solid halo rings",
-      code: `import { DitherPattern } from "@bklitui/ui/charts";
+      code: `import { DitherPattern } from "@/components/charts/dither";
 
 <FunnelChart
   data={[
@@ -9712,7 +9709,7 @@ function makeSunburstExamples(): ChartExample[] {
       title: "Sunburst Chart - Dither",
       description:
         "One radial dither per category: solid at the core, breaking into pixels toward the outer rings",
-      code: `import { DitherPattern } from "@bklitui/ui/charts";
+      code: `import { DitherPattern } from "@/components/charts/dither";
 
 <SunburstChart data={data} size={320}>
   <DitherPattern

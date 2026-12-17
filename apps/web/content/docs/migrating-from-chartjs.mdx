@@ -132,7 +132,10 @@ ChartJS.register(CategoryScale, LinearScale, PointElement, LineElement, Tooltip)
 
 ```tsx
 // Bklit UI
-import { ChartTooltip, Grid, Line, LineChart, XAxis } from "@bklitui/ui/charts";
+import { ChartTooltip } from "@/components/charts/tooltip";
+import { Grid } from "@/components/charts/grid";
+import { Line, LineChart } from "@/components/charts/line-chart";
+import { XAxis } from "@/components/charts/x-axis";
 
 <LineChart data={data}>
   <Grid horizontal />

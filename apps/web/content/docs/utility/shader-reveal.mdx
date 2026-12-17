@@ -26,11 +26,7 @@ It works on area, line, bar, pie, donut and radar charts. See every effect side 
 Or import it from the package:
 
 ```tsx
-import {
-  ChartShaderReveal,
-  ShaderReveal,
-  ShaderStage,
-} from "@bklitui/ui/charts";
+import { ChartShaderReveal, ShaderReveal, ShaderStage } from "@/components/charts/shader-reveal";
 ```
 
 ## Usage
@@ -40,14 +36,11 @@ import {
 Use `ChartShaderReveal` inside `AreaChart` or `LineChart`. It follows the chart's own clip reveal, so the light sits exactly on the edge of the sweep.
 
 ```tsx
-import {
-  Area,
-  AreaChart,
-  ChartShaderReveal,
-  ChartTooltip,
-  Grid,
-  XAxis,
-} from "@bklitui/ui/charts";
+import { Area, AreaChart } from "@/components/charts/area-chart";
+import { ChartShaderReveal } from "@/components/charts/shader-reveal";
+import { ChartTooltip } from "@/components/charts/tooltip";
+import { Grid } from "@/components/charts/grid";
+import { XAxis } from "@/components/charts/x-axis";
 
 export default function RevealedArea({ data }) {
   return (
@@ -78,7 +71,9 @@ For an area with a [dither](/docs/utility/dither) fill, set `shape="dom"`. The p
 Use `ShaderReveal` for every other chart. It needs no chart context: it finds the chart's SVG, watches the marks as they animate in and lights whatever has just appeared. Bars light as they rise, slices as they sweep, and a radar as it opens from the centre.
 
 ```tsx
-import { PieChart, PieSlice, ShaderReveal } from "@bklitui/ui/charts";
+import { PieChart } from "@/components/charts/pie-chart";
+import { PieSlice } from "@/components/charts/pie-slice";
+import { ShaderReveal } from "@/components/charts/shader-reveal";
 
 export default function RevealedDonut({ data }) {
   return (
@@ -145,7 +140,7 @@ The default, `mode="auto"`, picks capture only for `glitch` (with `distort` abov
 Capture needs two things: the chart wrapped in `ShaderStage`, and a browser with the HTML-in-canvas API (`drawElementImage`), which only Chrome has so far. Anywhere else the plugin falls back to overlay, so the chart always renders.
 
 ```tsx
-import { ShaderReveal, ShaderStage } from "@bklitui/ui/charts";
+import { ShaderReveal, ShaderStage } from "@/components/charts/shader-reveal";
 
 <ShaderStage>
   <BarChart data={data} xDataKey="month">

@@ -72,17 +72,15 @@ The enter reveal respects `prefers-reduced-motion`: lines, areas, bars and candl
 The preview above: daily revenue as points, its smoothed 7-day trend inside an expected-range band, and orders as quiet bars on a hidden axis. Rows look like `{ date, revenue, trend, low, high, orders }`.
 
 ```tsx
-import {
-  Band,
-  ChartTooltip,
-  ComposedChart,
-  Grid,
-  Line,
-  Scatter,
-  SeriesBar,
-  XAxis,
-  type YDomainOverride,
-} from "@bklitui/ui/charts";
+import { Band } from "@/components/charts/band";
+import { ChartTooltip } from "@/components/charts/tooltip";
+import { ComposedChart } from "@/components/charts/composed-chart";
+import { Grid } from "@/components/charts/grid";
+import { Line } from "@/components/charts/line-chart";
+import { Scatter } from "@/components/charts/scatter-chart";
+import { SeriesBar } from "@/components/charts/series-bar";
+import { XAxis } from "@/components/charts/x-axis";
+import { type YDomainOverride } from "@/components/charts/y-domain-utils";
 import { curveCatmullRom } from "d3-shape";
 
 const smooth = curveCatmullRom.alpha(0.42);

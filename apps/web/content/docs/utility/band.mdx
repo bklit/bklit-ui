@@ -37,7 +37,11 @@ import { OpenInStudioButton } from "@/components/docs/open-in-studio-button";
 - `null` / non-numeric edge values break the band into separate segments.
 
 ```tsx
-import { Band, ChartTooltip, Grid, Line, LineChart, XAxis } from "@bklitui/ui/charts";
+import { Band } from "@/components/charts/band";
+import { ChartTooltip } from "@/components/charts/tooltip";
+import { Grid } from "@/components/charts/grid";
+import { Line, LineChart } from "@/components/charts/line-chart";
+import { XAxis } from "@/components/charts/x-axis";
 
 const data = [
   { date: new Date("2024-01-01"), value: 142, valueUpper: 160, valueLower: 125 },
@@ -116,7 +120,8 @@ Use one `Band` per series and give each the same colour as its `Line` — for ex
 
 To draw the SMA as a dashed middle line, use a second, zero-height `Band` with the same key for both edges — unlike `Line`, it skips the warm-up `null`s.
 
-<ComponentShowcase code={`import { Band, withBollingerBands } from "@bklitui/ui/charts";
+<ComponentShowcase code={`import { Band } from "@/components/charts/band";
+import { withBollingerBands } from "@/components/charts/bollinger";
 
 // Adds priceUpper / priceLower / priceSma (null during the warm-up window)
 const bollingerData = withBollingerBands(data, {

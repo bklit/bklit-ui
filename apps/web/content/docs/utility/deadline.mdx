@@ -24,7 +24,11 @@ import { DeadlineCustomize, DeadlineCustomizePreview } from "@/components/docs/c
 `Deadline` marks a due date or point of no return: a vertical line at `date`, plus a region that extends right — to `endDate` or the plot edge — and fades out. Place it as a child of `LineChart`, `AreaChart`, `ComposedChart`, `CandlestickChart`, or a vertical `BarChart` with date rows. It renders in the underlay layer, behind series.
 
 ```tsx
-import { LineChart, Line, Grid, Deadline, ChartTooltip, XAxis } from "@bklitui/ui/charts";
+import { LineChart, Line } from "@/components/charts/line-chart";
+import { Grid } from "@/components/charts/grid";
+import { Deadline } from "@/components/charts/deadline";
+import { ChartTooltip } from "@/components/charts/tooltip";
+import { XAxis } from "@/components/charts/x-axis";
 
 <LineChart data={data}>
   <Grid horizontal />

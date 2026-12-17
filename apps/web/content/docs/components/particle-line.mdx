@@ -28,13 +28,10 @@ Use particle line when a React line chart should make an entrance: the series is
 Use `ParticleLine` inside `LineChart` in place of `Line`. It registers as a normal series, so the y-domain, `ChartTooltip` and legend treat it exactly like a `Line` — pass `stroke` for the tooltip dot and legend colour.
 
 ```tsx
-import {
-  ChartTooltip,
-  LineChart,
-  PARTICLE_LINE_GOLD,
-  ParticleLine,
-  XAxis,
-} from "@bklitui/ui/charts";
+import { ChartTooltip } from "@/components/charts/tooltip";
+import { LineChart } from "@/components/charts/line-chart";
+import { PARTICLE_LINE_GOLD, ParticleLine } from "@/components/charts/particle-line";
+import { XAxis } from "@/components/charts/x-axis";
 
 export default function ParticleChart({ data }) {
   return (

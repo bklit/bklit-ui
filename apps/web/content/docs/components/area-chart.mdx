@@ -66,7 +66,10 @@ Use the Bklit UI area chart to show how one or more values change over time as f
 The Area Chart uses the same composable API as the Line Chart. See the [charts gallery](/charts/area-chart) for interactive examples.
 
 ```tsx
-import { AreaChart, Area, Grid, XAxis, ChartTooltip } from "@bklitui/ui/charts";
+import { AreaChart, Area } from "@/components/charts/area-chart";
+import { Grid } from "@/components/charts/grid";
+import { XAxis } from "@/components/charts/x-axis";
+import { ChartTooltip } from "@/components/charts/tooltip";
 
 const data = [
   { date: new Date("2025-01-01"), revenue: 12000, costs: 8500 },
@@ -149,7 +152,12 @@ Renders a filled area on the chart with a gradient fill.
 Renders a filled area using an SVG pattern (`url(#id)`). Define the pattern (e.g. [`PatternPreset`](/docs/utility/patterns)) as a child of `AreaChart`, then pair `PatternArea` with an `Area` that has `fillOpacity={0}` for the stroke line. See [Patterns](/docs/utility/patterns) for every preset.
 
 <ComponentShowcase
-  code={`import { Area, AreaChart, ChartTooltip, Grid, PatternArea, PatternPreset, XAxis } from "@bklitui/ui/charts";
+  code={`import { Area, AreaChart } from "@/components/charts/area-chart";
+import { ChartTooltip } from "@/components/charts/tooltip";
+import { Grid } from "@/components/charts/grid";
+import { PatternArea } from "@/components/charts/pattern-area";
+import { PatternPreset } from "@/components/charts/pattern-preset";
+import { XAxis } from "@/components/charts/x-axis";
 
 <AreaChart data={data}>
   <PatternPreset id="area-doc-pattern" preset="diagonal-up" color="var(--chart-1)" />
@@ -340,7 +348,8 @@ By default an area joins across rows whose value is `null`, `undefined` or `NaN`
 Add [`Weekends`](/docs/utility/weekends) to shade Saturday and Sunday, and [`Deadline`](/docs/utility/deadline) to mark a due date with a fading region. Both sit behind the areas and follow brush zoom.
 
 <ComponentShowcase
-  code={`import { Deadline, Weekends } from "@bklitui/ui/charts";
+  code={`import { Deadline } from "@/components/charts/deadline";
+import { Weekends } from "@/components/charts/weekends";
 
 <AreaChart data={data}>
   <Grid horizontal />
@@ -359,16 +368,13 @@ Add [`Weekends`](/docs/utility/weekends) to shade Saturday and Sunday, and [`Dea
 Extend the area past the last data point with [`ProjectionLine`](/docs/utility/projection-line), and give the forecast its own fill with `areaFill`: `"pattern"`, a fading `"gradient"`, or `"solid"`. Pass a `target` to draw a goal line and ring the point where the forecast crosses it. `showGuides` adds dashed verticals at the hand-off and the crossing.
 
 <ComponentShowcase
-  code={`import {
-  AreaChart,
-  Area,
-  buildProjectionPath,
-  ChartTooltip,
-  Grid,
-  LineSeriesTerminalMarker,
-  ProjectionLine,
-  XAxis,
-} from "@bklitui/ui/charts";
+  code={`import { AreaChart, Area } from "@/components/charts/area-chart";
+import { buildProjectionPath } from "@/components/charts/projection-utils";
+import { ChartTooltip } from "@/components/charts/tooltip";
+import { Grid } from "@/components/charts/grid";
+import { LineSeriesTerminalMarker } from "@/components/charts/line-series-terminal-marker";
+import { ProjectionLine } from "@/components/charts/projection-line";
+import { XAxis } from "@/components/charts/x-axis";
 
 const projectionPath = buildProjectionPath({
   sourceData: data,
@@ -573,15 +579,14 @@ Set `dashFromIndex` on `Area` to draw a solid stroke through one data point, the
 Add markers to annotate specific dates on the chart:
 
 ```tsx
+import { AreaChart, Area } from "@/components/charts/area-chart";
+import { ChartTooltip } from "@/components/charts/tooltip";
 import {
-  AreaChart,
-  Area,
-  ChartTooltip,
   ChartMarkers,
   MarkerTooltipContent,
   useActiveMarkers,
   type ChartMarker,
-} from "@bklitui/ui/charts";
+} from "@/components/charts/markers";
 
 const markers: ChartMarker[] = [
   {
@@ -643,16 +648,11 @@ Add click-drag and touch segment selection with composable components. The area 
 ### Basic Usage
 
 ```tsx
-import {
-  AreaChart,
-  Area,
-  Grid,
-  XAxis,
-  ChartTooltip,
-  SegmentBackground,
-  SegmentLineFrom,
-  SegmentLineTo,
-} from "@bklitui/ui/charts";
+import { AreaChart, Area } from "@/components/charts/area-chart";
+import { Grid } from "@/components/charts/grid";
+import { XAxis } from "@/components/charts/x-axis";
+import { ChartTooltip } from "@/components/charts/tooltip";
+import { SegmentBackground, SegmentLineFrom, SegmentLineTo } from "@/components/charts/segment";
 
 <AreaChart data={data}>
   <Grid horizontal />
@@ -672,7 +672,7 @@ Use `SegmentBackground`, `SegmentLineFrom`, and `SegmentLineTo` independently â€
 Use the `useChart` hook inside a child component to read the active selection:
 
 ```tsx
-import { useChart } from "@bklitui/ui/charts";
+import { useChart } from "@/components/charts/chart-context";
 
 function SelectionStats({ onSelectionChange }) {
   const { selection, data, xAccessor } = useChart();

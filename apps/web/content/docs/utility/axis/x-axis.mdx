@@ -20,7 +20,9 @@ import { XAxisCustomize, XAxisCustomizePreview } from "@/components/docs/customi
 The XAxis component displays date labels along the bottom of line and area charts. It must be used inside a chart component (`LineChart` or `AreaChart`).
 
 ```tsx
-import { LineChart, Line, XAxis, ChartTooltip } from "@bklitui/ui/charts";
+import { LineChart, Line } from "@/components/charts/line-chart";
+import { XAxis } from "@/components/charts/x-axis";
+import { ChartTooltip } from "@/components/charts/tooltip";
 
 <LineChart data={data}>
   <Line dataKey="value" />

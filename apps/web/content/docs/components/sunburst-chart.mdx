@@ -24,15 +24,13 @@ Use the Bklit UI sunburst chart to explore hierarchical data, such as file sizes
 The Sunburst Chart uses a composable API. Map one `SunburstSegment` per arc in the layout, then add optional chrome for navigation and labels:
 
 ```tsx
-import {
-  buildArcs,
-  SunburstBreadcrumb,
-  SunburstCenter,
-  SunburstChart,
-  SunburstHint,
-  SunburstLabels,
-  SunburstSegment,
-} from "@bklitui/ui/charts";
+import { buildArcs } from "@/components/charts/sunburst";
+import { SunburstBreadcrumb } from "@/components/charts/sunburst-breadcrumb";
+import { SunburstCenter } from "@/components/charts/sunburst-center";
+import { SunburstChart } from "@/components/charts/sunburst-chart";
+import { SunburstHint } from "@/components/charts/sunburst-hint";
+import { SunburstLabels } from "@/components/charts/sunburst-labels";
+import { SunburstSegment } from "@/components/charts/sunburst-segment";
 
 const data = {
   name: "Revenue",
@@ -80,10 +78,7 @@ Click a segment with children to zoom in. Click the center hub or a breadcrumb c
 `SunburstBreadcrumb` is a chrome slot rendered above the SVG. Compose your own trail UI with `useSunburstBreadcrumbItems()`:
 
 ```tsx
-import {
-  SunburstBreadcrumb,
-  useSunburstBreadcrumbItems,
-} from "@bklitui/ui/charts";
+import { SunburstBreadcrumb, useSunburstBreadcrumbItems } from "@/components/charts/sunburst-breadcrumb";
 import {
   BreadcrumbItem,
   BreadcrumbLink,

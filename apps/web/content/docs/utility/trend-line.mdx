@@ -32,7 +32,11 @@ import {
 `TrendLine` fits a straight line through one series (`dataKey`) using linear least squares and draws it across the full data range. Place it as a child of `LineChart`, `AreaChart`, `BarChart` (vertical or horizontal), or `ComposedChart` — **after** the series so it draws on top.
 
 ```tsx
-import { LineChart, Line, Grid, TrendLine, ChartTooltip, XAxis } from "@bklitui/ui/charts";
+import { LineChart, Line } from "@/components/charts/line-chart";
+import { Grid } from "@/components/charts/grid";
+import { TrendLine } from "@/components/charts/trend-line";
+import { ChartTooltip } from "@/components/charts/tooltip";
+import { XAxis } from "@/components/charts/x-axis";
 
 <LineChart data={data}>
   <Grid horizontal />

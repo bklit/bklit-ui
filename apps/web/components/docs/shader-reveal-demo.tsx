@@ -1,5 +1,6 @@
 "use client";
 
+import { publicChartImports } from "@bklitui/studio/public-chart-imports";
 import {
   SHADER_REVEAL_EFFECT_PARAMS,
   SHADER_REVEAL_EFFECTS,
@@ -286,7 +287,7 @@ function shaderRevealSnippet(values: DemoValues) {
   const tree = capture
     ? ["<ShaderStage>", ...inner.map((l) => `  ${l}`), "</ShaderStage>"]
     : inner;
-  return `import {\n${imports.map((i) => `  ${i},`).join("\n")}\n} from "@bklitui/ui/charts";\n\n${tree.join("\n")}\n`;
+  return `${publicChartImports(imports)}\n\n${tree.join("\n")}\n`;
 }
 
 /** Top preview of the shader reveal docs: the chart side. */

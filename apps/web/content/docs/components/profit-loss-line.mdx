@@ -24,16 +24,11 @@ Use the profit/loss line to show a running balance or P&L over time. Segments ab
 Use `ProfitLossLine` inside `LineChart` for a single series that crosses zero. Pair it with a hidden `Line` (same `dataKey`) so the chart registers the series for the y-domain and tooltip. Highlight the zero baseline with `Grid highlightRowValues`.
 
 ```tsx
-import {
-  LineChart,
-  Line,
-  Grid,
-  XAxis,
-  ChartTooltip,
-  ProfitLossLine,
-  profitLossColor,
-  resolveProfitLossTooltipLabel,
-} from "@bklitui/ui/charts";
+import { LineChart, Line } from "@/components/charts/line-chart";
+import { Grid } from "@/components/charts/grid";
+import { XAxis } from "@/components/charts/x-axis";
+import { ChartTooltip } from "@/components/charts/tooltip";
+import { ProfitLossLine, profitLossColor, resolveProfitLossTooltipLabel } from "@/components/charts/profit-loss-line";
 import { curveLinear } from "d3-shape";
 
 const data = [

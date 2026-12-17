@@ -28,7 +28,7 @@ const DATA_KEY_MOBILE_RE = /dataKey="mobile"/;
 const INTERVAL_750_RE = /750/;
 const TREND_LINE_RE = /TrendLine/;
 const TREND_LINE_IMPORT_RE =
-  /import \{[^}]*TrendLine[^}]*\} from "@bklitui\/ui\/charts"/;
+  /import \{ TrendLine \} from "@\/components\/charts\/trend-line"/;
 const TREND_LINE_JSX_RE =
   /<TrendLine dataKey="mobile" stroke="var\(--chart-2\)" strokeStyle="solid" yAxisId="right" \/>/;
 const BAR_SHOW_VALUE_RE = /showValue/;
@@ -47,7 +47,7 @@ const SPARKLINE_DURATION_RE = /animationDuration=/;
 const PATTERN_PRESET_JSX_RE =
   /<PatternPreset id="studio-pattern-fill" preset="grid-dotted" color="var\(--chart-1\)" \/>/;
 const PATTERN_PRESET_IMPORT_RE =
-  /import \{[^}]*PatternPreset[^}]*\} from "@bklitui\/ui\/charts"/;
+  /import \{ PatternPreset \} from "@\/components\/charts\/pattern-preset"/;
 const LEGACY_PATTERN_COMPONENT_RE = /PatternLines|PatternCircles/;
 const AREA_LABEL_PROPS_RE =
   /showValue valueLabelMinCount=\{2\} valueLabelMaxCount=\{4\} fadeValueLabels/;

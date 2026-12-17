@@ -28,13 +28,11 @@ Data is an array of `{ time: number, value: number }` where `time` is Unix secon
 ### Basic Example
 
 ```tsx
-import {
-  LiveLineChart,
-  LiveLine,
-  ChartTooltip,
-  LiveXAxis,
-  LiveYAxis,
-} from "@bklitui/ui/charts";
+import { LiveLineChart } from "@/components/charts/live-line-chart";
+import { LiveLine } from "@/components/charts/live-line";
+import { ChartTooltip } from "@/components/charts/tooltip";
+import { LiveXAxis } from "@/components/charts/live-x-axis";
+import { LiveYAxis } from "@/components/charts/live-y-axis";
 
 const [data, setData] = useState([]);
 const [value, setValue] = useState(100);
@@ -153,7 +151,9 @@ Use **`ChartTooltip`** with **`showDatePill={false}`** and a custom **`content`*
 If you use **Grid** inside `LiveLineChart`, pass it the tick values `LiveYAxis` labels so horizontal grid lines align with the Y-axis labels. **`useLiveYAxisTickValues()`** returns them (it takes the same `minGap` and `allowDecimals` options as `LiveYAxis`); trim them to the visible domain, because the axis keeps ticks just past the edges to fade them in and out:
 
 ```tsx
-import { Grid, useLiveYAxisTickValues, useYScale } from "@bklitui/ui/charts";
+import { Grid } from "@/components/charts/grid";
+import { useLiveYAxisTickValues } from "@/components/charts/live-y-axis";
+import { useYScale } from "@/components/charts/chart-context";
 
 function LiveGridRows() {
   const yScale = useYScale();
@@ -183,7 +183,8 @@ Use [`Background`](/docs/utility/background) instead of `Grid` for a pattern fil
 `LiveLineChart` has no loading status of its own. A live chart's loading state is just a line, so render a [`LineChartLoading`](/docs/components/line-chart) while the stream connects, then swap in `LiveLineChart` once data starts arriving:
 
 ```tsx
-import { LineChartLoading, LiveLineChart } from "@bklitui/ui/charts";
+import { LineChartLoading } from "@/components/charts/line-chart-loading";
+import { LiveLineChart } from "@/components/charts/live-line-chart";
 
 function LiveRevenue({ connected, points }) {
   if (!connected) {

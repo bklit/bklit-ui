@@ -34,7 +34,7 @@ import {
   GlobeTooltip,
   GlobeViewToggle,
   GlobeZoomControls,
-} from "@bklitui/ui/charts";
+} from "@/components/charts/globe";
 import * as topojson from "topojson-client";
 
 const countries = topojson.feature(topology, topology.objects.countries);
@@ -214,7 +214,7 @@ Zoom in, zoom out and reset buttons. They work in both views; reset only shows w
 </ComponentPreview>
 
 ```tsx
-import { useGlobe } from "@bklitui/ui/charts";
+import { useGlobe } from "@/components/charts/globe";
 
 function Toolbar() {
   const { view, toggleView, zoom, zoomIn, zoomOut, resetZoom, focusPoint } =
