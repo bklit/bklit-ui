@@ -1,0 +1,23 @@
+{
+  "name": "bklit",
+  "displayName": "Bklit UI",
+  "description": "Install, compose, style and migrate Bklit UI charts, and name chart parts precisely. Bundles the four public skills (bklit-ui, bklit-ui-design, bklit-ui-migrate, bklit-ui-vocabulary) and the shadcn MCP server for the @bklit registry.",
+  "author": {
+    "name": "Bklit"
+  },
+  "homepage": "https://bklit.com/docs/skills",
+  "repository": "https://github.com/bklit/bklit-ui",
+  "license": "MIT",
+  "keywords": [
+    "charts",
+    "react",
+    "react-native",
+    "shadcn",
+    "data-visualization",
+    "recharts-migration"
+  ],
+  "category": "development",
+  "logo": "apps/web/public/img/bklit-mark.svg",
+  "skills": "./skills/",
+  "mcpServers": "./.cursor-plugin/mcp.json"
+}
