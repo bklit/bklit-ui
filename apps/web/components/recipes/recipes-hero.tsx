@@ -11,7 +11,6 @@ export const RECIPES_HERO_DESCRIPTION =
 export interface RecipesHeroSlots {
   search: ReactNode;
   filterMenu: ReactNode;
-  activeFilters: ReactNode;
   /** "63 recipes" or "3 recipes found". */
   count: string;
   /** Chart-type and category tags as one-click filters. */
@@ -44,7 +43,6 @@ export function RecipesCount({
 export function RecipesHero({
   search,
   filterMenu,
-  activeFilters,
   count,
   tagCloud,
 }: RecipesHeroSlots) {
@@ -64,15 +62,12 @@ export function RecipesHero({
             {RECIPES_HERO_DESCRIPTION}
           </p>
         </div>
-        <div className="flex flex-col gap-3">
-          <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:gap-4">
-            <div className="flex w-full items-center gap-2 sm:max-w-md">
-              <div className="min-w-0 flex-1">{search}</div>
-              {filterMenu}
-            </div>
-            <RecipesCount count={count} />
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:gap-4">
+          <div className="flex w-full items-center gap-2 sm:max-w-md">
+            <div className="min-w-0 flex-1">{search}</div>
+            {filterMenu}
           </div>
-          {activeFilters}
+          <RecipesCount count={count} />
         </div>
         <div className="max-w-2xl">{tagCloud}</div>
       </div>

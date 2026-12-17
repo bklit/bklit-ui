@@ -8,23 +8,37 @@
 >
   <title>One chart, many recipes: Hatched backdrop</title>
   <path
+    d="M104 275V336M140 259V336M176 271V336M212 229V336M248 215V336M284 231V336M320 197V336M356 205V336M392 179V336"
+    opacity="0.14"
+    stroke-dasharray="3 5"
+  />
+  <path d="M84 172H385" opacity="0.14" stroke-dasharray="3 5" />
+  <path
     d="M80 96L96 80M80 112L112 80M80 128L128 80M80 144L144 80M80 160L160 80M80 176L176 80M80 192L192 80M80 208L208 80M80 224L224 80M80 240L240 80M80 256L256 80M80 272L272 80M80 288L288 80M80 304L304 80M80 320L320 80M80 336L336 80M92 340L352 80M108 340L368 80M124 340L384 80M140 340L400 80M156 340L416 80M172 340L432 80M188 340L448 80M204 340L464 80M220 340L480 80M236 340L480 96M252 340L480 112M268 340L480 128M284 340L480 144M300 340L480 160M316 340L480 176M332 340L480 192M348 340L480 208M364 340L480 224M380 340L480 240M396 340L480 256M412 340L480 272M428 340L480 288M444 340L480 304M460 340L480 320M476 340L480 336"
     opacity="0.18"
   />
-  <path d="M80 340H480" opacity="0.32" />
+  <path d="M80 80V340H480" opacity="0.32" />
   <path
-    d="M96 268L132 252L168 264L204 222L240 208L276 224L312 190L348 198L384 172"
+    d="M74 288H80M74 236H80M74 184H80M74 132H80M74 80H80M104 340V346M140 340V346M176 340V346M212 340V346M248 340V346M284 340V346M320 340V346M356 340V346M392 340V346"
+    opacity="0.32"
   />
-  <g fill="currentColor" stroke="none">
-    <circle cx="96" cy="268" r="3" />
-    <circle cx="132" cy="252" r="3" />
-    <circle cx="168" cy="264" r="3" />
-    <circle cx="204" cy="222" r="3" />
-    <circle cx="240" cy="208" r="3" />
-    <circle cx="276" cy="224" r="3" />
-    <circle cx="312" cy="190" r="3" />
-    <circle cx="348" cy="198" r="3" />
-    <circle cx="384" cy="172" r="3" />
+  <path
+    d="M70 172H54M70 340H54M60 172V340M56 176l8 -8M56 344l8 -8"
+    opacity="0.32"
+  />
+  <path
+    d="M106.74 266.78L137.26 253.22M142.85 252.95L173.15 263.05M177.95 261.72L210.05 224.28M214.8 220.91L245.2 209.09M250.74 209.22L281.26 222.78M286.18 221.94L317.82 192.06M322.93 190.65L353.07 197.35M358.43 196.24L389.57 173.76"
+  />
+  <g>
+    <circle cx="104" cy="268" r="3" />
+    <circle cx="140" cy="252" r="3" />
+    <circle cx="176" cy="264" r="3" />
+    <circle cx="212" cy="222" r="3" />
+    <circle cx="248" cy="208" r="3" />
+    <circle cx="284" cy="224" r="3" />
+    <circle cx="320" cy="190" r="3" />
+    <circle cx="356" cy="198" r="3" />
+    <circle cx="392" cy="172" r="3" />
   </g>
   <text
     fill="currentColor"
@@ -32,9 +46,22 @@
     opacity="0.72"
     stroke="none"
     style="font-family:Cal Sans, sans-serif"
+    text-anchor="start"
     x="80"
-    y="372"
+    y="374"
   >
     Hatched backdrop
+  </text>
+  <text
+    fill="currentColor"
+    font-size="11"
+    opacity="0.5"
+    stroke="none"
+    style="font-family:Cal Sans, sans-serif"
+    text-anchor="end"
+    x="52"
+    y="260"
+  >
+    168
   </text>
 </svg>

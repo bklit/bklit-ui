@@ -28,11 +28,7 @@ import type { Recipe, RecipeCategory } from "@/lib/recipes/types";
 import { cn } from "@/lib/utils";
 import { recipeCategories, recipes } from "./definitions";
 import { RecipeViewer } from "./recipe-viewer";
-import {
-  type RecipeFilterGroup,
-  RecipesActiveFilters,
-  RecipesFilterMenu,
-} from "./recipes-filters";
+import { type RecipeFilterGroup, RecipesFilterMenu } from "./recipes-filters";
 import { RecipesHero, type RecipesHeroSlots } from "./recipes-hero";
 import {
   type RecipeSuggestion,
@@ -65,6 +61,30 @@ const TAG_RANK = (() => {
       ([id, facet]) => [`category:${id}`, facet.count] as const
     ),
   ]);
+})();
+
+const TRAILING_S = /s$/;
+const NON_LETTERS = /[^A-Za-z]+/;
+const singular = (word: string) => word.toLowerCase().replace(TRAILING_S, "");
+
+/**
+ * Chart-type tags whose name a category already carries ("Gauge" next to
+ * "Gauges", "Pie" and "Ring" next to "Pie & ring"). The cloud keeps the
+ * category and drops the chart type, unless that chart filter is active (then
+ * it shows, toggled on, so it can be turned off). The Filters menu and search
+ * still offer every chart type.
+ */
+const SHADOWED = (() => {
+  const categoryWords = new Set(
+    recipeCategories.flatMap((category) =>
+      category.title.split(NON_LETTERS).filter(Boolean).map(singular)
+    )
+  );
+  return new Set(
+    search.chartTypes
+      .filter((type) => categoryWords.has(singular(type.label)))
+      .map((type) => `chart:${type.id}`)
+  );
 })();
 
 interface GalleryState {
@@ -208,9 +228,6 @@ function RecipesGalleryView({
       },
     ];
   }, [query, charts, categories]);
-  const activeFilters = filterGroups
-    .flatMap((group) => group.options)
-    .filter((option) => option.checked);
   const { items, page, pageCount } = paginate(filtered, state.page);
   const sections = recipeCategories
     .map((category) => ({
@@ -335,13 +352,6 @@ function RecipesGalleryView({
     filterMenu: (
       <RecipesFilterMenu groups={filterGroups} onToggle={toggleFilter} />
     ),
-    activeFilters: (
-      <RecipesActiveFilters
-        onClearAll={() => updateFilters({ chart: null, category: null })}
-        onRemove={toggleFilter}
-        options={activeFilters}
-      />
-    ),
     count: filtering
       ? `${plural(filtered.length, "recipe")} found`
       : plural(orderedRecipes.length, "recipe"),
@@ -350,9 +360,11 @@ function RecipesGalleryView({
         onToggle={toggleFilter}
         options={filterGroups
           .flatMap((group) => group.options)
+          .filter((option) => option.checked || !SHADOWED.has(option.key))
           .sort(
             (a, b) => (TAG_RANK.get(b.key) ?? 0) - (TAG_RANK.get(a.key) ?? 0)
           )}
+        totals={TAG_RANK}
       />
     ),
   };

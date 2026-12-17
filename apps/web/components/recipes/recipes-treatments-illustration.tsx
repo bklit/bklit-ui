@@ -1,9 +1,11 @@
 "use client";
 
-// Hero drawing for /recipes: "One chart, many recipes" (plotter, compact view:
-// no text inside the SVG, 1px non-scaling strokes).
+// Hero drawing for /recipes: "One chart, many recipes" (plotter wireframe,
+// compact view: no text inside the SVG, 1px non-scaling strokes).
 //
-// One line chart holds still while real gallery recipes take turns on it:
+// A construction skeleton (axes, ticks, dashed drop guides, a peak dimension,
+// the series between open nodes) holds still while real gallery recipes are
+// laid over it as wireframe overlays:
 // Grid lines → Hatched backdrop → Dot matrix → Range band → Forecast
 // projection. Each change: the outgoing recipe fades (700 ms) while the next
 // is drawn in left to right behind a faint pen line (1.2 s), both ease-in-out;
@@ -17,23 +19,29 @@
 import { useEffect, useId, useRef, useState } from "react";
 import { cn } from "@/lib/utils";
 import {
+  axes,
   bandBounds,
   bandFill,
-  baseline,
-  DOT_R,
+  bandWhiskers,
+  dimension,
+  drops,
   forecast,
   forecastEnd,
+  forecastGuides,
+  forecastTick,
   grid,
-  handOff,
   hatch,
-  line,
-  MATRIX_DOT_R,
-  matrixDots,
+  MATRIX_R,
+  matrixPoints,
+  NODE_R,
+  nodes,
+  peakGuide,
   RECIPES,
   REEL_VIEWBOX,
   RING_R,
   STILL_INDEX,
-  vertices,
+  series,
+  ticks,
 } from "./recipe-reel-geometry";
 
 const TIMING = { wipe: 1200, fade: 700, hold: 3000 };
@@ -71,33 +79,28 @@ function poseAt(elapsed: number): Pose {
   };
 }
 
-function SeriesDots() {
-  return (
-    <g fill="currentColor" stroke="none">
-      {vertices.map(([cx, cy]) => (
-        <circle cx={cx} cy={cy} key={cx} r={DOT_R} />
-      ))}
-    </g>
-  );
-}
-
-/** One layer per recipe, in RECIPES order. Series dots belong to the layers. */
+/**
+ * One wireframe overlay per recipe, in RECIPES order, laid over the fixed
+ * skeleton. Only the Range band carries the drawing's one highlight.
+ */
 const LAYERS = [
   <g key="grid">
     <path d={grid} opacity={0.14} vectorEffect={NS} />
-    <SeriesDots />
   </g>,
   <g key="hatch">
     <path d={hatch} opacity={0.18} vectorEffect={NS} />
-    <SeriesDots />
   </g>,
-  <g key="matrix">
-    <g fill="currentColor" fillOpacity={0.32} stroke="none">
-      {matrixDots.map(([cx, cy]) => (
-        <circle cx={cx} cy={cy} key={`${cx}-${cy}`} r={MATRIX_DOT_R} />
-      ))}
-    </g>
-    {vertices.map(([cx, cy]) => (
+  <g key="matrix" opacity={0.32}>
+    {matrixPoints.map(([cx, cy]) => (
+      <circle
+        cx={cx}
+        cy={cy}
+        key={`${cx}-${cy}`}
+        r={MATRIX_R}
+        vectorEffect={NS}
+      />
+    ))}
+    {nodes.map(([cx, cy]) => (
       <circle cx={cx} cy={cy} key={cx} r={RING_R} vectorEffect={NS} />
     ))}
   </g>,
@@ -109,24 +112,29 @@ const LAYERS = [
       strokeDasharray={DASH}
       vectorEffect={NS}
     />
-    <SeriesDots />
+    <path d={bandWhiskers} opacity={0.32} vectorEffect={NS} />
   </g>,
   <g key="forecast">
-    <path d={handOff} opacity={0.14} vectorEffect={NS} />
     <path
       d={forecast}
       opacity={0.32}
       strokeDasharray={DASH}
       vectorEffect={NS}
     />
+    <path
+      d={forecastGuides}
+      opacity={0.14}
+      strokeDasharray={DASH}
+      vectorEffect={NS}
+    />
+    <path d={forecastTick} opacity={0.32} vectorEffect={NS} />
     <circle
       cx={forecastEnd[0]}
       cy={forecastEnd[1]}
-      fill="currentColor"
-      r={DOT_R}
-      stroke="none"
+      opacity={0.32}
+      r={NODE_R}
+      vectorEffect={NS}
     />
-    <SeriesDots />
   </g>,
 ];
 
@@ -250,6 +258,18 @@ export function RecipesTreatmentsIllustration({
             </clipPath>
           ))}
         </defs>
+        <path
+          d={drops}
+          opacity={0.14}
+          strokeDasharray={DASH}
+          vectorEffect={NS}
+        />
+        <path
+          d={peakGuide}
+          opacity={0.14}
+          strokeDasharray={DASH}
+          vectorEffect={NS}
+        />
         {LAYERS.map((layer, i) => (
           <g
             clipPath={`url(#${id}-clip-${i})`}
@@ -262,11 +282,16 @@ export function RecipesTreatmentsIllustration({
             {layer}
           </g>
         ))}
-        <path d={baseline} opacity={0.32} vectorEffect={NS} />
-        <path d={line} vectorEffect={NS} />
+        <path d={axes} opacity={0.32} vectorEffect={NS} />
+        <path d={ticks} opacity={0.32} vectorEffect={NS} />
+        <path d={dimension} opacity={0.32} vectorEffect={NS} />
+        <path d={series} vectorEffect={NS} />
+        {nodes.map(([cx, cy]) => (
+          <circle cx={cx} cy={cy} key={cx} r={NODE_R} vectorEffect={NS} />
+        ))}
         <path d="" opacity={0} ref={penRef} vectorEffect={NS} />
       </svg>
-      <p className="ps-[3.7%] text-muted-foreground text-xs">
+      <p className="ps-[8%] text-muted-foreground text-xs">
         <span className="text-foreground/72">{RECIPES[index]}</span>
         <span className="tabular-nums">
           {" "}

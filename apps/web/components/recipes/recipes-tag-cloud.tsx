@@ -5,7 +5,7 @@ import { cn } from "@/lib/utils";
 import type { RecipeFilterOption } from "./recipes-filters";
 
 /** Tags shown before the rest are left to the Filters menu. */
-const MAX_TAGS = 18;
+const MAX_TAGS = 17;
 /** Width of the right-edge fade, px. */
 const FADE_X = 48;
 /** Bottom fade: full opacity above 40% of the height, zero at 115%. */
@@ -46,15 +46,21 @@ function applyFade(list: HTMLUListElement) {
  * the Filters menu). `options` arrive in a fixed order (biggest groups first),
  * so the first row — the one that isn't faded — holds what most people want,
  * and tags don't jump around as filters change. A selected tag past the cap
- * is still shown. Flush left with the hero text; on phones one row that
+ * is still shown, toggled on (clicking it again turns it off), so the cloud is
+ * the only place active filters appear. Counts are library totals in one
+ * format; the live result is the "N recipes found" count. A tag that would
+ * leave no results is dimmed and disabled. Flush left with the hero text; on phones one row that
  * scrolls sideways, from `sm` up a wrapping cloud.
  */
 export function RecipesTagCloud({
   options,
+  totals,
   onToggle,
   className,
 }: {
   options: RecipeFilterOption[];
+  /** Recipes per tag across the whole library (static, one count format). */
+  totals: ReadonlyMap<string, number>;
   onToggle: (key: string) => void;
   className?: string;
 }) {
@@ -109,8 +115,7 @@ export function RecipesTagCloud({
             >
               {option.label}
               <span className="text-muted-foreground/72 text-xs tabular-nums">
-                {option.facet.added ? "+" : ""}
-                {option.facet.count}
+                {totals.get(option.key) ?? 0}
               </span>
             </button>
           </li>
