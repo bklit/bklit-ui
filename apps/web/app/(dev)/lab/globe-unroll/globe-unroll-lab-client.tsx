@@ -1,6 +1,10 @@
 "use client";
 
-import { CHART_SCALE_VARS, renderPatternPreset } from "@bklitui/ui/charts";
+import {
+  CHART_SCALE_VARS,
+  defaultChoroplethColors,
+  renderPatternPreset,
+} from "@bklitui/ui/charts";
 import {
   type GeoPermissibleObjects,
   geoArea,
@@ -29,6 +33,7 @@ import {
   quantileThresholds,
 } from "./analytics-data";
 import { ControlsPanel, SliderRow } from "./controls-panel";
+import { buildDotField, drawDotField } from "./dot-globe";
 import { DEFAULT_CONFIG, DOT_COLOR_VARS, type LabConfig } from "./lab-config";
 import {
   angleDelta,
@@ -177,6 +182,15 @@ export function GlobeUnrollLabClient() {
     geometry: GeoPermissibleObjects;
   } | null>(null);
   const featureRefs = useRef<(SVGPathElement | null)[]>([]);
+  const gridCanvasRef = useRef<HTMLCanvasElement>(null);
+  const colorProbeRef = useRef<HTMLSpanElement>(null);
+  const colorCacheRef = useRef(new Map<string, string>());
+  // Dot grid colour/alpha per country, refreshed every render for the rAF loop.
+  const gridPaintRef = useRef<{
+    color: (index: number) => string;
+    alpha: (index: number) => number;
+    oceanAlpha: number;
+  }>({ color: () => "var(--chart-1)", alpha: () => 1, oceanAlpha: 0 });
   const cityRefs = useRef(new Map<string, SVGGElement>());
 
   // Mutable frame state the rAF loop reads, so animation never re-renders React.
@@ -221,6 +235,21 @@ export function GlobeUnrollLabClient() {
   );
   const countriesRef = useRef(countries);
   countriesRef.current = countries;
+
+  // Dot grid lattice on the sphere; rebuilt only when its shape changes.
+  const dotField = useMemo(
+    () =>
+      config.render === "dots"
+        ? buildDotField(
+            countries.map((c) => c.feature),
+            config.gridGap,
+            config.gridLattice
+          )
+        : null,
+    [countries, config.render, config.gridGap, config.gridLattice]
+  );
+  const dotFieldRef = useRef(dotField);
+  dotFieldRef.current = dotField;
 
   const thresholds = useMemo(
     () =>
@@ -349,6 +378,23 @@ export function GlobeUnrollLabClient() {
     []
   );
 
+  /** CSS colour (vars, color-mix) → a string canvas can paint, cached. */
+  const resolveColor = useCallback((css: string): string => {
+    const cache = colorCacheRef.current;
+    const hit = cache.get(css);
+    if (hit) {
+      return hit;
+    }
+    const probe = colorProbeRef.current;
+    if (!probe) {
+      return "#888";
+    }
+    probe.style.color = css;
+    const resolved = getComputedStyle(probe).color || "#888";
+    cache.set(css, resolved);
+    return resolved;
+  }, []);
+
   // biome-ignore lint/complexity/noExcessiveCognitiveComplexity: one imperative pass over sphere, countries and dots
   const draw = useCallback(() => {
     const { width, height } = sizeRef.current;
@@ -378,7 +424,46 @@ export function GlobeUnrollLabClient() {
     }
 
     const cfg = configRef.current;
-    if (cfg.patternTarget !== "none" && cfg.patternAnchor === "surface") {
+    const field = dotFieldRef.current;
+    if (cfg.render === "dots" && field) {
+      const canvas = gridCanvasRef.current;
+      const ctx = canvas?.getContext("2d");
+      if (canvas && ctx) {
+        const dpr = Math.min(2, window.devicePixelRatio || 1);
+        if (canvas.width !== Math.round(width * dpr)) {
+          canvas.width = Math.round(width * dpr);
+          canvas.height = Math.round(height * dpr);
+        }
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        ctx.clearRect(0, 0, width, height);
+        const paint = gridPaintRef.current;
+        drawDotField(
+          ctx,
+          field,
+          projection,
+          frame,
+          {
+            dotSize: cfg.gridDotSize,
+            zoomDotSize: cfg.gridZoomDotSize,
+            maxZoom: Math.max(cfg.maxZoom, cfg.cityZoom),
+            ocean: cfg.gridOcean,
+            oceanScale: cfg.gridOceanScale,
+            foreshorten: cfg.gridForeshorten,
+          },
+          {
+            colorFor: (index) => resolveColor(paint.color(index)),
+            alphaFor: paint.alpha,
+            oceanColor: resolveColor("var(--chart-scale-01)"),
+            oceanAlpha: paint.oceanAlpha,
+          }
+        );
+      }
+    }
+    if (
+      cfg.render === "fill" &&
+      cfg.patternTarget !== "none" &&
+      cfg.patternAnchor === "surface"
+    ) {
       // On-surface hatching: lon/lat lattice through the same projection.
       const cam = cameraRef.current;
       const { spacing, window } = surfaceLattice(
@@ -402,7 +487,11 @@ export function GlobeUnrollLabClient() {
         "d",
         hatchPath(hatchCacheRef.current.geometry) ?? ""
       );
-    } else if (cfg.patternTarget !== "none" && cfg.patternAnchor === "follow") {
+    } else if (
+      cfg.render === "fill" &&
+      cfg.patternTarget !== "none" &&
+      cfg.patternAnchor === "follow"
+    ) {
       // Follow: pin each country's tile origin to its projected centre.
       const scale = cfg.followScale ? cameraRef.current.zoom : 1;
       for (const indices of patternGroupsRef.current.values()) {
@@ -447,14 +536,21 @@ export function GlobeUnrollLabClient() {
         `translate(${point[0].toFixed(1)},${point[1].toFixed(1)})`
       );
     }
-  }, [frameFor]);
+  }, [frameFor, resolveColor]);
 
   // Config / size / data changes re-draw on the next frame.
   useEffect(() => {
     if (config && size && countries && cities) {
       dirtyRef.current = true;
     }
-  }, [config, size, countries, cities]);
+  }, [config, size, countries, cities, hover, focus]);
+
+  // Theme or palette changes: re-resolve canvas colours.
+  useEffect(() => {
+    if (config) {
+      colorCacheRef.current.clear();
+    }
+  }, [config]);
 
   // One rAF loop: tween progress + camera, auto-spin, draw when something moved.
   useEffect(() => {
@@ -740,8 +836,12 @@ export function GlobeUnrollLabClient() {
     animateTo(to);
   }, [animateTo, target]);
 
-  const onPointerDown = (event: ReactPointerEvent<SVGSVGElement>) => {
+  const onPointerDown = (event: ReactPointerEvent<HTMLDivElement>) => {
     const downTarget = event.target;
+    // Overlay controls (reset zoom) keep their own clicks.
+    if (downTarget instanceof Element && downTarget.closest("button")) {
+      return;
+    }
     event.currentTarget.setPointerCapture(event.pointerId);
     dragRef.current = {
       x: event.clientX,
@@ -753,7 +853,7 @@ export function GlobeUnrollLabClient() {
     };
   };
 
-  const onPointerMove = (event: ReactPointerEvent<SVGSVGElement>) => {
+  const onPointerMove = (event: ReactPointerEvent<HTMLDivElement>) => {
     const drag = dragRef.current;
     if (!drag) {
       return;
@@ -868,13 +968,40 @@ export function GlobeUnrollLabClient() {
 
   const countryOpacity = (name: string): number => {
     if (config.dimOthers && spotlight) {
-      return name === spotlight ? 1 : 0.35;
+      return name === spotlight ? 1 : config.fadedOpacity;
     }
     if (hoveredCountry) {
-      return hoveredCountry.name === name ? 1 : 0.6;
+      return hoveredCountry.name === name ? 1 : config.fadedOpacity;
     }
     return 1;
   };
+
+  const gridColor = (index: number): string => {
+    if (config.gridColor === "single") {
+      return "var(--chart-1)";
+    }
+    if (config.gridColor === "regions") {
+      return (
+        defaultChoroplethColors[index % defaultChoroplethColors.length] ??
+        "var(--chart-1)"
+      );
+    }
+    return solidFill(countries[index]?.visitors ?? null);
+  };
+
+  const edgeFade = Math.min(45, Math.max(0, config.gridEdgeFade));
+
+  gridPaintRef.current = {
+    color: gridColor,
+    alpha: (index) => countryOpacity(countries[index]?.name ?? ""),
+    oceanAlpha:
+      config.gridHideOceanOnFocus && focus ? 0 : config.gridOceanOpacity,
+  };
+
+  const edgeMask =
+    edgeFade > 0
+      ? `linear-gradient(to right, transparent, black ${edgeFade}%, black ${100 - edgeFade}%, transparent), linear-gradient(to bottom, transparent, black ${edgeFade}%, black ${100 - edgeFade}%, transparent)`
+      : undefined;
 
   const patternDefs = useMemo(() => {
     if (config.patternTarget === "none") {
@@ -932,7 +1059,9 @@ export function GlobeUnrollLabClient() {
   }, [colors, config, patternGroups]);
 
   const surfaceOverlay =
-    config.patternTarget !== "none" && config.patternAnchor === "surface"
+    config.render === "fill" &&
+    config.patternTarget !== "none" &&
+    config.patternAnchor === "surface"
       ? [...patternGroups.keys()].map((group) => {
           const color = groupColor(group);
           const dotsStyle = config.surfaceStyle === "dots";
@@ -1007,9 +1136,16 @@ export function GlobeUnrollLabClient() {
           </div>
 
           <div
-            className="relative aspect-[16/9] w-full overflow-hidden rounded-xl border bg-background"
+            className="relative aspect-[16/9] w-full touch-none select-none overflow-hidden rounded-xl border bg-background"
+            onPointerCancel={onPointerUp}
+            onPointerDown={onPointerDown}
+            onPointerLeave={() => setHover(null)}
+            onPointerMove={onPointerMove}
+            onPointerUp={onPointerUp}
             ref={stageRef}
+            style={{ cursor: dragging ? "grabbing" : "grab" }}
           >
+            <span aria-hidden="true" className="hidden" ref={colorProbeRef} />
             {isLoading && (
               <div className="absolute inset-0 flex items-center justify-center text-muted-foreground text-sm">
                 Loading map data…
@@ -1022,19 +1158,17 @@ export function GlobeUnrollLabClient() {
             )}
             <svg
               aria-label="World map"
-              className="absolute inset-0 size-full touch-none select-none"
+              className="absolute inset-0 size-full"
               height={size.height}
-              onPointerCancel={onPointerUp}
-              onPointerDown={onPointerDown}
-              onPointerLeave={() => setHover(null)}
-              onPointerMove={onPointerMove}
-              onPointerUp={onPointerUp}
               role="img"
-              style={{ cursor: dragging ? "grabbing" : "grab" }}
               width={size.width}
             >
               {patternDefs}
-              <path fill="var(--muted)" fillOpacity={0.5} ref={sphereRef} />
+              <path
+                fill={config.sphereFill ? "var(--muted)" : "transparent"}
+                fillOpacity={0.5}
+                ref={sphereRef}
+              />
               {config.graticule && (
                 <path
                   fill="none"
@@ -1044,12 +1178,19 @@ export function GlobeUnrollLabClient() {
                   strokeWidth={0.5}
                 />
               )}
-              <g stroke="var(--background)" strokeWidth={config.borderWidth}>
+              <g
+                stroke="var(--background)"
+                strokeWidth={config.render === "dots" ? 0 : config.borderWidth}
+              >
                 {countries.map((item, index) => (
                   <path
                     className="transition-[fill-opacity] duration-200"
                     data-country={index}
-                    fill={fillFor(item.visitors, index)}
+                    fill={
+                      config.render === "dots"
+                        ? "transparent"
+                        : fillFor(item.visitors, index)
+                    }
                     fillOpacity={countryOpacity(item.name)}
                     id={`${PATTERN_PREFIX}-country-${index}`}
                     key={item.name || index}
@@ -1073,6 +1214,31 @@ export function GlobeUnrollLabClient() {
                   strokeWidth={1}
                 />
               )}
+            </svg>
+            {config.render === "dots" && (
+              <canvas
+                className="pointer-events-none absolute inset-0 size-full"
+                ref={(el) => {
+                  gridCanvasRef.current = el;
+                  if (el) {
+                    dirtyRef.current = true;
+                  }
+                }}
+                style={{
+                  maskImage: edgeMask,
+                  maskComposite: "intersect",
+                  WebkitMaskImage: edgeMask,
+                  WebkitMaskComposite: "source-in",
+                }}
+              />
+            )}
+            {/* Top layer: city dots above the dot grid canvas. */}
+            <svg
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-0 size-full"
+              height={size.height}
+              width={size.width}
+            >
               {config.dots &&
                 cities.map((city) => {
                   const r = dotRadius(config, city.users);
@@ -1084,7 +1250,7 @@ export function GlobeUnrollLabClient() {
                   const ping = pings[city.id] ?? 0;
                   return (
                     <g
-                      className="cursor-pointer"
+                      className="pointer-events-auto cursor-pointer"
                       data-city={city.id}
                       key={city.id}
                       onPointerMove={(event) => {
@@ -1171,7 +1337,11 @@ export function GlobeUnrollLabClient() {
                     <span className="flex items-center gap-1.5" key={b}>
                       <svg aria-hidden="true" height={10} width={14}>
                         <rect
-                          fill={fillFor(Math.max(1, lo))}
+                          fill={
+                            config.render === "dots"
+                              ? solidFill(Math.max(1, lo))
+                              : fillFor(Math.max(1, lo))
+                          }
                           height={10}
                           rx={2}
                           width={14}
@@ -1187,7 +1357,16 @@ export function GlobeUnrollLabClient() {
                 })}
                 <span className="flex items-center gap-1.5">
                   <svg aria-hidden="true" height={10} width={14}>
-                    <rect fill={fillFor(null)} height={10} rx={2} width={14} />
+                    <rect
+                      fill={
+                        config.render === "dots"
+                          ? solidFill(null)
+                          : fillFor(null)
+                      }
+                      height={10}
+                      rx={2}
+                      width={14}
+                    />
                   </svg>
                   <span>No data</span>
                 </span>

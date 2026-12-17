@@ -201,6 +201,11 @@ export function frameScale(frame: MorphFrame): number {
   );
 }
 
+/** How flat the frame is (0 = globe, 1 = flat), after phasing. */
+export function frameShape(frame: MorphFrame): number {
+  return phases(frame.progress, frame.straightenFirst).shape;
+}
+
 /** Visible cap at this frame (degrees from the view centre); null = all. */
 export function frameClipAngle(frame: MorphFrame): number | null {
   const { shape } = phases(frame.progress, frame.straightenFirst);

@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Slider } from "@/components/ui/slider";
 import { Switch } from "@/components/ui/switch";
 import { PillPicker } from "../regression/lab-controls";
+import { DOT_LATTICE_LABELS, type DotLattice } from "./dot-globe";
 import {
   DOT_COLOR_LABELS,
   DOT_LABEL_LABELS,
@@ -14,6 +15,8 @@ import {
   type DotLabels,
   type DotPulse,
   type DotSizing,
+  GRID_COLOR_LABELS,
+  type GridColor,
   LAB_PATTERN_PRESETS,
   type LabConfig,
   PALETTE_LABELS,
@@ -235,6 +238,122 @@ export function ControlsPanel({
           onChange={(v) => set("dimOthers", v)}
         />
       </Section>
+
+      <Section title="Render">
+        <PillPicker
+          label="Countries as"
+          onChange={(v: "fill" | "dots") => set("render", v)}
+          options={[
+            { value: "fill", label: "Fill" },
+            { value: "dots", label: "Dot grid" },
+          ]}
+          value={config.render}
+        />
+        <SliderRow
+          format={fixed2}
+          label="Faded opacity (hover / focus)"
+          max={1}
+          min={0}
+          onChange={(v) => set("fadedOpacity", v)}
+          step={0.05}
+          value={config.fadedOpacity}
+        />
+        <SwitchRow
+          checked={config.sphereFill}
+          label="Sphere fill"
+          onChange={(v) => set("sphereFill", v)}
+        />
+      </Section>
+
+      {config.render === "dots" && (
+        <Section title="Dot grid">
+          <PillPicker
+            label="Lattice"
+            onChange={(v: DotLattice) => set("gridLattice", v)}
+            options={options(DOT_LATTICE_LABELS)}
+            value={config.gridLattice}
+          />
+          <SliderRow
+            format={(v) => `${v}°`}
+            label="Grid size"
+            max={5}
+            min={0.6}
+            onChange={(v) => set("gridGap", v)}
+            step={0.1}
+            value={config.gridGap}
+          />
+          <SliderRow
+            format={fixed2}
+            label="Dot size"
+            max={1}
+            min={0.1}
+            onChange={(v) => set("gridDotSize", v)}
+            step={0.05}
+            value={config.gridDotSize}
+          />
+          <SliderRow
+            format={fixed2}
+            label="Zoomed dot size"
+            max={1}
+            min={0.1}
+            onChange={(v) => set("gridZoomDotSize", v)}
+            step={0.05}
+            value={config.gridZoomDotSize}
+          />
+          <PillPicker
+            label="Colour"
+            onChange={(v: GridColor) => set("gridColor", v)}
+            options={options(GRID_COLOR_LABELS)}
+            value={config.gridColor}
+          />
+          <SwitchRow
+            checked={config.gridForeshorten}
+            label="Foreshorten at horizon"
+            onChange={(v) => set("gridForeshorten", v)}
+          />
+          <SwitchRow
+            checked={config.gridOcean}
+            label="Ocean dots"
+            onChange={(v) => set("gridOcean", v)}
+          />
+          {config.gridOcean && (
+            <>
+              <SliderRow
+                format={fixed2}
+                label="Ocean opacity"
+                max={1}
+                min={0}
+                onChange={(v) => set("gridOceanOpacity", v)}
+                step={0.05}
+                value={config.gridOceanOpacity}
+              />
+              <SliderRow
+                format={fixed2}
+                label="Ocean dot scale"
+                max={1}
+                min={0.1}
+                onChange={(v) => set("gridOceanScale", v)}
+                step={0.05}
+                value={config.gridOceanScale}
+              />
+              <SwitchRow
+                checked={config.gridHideOceanOnFocus}
+                label="Hide ocean when zoomed"
+                onChange={(v) => set("gridHideOceanOnFocus", v)}
+              />
+            </>
+          )}
+          <SliderRow
+            format={(v) => `${v}%`}
+            label="Edge fade"
+            max={45}
+            min={0}
+            onChange={(v) => set("gridEdgeFade", v)}
+            step={1}
+            value={config.gridEdgeFade}
+          />
+        </Section>
+      )}
 
       <Section title="Fill">
         <PillPicker

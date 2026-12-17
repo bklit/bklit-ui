@@ -1,4 +1,5 @@
 import type { PatternPresetKey } from "@bklitui/ui/charts";
+import type { DotLattice } from "./dot-globe";
 import type { EasingId, FlatId, MorphMode } from "./projections";
 import type { SurfaceStyle } from "./surface-pattern";
 
@@ -14,6 +15,9 @@ export type DotLabels = "off" | "hover" | "top";
 export type DotPulse = "none" | "always" | "onChange";
 export type DotColor = "foreground" | "chart1" | "chart2" | "chart3" | "chart5";
 export type Palette = "scale" | "single";
+/** `fill`: country shapes. `dots`: a dot grid on the sphere (ChoroplethDotGrid). */
+export type RenderMode = "fill" | "dots";
+export type GridColor = "choropleth" | "single" | "regions";
 
 export interface LabConfig {
   // Morph
@@ -38,6 +42,7 @@ export interface LabConfig {
   flyArc: number;
   dimOthers: boolean;
   // Fill
+  render: RenderMode;
   palette: Palette;
   buckets: number;
   patternTarget: PatternTarget;
@@ -54,7 +59,27 @@ export interface LabConfig {
   surfaceStroke: number;
   /** Surface: densify the lattice as the camera zooms in. */
   surfaceRefine: boolean;
-  // Dots
+  /** Opacity of the other countries while one is hovered or focused. */
+  fadedOpacity: number;
+  // Dot grid (render: dots)
+  gridLattice: DotLattice;
+  /** Distance between dot centres, in degrees of arc. */
+  gridGap: number;
+  /** Dot diameter as a fraction of the gap. */
+  gridDotSize: number;
+  /** Dot diameter (fraction of gap) at max zoom. */
+  gridZoomDotSize: number;
+  gridColor: GridColor;
+  /** Squash dots into ellipses toward the globe's horizon. */
+  gridForeshorten: boolean;
+  gridOcean: boolean;
+  gridOceanOpacity: number;
+  gridOceanScale: number;
+  gridHideOceanOnFocus: boolean;
+  /** Fade the dots toward the frame edges, % per side. */
+  gridEdgeFade: number;
+  sphereFill: boolean;
+  // City dots
   dots: boolean;
   dotSizing: DotSizing;
   dotRadius: number;
@@ -88,6 +113,7 @@ export const DEFAULT_CONFIG: LabConfig = {
   zoomEasing: "inOutCubic",
   flyArc: 0.35,
   dimOthers: true,
+  render: "fill",
   palette: "scale",
   buckets: 5,
   patternTarget: "noData",
@@ -101,6 +127,19 @@ export const DEFAULT_CONFIG: LabConfig = {
   surfaceSpacing: 3,
   surfaceStroke: 0.75,
   surfaceRefine: true,
+  fadedOpacity: 0.4,
+  gridLattice: "hex",
+  gridGap: 1.6,
+  gridDotSize: 0.7,
+  gridZoomDotSize: 0.9,
+  gridColor: "choropleth",
+  gridForeshorten: true,
+  gridOcean: true,
+  gridOceanOpacity: 0.55,
+  gridOceanScale: 0.55,
+  gridHideOceanOnFocus: true,
+  gridEdgeFade: 0,
+  sphereFill: true,
   dots: true,
   dotSizing: "users",
   dotRadius: 3,
@@ -176,6 +215,12 @@ export const DOT_PULSE_LABELS: Record<DotPulse, string> = {
   none: "None",
   always: "Always",
   onChange: "On new user",
+};
+
+export const GRID_COLOR_LABELS: Record<GridColor, string> = {
+  choropleth: "Choropleth",
+  single: "Single",
+  regions: "Regions",
 };
 
 export const PALETTE_LABELS: Record<Palette, string> = {
