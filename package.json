@@ -14,6 +14,8 @@
     "prepare": "husky",
     "bench": "pnpm --filter web bench",
     "registry:build": "pnpm --filter @bklitui/ui registry:build",
+    "plugin:build": "node scripts/build-claude-plugin.mjs",
+    "plugin:check": "node scripts/build-claude-plugin.mjs --check",
     "registry:verify": "node packages/ui/scripts/verify-registry-files.mjs && node packages/ui/scripts/verify-registry-deps.mjs && node packages/ui/scripts/verify-registry-sync.mjs"
   },
   "devDependencies": {
