@@ -329,6 +329,7 @@ Custom artwork: `<PatternTile id size={12} color>{<path d="…" fill="currentCol
 | "peel it flat" vs "fade into the map" | `morph="unroll"` vs `morph="blend"` (default) | `transition={{ duration: 1400 }}`. `straightenFirst` + `recentre` (both default on) land the map upright at 0°. |
 | "Robinson-ish", "less stretched poles", "Mercator" | `flatProjection="naturalEarth"` / `"equalEarth"` / `"mercator"` | Default `"equirectangular"`. |
 | "bigger / smaller globe", "wide banner" | `globeSize={0.8}` · `aspectRatio="21 / 9"` | `globeSize` = radius as a fraction of the frame's short side (0.9). Default ratio `"16 / 9"`. |
+| "globe off to one side", "make room for the panel" | `globeOffset={[-0.16, 0.08]}` | Resting globe offset as a fraction of the frame; it slides back to the centre once zoomed in (1.5×) or flattened. |
 | "ocean colour", "outline the globe" | `<GlobeSphere fill="var(--muted)" fillOpacity={0.5} stroke="var(--border)" />` | No outline by default. |
 | "lat/long lines", "grid on the globe" | `<GlobeGraticule step={[15, 15]} />` | `stroke="var(--chart-grid)"`, hides while zoomed (`hideOnFocus`). Omit for a cleaner look. |
 | "shade countries by value" | `<GlobeFeature getFeatureColor={(f) => CHART_SCALE_VARS[bucket(f)]} />` | 3–5 `--chart-scale-*` buckets; `stroke="var(--background)"` `strokeWidth={0.5}` borders. |

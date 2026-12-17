@@ -143,6 +143,12 @@ export interface GlobeFrame {
   height: number;
   /** Globe radius as a fraction of the frame's short side / 2. */
   globeSize: number;
+  /**
+   * Where the resting globe sits, as a fraction of the frame from its centre
+   * (`[0.2, 0]` = a fifth of the width to the right). Eases back to the
+   * centre as the camera zooms in (fully by 1.5×) and as the map flattens.
+   */
+  offset: [number, number];
   padding: number;
 }
 
@@ -175,6 +181,18 @@ export function frameRotation(frame: GlobeFrame): [number, number, number] {
   const flatLambda =
     freeLambda + angleDelta(freeLambda, -camera.lon) * camera.weight;
   return [lambda + angleDelta(lambda, flatLambda) * turn, phi * (1 - turn), 0];
+}
+
+/**
+ * How much of `offset` applies: all at rest, none once zoomed 1.5× or flat.
+ * Keyed to zoom (which eases over a flight), not camera weight — zoom buttons
+ * start their flight at weight 1, which would snap the globe to the centre.
+ */
+function offsetWeight(frame: GlobeFrame, shape: number): number {
+  const away = Math.max(shape, clamp01((frame.camera.zoom - 1) / 0.5));
+  // Smoothstep so the slide eases in and out of both ends.
+  const t = 1 - away;
+  return t * t * (3 - 2 * t);
 }
 
 /** Pixel scale at this frame — used to convert drag pixels to degrees. */
@@ -270,8 +288,9 @@ export function buildProjection(frame: GlobeFrame): GeoProjection {
     };
   }
 
-  const cx = frame.width / 2;
-  const cy = frame.height / 2;
+  const rest = offsetWeight(frame, shape);
+  const cx = frame.width * (0.5 + frame.offset[0] * rest);
+  const cy = frame.height * (0.5 + frame.offset[1] * rest);
   const projection = geoProjection(raw)
     .scale(frame.camera.zoom)
     .translate([cx, cy])
