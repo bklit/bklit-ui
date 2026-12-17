@@ -8,7 +8,7 @@ import {
   BoxPlotChartCustomizePreview,
 } from "@/components/docs/customize/pages/box-plot-chart";
 
-<ComponentPreview controls={<BoxPlotChartCustomize />} registryName="bar-chart">
+<ComponentPreview controls={<BoxPlotChartCustomize />} registryName="box-plot-chart">
   <BoxPlotChartCustomizePreview />
 </ComponentPreview>
 
@@ -18,9 +18,9 @@ A box plot is a `BarChart` with three layers. The `boxPlotData` helper works out
 
 ## Installation
 
-The box plot ships with the bar chart.
+<InstallationTabs name="box-plot-chart" dependencies={["motion"]} />
 
-<InstallationTabs name="bar-chart" dependencies={["motion"]} />
+`@bklit/box-plot-chart` installs the bar chart (`@bklit/bar-chart`) and adds a starter `components/charts/box-plot-chart-example.tsx` like the usage below. The box plot itself ships with the bar chart, so for a manual install follow the [bar chart installation](/docs/components/bar-chart#installation) steps.
 
 ## Usage
 

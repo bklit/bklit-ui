@@ -1,0 +1,24 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "box-plot-chart",
+  "type": "registry:component",
+  "title": "Box Plot Chart",
+  "description": "Box plot built on BarChart (boxPlotData, BarWhisker, BarTick), with a starter example component",
+  "dependencies": [
+    "motion"
+  ],
+  "registryDependencies": [
+    "@bklit/bar-chart",
+    "@bklit/grid",
+    "@bklit/y-axis",
+    "@bklit/chart-tooltip"
+  ],
+  "files": [
+    {
+      "path": "src/charts/box-plot-chart-example.tsx",
+      "content": "\"use client\";\n\nimport { Bar } from \"./bar\";\nimport { BarChart } from \"./bar-chart\";\nimport { BarTick, BarWhisker } from \"./bar-whisker\";\nimport { BarXAxis } from \"./bar-x-axis\";\nimport { boxPlotData } from \"./box-plot\";\nimport { Grid } from \"./grid\";\nimport { ChartTooltip } from \"./tooltip/chart-tooltip\";\nimport { YAxis } from \"./y-axis\";\n\n/**\n * Starter box plot installed by `npx shadcn add @bklit/box-plot-chart`.\n * A box plot is a `BarChart` with three layers: `BarWhisker` for the range and\n * outliers, a range `Bar` for the box, and `BarTick` for the median.\n * `boxPlotData` works out the numbers from raw samples. Swap `rows` for your\n * own data.\n */\nconst rows = [\n  { endpoint: \"/login\", values: [118, 96, 141, 102, 248, 110, 125, 99] },\n  { endpoint: \"/search\", values: [231, 305, 198, 274, 620, 255, 240, 288] },\n  { endpoint: \"/checkout\", values: [402, 377, 455, 389, 420, 910, 398, 431] },\n  { endpoint: \"/profile\", values: [84, 92, 77, 101, 88, 95, 180, 90] },\n];\n\nconst data = boxPlotData(rows);\n\nconst summary = [\n  [\"Max\", \"boxMax\"],\n  [\"Q3\", \"boxQ3\"],\n  [\"Median\", \"boxMedian\"],\n  [\"Q1\", \"boxQ1\"],\n  [\"Min\", \"boxMin\"],\n] as const;\n\nexport function BoxPlotChartExample() {\n  return (\n    <BarChart\n      data={data}\n      margin={{ top: 16, right: 8, bottom: 40, left: 56 }}\n      xDataKey=\"endpoint\"\n    >\n      <Grid horizontal />\n      <BarWhisker highKey=\"boxMax\" lowKey=\"boxMin\" outliersKey=\"boxOutliers\" />\n      <Bar baseKey=\"boxQ1\" dataKey=\"boxQ3\" lineCap={4} />\n      <BarTick valueKey=\"boxMedian\" />\n      <YAxis formatValue={(v) => `${v} ms`} />\n      <BarXAxis />\n      <ChartTooltip\n        rows={(p) =>\n          summary.map(([label, key]) => ({\n            color: \"var(--chart-line-primary)\",\n            label,\n            value: `${Math.round(Number(p[key]))} ms`,\n          }))\n        }\n      />\n    </BarChart>\n  );\n}\n",
+      "type": "registry:component",
+      "target": "components/charts/box-plot-chart-example.tsx"
+    }
+  ]
+}
