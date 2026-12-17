@@ -4,9 +4,12 @@
  * apps/web/components/benchmarks/reference-run.json, which the page renders
  * as static HTML.
  *
- * Start the site first (ideally a production build), then from apps/web:
+ * Easiest: `pnpm bench` from the repo root (scripts/bench.mjs) builds and
+ * starts the site, runs this script against it and stops the server.
+ *
+ * To run it against a server you started yourself, from apps/web:
  *   pnpm build && PORT=3011 pnpm start
- *   pnpm bench:reference -- --url http://localhost:3011
+ *   pnpm bench:reference --url http://localhost:3011
  *
  * Options: --url, --iterations (default 5), --hover-moves (default 40),
  * --kinds line,bar, --libraries bklit,recharts (bklit is always added),
