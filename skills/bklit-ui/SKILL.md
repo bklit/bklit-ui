@@ -34,7 +34,7 @@ Composable chart components for React (d3 + motion, SVG) and React Native (Skia 
 If the block above is empty or still shows the command (agents that do not expand `!` injections), run `npx shadcn@latest info --json` yourself before writing code. Use it for framework, aliases (`@/…`), Tailwind version, and installed components.
 
 - **No `components.json`?** Run `npx shadcn@latest init` first.
-- **No `@bklit` in `registries`?** Add `"@bklit": "https://ui.bklit.com/r/{name}.json"` (see [installation.md](./rules/installation.md)), or install by URL: `npx shadcn@latest add https://ui.bklit.com/r/line-chart.json`.
+- **No `@bklit` in `registries`?** Add `"@bklit": "https://bklit.com/r/{name}.json"` (see [installation.md](./rules/installation.md)), or install by URL: `npx shadcn@latest add https://bklit.com/r/line-chart.json`.
 
 ## Principles
 
@@ -139,7 +139,7 @@ All items install with `npx shadcn@latest add @bklit/<item>`. For any `<item>`:
 
 - Docs: `https://bklit.com/docs/components/<item>` (add-ons live under `https://bklit.com/docs/utility/…`, e.g. `/tooltip`, `/legend`, `/axis/y-axis`)
 - Gallery: `https://bklit.com/charts/<item>` · Studio (tune props, copy code): `https://bklit.com/studio?chart=<item>`
-- Registry JSON: `https://ui.bklit.com/r/<item>.json`
+- Registry JSON: `https://bklit.com/r/<item>.json`
 
 ### Charts
 
@@ -240,7 +240,7 @@ npx shadcn@latest add @bklit/native-charts
 - Same component names and props as the web charts; drawn with React Native Skia, animated with Reanimated, gestures via Gesture Handler (wrap the app in `GestureHandlerRootView`).
 - Chart types: line, area, bar (vertical), candlestick, composed, scatter, live line, gauge, heatmap, radar, radial and ring. Anything else is web-only: say so rather than porting a web chart.
 - No Tailwind or CSS variables on native: charts follow the phone's light/dark mode, and colours are hex values on the root `theme` prop (`theme={{ linePrimary: "#0ea5e9" }}`). Needs the New Architecture (default in new Expo apps); works in Expo Go.
-- Beta: tested on iOS, Android expected to work. Full guide: https://ui.bklit.com/docs/react-native
+- Beta: tested on iOS, Android expected to work. Full guide: https://bklit.com/docs/react-native
 
 ## Related skills
 
