@@ -8,7 +8,7 @@ import {
   WaterfallChartCustomizePreview,
 } from "@/components/docs/customize/pages/waterfall-chart";
 
-<ComponentPreview controls={<WaterfallChartCustomize />} registryName="bar-chart">
+<ComponentPreview controls={<WaterfallChartCustomize />} registryName="waterfall-chart">
   <WaterfallChartCustomizePreview />
 </ComponentPreview>
 
@@ -18,9 +18,9 @@ A waterfall is a `BarChart` with range bars. The `waterfallData` helper works ou
 
 ## Installation
 
-The waterfall ships with the bar chart.
+<InstallationTabs name="waterfall-chart" dependencies={["motion"]} />
 
-<InstallationTabs name="bar-chart" dependencies={["motion"]} />
+`@bklit/waterfall-chart` installs the bar chart (`@bklit/bar-chart`) and adds a starter `components/charts/waterfall-chart-example.tsx` like the usage below. The waterfall itself ships with the bar chart, so for a manual install follow the [bar chart installation](/docs/components/bar-chart#installation) steps.
 
 ## Usage
 

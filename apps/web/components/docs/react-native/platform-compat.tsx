@@ -1,16 +1,16 @@
 import { cn } from "@/lib/utils";
 import { PLATFORM_ICON_PATHS, type PlatformIcon } from "./platform-icons";
 
-type Status = "supported" | "untested" | "unsupported";
+export type PlatformStatus = "supported" | "untested" | "unsupported";
 
-interface Platform {
+export interface Platform {
   icon: PlatformIcon;
   name: string;
   detail: string;
-  status: Status;
+  status: PlatformStatus;
 }
 
-const PLATFORMS: Platform[] = [
+export const PLATFORMS: Platform[] = [
   {
     icon: "reactNative",
     name: "React Native",
@@ -37,13 +37,13 @@ const PLATFORMS: Platform[] = [
   },
 ];
 
-const STATUS_LABEL: Record<Status, string> = {
+export const STATUS_LABEL: Record<PlatformStatus, string> = {
   supported: "Supported",
   untested: "Not yet tested",
   unsupported: "Not supported",
 };
 
-const STATUS_DOT: Record<Status, string> = {
+const STATUS_DOT: Record<PlatformStatus, string> = {
   supported: "bg-emerald-500",
   untested: "bg-orange-500",
   unsupported: "bg-muted-foreground",

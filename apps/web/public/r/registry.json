@@ -1756,6 +1756,50 @@
       ]
     },
     {
+      "name": "waterfall-chart",
+      "type": "registry:component",
+      "title": "Waterfall Chart",
+      "description": "Running-total waterfall built on BarChart range bars (waterfallData), with a starter example component",
+      "registryDependencies": [
+        "@bklit/bar-chart",
+        "@bklit/grid",
+        "@bklit/y-axis",
+        "@bklit/chart-tooltip"
+      ],
+      "dependencies": [
+        "motion"
+      ],
+      "files": [
+        {
+          "path": "src/charts/waterfall-chart-example.tsx",
+          "type": "registry:component",
+          "target": "components/charts/waterfall-chart-example.tsx"
+        }
+      ]
+    },
+    {
+      "name": "box-plot-chart",
+      "type": "registry:component",
+      "title": "Box Plot Chart",
+      "description": "Box plot built on BarChart (boxPlotData, BarWhisker, BarTick), with a starter example component",
+      "registryDependencies": [
+        "@bklit/bar-chart",
+        "@bklit/grid",
+        "@bklit/y-axis",
+        "@bklit/chart-tooltip"
+      ],
+      "dependencies": [
+        "motion"
+      ],
+      "files": [
+        {
+          "path": "src/charts/box-plot-chart-example.tsx",
+          "type": "registry:component",
+          "target": "components/charts/box-plot-chart-example.tsx"
+        }
+      ]
+    },
+    {
       "name": "scatter-chart",
       "type": "registry:component",
       "title": "Scatter Chart",
@@ -3385,6 +3429,60 @@
         },
         {
           "path": "registry/examples/bar-chart-index.ts",
+          "type": "registry:lib",
+          "target": "components/charts/index.ts"
+        }
+      ]
+    },
+    {
+      "name": "waterfall-chart-example",
+      "type": "registry:example",
+      "title": "Waterfall Chart Example",
+      "description": "Composable waterfall-chart demo for Open in v0",
+      "registryDependencies": [
+        "@bklit/bar-chart",
+        "@bklit/grid",
+        "@bklit/y-axis",
+        "@bklit/chart-tooltip"
+      ],
+      "dependencies": [
+        "motion"
+      ],
+      "files": [
+        {
+          "path": "registry/examples/waterfall-chart.tsx",
+          "type": "registry:page",
+          "target": "app/page.tsx"
+        },
+        {
+          "path": "registry/examples/waterfall-chart-index.ts",
+          "type": "registry:lib",
+          "target": "components/charts/index.ts"
+        }
+      ]
+    },
+    {
+      "name": "box-plot-chart-example",
+      "type": "registry:example",
+      "title": "Box Plot Chart Example",
+      "description": "Composable box-plot-chart demo for Open in v0",
+      "registryDependencies": [
+        "@bklit/bar-chart",
+        "@bklit/grid",
+        "@bklit/y-axis",
+        "@bklit/chart-tooltip"
+      ],
+      "dependencies": [
+        "motion"
+      ],
+      "files": [
+        {
+          "path": "registry/examples/box-plot-chart.tsx",
+          "type": "registry:page",
+          "target": "app/page.tsx"
+        },
+        {
+          "path": "registry/examples/box-plot-chart-index.ts",
           "type": "registry:lib",
           "target": "components/charts/index.ts"
         }

@@ -333,7 +333,23 @@ See [Installation](https://ui.bklit.com/docs/installation) for registry setup an
 
 Using a coding agent? Install the [Agent Skills](https://ui.bklit.com/docs/skills) with `npx skills add bklit/bklit-ui`, or point it at [llms.txt](https://ui.bklit.com/llms.txt).
 
-Choosing a chart library? See how Bklit UI [compares with Recharts, Chart.js, ECharts, TanStack Charts, Nivo, visx, ApexCharts, MUI X Charts, Highcharts, Plotly and Tremor](https://ui.bklit.com/compare), and run the [live benchmark](https://ui.bklit.com/benchmarks) in your own browser.
+Choosing a chart library? See how Bklit UI [compares with Recharts, Chart.js, ECharts, TanStack Charts, Nivo, visx, ApexCharts, MUI X Charts, Highcharts, Plotly and Tremor](https://ui.bklit.com/compare), and run the [live benchmark](https://ui.bklit.com/benchmarks) in your own browser or [reproduce it locally](#reproduce-these-numbers).
+
+## Benchmarks
+
+[ui.bklit.com/benchmarks](https://ui.bklit.com/benchmarks) compares Bklit UI with Recharts, TanStack Charts, ECharts, Nivo, Chart.js, ApexCharts, visx, MUI X Charts, Highcharts and Plotly. It times mount, update and hover, counts DOM nodes, and measures bundle size. Any performance claim we make links there.
+
+### Reproduce these numbers
+
+```bash
+pnpm install
+pnpm --filter web exec playwright-core install chromium-headless-shell   # once
+pnpm bench
+```
+
+`pnpm bench` builds the site for production, starts it on a free port (3012 by default), runs the reference run in headless Chromium for every library, chart type and size, writes the medians to [`apps/web/components/benchmarks/reference-run.json`](apps/web/components/benchmarks/reference-run.json), and stops the server. The full run takes a while. For a quick check, try `pnpm bench --kinds line --libraries bklit,recharts --iterations 1`. Add `--skip-build` to reuse the last build, and see `pnpm bench --help` for the other options. Bundle sizes come from `pnpm --filter web bench:bundle-sizes`.
+
+Results depend on the machine, so expect different absolute numbers and compare the ratios between libraries. The published reference run was made on December 15, 2026 at commit [`5a0220e6`](https://github.com/bklit/bklit-ui/commit/5a0220e6), on a headless Linux server (Intel Core i7-6700, no GPU, software rendering) with Chromium 156. You can also run the same benchmark live in your own browser on the [benchmarks page](https://ui.bklit.com/benchmarks).
 
 ## React Native (beta)
 

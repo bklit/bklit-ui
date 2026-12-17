@@ -1,0 +1,24 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "waterfall-chart",
+  "type": "registry:component",
+  "title": "Waterfall Chart",
+  "description": "Running-total waterfall built on BarChart range bars (waterfallData), with a starter example component",
+  "dependencies": [
+    "motion"
+  ],
+  "registryDependencies": [
+    "@bklit/bar-chart",
+    "@bklit/grid",
+    "@bklit/y-axis",
+    "@bklit/chart-tooltip"
+  ],
+  "files": [
+    {
+      "path": "src/charts/waterfall-chart-example.tsx",
+      "content": "\"use client\";\n\nimport { Bar } from \"./bar\";\nimport { BarChart } from \"./bar-chart\";\nimport { BarXAxis } from \"./bar-x-axis\";\nimport { Grid } from \"./grid\";\nimport { ChartTooltip } from \"./tooltip/chart-tooltip\";\nimport { waterfallData } from \"./waterfall\";\nimport { YAxis } from \"./y-axis\";\n\n/**\n * Starter waterfall chart installed by `npx shadcn add @bklit/waterfall-chart`.\n * A waterfall is a `BarChart` with range bars: `waterfallData` works out where\n * each bar starts and ends. Swap `rows` for your own data.\n */\nconst rows = [\n  { label: \"Revenue\", value: 420, total: true }, // opening balance\n  { label: \"Services\", value: 130 },\n  { label: \"COGS\", value: -180 },\n  { label: \"Payroll\", value: -140 },\n  { label: \"Marketing\", value: -60 },\n  { label: \"Gross\", total: true }, // subtotal: no value\n  { label: \"Tax\", value: -35 },\n  { label: \"Net\", total: true },\n];\n\nconst data = waterfallData(rows);\n\nexport function WaterfallChartExample() {\n  return (\n    <BarChart\n      data={data}\n      margin={{ top: 8, right: 8, bottom: 40, left: 56 }}\n      xDataKey=\"label\"\n    >\n      <Grid horizontal />\n      <Bar\n        baseKey=\"waterfallStart\"\n        colorKey=\"waterfallColor\"\n        dataKey=\"waterfallEnd\"\n        lineCap={4}\n      />\n      <YAxis formatValue={(v) => `$${v}`} />\n      <BarXAxis />\n      <ChartTooltip\n        dotColor={(p) => String(p.waterfallColor)}\n        rows={(p) => {\n          const color = String(p.waterfallColor);\n          const end = Number(p.waterfallEnd);\n          return p.waterfallKind === \"total\"\n            ? [{ color, label: \"Total\", value: end }]\n            : [\n                {\n                  color,\n                  label: \"Change\",\n                  value: end - Number(p.waterfallStart),\n                },\n              ];\n        }}\n      />\n    </BarChart>\n  );\n}\n",
+      "type": "registry:component",
+      "target": "components/charts/waterfall-chart-example.tsx"
+    }
+  ]
+}

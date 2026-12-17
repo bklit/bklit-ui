@@ -1503,7 +1503,7 @@ export const whyBklit: { title: string; body: string }[] = [
   },
   {
     title: "Open benchmark",
-    body: "Mount, update and hover timings, DOM size and bundle size, run in your own browser against other libraries at [/benchmarks](/benchmarks). No numbers we can't reproduce.",
+    body: "Mount, update and hover timings, DOM size and bundle size, run in your own browser against other libraries at [/benchmarks](/benchmarks), or [reproduce the reference run](/benchmarks#reproduce) with `pnpm bench`. No numbers we can't reproduce.",
   },
 ];
 

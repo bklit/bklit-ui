@@ -13,6 +13,7 @@
     "check-types": "tsc --noEmit",
     "test": "node scripts/run-tests.mjs",
     "test:og": "node scripts/verify-studio-og-images.mjs",
+    "bench": "node scripts/bench.mjs",
     "bench:bundle-sizes": "node scripts/bench-bundle-sizes.mjs",
     "bench:reference": "node --import tsx scripts/benchmark-reference.ts"
   },
@@ -35,6 +36,8 @@
     "fumadocs-mdx": "^11.6.5",
     "fumadocs-ui": "^15.2.9",
     "geist": "^1.7.2",
+    "mdast-util-gfm-table": "2.0.0",
+    "mdast-util-to-markdown": "2.1.2",
     "modern-screenshot": "^4.7.0",
     "motion": "^12.27.0",
     "next": "^16.2.9",
@@ -71,6 +74,7 @@
     "@types/d3-shape": "^3.1.6",
     "@types/geojson": "^7946.0.16",
     "@types/jsdom": "^28.0.3",
+    "@types/mdast": "4.0.4",
     "@types/node": "^22.15.3",
     "@types/react": "19.2.2",
     "@types/react-dom": "19.2.2",
@@ -87,13 +91,19 @@
     "highcharts": "13.1.1",
     "highcharts-react-official": "3.2.4",
     "jsdom": "^29.1.1",
+    "mdast-util-mdx-jsx": "3.2.0",
+    "mdast-util-mdxjs-esm": "2.0.1",
     "playwright-core": "1.64.0",
     "plotly.js-basic-dist-min": "4.3.1",
     "react-apexcharts": "2.2.1",
     "react-chartjs-2": "6.0.0",
     "react-plotly.js": "4.1.0",
+    "remark-gfm": "4.0.1",
+    "remark-mdx": "3.1.1",
+    "remark-parse": "11.0.0",
     "tailwindcss": "^4.1.8",
     "tsx": "^4.19.4",
-    "typescript": "5.9.2"
+    "typescript": "5.9.2",
+    "unified": "11.0.5"
   }
 }

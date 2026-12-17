@@ -1,0 +1,30 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "box-plot-chart-example",
+  "type": "registry:example",
+  "title": "Box Plot Chart Example",
+  "description": "Composable box-plot-chart demo for Open in v0",
+  "dependencies": [
+    "motion"
+  ],
+  "registryDependencies": [
+    "@bklit/bar-chart",
+    "@bklit/grid",
+    "@bklit/y-axis",
+    "@bklit/chart-tooltip"
+  ],
+  "files": [
+    {
+      "path": "registry/examples/box-plot-chart.tsx",
+      "content": "\"use client\"\n\n// In your app (monorepo/npm): import { BarChart, Bar, BarWhisker, BarTick, BarXAxis, Grid, YAxis, ChartTooltip, boxPlotData } from \"@bklitui/ui/charts\"\nimport { BarChart, Bar, BarWhisker, BarTick, BarXAxis, Grid, YAxis, ChartTooltip, boxPlotData } from \"@/components/charts\"\n\nconst data = boxPlotData([\n  { endpoint: \"/login\", values: [118, 96, 141, 102, 248, 110, 125, 99] },\n  { endpoint: \"/search\", values: [231, 305, 198, 274, 620, 255, 240, 288] },\n  { endpoint: \"/checkout\", values: [402, 377, 455, 389, 420, 910, 398, 431] },\n  { endpoint: \"/profile\", values: [84, 92, 77, 101, 88, 95, 180, 90] },\n]);\n\nexport default function Component() {\n  return (\n    <main className=\"flex min-h-svh w-full items-center justify-center p-6 md:p-10\">\n      <div className=\"w-full max-w-3xl\">\n        <BarChart data={data} xDataKey=\"endpoint\" margin={{ top: 16, right: 8, bottom: 40, left: 56 }}>\n  <Grid horizontal />\n  <BarWhisker lowKey=\"boxMin\" highKey=\"boxMax\" outliersKey=\"boxOutliers\" />\n  <Bar dataKey=\"boxQ3\" baseKey=\"boxQ1\" lineCap={4} />\n  <BarTick valueKey=\"boxMedian\" />\n  <YAxis formatValue={(v) => `${v} ms`} />\n  <BarXAxis />\n  <ChartTooltip />\n</BarChart>\n      </div>\n    </main>\n  )\n}\n",
+      "type": "registry:page",
+      "target": "app/page.tsx"
+    },
+    {
+      "path": "registry/examples/box-plot-chart-index.ts",
+      "content": "// biome-ignore-all lint/performance/noBarrelFile: v0 registry example barrel for shadcn install\nexport { BarChart } from \"./bar-chart\";\nexport { Bar } from \"./bar\";\nexport { BarTick, BarWhisker } from \"./bar-whisker\";\nexport { BarXAxis } from \"./bar-x-axis\";\nexport { boxPlotData } from \"./box-plot\";\nexport { Grid } from \"./grid\";\nexport { YAxis } from \"./y-axis\";\nexport { ChartTooltip } from \"./tooltip\";\n",
+      "type": "registry:lib",
+      "target": "components/charts/index.ts"
+    }
+  ]
+}

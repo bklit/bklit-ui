@@ -1,0 +1,16 @@
+{
+  "$schema": "https://context7.com/schema/context7.json",
+  "projectTitle": "Bklit UI",
+  "description": "Open-source animated chart components for React and React Native (beta). Composable line, area, bar, pie, radar, heatmap, sankey, globe and more, installed as source with the shadcn CLI from the @bklit registry. Web charts render SVG with d3, animate with Motion and theme with Tailwind CSS variables; React Native charts use Skia and Reanimated with the same props.",
+  "folders": ["apps/web/content/docs", "skills"],
+  "excludeFolders": ["**/evals", "**/node_modules"],
+  "excludeFiles": ["CHANGELOG.md", "LICENSE", "LICENSE-STUDIO.md"],
+  "rules": [
+    "Install charts with the shadcn CLI: npx shadcn@latest add @bklit/<item> (for example @bklit/line-chart). Add \"@bklit\": \"https://bklit.com/r/{name}.json\" to registries in components.json first.",
+    "Import from the installed files in components/charts/ (for example @/components/charts/line-chart), never from @bklitui/ui, which is a private monorepo package.",
+    "There is no barrel export: import each component from the file that defines it, such as LineChart and Line from line-chart, Grid from grid, XAxis from x-axis, ChartTooltip from tooltip.",
+    "Compose charts from parts inside the root chart: Grid or Background, then series, then axes, then overlays, then ChartTooltip.",
+    "Theme with the --chart-* CSS variables and chartCssVars, not hard-coded hex colours.",
+    "Read the installed source in components/charts/ to confirm prop names; do not copy props from Recharts, Nivo or other chart libraries."
+  ]
+}
