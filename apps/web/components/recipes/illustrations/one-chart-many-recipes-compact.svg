@@ -1,0 +1,31 @@
+<svg
+  fill="none"
+  stroke="currentColor"
+  stroke-width="1"
+  style="color:#171717"
+  viewBox="64 64 432 292"
+  xmlns="http://www.w3.org/2000/svg"
+>
+  <title>One chart, many recipes: Hatched backdrop</title>
+  <path
+    d="M80 96L96 80M80 112L112 80M80 128L128 80M80 144L144 80M80 160L160 80M80 176L176 80M80 192L192 80M80 208L208 80M80 224L224 80M80 240L240 80M80 256L256 80M80 272L272 80M80 288L288 80M80 304L304 80M80 320L320 80M80 336L336 80M92 340L352 80M108 340L368 80M124 340L384 80M140 340L400 80M156 340L416 80M172 340L432 80M188 340L448 80M204 340L464 80M220 340L480 80M236 340L480 96M252 340L480 112M268 340L480 128M284 340L480 144M300 340L480 160M316 340L480 176M332 340L480 192M348 340L480 208M364 340L480 224M380 340L480 240M396 340L480 256M412 340L480 272M428 340L480 288M444 340L480 304M460 340L480 320M476 340L480 336"
+    opacity="0.18"
+    vector-effect="non-scaling-stroke"
+  />
+  <path d="M80 340H480" opacity="0.32" vector-effect="non-scaling-stroke" />
+  <path
+    d="M96 268L132 252L168 264L204 222L240 208L276 224L312 190L348 198L384 172"
+    vector-effect="non-scaling-stroke"
+  />
+  <g fill="currentColor" stroke="none">
+    <circle cx="96" cy="268" r="3" />
+    <circle cx="132" cy="252" r="3" />
+    <circle cx="168" cy="264" r="3" />
+    <circle cx="204" cy="222" r="3" />
+    <circle cx="240" cy="208" r="3" />
+    <circle cx="276" cy="224" r="3" />
+    <circle cx="312" cy="190" r="3" />
+    <circle cx="348" cy="198" r="3" />
+    <circle cx="384" cy="172" r="3" />
+  </g>
+</svg>

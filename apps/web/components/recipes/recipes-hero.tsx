@@ -76,7 +76,7 @@ export function RecipesHero({
         </div>
         <div className="max-w-2xl">{tagCloud}</div>
       </div>
-      <RecipesTreatmentsIllustration className="pointer-events-none hidden w-full select-none justify-self-end text-foreground lg:block" />
+      <RecipesTreatmentsIllustration className="pointer-events-none hidden w-full select-none justify-self-end text-foreground lg:flex" />
     </section>
   );
 }
