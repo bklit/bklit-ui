@@ -23,15 +23,16 @@ import {
   useRef,
   useState,
 } from "react";
-import { useWorldDataStandalone } from "@/components/docs/use-world-data";
-import { Button } from "@/components/ui/button";
 import {
   bucketIndex,
-  CITIES,
-  type City,
+  GLOBE_SAMPLE_CITIES as CITIES,
+  type GlobeSampleCity as City,
   countryVisitors,
   quantileThresholds,
-} from "./analytics-data";
+} from "@/components/docs/globe-sample-data";
+import { useWorldDataStandalone } from "@/components/docs/use-world-data";
+import { Button } from "@/components/ui/button";
+
 import { ControlsPanel, SliderRow } from "./controls-panel";
 import { buildDotField, drawDotField } from "./dot-globe";
 import { DEFAULT_CONFIG, DOT_COLOR_VARS, type LabConfig } from "./lab-config";

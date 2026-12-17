@@ -1,10 +1,10 @@
 /**
- * Sample web analytics for the globe lab: live users per city (the dots) and
- * 30-day visitors per country (the choropleth). Country names match the
- * world-countries TopoJSON the docs use.
+ * Sample web analytics for Globe Chart docs, recipes and gallery: live users
+ * per city (markers) and 30-day visitors per country (the choropleth).
+ * Country names match the world-countries TopoJSON the docs use.
  */
 
-export interface City {
+export interface GlobeSampleCity {
   id: string;
   name: string;
   country: string;
@@ -14,7 +14,7 @@ export interface City {
   users: number;
 }
 
-export const CITIES: readonly City[] = [
+export const GLOBE_SAMPLE_CITIES: readonly GlobeSampleCity[] = [
   {
     id: "london",
     name: "London",
@@ -318,7 +318,7 @@ function unitHash(text: string): number {
  * cities scale with them; the rest get a seeded long tail, about half empty.
  */
 export function countryVisitors(name: string): number | null {
-  const live = CITIES.filter((c) => c.country === name).reduce(
+  const live = GLOBE_SAMPLE_CITIES.filter((c) => c.country === name).reduce(
     (sum, c) => sum + c.users,
     0
   );
@@ -352,4 +352,43 @@ export function bucketIndex(value: number, thresholds: readonly number[]) {
     index++;
   }
   return index;
+}
+
+/** Five-step sequential palette for visitor buckets (low → high). */
+export const VISITOR_BUCKET_COLORS = [
+  "var(--chart-scale-01)",
+  "var(--chart-scale-02)",
+  "var(--chart-scale-03)",
+  "var(--chart-scale-04)",
+  "var(--chart-scale-05)",
+] as const;
+
+export interface VisitorScale {
+  /** Upper bounds of the first n-1 buckets. */
+  thresholds: number[];
+  /** Fill for a visitor count; `null` (no data) gets `noDataColor`. */
+  colorFor: (visitors: number | null) => string;
+}
+
+/**
+ * Quantile colour scale over the sample visitors of `countryNames`, using
+ * `VISITOR_BUCKET_COLORS`.
+ */
+export function visitorScale(
+  countryNames: readonly string[],
+  noDataColor = "var(--muted)"
+): VisitorScale {
+  const values = countryNames.flatMap((name) => {
+    const visitors = countryVisitors(name);
+    return visitors === null ? [] : [visitors];
+  });
+  const thresholds = quantileThresholds(values, VISITOR_BUCKET_COLORS.length);
+  return {
+    thresholds,
+    colorFor: (visitors) =>
+      visitors === null
+        ? noDataColor
+        : (VISITOR_BUCKET_COLORS[bucketIndex(visitors, thresholds)] ??
+          noDataColor),
+  };
 }
