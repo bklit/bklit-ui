@@ -4,7 +4,7 @@ import {
   registryV0ExampleJsonUrl,
 } from "@bklitui/studio";
 import type { ReactNode } from "react";
-import { isChartSlug } from "@/components/charts/chart-slugs";
+import { isStudioChartSlug } from "@/components/charts/chart-slugs";
 import { CustomizeProvider } from "@/components/docs/customize/customize-context";
 import { DocsChartPreviewShell } from "@/components/docs/docs-chart-preview-shell";
 import { OpenInStudioButton } from "@/components/docs/open-in-studio-button";
@@ -43,12 +43,12 @@ export function ComponentPreview({
   let registryJsonUrl: string | undefined;
   const v0Available = registryName ? isChartInRegistry(registryName) : false;
   if (registryName) {
-    registryJsonUrl = isChartSlug(registryName)
+    registryJsonUrl = isStudioChartSlug(registryName)
       ? registryV0ExampleJsonUrl(registryName)
       : registryJsonUrlForName(registryName);
   }
   const studioSlug =
-    registryName && isChartSlug(registryName) ? registryName : undefined;
+    registryName && isStudioChartSlug(registryName) ? registryName : undefined;
 
   // coss-style Frame: muted shell, optional header strip, chart on a white panel.
   const frame = (

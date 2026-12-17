@@ -7,7 +7,8 @@ description: >
   mouse" → Crosshair (`ChartTooltip showCrosshair`); "the stick with a dot on
   top instead of a bar" → Lollipop (`BarLollipop`); "the shaded range
   around the line" → Range band (`Band`); "bars on top of each other" →
-  Stacked bar (`BarChart stacked`). Use when someone asks "what's it called
+  Stacked bar (`BarChart stacked`); "a spinning earth that flattens into a
+  map" → Globe chart + Unroll (`GlobeChart autoRotate`, `view="flat"`). Use when someone asks "what's it called
   when…", describes a chart without knowing its name, or wants the right words
   to prompt an AI with. Also use whenever a chart request, including a request
   to build a Bklit chart, is phrased in another library's vocabulary: Nivo
@@ -18,7 +19,9 @@ description: >
   "Waterfall" or "BoxPlot"),
   TanStack Charts (`elementType`,
   `primaryAxis`, `lineY`, `barY`) or d3 (`d3.stack`, `scaleBand`, `curveStep`,
-  `d3.arc`). Translate those terms to Bklit components and props first, then
+  `d3.arc`), or map / globe libraries (d3 projection transitions, Mapbox or
+  MapLibre globe projection and `flyTo`, deck.gl `GlobeView`, amCharts "globe
+  to map", Plotly / Highcharts orthographic). Translate those terms to Bklit components and props first, then
   hand off to bklit-ui to build and bklit-ui-design to style.
 ---
 
@@ -73,7 +76,12 @@ alternates, each with a one-line note on how it differs.
    *Donut* vs *Ring* vs *Radial bar* vs *Gauge*, *Grid* vs *Background*,
    *Marker (event pin)* vs *Point marker (dot)*, *Data label* vs *Tooltip*,
    *Error bars* (whiskers on bars) vs *Range band* (shading around a line),
-   *Tick mark* (per bar) vs *Reference line* (one value for the chart).
+   *Tick mark* (per bar) vs *Reference line* (one value for the chart),
+   *Choropleth map* (flat, zoomable) vs *Globe chart* (3D globe that unrolls
+   to a flat map), *Unroll* (globe ↔ flat) vs *Fly-to* (camera zoom to a
+   region), *Event marker* (icon on a date) vs *Map marker* (dot on a city),
+   *No-data pattern* (hatching on a map region) vs *Pattern fill* (series
+   texture).
 6. **When nothing matches exactly,** name the closest term and say it is an
    approximation. Or describe the concept in the glossary's words, e.g. "that's
    a *range band* drawn with a *pattern fill*".
@@ -174,7 +182,8 @@ Close alternate:
 - **Funnel chart** — Shrinking stages that show drop-off between steps. Bklit: `FunnelChart` (`edges`, `layers`, `showPercentage`).
 - **Sankey diagram** — Flows between nodes, where link width is the quantity. Bklit: `SankeyChart` + `SankeyNode` + `SankeyLink`.
 - **Sunburst chart** — A hierarchy drawn as nested rings of arcs; click to drill down. Bklit: `SunburstChart` (`focusId`, `SunburstBreadcrumb`).
-- **Choropleth map** — A map with regions shaded by value. Bklit: `ChoroplethChart` (`zoomEnabled`, `clickToZoom`, `ChoroplethMarker`).
+- **Choropleth map** — A map with regions shaded by value. Bklit: `ChoroplethChart` (`zoomEnabled`, `clickToZoom`, `ChoroplethMarker`). On a 3D globe that can flatten, use a globe chart.
+- **Globe chart** — A choropleth drawn on a 3D globe that can unroll into a flat world map and back. Also called a 3D world map, spinning earth, interactive globe or orthographic map. Bklit: `GlobeChart` (`@bklit/globe-chart`) + `GlobeSphere`, `GlobeFeature`, `GlobeMarker`, `GlobeTooltip`, `GlobeViewToggle`, `GlobeZoomControls`. See **Maps and globes**.
 - **Range area chart** — A filled band between a low and a high value at each point, with no line of its own. Bklit: `Band upperKey lowerKey` alone in a `LineChart`.
 
 ### Anatomy: the parts of a chart
@@ -270,8 +279,8 @@ Close alternate:
 - **Hover highlight** — The hovered series or segment is emphasized while the rest dims. Also called focus + context. Bklit: `Line showHighlight` + `highlight={{ span, dimOpacity, glow }}`; `Bar fadedOpacity`; `Scatter inactiveMode`.
 - **Linked hover** — Hovering one element (a legend row, a ring) highlights the matching part of another. Bklit: share `hoveredIndex` / `onHoverChange` between `Legend` and `PieChart` / `RingChart` / `RadialChart` / `FunnelChart`.
 - **Scrubber** — A handle you drag around a radial chart to read values. Bklit: `RadialScrubber`.
-- **Drill-down** — Clicking a segment to zoom into its children. Bklit: `SunburstChart focusId` / `onFocusChange`; `ChoroplethChart clickToZoom`.
-- **Zoom / pan** — Wheel or drag to change the visible area. Bklit: choropleth only (`zoomEnabled`). Cartesian charts zoom through a **Brush** instead.
+- **Drill-down** — Clicking a segment to zoom into its children. Bklit: `SunburstChart focusId` / `onFocusChange`; `ChoroplethChart clickToZoom`; on a globe this is a **Fly-to** (`GlobeChart clickToZoom`).
+- **Zoom / pan** — Wheel or drag to change the visible area. Bklit: maps only — `ChoroplethChart zoomEnabled`, `GlobeChart zoomEnabled` (Ctrl/⌘ + wheel and pinch, cooperative so the page still scrolls) or **Zoom controls**. Cartesian charts zoom through a **Brush** instead.
 - **Segment** — Drag across a line or area chart to select an x range in place (no mini chart, no zoom). Also called a drag selection or range highlight. Bklit: `SegmentBackground`, `SegmentLineFrom` / `SegmentLineTo`, read via `useChart().selection`; `ParticleLine segment={{ mode: "swarm" | "fill" }}` turns the line inside it into particles. Not a **Brush** and not a **Hover highlight**.
 - **Brush** — A draggable selection on a mini chart that sets the main chart's x range. Bklit: `ChartBrushLayout` + `ChartBrush` (`@bklit/brush`), for area and line charts with a date x axis.
 - **Responsive container** — The chart resizes to fill its parent. Bklit: built in; set the size on the wrapper, or use `aspectRatio` on the root.
@@ -287,6 +296,21 @@ Close alternate:
 - **Ticker roll** — The x-axis pill's label scrolls to the next one like a slot machine, month and year (or day) as separate columns, while the pill slides with the crosshair. Not NumberFlow. Bklit: `ChartTooltip datePillAnimation="roll"` (default; `"static"` swaps the label in place). Charts with more than 60 rows always use the static pill and it jumps between columns instead of sliding.
 - **Number roll** — The digits of a number spin to the new value. Bklit: NumberFlow, in `ChartCrosshair numberFlow` (the y-axis pill), `ChartStatFlow`, and the default `PieCenter` / `RingCenter` content.
 - **Reduced motion** — Turning animation down or off for users who ask the OS to reduce motion. Bklit: `animate={false}`; respect `prefers-reduced-motion` in the app.
+
+### Maps and globes
+
+- **Unroll (view toggle)** — Switching a globe chart between the 3D globe and a flat world map, animated as one continuous morph. Also called flatten the globe, unwrap the map, globe-to-map, or a projection transition. Bklit: `GlobeChart view="globe" | "flat"` (controlled, with `onViewChange`) or `defaultView`; `GlobeViewToggle` adds a Globe / Map switch; `useGlobe().setView` / `toggleView` for your own control.
+- **Morph style** — How the globe becomes the map. *Blend* cross-fades the globe projection into the flat one; *unroll* flattens the sphere's curvature like peeling a ball. Bklit: `GlobeChart morph="blend"` (default) | `"unroll"`; timing in `transition` (1400ms).
+- **Flat projection** — The map projection the flat view uses. Bklit: `GlobeChart flatProjection="equirectangular"` (default) | `"naturalEarth"` | `"equalEarth"` | `"mercator"`.
+- **Recentre** — Sliding the centre longitude to 0° (Greenwich) as the globe flattens, so the map lands in its usual position. Bklit: `GlobeChart recentre` (default `true`).
+- **Straighten first** — Levelling the globe's tilt before it flattens, so the map lands upright. Bklit: `GlobeChart straightenFirst` (default `true`).
+- **Auto-rotate** — The globe turns slowly on its own while idle. Also called a spinning earth. Bklit: `GlobeChart autoRotate={4}` (degrees per second; pauses on hover, drag, keyboard focus and offscreen; off under reduced motion).
+- **Fly-to** — The camera zooms smoothly onto a clicked region or city, pulling out mid-flight when the next target is far away; click again, the background or Escape flies back. Also called click to zoom or focus. Bklit: `GlobeChart clickToZoom` (`focusMaxZoom`, `markerZoom`, `focusPadding`, `zoomTransition`, `flyArc`); in code `useGlobe().focusFeature(i)` / `focusPoint([lon, lat], key)`.
+- **Zoom controls** — Zoom in / out / reset buttons over the map, working in both the globe and flat views. Bklit: `GlobeZoomControls` (`step`, `showReset`), or your own buttons inside `GlobeChart` calling `useGlobe().zoomIn()` / `zoomOut()` / `resetZoom()`. Wheel and pinch need `GlobeChart zoomEnabled`.
+- **No-data pattern** — Hatching drawn on map regions that have no value, so "no data" doesn't read as "zero". On a globe it is drawn on the sphere, so it moves with the rotating earth and unrolls with the map. Bklit: `GlobeFeature getFeaturePattern={(f) => value(f) == null}` + `pattern="diagonal" | "diagonalDown" | "parallels" | "meridians" | "grid" | "dots"`, `patternSpacing` (degrees; `dots` at least 2.5).
+- **Map marker** — A dot pinned to a longitude and latitude, such as a city with live visitors. Also called a city dot or location pin. Bklit: `GlobeMarker coordinates={[lon, lat]} label value` (`size`, `showLabel`); `pulse="onChange"` ripples when `value` changes, `"hover"` (default), `"always"`, `"none"`. Flat maps: `ChoroplethMarker`.
+- **Sphere** — The ocean behind the countries: a disc on the globe, the map's frame when flat. Bklit: `GlobeSphere` (`fill`, `fillOpacity`, `stroke` for an outline).
+- **Graticule** — The grid of latitude and longitude lines on a map or globe. Bklit: `GlobeGraticule` (`step={[10, 10]}`, `hideOnFocus`); `ChoroplethGraticule` on flat maps.
 
 ### Radial geometry
 

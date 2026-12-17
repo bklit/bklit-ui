@@ -17,7 +17,7 @@ The track (and ruler) fades in, then the fill sweeps from 0 to `value` on a zero
 
 ## Replay enter animations
 
-Change `revealSignature` (supported by line, area, bar, candlestick, scatter, composed, heatmap, sankey, choropleth roots) or remount with a new `key`.
+Change `revealSignature` (supported by line, area, bar, candlestick, scatter, composed, heatmap, sankey, choropleth roots) or remount with a new `key`. `GlobeChart` has no enter reveal.
 
 ```tsx
 const [replay, setReplay] = useState(0);
@@ -28,6 +28,18 @@ const [replay, setReplay] = useState(0);
 
 <button type="button" onClick={() => setReplay((n) => n + 1)}>Replay</button>
 ```
+
+## Globe Chart
+
+`GlobeChart` motion is interaction-driven, not an enter reveal:
+
+- **Globe ↔ flat morph** on `view` change: `transition` (default `{ duration: 1400, ease: [0.65, 0, 0.35, 1] }`). `morph="blend"` (default) cross-fades the two projections; `morph="unroll"` flattens the curvature like peeling a ball. `straightenFirst` levels the tilt first and `recentre` slides to 0° longitude so the map lands upright and centred.
+- **Fly-to** (`clickToZoom`, `useGlobe().focusFeature` / `focusPoint`, zoom buttons): `zoomTransition` (1100ms in-out cubic); `flyArc` (0.35) pulls the camera out mid-flight between far-apart targets, `0` flies straight.
+- **Auto-rotate:** `autoRotate={4}` (degrees/second); pauses on hover, drag and focus.
+- **Marker pulse:** `GlobeMarker pulse="onChange"` ripples once each time `value` changes — the "live visitors" look.
+- Frames are drawn imperatively (path `d` updates, no React re-render per frame). Subscribe to morph progress with `useGlobeProgress()` only where you need it.
+
+Reduced motion **is** handled here: morphs and flights jump to the end, `autoRotate` is off, and pulses stop.
 
 ## Live charts
 

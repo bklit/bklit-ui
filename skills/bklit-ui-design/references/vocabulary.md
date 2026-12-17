@@ -48,6 +48,8 @@ private to the bklit monorepo).
 | `PieChart` / `PieSlice` / `PieCenter` | `@/components/charts/pie-chart` / `pie-slice` / `pie-center` | `@bklit/pie-chart` |
 | `RingChart` / `Ring` / `RingCenter` | `@/components/charts/ring-chart` / `ring` / `ring-center` | `@bklit/ring-chart` |
 | `HeatmapChart`, `HeatmapCells`, `HeatmapLegend`, `HeatmapTooltip`, `HeatmapXAxis`, `HeatmapYAxis`, `HeatmapChartLoading` | `@/components/charts/heatmap` | `@bklit/heatmap-chart` |
+| `GlobeChart`, `GlobeSphere`, `GlobeGraticule`, `GlobeFeature`, `GlobeMarker`, `GlobeTooltip`, `GlobeViewToggle`, `GlobeZoomControls`, `useGlobe`, `useGlobeProgress` | `@/components/charts/globe` | `@bklit/globe-chart` |
+| `CHART_SCALE_VARS`, `chartScaleCssVars` | `@/components/charts/chart-scale` | `@bklit/globe-chart`, `@bklit/choropleth-chart`, `@bklit/heatmap-chart` |
 | `chartCssVars`, `useChart`, `useChartStable` | `@/components/charts/chart-context` | `@bklit/chart-context` (pulled in by every chart) |
 | `LinearGradient`, `RadialGradient` | `components/charts/gradients.tsx` | `@bklit/gradients`, installed by `@bklit/area-chart`, `@bklit/bar-chart`, `@bklit/line-chart` (pie/ring: `npx shadcn add @bklit/gradients`) |
 | `curveNatural`, `curveMonotoneX`, `curveLinear`, `curveStep`, `curveBasis`, `curveCatmullRom` | `d3-shape` | npm dep of line/area charts |
@@ -313,6 +315,28 @@ Custom artwork: `<PatternTile id size={12} color>{<path d="…" fill="currentCol
 | "shade weekends", "grey out Saturdays and Sundays" | `<Weekends />` after `<Grid>` | Default diagonal pattern (`fillType="pattern"`; also `"solid"`). `weekendDays={[5, 6]}` for Fri–Sat locales. Line, area, composed, candlestick, and bar charts with date rows. |
 | "due date", "deadline", "launch day line", "everything after X is overdue" | `<Deadline date={due} label="Due Oct 15" />` | Shades from `date` to the right edge (or `endDate`); `fillType="pattern" \| "gradient" \| "solid" \| "none"` (`"none"` = just the line). Colour defaults to `--chart-negative`. |
 
+## Maps & globes
+
+`GlobeChart` (`@bklit/globe-chart`). Not in Studio yet — the docs page
+(`/docs/components/globe-chart`) is the playground. Layer order:
+`GlobeSphere` → `GlobeGraticule` → `GlobeFeature` → `GlobeMarker` →
+`GlobeTooltip` → `GlobeViewToggle` / `GlobeZoomControls`.
+
+| People say | JSX | Notes |
+|---|---|---|
+| "3D world map", "spinning earth", "interactive globe" | `<GlobeChart data={countries} autoRotate={4}>` | `autoRotate` is degrees/second (4 reads calm; pauses on hover, drag, keyboard focus and offscreen; off under reduced motion). `rotate={[lon, lat]}` sets the starting angle (default `[-10, -25]`). |
+| "flatten the globe", "unwrap / unroll the map", "globe to map toggle" | `<GlobeViewToggle />` or `<GlobeChart view={view} onViewChange={setView}>` | `labels={{ globe: "Globe", flat: "Map" }}`, `position="top-left"`. |
+| "peel it flat" vs "fade into the map" | `morph="unroll"` vs `morph="blend"` (default) | `transition={{ duration: 1400 }}`. `straightenFirst` + `recentre` (both default on) land the map upright at 0°. |
+| "Robinson-ish", "less stretched poles", "Mercator" | `flatProjection="naturalEarth"` / `"equalEarth"` / `"mercator"` | Default `"equirectangular"`. |
+| "bigger / smaller globe", "wide banner" | `globeSize={0.8}` · `aspectRatio="21 / 9"` | `globeSize` = radius as a fraction of the frame's short side (0.9). Default ratio `"16 / 9"`. |
+| "ocean colour", "outline the globe" | `<GlobeSphere fill="var(--muted)" fillOpacity={0.5} stroke="var(--border)" />` | No outline by default. |
+| "lat/long lines", "grid on the globe" | `<GlobeGraticule step={[15, 15]} />` | `stroke="var(--chart-grid)"`, hides while zoomed (`hideOnFocus`). Omit for a cleaner look. |
+| "shade countries by value" | `<GlobeFeature getFeatureColor={(f) => CHART_SCALE_VARS[bucket(f)]} />` | 3–5 `--chart-scale-*` buckets; `stroke="var(--background)"` `strokeWidth={0.5}` borders. |
+| "hatch countries with no data", "striped no-data" | `<GlobeFeature getFeaturePattern={(f) => value(f) == null} pattern="diagonal" patternSpacing={1} />` | Drawn on the sphere, so it rotates and unrolls with the map. `pattern`: `diagonal`, `diagonalDown`, `parallels`, `meridians`, `grid`, `dots`; `patternColor` (`var(--muted-foreground)`), `patternOpacity` (0.45). |
+| "city dots", "live visitors", "ping when it changes" | `<GlobeMarker coordinates={[lon, lat]} label="Berlin" value={users} pulse="onChange" />` | `size` 6px (stays constant when zoomed), `color="var(--foreground)"`, `showLabel` for an always-on label. |
+| "click a country to zoom", "fly to" | `<GlobeChart clickToZoom>` | `flyArc` (0.35) pulls out between far targets; `focusMaxZoom` 6, `markerZoom` 4. |
+| "zoom buttons", "zoom on the flat map" | `<GlobeZoomControls />` | Both views. Own buttons: `useGlobe().zoomIn()` inside `GlobeChart`. Wheel / pinch: `zoomEnabled` (cooperative: Ctrl/⌘ + wheel, two-finger pinch; the page still scrolls). |
+
 ## Pie, donut, ring
 
 | People say | JSX | Notes |
@@ -333,7 +357,8 @@ Ring tracks use `--border`.
 ## Not supported (say so — do not invent props)
 
 - Hexagon / honeycomb / wave **`Background` presets** — only the 29 presets above (plus `none`). Compose manually.
-- Glow / neon on `Area` or `Bar` — glow exists on `Line` (`glow`), `PieSlice`, `Ring`, `RadarArea` (`showGlow`), `Gauge` and `ChoroplethMarker` (`glow`).
+- Glow / neon on `Area` or `Bar` — glow exists on `Line` (`glow`), `PieSlice`, `Ring`, `RadarArea` (`showGlow`), `Gauge` and `ChoroplethMarker` (`glow`). `GlobeMarker` has no glow; use `pulse`.
+- Dotted / halftone world map (continents drawn as a dot grid), satellite or street basemaps, atmosphere glow on `GlobeChart` — no props. Nearest: `GlobeFeature getFeaturePattern={() => true} pattern="dots"` over a muted `fill`.
 - `stroke="url(#gradient)"` on `Line` while `fadeEdges` is on — set `fadeEdges={false}`, or use `strokeGradient`, which composes with the fade.
 - Several area stack groups, or stacking areas inside `ComposedChart` — `AreaChart stacked` stacks every `Area` on an axis (child order); `stackOffset="expand"` is the only offset besides the default.
 - Range bars, whiskers or ticks on a `stacked` chart — `baseKey` is ignored and `BarWhisker` / `BarTick` draw nothing. Error bars on `Line` / `Scatter` — use a `Band` instead.

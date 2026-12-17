@@ -37,6 +37,7 @@ Open **http://localhost:3000/studio** (optional query: `?chart=line-chart`).
 |------|-----|
 | Edit existing chart | `/studio?chart=<slug>` — slugs in `packages/studio/src/chart-slugs.ts` |
 | Profit/loss line mode | `/studio?chart=line-chart&lineChartMode=profitLoss` |
+| Globe Chart | **Not in Studio yet** — iterate on `/docs/components/globe-chart` and the lab at `/lab/globe-unroll`; source in `packages/ui/src/charts/globe/`. Adding it means a slug, registry entry, layer tree and control groups like any other chart. |
 
 ## Editor layout
 

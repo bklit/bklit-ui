@@ -75,7 +75,9 @@ export default function SidebarChartPreviewChart({
   const example =
     previewOverrides[slug] ??
     getChartPageExamples(slug)[previewExampleIndex[slug] ?? 0];
-  const worldReady = useWorldDataReady(slug === "choropleth-chart");
+  const worldReady = useWorldDataReady(
+    slug === "choropleth-chart" || slug === "globe-chart"
+  );
   const [ready, setReady] = useState(false);
   const [contain, setContain] = useState(1);
   const contentRef = useRef<HTMLDivElement>(null);

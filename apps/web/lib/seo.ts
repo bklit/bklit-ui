@@ -1,5 +1,5 @@
-import type { ChartSlug } from "@bklitui/studio";
 import type { Metadata } from "next";
+import type { ChartSlug } from "@/components/charts/chart-slugs";
 import {
   CHART_OG_SIZES,
   type ChartOgFormat,

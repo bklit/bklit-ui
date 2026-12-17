@@ -1,0 +1,28 @@
+---
+title: Globe Chart
+description: A 3D globe that unrolls into a flat world map, with fly-to zoom, live markers and no-data hatching.
+date: 2026-12-17
+image: /changelog/2026-12-17-globe-chart.svg
+imageAlt: A circle with curved latitude and longitude lines, opening through dashed outlines into a wide rectangle, with one ringed dot tracing a path outward
+tags: [globe-chart, maps]
+---
+
+The Globe Chart is a new React chart that shows your world data on a 3D globe, then unrolls it into a flat map and back in one continuous animation. It's for analytics pages where a map should catch the eye at first and still be easy to read when people look closer.
+
+## Globe to map
+
+Add `GlobeViewToggle` for a Globe / Map switch, or control it yourself with `view` and `onViewChange`. `morph="blend"` (the default) fades the globe into the map, and `morph="unroll"` flattens it like peeling a ball. The flat view can use one of four projections set with `flatProjection`: `equirectangular`, `naturalEarth`, `equalEarth` or `mercator`. While it flattens, the globe levels its tilt and turns back to 0° longitude (`straightenFirst` and `recentre`, both on by default), so the map always lands upright. Set `autoRotate={4}` and the globe turns slowly while nobody is using it.
+
+## Fly-to and zoom
+
+With `clickToZoom`, clicking a country or a city flies the camera to it. If the next place is far away, the camera pulls back mid-flight (`flyArc`). Click again, click the background or press Escape to fly back. `GlobeZoomControls` adds zoom buttons that work on the globe and on the flat map. For your own controls, the `useGlobe` hook gives you `zoomIn`, `zoomOut`, `setView` and `focusPoint`.
+
+## Hatching that stays on the country
+
+Return `true` from `getFeaturePattern` for countries with no data, and they get hatched instead of looking like zero. The hatching is drawn on the sphere, so it turns with the globe and unrolls with the map.
+
+## Built for live analytics
+
+Add one `GlobeMarker` per city. With `pulse="onChange"`, a marker sends out a ripple each time its value changes, which suits a live visitor count. On phones, dragging sideways turns the globe and vertical swipes still scroll the page. With reduced motion on, the morphs and flights jump straight to the end, and the globe doesn't spin.
+
+Install it with the `globe-chart` registry item. See the [Globe Chart docs](/docs/components/globe-chart), or browse the examples in the [Globe Chart gallery](/charts/globe-chart).

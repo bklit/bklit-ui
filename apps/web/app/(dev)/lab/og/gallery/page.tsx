@@ -1,7 +1,6 @@
-import { chartLabels } from "@bklitui/studio";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { validChartSlugs } from "@/components/charts/chart-slugs";
+import { chartLabels, validChartSlugs } from "@/components/charts/chart-slugs";
 import { getChangelogEntries } from "@/lib/changelog";
 import {
   changelogOgImagePath,

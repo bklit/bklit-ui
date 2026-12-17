@@ -139,6 +139,20 @@
         "If composing manually, uses Pattern/PatternPath (or a correct hex path) from @/components/charts/patterns and a fade mask, reading size from useChart/useChartStable",
         "Keeps the hexagon stroke on var(--chart-grid) or another theme token"
       ]
+    },
+    {
+      "id": 9,
+      "prompt": "Make the globe on our dashboard feel calmer: slower spin, no grid lines, thinner country borders, and the countries without data should get a subtle hatch instead of grey.",
+      "expected_output": "Keeps or lowers GlobeChart autoRotate (about 4 deg/s or less), removes GlobeGraticule, sets GlobeFeature strokeWidth below 0.5 on var(--background), and uses getFeaturePattern with a soft pattern (default diagonal, patternOpacity ≈ 0.45 or lower, patternColor var(--muted-foreground)) instead of a grey fill. No hex colours.",
+      "expectations": [
+        "Slows the spin through `autoRotate` (a small degrees-per-second number)",
+        "Removes or omits `GlobeGraticule` for 'no grid lines'",
+        "Thins borders with `GlobeFeature strokeWidth`",
+        "Uses `getFeaturePattern` (+ optional `pattern`, `patternSpacing`, `patternOpacity`, `patternColor`) for the hatch",
+        "Uses theme tokens (`var(--muted-foreground)`, `var(--background)`, `--chart-scale-*`), not hardcoded colours",
+        "Does not add glow to markers (GlobeMarker has no glow prop)"
+      ],
+      "files": []
     }
   ]
 }

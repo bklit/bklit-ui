@@ -64,7 +64,7 @@ Files land in `components/charts/`, so imports use your project's alias — for 
 
 ### Composition and theming
 
-Root chart → `Grid` → series → axes → overlays → `ChartTooltip`; `chartCssVars` for typed tokens; series colors from `--chart-1` … `--chart-5`, which `shadcn add` leaves untouched if your theme already defines them; sequential `--chart-scale-01` … `--chart-scale-05` for heatmaps and choropleths.
+Root chart → `Grid` → series → axes → overlays → `ChartTooltip`; `chartCssVars` for typed tokens; series colors from `--chart-1` … `--chart-5`, which `shadcn add` leaves untouched if your theme already defines them; sequential `--chart-scale-01` … `--chart-scale-05` for heatmaps, choropleths and the globe chart.
 
 ### Tooltips, overlays, animation, and loading
 
@@ -72,7 +72,7 @@ Root chart → `Grid` → series → axes → overlays → `ChartTooltip`; `char
 
 ### Catalog
 
-19 chart items — area, bar (including lollipop and squared bars), line, sparkline (line, area and bar, with `useSparklineHover`), live line, composed, scatter, candlestick, profit/loss line, pie, ring, radial (bars, dots, lines and areas around a clock), radar, gauge (notched, solid and sector dials with rulers, needles, zones and progress dots), heatmap, funnel, sankey, sunburst, and choropleth — plus add-ons (axes, grid, tooltip, crosshair, legend, markers, background, patterns, reference area, projection line, band, trend line, weekends, deadline, brush, bar depth, stat flow) and stat-card blocks, each with install commands and links to [docs](/docs/components), the [charts gallery](/charts/area-chart), and [Studio](/studio).
+20 chart items — area, bar (including lollipop and squared bars), line, sparkline (line, area and bar, with `useSparklineHover`), live line, composed, scatter, candlestick, profit/loss line, pie, ring, radial (bars, dots, lines and areas around a clock), radar, gauge (notched, solid and sector dials with rulers, needles, zones and progress dots), heatmap, funnel, sankey, sunburst, choropleth, and globe (a 3D globe that unrolls into a flat map, with fly-to zoom, zoom controls, no-data hatching and city markers) — plus add-ons (axes, grid, tooltip, crosshair, legend, markers, background, patterns, reference area, projection line, band, trend line, weekends, deadline, brush, bar depth, stat flow) and stat-card blocks, each with install commands and links to [docs](/docs/components), the [charts gallery](/charts/area-chart), and [Studio](/studio).
 
 ## What bklit-ui-design covers
 
@@ -145,12 +145,13 @@ Describe a chart, a part of a chart or a behavior, and the skill names it, then 
 | "Bars around a clock face" | Radial bar chart | `RadialChart` + `RadialBar` |
 | "Where the forecast reaches the goal" | Goal crossing | `ProjectionLine target` |
 | "A box with a line at the median and dots for odd values" | Box plot | `boxPlotData` + `BarWhisker` + `Bar baseKey` + `BarTick` |
+| "A spinning earth that flattens into a map" | Globe chart, unroll | `GlobeChart autoRotate`, `view="flat"` / `GlobeViewToggle` |
 
-The glossary covers chart types, anatomy, scales and axes, marks, stacking, color, reference and annotation, interaction, motion and loading, and radial geometry. When a chart has no Bklit component, such as a treemap, bullet chart or streamgraph, the skill says so plainly and suggests the nearest option.
+The glossary covers chart types, anatomy, scales and axes, marks, stacking, color, reference and annotation, interaction, motion and loading, maps and globes, and radial geometry. When a chart has no Bklit component, such as a treemap, bullet chart or streamgraph, the skill says so plainly and suggests the nearest option.
 
 ### Coming from another library
 
-A crosswalk maps the terms used by Recharts, Nivo, TanStack React Charts, TanStack Charts (`@tanstack/charts`) and d3 to Bklit. You can ask for a chart in the words you already know — "a Bklit bar chart with Nivo's `groupMode="stacked"` and `enableLabel`" — and the agent translates them to `BarChart stacked` and `Bar showValue` before it builds. It also flags false friends, where the same word means different things. For example, Recharts `layout="vertical"` means horizontal bars, a d3 scale's `range` is pixels rather than a value band, and Recharts `barGap` is pixels while Bklit's is a fraction.
+A crosswalk maps the terms used by Recharts, Nivo, TanStack React Charts, TanStack Charts (`@tanstack/charts`) and d3 to Bklit, plus map and globe terms from Mapbox, MapLibre, deck.gl, amCharts, Plotly and Highcharts. You can ask for a chart in the words you already know — "a Bklit bar chart with Nivo's `groupMode="stacked"` and `enableLabel`" — and the agent translates them to `BarChart stacked` and `Bar showValue` before it builds. It also flags false friends, where the same word means different things. For example, Recharts `layout="vertical"` means horizontal bars, a d3 scale's `range` is pixels rather than a value band, and Recharts `barGap` is pixels while Bklit's is a fraction.
 
 For Recharts there is a full phrasebook: every Recharts component, prop and gallery example ("the Waterfall example", `connectNulls`, a `ReferenceLine` on horizontal bars) mapped to Bklit, marked direct, workaround or missing. It also covers the one rule that trips people up: Recharts names overlay props by screen axis, Bklit by role, so on horizontal bars a Recharts `ReferenceLine x={100}` becomes `Grid highlightRowValues={[100]}`.
 

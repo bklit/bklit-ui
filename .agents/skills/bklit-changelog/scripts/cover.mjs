@@ -420,6 +420,103 @@ const motifs = {
     return out;
   },
 
+  /**
+   * A graticule globe opening into a flat map, drawn as onion-skin stages of
+   * the morph, with one marker's path across them — globes, maps, projections.
+   */
+  "globe-unroll": (rand) => {
+    const out = [];
+    const cx = W / 2;
+    const cy = H / 2;
+    const R = 250; // globe radius = half the flat map's height
+    const rad = Math.PI / 180;
+    // The globe starts turned to `lon0` and recentres on 0° as it flattens.
+    const lon0 = 40 + rand() * 30;
+    const centre = (t) => lon0 * (1 - t);
+    // t = 0 globe (front hemisphere), t = 1 flat 2:1 map; lon span grows with t.
+    const spanAt = (t) => 90 + 90 * t;
+    const project = (lon, lat, t) => {
+      const l = ((lon - centre(t)) * 90) / spanAt(t);
+      const ox = R * Math.sin(l * rad) * Math.cos(lat * rad);
+      const oy = -R * Math.sin(lat * rad);
+      const ex = (lon / 180) * 2 * R;
+      const ey = (-lat / 90) * R;
+      return [cx + (1 - t) * ox + t * ex, cy + (1 - t) * oy + t * ey];
+    };
+    const path = (pts) =>
+      `M${pts.map(([x, y]) => `${r(x)},${r(y)}`).join("L")}`;
+    const meridian = (lon, t) => {
+      const pts = [];
+      for (let lat = -90; lat <= 90; lat += 5) {
+        pts.push(project(lon, lat, t));
+      }
+      return pts;
+    };
+    const parallel = (lat, t) => {
+      const c = centre(t);
+      const span = spanAt(t);
+      const pts = [];
+      for (let i = 0; i <= 72; i++) {
+        pts.push(project(c - span + (i * span) / 36, lat, t));
+      }
+      return pts;
+    };
+    const outline = (t) => {
+      const c = centre(t);
+      const span = spanAt(t);
+      return `${path([
+        ...meridian(c + span, t),
+        ...parallel(90, t).reverse(),
+        ...meridian(c - span, t).reverse(),
+        ...parallel(-90, t),
+      ])}Z`;
+    };
+    const step = 30;
+    const stages = [
+      { t: 1, o: 0.22, grid: 0.1, dash: true },
+      { t: 0.66, o: 0.3, grid: 0, dash: true },
+      { t: 0.33, o: 0.45, grid: 0, dash: false },
+      { t: 0, o: 0.9, grid: 0.5, dash: false },
+    ];
+    for (const { t, o, grid, dash } of stages) {
+      const c = centre(t);
+      const span = spanAt(t);
+      if (grid > 0) {
+        for (let lon = -180 + step; lon < 180; lon += step) {
+          if (Math.abs(lon - c) < span - 1) {
+            out.push(
+              `<path d="${path(meridian(lon, t))}" fill="none" stroke-width="2" stroke-opacity="${grid}"/>`
+            );
+          }
+        }
+        for (let lat = -90 + step; lat < 90; lat += step) {
+          out.push(
+            `<path d="${path(parallel(lat, t))}" fill="none" stroke-width="2" stroke-opacity="${grid}"/>`
+          );
+        }
+      }
+      out.push(
+        `<path d="${outline(t)}" fill="none" stroke-width="${t === 0 ? 3 : 2}" stroke-opacity="${o}" stroke-linejoin="round"${dash ? dashed : ""}/>`
+      );
+    }
+    // One marker on the globe and the path it travels as the map unrolls.
+    const lon = lon0 + 30 + rand() * 15;
+    const lat = 18 + rand() * 20;
+    const trail = [];
+    for (let i = 0; i <= 20; i++) {
+      trail.push(project(lon, lat, i / 20));
+    }
+    const [mx, my] = trail[0];
+    const [fx, fy] = trail.at(-1);
+    out.push(
+      `<path d="${path(trail)}" fill="none" stroke-width="2" stroke-opacity="0.35"${dashed}/>`,
+      circle(mx, my, 22, ' fill="none" stroke-width="2" stroke-opacity="0.3"'),
+      circle(mx, my, 9, ' stroke="none"'),
+      circle(fx, fy, 7, ' fill="none" stroke-width="2" stroke-opacity="0.45"')
+    );
+    return out;
+  },
+
   /** Stacked waves going from jagged to smooth — fixes, polish. */
   waves: (rand) => {
     const out = [];

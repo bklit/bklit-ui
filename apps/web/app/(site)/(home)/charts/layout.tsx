@@ -1,11 +1,10 @@
 "use client";
 
-import { chartLabels } from "@bklitui/studio";
 import { usePathname } from "next/navigation";
 import type { ReactNode } from "react";
 import { useEffect } from "react";
 import { ChartNav } from "@/components/charts/chart-nav";
-import { isChartSlug } from "@/components/charts/chart-slugs";
+import { chartLabels, isChartSlug } from "@/components/charts/chart-slugs";
 import {
   SiteDivider,
   SitePageHeader,

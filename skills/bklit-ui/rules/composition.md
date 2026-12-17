@@ -52,6 +52,7 @@ import { XAxis } from "@/components/charts/x-axis";
 | `HeatmapChart` | `HeatmapCells` | `HeatmapXAxis`, `HeatmapYAxis` | wrap in `HeatmapInteractionProvider` + `HeatmapInteractionBoundary`; `HeatmapLegend`, `HeatmapTooltip` |
 | `SankeyChart` | `SankeyLink`, `SankeyNode` | — | `SankeyTooltip` |
 | `ChoroplethChart` | `ChoroplethFeatureComponent` | — | `ChoroplethGraticule`, `ChoroplethTooltip` |
+| `GlobeChart` | `GlobeFeature`, `GlobeMarker` | — | `GlobeSphere` first, `GlobeGraticule`, `GlobeTooltip`, `GlobeViewToggle`, `GlobeZoomControls` — see [Globe Chart](#globe-chart) |
 | `SunburstChart` | `SunburstSegment` per arc (`buildArcs`) | — | `SunburstCenter`, `SunburstBreadcrumb`, `SunburstLabels`, `SunburstHint` |
 | `Gauge`, `FunnelChart` | standalone | — | configured by props |
 
@@ -67,7 +68,7 @@ Mixing line and bar? Use **one** `ComposedChart`, not two stacked roots.
 - **Radar:** `metrics: { key, label }[]` + `data: { label, color, values: Record<key, number> }[]`.
 - **Funnel:** `{ label, value, displayValue? }[]`.
 - **Sankey:** `{ nodes: { name, category? }[], links: { source, target, value }[] }` (indices).
-- **Choropleth:** a GeoJSON `FeatureCollection` (e.g. `topojson.feature(...)`).
+- **Choropleth / globe:** a GeoJSON `FeatureCollection` (e.g. `topojson.feature(...)`). Globe markers take `[longitude, latitude]`.
 - **Heatmap:** columns `{ bin, bins: { bin, count, date }[] }[]` (one column per week).
 - **Sunburst:** a tree `{ name, value?, children? }`.
 
@@ -116,6 +117,56 @@ import { Gauge } from "@/components/charts/gauge";
 ```
 
 Animation is built in (see [animation.md](./animation.md#gauge)) — don't wrap it in your own tween.
+
+## Globe Chart
+
+`GlobeChart` (`@bklit/globe-chart`, import from `@/components/charts/globe`) draws a GeoJSON `FeatureCollection` on a 3D globe (orthographic) that morphs into a flat world map and back. Layers are children, painted in order; the toggle and zoom buttons are HTML overlays.
+
+```tsx
+import {
+  GlobeChart,
+  GlobeFeature,
+  GlobeMarker,
+  GlobeSphere,
+  GlobeTooltip,
+  GlobeViewToggle,
+  GlobeZoomControls,
+} from "@/components/charts/globe";
+import { CHART_SCALE_VARS } from "@/components/charts/chart-scale"; // installed with globe-chart
+
+// visitors(feature) → number | null and bucket(n) → 0–4 are your own helpers
+
+<GlobeChart autoRotate={4} clickToZoom data={countries}>
+  <GlobeSphere />
+  <GlobeFeature
+    getFeatureColor={(f) => CHART_SCALE_VARS[bucket(visitors(f))]}
+    getFeaturePattern={(f) => visitors(f) == null}
+  />
+  {cities.map((c) => (
+    <GlobeMarker coordinates={c.coordinates} id={c.id} key={c.id} label={c.name} pulse="onChange" value={c.users} />
+  ))}
+  <GlobeTooltip getFeatureValue={(f) => visitors(f) ?? undefined} markerValueLabel="Online now" valueLabel="Visitors" />
+  <GlobeViewToggle />
+  <GlobeZoomControls />
+</GlobeChart>
+```
+
+| Part | Key props (defaults) |
+|---|---|
+| `GlobeChart` | `data` (required); `view` / `defaultView` (`"globe"`) / `onViewChange` — `"globe"` \| `"flat"`; `flatProjection` (`"equirectangular"` \| `"naturalEarth"` \| `"equalEarth"` \| `"mercator"`); `morph` (`"blend"` cross-fades projections, `"unroll"` peels the sphere flat); `transition` (`{ duration: 1400, ease }`); `recentre` (true — slide to 0° longitude as it flattens); `straightenFirst` (true — level the tilt before flattening); `rotate` (`[-10, -25]`); `draggable` (true); `autoRotate` (false, or degrees/second — 4 reads calm); `globeSize` (0.9); `aspectRatio` (`"16 / 9"`); `clickToZoom` (false); `focusMaxZoom` (6); `markerZoom` (4); `focusPadding` (0.2); `zoomTransition` (`{ duration: 1100 }`); `flyArc` (0.35); `zoomEnabled` (false — Ctrl/⌘ + wheel and pinch, cooperative); `zoomMin` (1) / `zoomMax` (8); `ariaLabel` (`"World map"`) |
+| `GlobeSphere` | ocean disc / flat frame: `fill` (`var(--muted)`), `fillOpacity` (0.5), `stroke` (none), `strokeWidth` |
+| `GlobeGraticule` | `step` (`[10, 10]` degrees), `stroke` (`var(--chart-grid)`), `strokeWidth` (0.5), `hideOnFocus` (true) |
+| `GlobeFeature` | `fill` or `getFeatureColor(feature, i)` (default cycles `--chart-scale-*`); `stroke` (`var(--background)`), `strokeWidth` (0.5), `fadedOpacity` (0.4); `getFeaturePattern(feature, i) => boolean` + `pattern` (`"diagonal"` \| `"diagonalDown"` \| `"parallels"` \| `"meridians"` \| `"grid"` \| `"dots"`), `patternSpacing` (2, degrees; `dots` ≥ 2.5), `patternStrokeWidth` (0.75), `patternColor` (`var(--muted-foreground)`), `patternOpacity` (0.45), `patternRefine` (true) |
+| `GlobeMarker` | `coordinates` `[lon, lat]`, `label`, `value?`, `id` (= label), `size` (6 px diameter, constant while zoomed), `color` (`var(--foreground)`), `stroke` (`var(--background)`), `pulse` (`"hover"` \| `"none"` \| `"always"` \| `"onChange"`), `showLabel`, `formatValue` |
+| `GlobeTooltip` | `getFeatureName`, `getFeatureValue` (undefined = name only), `valueLabel`, `markerValueLabel`, `formatValue`, `content` / `markerContent` for custom panels |
+| `GlobeViewToggle` | `position` (`"top-left"`), `labels` (`{ globe: "Globe", flat: "Map" }`) |
+| `GlobeZoomControls` | `position` (`"bottom-right"`), `step` (1.5), `showReset` (true); works in both views |
+
+**`useGlobe()`** (inside `GlobeChart` children only) returns `view`, `setView`, `toggleView`, `zoom`, `zoomIn(f)`, `zoomOut(f)`, `resetZoom()`, `focusFeature(i)`, `focusPoint([lon, lat], key, zoom?)`, `focusedKey`, `isFocused`, `isZoomed` — build custom toggles, zoom buttons or a "fly to city" list. `useGlobeProgress()` re-renders with the morph progress (0 = globe, 1 = flat); `globeFeatureKey(feature, i)` gives the stable key `focusedKey` uses.
+
+- Pattern spacing is in **degrees on the sphere**, so hatching stays glued to its country while the globe spins and unrolls. Use it for "no data", not decoration.
+- Touch: drag rotates the globe (vertical swipes still scroll the page); with `zoomEnabled` the chart takes all touch gestures (pinch zoom), so leave it off on scroll-heavy mobile pages and use `GlobeZoomControls`.
+- Reduced motion: morphs and flights jump, `autoRotate` stops, markers don't pulse.
 
 ## Multi-series
 

@@ -1,11 +1,14 @@
 "use client";
 
-import { chartLabels } from "@bklitui/studio";
 import {
   type FeaturedChartExample,
   getChartPageExamples,
 } from "@/components/charts/chart-examples";
-import { validChartSlugs } from "@/components/charts/chart-slugs";
+import {
+  chartLabels,
+  isChartSlug,
+  validChartSlugs,
+} from "@/components/charts/chart-slugs";
 import {
   CalloutAreaDemo,
   CalloutBarDemo,
@@ -51,7 +54,7 @@ export interface OgShotSubject {
   examples: FeaturedChartExample[];
   /** Title block over the plane (changelog, home, default cards). */
   headline?: OgShotHeadline;
-  /** Some tile is a choropleth: wait for the world data before fitting. */
+  /** Some tile is a world map: wait for the world data before fitting. */
   needsWorld?: boolean;
 }
 
@@ -72,6 +75,9 @@ const EXAMPLE_PREFIX = /^.* - /;
  * well as a card: the line hero's legend + brush overflow a tile, and the
  * patterned donut says more than the plain pie.
  */
+/** Chart pages whose examples draw the world map (choropleth, globe). */
+const WORLD_MAP_SLUGS = new Set(["choropleth-chart", "globe-chart"]);
+
 const FEATURED_OVERRIDES: Partial<Record<string, string>> = {
   "line-chart": "Line Chart - Multiple Lines",
   "pie-chart": "Donut Chart - Patterns",
@@ -88,11 +94,11 @@ function chartSubject(slug: string): OgShotSubject {
   }
   return {
     id: `chart:${slug}`,
-    label: chartLabels[slug as keyof typeof chartLabels] ?? slug,
+    label: isChartSlug(slug) ? chartLabels[slug] : slug,
     path: `/charts/${slug}`,
     section: "Charts",
     examples,
-    needsWorld: slug === "choropleth-chart",
+    needsWorld: WORLD_MAP_SLUGS.has(slug),
   };
 }
 
@@ -262,7 +268,8 @@ export function siteSubject(charts: readonly string[] = []): OgShotSubject {
       chosen.length === 0 ||
       chosen.some(
         (o) =>
-          o.id === "showcase:choropleth" || o.id === "chart:choropleth-chart"
+          o.id === "showcase:choropleth" ||
+          (o.id.startsWith("chart:") && WORLD_MAP_SLUGS.has(o.id.slice(6)))
       ),
   };
 }

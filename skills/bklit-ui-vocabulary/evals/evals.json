@@ -185,6 +185,30 @@
         "Mentions `ParticleLine` `segment` (mode `swarm` or `fill`)",
         "Does not call it a Brush or suggest `ChartBrush`"
       ]
+    },
+    {
+      "id": 16,
+      "prompt": "What's it called when a 3D globe flattens out into a normal world map? Can Bklit do that?",
+      "expected_output": "Names the Globe Chart unroll / view toggle (globe ↔ flat), Bklit GlobeChart view=\"flat\" or GlobeViewToggle, with morph=\"blend\" | \"unroll\" and flatProjection. Notes d3 calls it a projection transition / interpolated projection.",
+      "expectations": [
+        "Leads with **Unroll** (view toggle) or **Globe Chart** and gives the Bklit line",
+        "Maps it to `GlobeChart view` (`\"globe\"` | `\"flat\"`) and/or `GlobeViewToggle`",
+        "Mentions `morph` (`blend` vs `unroll`) or `flatProjection`",
+        "Does not point to `ChoroplethChart` as the way to do it"
+      ],
+      "files": []
+    },
+    {
+      "id": 17,
+      "prompt": "In Mapbox I use the globe projection and flyTo when someone clicks a country. What's the Bklit version?",
+      "expected_output": "Mapbox globe projection → GlobeChart (orthographic globe that unrolls to a flat map); flyTo on click → Fly-to, GlobeChart clickToZoom (flyArc for the zoom-out arc, zoomTransition for timing) or useGlobe().focusFeature / focusPoint programmatically. Notes Bklit is an SVG chart, not a tiled basemap.",
+      "expectations": [
+        "Maps the globe projection to `GlobeChart`",
+        "Maps flyTo to **Fly-to**: `clickToZoom` and/or `useGlobe().focusFeature` / `focusPoint`",
+        "Mentions `flyArc` or `zoomTransition`",
+        "Says Bklit has no tiles / basemap (it draws GeoJSON regions), rather than implying feature parity with Mapbox"
+      ],
+      "files": []
     }
   ]
 }

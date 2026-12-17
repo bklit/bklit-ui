@@ -1,11 +1,14 @@
-import { chartLabels } from "@bklitui/studio";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { generateMetadata as chartPageMetadata } from "@/app/(site)/(home)/charts/[chart]/page";
 import { metadata as homePageMetadata } from "@/app/(site)/(home)/page";
-import { isChartSlug, validChartSlugs } from "@/components/charts/chart-slugs";
+import {
+  chartLabels,
+  isChartSlug,
+  validChartSlugs,
+} from "@/components/charts/chart-slugs";
 import { OgPreviewImage, ReloadAllButton } from "./og-preview-client";
 import { withVersion } from "./with-version";
 
