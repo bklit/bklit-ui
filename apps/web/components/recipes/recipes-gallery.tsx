@@ -3,6 +3,10 @@
 import { Icon } from "@bklitui/icons";
 import { useQueryStates } from "nuqs";
 import { Suspense, useEffect, useMemo, useRef } from "react";
+import {
+  SiteDivider,
+  siteContainerClassName,
+} from "@/components/design/site-chrome";
 import { Button } from "@/components/ui/button";
 import {
   Empty,
@@ -21,19 +25,18 @@ import {
   type RecipeSuggestions,
 } from "@/lib/recipes/filter";
 import type { Recipe, RecipeCategory } from "@/lib/recipes/types";
+import { cn } from "@/lib/utils";
 import { recipeCategories, recipes } from "./definitions";
 import { RecipeViewer } from "./recipe-viewer";
-import {
-  type RecipeFilterGroup,
-  RecipesActiveFilters,
-  RecipesFilterMenu,
-} from "./recipes-filters";
+import { type RecipeFilterGroup, RecipesFilterMenu } from "./recipes-filters";
+import { RecipesHero, type RecipesHeroSlots } from "./recipes-hero";
 import {
   type RecipeSuggestion,
   type RecipeSuggestionGroup,
   RecipesSearch,
 } from "./recipes-search";
 import { recipesSearchParams } from "./recipes-search-params";
+import { RecipesTagCloud } from "./recipes-tag-cloud";
 
 const categoryOrder = new Map(
   recipeCategories.map((category, index) => [category.id, index])
@@ -46,6 +49,66 @@ const orderedRecipes = [...recipes].sort(
 );
 
 const search = createRecipeSearch(orderedRecipes, recipeCategories);
+
+/** Tag cloud order: unfiltered recipe count per tag, so tags never reshuffle. */
+const TAG_RANK = (() => {
+  const counts = search.facetCounts({ query: "", charts: [], categories: [] });
+  return new Map<string, number>([
+    ...[...counts.charts].map(
+      ([id, facet]) => [`chart:${id}`, facet.count] as const
+    ),
+    ...[...counts.categories].map(
+      ([id, facet]) => [`category:${id}`, facet.count] as const
+    ),
+  ]);
+})();
+
+/**
+ * Chart types whose recipes all sit in one category (every Gauge recipe is a
+ * Gauges recipe, every Gantt recipe a Timelines one). The tag cloud shows only
+ * the category; it reads as on while either filter is active.
+ */
+const CHART_CATEGORY = (() => {
+  const homes = new Map<string, Set<RecipeCategory>>();
+  for (const recipe of orderedRecipes) {
+    for (const chart of recipe.charts) {
+      const set = homes.get(chart.id) ?? new Set();
+      set.add(recipe.category);
+      homes.set(chart.id, set);
+    }
+  }
+  return new Map(
+    [...homes]
+      .filter(([, set]) => set.size === 1)
+      .map(([id, set]) => [id, [...set][0] as RecipeCategory] as const)
+  );
+})();
+
+const TRAILING_S = /s$/;
+const NON_LETTERS = /[^A-Za-z]+/;
+const singular = (word: string) => word.toLowerCase().replace(TRAILING_S, "");
+const CATEGORY_WORDS = new Set(
+  recipeCategories.flatMap((category) =>
+    category.title.split(NON_LETTERS).filter(Boolean).map(singular)
+  )
+);
+
+/**
+ * Chart types that get their own cloud tag: those no category covers and no
+ * category names (Area, Line, Bar span many categories; Ring is named by
+ * "Pie & ring"). Every chart type stays in the Filters menu and search.
+ */
+const CLOUD_CHARTS = new Set(
+  search.chartTypes
+    .filter(
+      (type) =>
+        !(
+          CHART_CATEGORY.has(type.id) ||
+          CATEGORY_WORDS.has(singular(type.label))
+        )
+    )
+    .map((type) => type.id)
+);
 
 interface GalleryState {
   q: string;
@@ -188,9 +251,6 @@ function RecipesGalleryView({
       },
     ];
   }, [query, charts, categories]);
-  const activeFilters = filterGroups
-    .flatMap((group) => group.options)
-    .filter((option) => option.checked);
   const { items, page, pageCount } = paginate(filtered, state.page);
   const sections = recipeCategories
     .map((category) => ({
@@ -215,6 +275,26 @@ function RecipesGalleryView({
       updateFilters({ chart: toggle(charts, id) });
     } else {
       updateFilters({ category: toggle(categories, id as RecipeCategory) });
+    }
+  };
+
+  /**
+   * Cloud tags: a category tag stands in for the chart types it covers, so
+   * turning it off clears the category and those chart filters together.
+   */
+  const toggleTag = (key: string) => {
+    const [group, id] = key.split(":") as [string, string];
+    const covered = (chart: string) => CHART_CATEGORY.get(chart) === id;
+    if (
+      group === "category" &&
+      (categories.includes(id as RecipeCategory) || charts.some(covered))
+    ) {
+      updateFilters({
+        category: categories.filter((category) => category !== id),
+        chart: charts.filter((chart) => !covered(chart)),
+      });
+    } else {
+      toggleFilter(key);
     }
   };
 
@@ -303,91 +383,118 @@ function RecipesGalleryView({
     }
   });
 
-  return (
-    <div className="flex w-full flex-col gap-10 md:gap-14">
-      <div className="flex flex-col gap-3">
-        <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
-          <div className="flex w-full items-center gap-2 sm:max-w-md">
-            <div className="min-w-0 flex-1">
-              <RecipesSearch
-                groups={suggestions}
-                onQueryChange={(value) => updateFilters({ q: value || null })}
-                onSelect={selectSuggestion}
-                query={query}
-              />
-            </div>
-            <RecipesFilterMenu groups={filterGroups} onToggle={toggleFilter} />
-          </div>
-          <p
-            aria-live="polite"
-            className="text-muted-foreground text-sm sm:ms-auto"
-          >
-            {filtering
-              ? `${plural(filtered.length, "recipe")} found`
-              : plural(orderedRecipes.length, "recipe")}
-          </p>
-        </div>
-        <RecipesActiveFilters
-          onClearAll={() => updateFilters({ chart: null, category: null })}
-          onRemove={toggleFilter}
-          options={activeFilters}
-        />
-      </div>
-
-      {sections.length === 0 ? (
-        <Empty className="rounded-xl border border-dashed">
-          <EmptyHeader>
-            <EmptyMedia variant="icon">
-              <Icon name="IconQuickSearch" />
-            </EmptyMedia>
-            <EmptyTitle>No recipes match</EmptyTitle>
-            <EmptyDescription>
-              {query.trim()
-                ? `Nothing matches “${query.trim()}” with the selected filters.`
-                : "No recipe fits every selected filter."}
-            </EmptyDescription>
-          </EmptyHeader>
-          <EmptyContent>
-            <Button onClick={clearFilters} size="sm" variant="outline">
-              Clear filters
-            </Button>
-          </EmptyContent>
-        </Empty>
-      ) : null}
-
-      {sections.map((section) => (
-        <section
-          aria-labelledby={`section-${section.id}-title`}
-          className="flex scroll-mt-[calc(var(--site-header-height)+1rem)] flex-col gap-8 md:gap-10"
-          data-recipe-section={section.id}
-          id={`section-${section.id}`}
-          key={section.id}
-        >
-          <header className="flex flex-col gap-1 border-border border-b px-1 pb-3">
-            <h2
-              className="font-heading font-semibold text-2xl text-foreground tracking-tight"
-              id={`section-${section.id}-title`}
-            >
-              {section.title}
-            </h2>
-            <p className="text-muted-foreground text-sm">
-              {section.description}
-            </p>
-          </header>
-          <div className="flex flex-col gap-12 md:gap-16">
-            {section.recipes.map((recipe) => (
-              <RecipeViewer key={recipe.id} recipe={recipe} />
-            ))}
-          </div>
-        </section>
-      ))}
-
-      <RecipesPagination
-        onPageChange={goToPage}
-        page={page}
-        pageCount={pageCount}
+  const heroSlots: RecipesHeroSlots = {
+    search: (
+      <RecipesSearch
+        groups={suggestions}
+        onQueryChange={(value) => updateFilters({ q: value || null })}
+        onSelect={selectSuggestion}
+        query={query}
       />
-    </div>
+    ),
+    filterMenu: (
+      <RecipesFilterMenu groups={filterGroups} onToggle={toggleFilter} />
+    ),
+    count: filtering
+      ? `${plural(filtered.length, "recipe")} found`
+      : plural(orderedRecipes.length, "recipe"),
+    tagCloud: (
+      <RecipesTagCloud
+        onToggle={toggleTag}
+        options={filterGroups
+          .flatMap((group) => group.options)
+          .flatMap((option) => {
+            const [group, id] = option.key.split(":") as [string, string];
+            if (group === "category") {
+              const on =
+                option.checked ||
+                charts.some((chart) => CHART_CATEGORY.get(chart) === id);
+              return [{ ...option, checked: on }];
+            }
+            // An active chart filter with no tag of its own (Ring) still
+            // shows, toggled on, so it can be turned off from the cloud.
+            const own =
+              CLOUD_CHARTS.has(id) ||
+              (option.checked && !CHART_CATEGORY.has(id));
+            return own ? [option] : [];
+          })
+          .sort(
+            (a, b) => (TAG_RANK.get(b.key) ?? 0) - (TAG_RANK.get(a.key) ?? 0)
+          )}
+        totals={TAG_RANK}
+      />
+    ),
+  };
+
+  return (
+    <>
+      <RecipesHero {...heroSlots} />
+      <SiteDivider />
+      <section
+        className={cn(
+          siteContainerClassName,
+          "flex scroll-mt-(--site-header-height) flex-col gap-12 pt-6 pb-12 md:gap-16 md:pt-8"
+        )}
+        id="recipes"
+      >
+        {sections.length === 0 ? (
+          <Empty className="rounded-xl border border-dashed">
+            <EmptyHeader>
+              <EmptyMedia variant="icon">
+                <Icon name="IconQuickSearch" />
+              </EmptyMedia>
+              <EmptyTitle>No recipes match</EmptyTitle>
+              <EmptyDescription>
+                {query.trim()
+                  ? `Nothing matches “${query.trim()}” with the selected filters.`
+                  : "No recipe fits every selected filter."}
+              </EmptyDescription>
+            </EmptyHeader>
+            <EmptyContent>
+              <Button onClick={clearFilters} size="sm" variant="outline">
+                Clear filters
+              </Button>
+            </EmptyContent>
+          </Empty>
+        ) : null}
+
+        {sections.map((section) => (
+          <section
+            aria-labelledby={`section-${section.id}-title`}
+            className="flex scroll-mt-[calc(var(--site-header-height)+1rem)] flex-col gap-5 md:gap-6"
+            data-recipe-section={section.id}
+            id={`section-${section.id}`}
+            key={section.id}
+          >
+            <header className="flex min-w-0 items-baseline gap-3 border-border/64 border-b px-1 pb-2">
+              <h2
+                className="shrink-0 font-medium text-foreground/80 text-sm"
+                id={`section-${section.id}-title`}
+              >
+                {section.title}
+              </h2>
+              <p
+                className="min-w-0 truncate text-muted-foreground/80 text-xs"
+                title={section.description}
+              >
+                {section.description}
+              </p>
+            </header>
+            <div className="flex flex-col gap-10 md:gap-12">
+              {section.recipes.map((recipe) => (
+                <RecipeViewer key={recipe.id} recipe={recipe} />
+              ))}
+            </div>
+          </section>
+        ))}
+
+        <RecipesPagination
+          onPageChange={goToPage}
+          page={page}
+          pageCount={pageCount}
+        />
+      </section>
+    </>
   );
 }
 

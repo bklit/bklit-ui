@@ -132,6 +132,9 @@
   --animate-caret-blink: caret-blink 1.06s step-end infinite;
   --animate-studio-pill-border-spin: studio-pill-border-spin 3.75s linear
     infinite;
+  /* /recipes hero drawing: a slow sway of the whole plane, 9 s each way,
+     easing to rest at both ends. Transform only. */
+  --animate-recipes-sway: recipes-sway 9s ease-in-out infinite alternate;
 
   @keyframes caret-blink {
     0%,
@@ -146,6 +149,15 @@
   @keyframes studio-pill-border-spin {
     to {
       transform: rotate(360deg);
+    }
+  }
+
+  @keyframes recipes-sway {
+    from {
+      transform: rotateX(4deg) rotateY(-20deg);
+    }
+    to {
+      transform: rotateX(-2deg) rotateY(20deg);
     }
   }
 }

@@ -1,7 +1,6 @@
 "use client";
 
 import { Icon } from "@bklitui/icons";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
   Menu,
@@ -93,47 +92,5 @@ export function RecipesFilterMenu({
         ))}
       </MenuPopup>
     </Menu>
-  );
-}
-
-/** Active filters as dismissible pills; "Clear all" once there are two. */
-export function RecipesActiveFilters({
-  options,
-  onRemove,
-  onClearAll,
-}: {
-  options: RecipeFilterOption[];
-  onRemove: (key: string) => void;
-  onClearAll: () => void;
-}) {
-  if (options.length === 0) {
-    return null;
-  }
-
-  return (
-    <div className="flex flex-wrap items-center gap-1.5">
-      <ul aria-label="Active filters" className="flex flex-wrap gap-1.5">
-        {options.map((option) => (
-          <li key={option.key}>
-            <Badge className="gap-0.5 pe-0.5" size="lg" variant="outline">
-              {option.label}
-              <button
-                aria-label={`Remove ${option.label} filter`}
-                className="inline-flex size-4.5 cursor-pointer items-center justify-center rounded-[.25rem] text-muted-foreground outline-none hover:bg-accent hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring"
-                onClick={() => onRemove(option.key)}
-                type="button"
-              >
-                <Icon className="size-3.5" name="IconCrossSmall" />
-              </button>
-            </Badge>
-          </li>
-        ))}
-      </ul>
-      {options.length >= 2 ? (
-        <Button onClick={onClearAll} size="xs" type="button" variant="ghost">
-          Clear all
-        </Button>
-      ) : null}
-    </div>
   );
 }
