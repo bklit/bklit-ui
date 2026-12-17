@@ -1,0 +1,11 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "callout",
+  "type": "registry:component",
+  "title": "Callout",
+  "description": "Alias for @bklit/chart-callout. Installs the same files: a label tied to one data point by a leader line",
+  "registryDependencies": [
+    "@bklit/chart-callout"
+  ],
+  "files": []
+}

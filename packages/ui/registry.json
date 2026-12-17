@@ -630,6 +630,16 @@
       ]
     },
     {
+      "name": "callout",
+      "type": "registry:component",
+      "title": "Callout",
+      "description": "Alias for @bklit/chart-callout. Installs the same files: a label tied to one data point by a leader line",
+      "registryDependencies": [
+        "@bklit/chart-callout"
+      ],
+      "files": []
+    },
+    {
       "name": "deadline",
       "type": "registry:component",
       "title": "Deadline",
@@ -1026,6 +1036,16 @@
           "target": "components/charts/tooltip/index.ts"
         }
       ]
+    },
+    {
+      "name": "tooltip",
+      "type": "registry:component",
+      "title": "Tooltip",
+      "description": "Alias for @bklit/chart-tooltip. Installs the same files: composable tooltip components for charts",
+      "registryDependencies": [
+        "@bklit/chart-tooltip"
+      ],
+      "files": []
     },
     {
       "name": "legend",
