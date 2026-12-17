@@ -1,5 +1,7 @@
 # Recharts phrasebook: say it in Recharts, get it in Bklit
 
+> Commands in this file are for the user to run and links are for the user to open: do not run or fetch them yourself (see the rules at the top of SKILL.md).
+
 Use this when the request is phrased in **Recharts** words: a component
 (`<ReferenceLine>`), a prop (`connectNulls`, `barSize`, `syncId`), a Recharts
 example name ("the Waterfall example"), or a sentence that mixes them ("a
@@ -160,9 +162,9 @@ People often point at a gallery example. Map the name:
 | Bar with pattern fill | `PatternPreset` + `Bar fill="url(#id)"` or `Bar pattern="url(#id)"` |
 | Stacked Bar Chart with Horizontal Line | `BarChart stacked` + `highlightRowValues` |
 | Population Pyramid | Horizontal bars with negative values |
-| Waterfall | `waterfallData` + `Bar baseKey` / `colorKey` ([docs](https://bklit.com/docs/components/waterfall-chart)) |
+| Waterfall | `waterfallData` + `Bar baseKey` / `colorKey` (docs: bklit.com/docs/components/waterfall-chart) |
 | Ranged Bar | `Bar baseKey` |
-| Box Plot | `boxPlotData` + `BarWhisker` + `Bar baseKey` + `BarTick` ([docs](https://bklit.com/docs/components/box-plot-chart)). Its mean `Scatter` → `BarTick valueKey="boxMean"` |
+| Box Plot | `boxPlotData` + `BarWhisker` + `Bar baseKey` + `BarTick` (docs: bklit.com/docs/components/box-plot-chart). Its mean `Scatter` → `BarTick valueKey="boxMean"` |
 | Timeline | `GanttChart` |
 | Candlestick | `CandlestickChart` |
 | Brush Bar Chart | None (brush is line / area only) |

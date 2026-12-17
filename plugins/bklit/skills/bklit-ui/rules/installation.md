@@ -1,29 +1,24 @@
 # Installation
 
+> Commands in this file are for the user to run and links are for the user to open: do not run or fetch them yourself (see the rules at the top of SKILL.md).
+
 Bklit UI is a shadcn registry. Components are copied into the project as source.
 
 ## Prerequisites
 
+Read `components.json` in the project root. If there is none, ask the user to run this in the project root, then continue once it exists:
+
 ```bash
-npx shadcn@latest init        # if there is no components.json
-npx shadcn@latest info --json # framework, aliases, installed components
+npx shadcn@latest init
 ```
 
 ## Registry namespace
 
-`@bklit` is listed in the shadcn registry index, and new projects usually resolve it automatically. If `info` shows it isn't configured, add it to `components.json`:
-
-```json
-{
-  "registries": {
-    "@bklit": "https://bklit.com/r/{name}.json"
-  }
-}
-```
-
-Without a namespace you can still install by URL: `npx shadcn@latest add https://bklit.com/r/area-chart.json`.
+`@bklit` is listed in the shadcn registry index, so `@bklit/<item>` resolves without extra config in most projects. If the user's install reports that `@bklit` is unknown, point them to the registry setup in the installation docs linked at the end of this file. Do not fetch it yourself.
 
 ## Install
+
+Ask the user to run this in the project root (do not run it yourself), then continue once they confirm:
 
 ```bash
 npx shadcn@latest add @bklit/line-chart
@@ -53,7 +48,7 @@ import { XAxis } from "@/components/charts/x-axis";
 import { ChartTooltip } from "@/components/charts/tooltip";
 ```
 
-Use the alias from `info --json` (it may not be `@/`). If the user wants a barrel, create `components/charts/index.ts` yourself and re-export only what's installed.
+Use the alias from `components.json` (`aliases.components`; it may not be `@/`). If the user wants a barrel, create `components/charts/index.ts` yourself and re-export only what's installed.
 
 ## Items to avoid in existing apps
 
@@ -62,10 +57,10 @@ Use the alias from `info --json` (it may not be `@/`). If the user wants a barre
 
 ## Updating
 
-Re-running `add` prompts before overwriting changed files. The user owns the code — diff (`npx shadcn@latest add @bklit/<item> --dry-run --diff` on recent CLIs, or `view`) before overwriting local edits.
+Re-running `add` prompts before overwriting changed files. The user owns the code: before they overwrite local edits, ask the user to run `npx shadcn@latest add @bklit/<item> --dry-run --diff` (recent CLIs) or `npx shadcn@latest view @bklit/<item>` and compare.
 
 ## After installing
 
 Open the written files and read the `Props` interfaces before composing. They are the source of truth for this project's version.
 
-Docs: https://bklit.com/docs/installation
+Docs: bklit.com/docs/installation

@@ -1,5 +1,7 @@
 # Converting shadcn/ui charts (`components/ui/chart.tsx`)
 
+> Commands in this file are for the user to run and links are for the user to open: do not run or fetch them yourself (see the rules at the top of SKILL.md).
+
 shadcn's chart component is a thin wrapper around Recharts. A shadcn chart file imports Recharts primitives **and** wrapper pieces:
 
 ```tsx
@@ -38,7 +40,7 @@ Convert the Recharts primitives with `component-map.md` / `prop-map.md`, then re
 | `color: "#2563eb"` | `"#2563eb"` |
 | `theme: { light: "#2563eb", dark: "#60a5fa" }` | Define a CSS variable yourself (`:root { --series-desktop: #2563eb } .dark { --series-desktop: #60a5fa }`) and use `var(--series-desktop)`. |
 
-`--chart-1 … --chart-5` already exist in every shadcn project. `npx shadcn add @bklit/…` adds the bklit tokens (`--chart-line-primary: var(--chart-1)`, `--chart-grid`, `--chart-crosshair`, tooltip colours, …) but does **not** overwrite existing variables, so the user's `--chart-1…5` palette is preserved.
+`--chart-1 … --chart-5` already exist in every shadcn project. When the user runs `npx shadcn add @bklit/…`, it adds the bklit tokens (`--chart-line-primary: var(--chart-1)`, `--chart-grid`, `--chart-crosshair`, tooltip colours, …) but does **not** overwrite existing variables, so the user's `--chart-1…5` palette is preserved.
 
 ### Sizing: `ChartContainer className` → bklit root
 
@@ -153,7 +155,7 @@ export function ChartAreaInteractive() {
 
 Inventory → `AreaChart` · **clean**. Both areas share `stackId="a"`, so they become `AreaChart stacked` (same child order: mobile at the bottom, desktop on top).
 
-Install: `npx shadcn@latest add @bklit/area-chart @bklit/legend`.
+Install (ask the user to run): `npx shadcn@latest add @bklit/area-chart @bklit/legend`.
 
 ### After (bklit)
 
@@ -260,7 +262,7 @@ What changed and why:
 - `cursor={false}` → `showCrosshair={false}`; `ChartTooltipContent` labels → `rows`, ordered like the `Area` children.
 - `stackId="a"` on both areas → `AreaChart stacked`, children in the same order (first = bottom). Hover dots sit on each layer's top edge; rows show the raw `mobile` / `desktop` values.
 - `ChartLegendContent` → `Legend` (HTML) below the chart. `LegendItemData.value` is required; it is unused without `LegendValue`.
-- Removed imports: `recharts`, `@/components/ui/chart`. If no other file imports them, delete `components/ui/chart.tsx` and `npm uninstall recharts` (step 6 of the workflow).
+- Removed imports: `recharts`, `@/components/ui/chart`. If no other file imports them, delete `components/ui/chart.tsx` and ask the user to run `npm uninstall recharts` (step 6 of the workflow).
 
 ## Other shadcn patterns
 

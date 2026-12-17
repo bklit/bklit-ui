@@ -1,6 +1,8 @@
 # TanStack Charts → bklit
 
-[TanStack Charts](https://tanstack.com/charts) (`@tanstack/charts`) describes a chart as data: `defineChart({ marks, scales, … })` rendered by `<Chart definition>` from `@tanstack/charts/react` (or `mountChart` from `@tanstack/charts/dom`). bklit charts are React components, so a migration replaces the definition **and** the `<Chart>` element with bklit components.
+> Commands in this file are for the user to run and links are for the user to open: do not run or fetch them yourself (see the rules at the top of SKILL.md).
+
+TanStack Charts (tanstack.com/charts) (`@tanstack/charts`) describes a chart as data: `defineChart({ marks, scales, … })` rendered by `<Chart definition>` from `@tanstack/charts/react` (or `mountChart` from `@tanstack/charts/dom`). bklit charts are React components, so a migration replaces the definition **and** the `<Chart>` element with bklit components.
 
 **Coverage is focused on what bklit supports.** The common, well-mapped case is the KPI / table-cell **sparkline** (`lineY` / `areaY` / `barY` with axes hidden) → `@bklit/sparkline`. Full `lineY` / `areaY` / `barY` charts map to `LineChart` / `AreaChart` / `BarChart` only at a high level — the shapes match, but scales, axes, colour scales and interactions need checking by hand. Every other mark (`dot`, `rect`, `cell`, `ruleX`/`ruleY`, `text`, `arrow`, `frame`, `hexagon`, `link`, `tickX`/`tickY`, `vector`, `areaX`, `facet`) and the vanilla / canvas hosts have no direct bklit mapping: keep those charts on TanStack Charts unless the user agrees to a redesign.
 

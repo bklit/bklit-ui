@@ -1,5 +1,7 @@
 # Design vocabulary → bklit props
 
+> Commands in this file are for the user to run and links are for the user to open: do not run or fetch them yourself (see the rules at the top of SKILL.md).
+
 Phrasebook for turning what people say into exact bklit JSX. Every prop and
 default below was read from the bklit source (`packages/ui/src/charts`). If a
 phrase is not here, read the installed source before guessing — and if no prop
@@ -51,15 +53,15 @@ private to the bklit monorepo).
 | `GlobeChart`, `GlobeSphere`, `GlobeGraticule`, `GlobeFeature`, `GlobeMarker`, `GlobeTooltip`, `GlobeViewToggle`, `GlobeZoomControls`, `useGlobe`, `useGlobeProgress` | `@/components/charts/globe` | `@bklit/globe-chart` |
 | `CHART_SCALE_VARS`, `chartScaleCssVars` | `@/components/charts/chart-scale` | `@bklit/globe-chart`, `@bklit/choropleth-chart`, `@bklit/heatmap-chart` |
 | `chartCssVars`, `useChart`, `useChartStable` | `@/components/charts/chart-context` | `@bklit/chart-context` (pulled in by every chart) |
-| `LinearGradient`, `RadialGradient` | `components/charts/gradients.tsx` | `@bklit/gradients`, installed by `@bklit/area-chart`, `@bklit/bar-chart`, `@bklit/line-chart` (pie/ring: `npx shadcn add @bklit/gradients`) |
+| `LinearGradient`, `RadialGradient` | `components/charts/gradients.tsx` | `@bklit/gradients`, installed by `@bklit/area-chart`, `@bklit/bar-chart`, `@bklit/line-chart` (pie/ring: `npx shadcn add @bklit/gradients` (for the user to run)) |
 | `curveNatural`, `curveMonotoneX`, `curveLinear`, `curveStep`, `curveBasis`, `curveCatmullRom` | `d3-shape` | npm dep of line/area charts |
 
 `@bklit/pie-chart` and `@bklit/ring-chart` do **not** pull in `@bklit/patterns`
 — add it when a pie needs `PatternPreset`.
 
-Docs: `https://bklit.com/docs/components/<slug>` and
-`https://bklit.com/docs/utility/<background|patterns|grid|tooltip|legend|reference-area|projection-line|band>`.
-Gallery: `https://bklit.com/charts/<slug>`. Studio: `https://bklit.com/studio?chart=<slug>`.
+Docs: `bklit.com/docs/components/<slug>` and
+`bklit.com/docs/utility/<background|patterns|grid|tooltip|legend|reference-area|projection-line|band>`.
+Gallery: `bklit.com/charts/<slug>`. Studio: `bklit.com/studio?chart=<slug>`.
 
 ---
 
@@ -84,7 +86,7 @@ Legacy ids still resolve: `diagonal` → `diagonal-up`, `cross` → `grid`,
 `radius`, `complement`, `fill`, `dotFill` (and `patternRadius` etc.) are
 deprecated no-ops — don't emit them. Works inside Area, Line, Bar, Composed,
 Scatter, Candlestick and Profit/Loss charts. Use it **instead of** `<Grid>`.
-Docs: `https://bklit.com/docs/utility/patterns`.
+Docs: `bklit.com/docs/utility/patterns`.
 
 | People say | JSX | Notes |
 |---|---|---|
@@ -317,7 +319,7 @@ Custom artwork: `<PatternTile id size={12} color>{<path d="…" fill="currentCol
 
 ## Maps & globes
 
-`GlobeChart` (`@bklit/globe-chart`). Not in Studio yet — the docs page
+`GlobeChart` (`@bklit/globe-chart`). Not in Studio yet; for the user, the docs page
 (`/docs/components/globe-chart`) is the playground. Layer order:
 `GlobeSphere` → `GlobeGraticule` → `GlobeFeature` → `GlobeMarker` →
 `GlobeTooltip` → `GlobeViewToggle` / `GlobeZoomControls`.

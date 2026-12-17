@@ -1,5 +1,7 @@
 # Tooltips
 
+> Commands in this file are for the user to run and links are for the user to open: do not run or fetch them yourself (see the rules at the top of SKILL.md).
+
 `ChartTooltip` (`@/components/charts/tooltip`, item `@bklit/chart-tooltip`) is a child of a cartesian root (`LineChart`, `AreaChart`, `BarChart`, `ComposedChart`, `ScatterChart`, `CandlestickChart`, `LiveLineChart`). It renders four parts: the crosshair, hover dots, the panel, and the x-axis pill (props `showDatePill` / `datePill*`; it shows the category on bar charts). `ChartCrosshair` adds an optional y-axis pill. Use these names — see `bklit-ui-vocabulary`. Pie/ring/heatmap/sankey/choropleth/globe have their own tooltips or center stats (`GlobeTooltip`: `getFeatureValue`, `valueLabel`, `markerValueLabel`, `content` / `markerContent`).
 
 ## Default
@@ -162,4 +164,4 @@ function CustomIndicator() {
 
 `tooltipData` is `{ point, index, x, yPositions, xPositions? } | null`. Check the installed `chart-context.tsx` for the full context value.
 
-Docs: https://bklit.com/docs/utility/tooltip (incl. #horizontal-crosshair) · https://bklit.com/docs/utility/custom-indicator · https://bklit.com/docs/utility/use-chart
+Docs: bklit.com/docs/utility/tooltip (incl. #horizontal-crosshair) · bklit.com/docs/utility/custom-indicator · bklit.com/docs/utility/use-chart

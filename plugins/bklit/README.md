@@ -14,10 +14,9 @@ Docs: https://bklit.com/docs/skills
 
 This folder is generated from the `skills/` folder of
 [bklit/bklit-ui](https://github.com/bklit/bklit-ui) for Anthropic's plugin
-directory. Edit the skills there, not here. The full skills (with their
-detection scripts) also install with `npx skills add bklit/bklit-ui`, or in
-Claude Code with `/plugin marketplace add bklit/bklit-ui` and
-`/plugin install bklit@bklit-ui`.
+directory. Edit the skills there, not here. The full skills, with their
+detection scripts, also install in Claude Code with
+`/plugin marketplace add bklit/bklit-ui` and `/plugin install bklit@bklit-ui`.
 
 ## Privacy
 
@@ -25,9 +24,12 @@ This plugin is Markdown instructions only. It has no code, MCP servers,
 hooks or telemetry, and it does not collect, store or send any personal
 data or credentials.
 
-When you ask for a chart, the skills tell Claude to run the shadcn CLI in
-your project. The CLI downloads public component source from
-`https://bklit.com/r/<item>.json`. No project files or personal data are
-sent with that request. Questions: https://github.com/bklit/bklit-ui/issues
+The plugin runs nothing itself and fetches nothing. Claude reads your
+project's files (`components.json`, `package.json`, your stylesheet and
+`components/charts/`) with its local file tools. When a chart needs
+installing, Claude shows you the exact shadcn CLI command and asks you to run
+it in your project; it does not run package or CLI commands for you. Web
+links in the skills are for you to open; Claude is told not to fetch them.
+Questions: https://github.com/bklit/bklit-ui/issues
 
 MIT licensed, see [LICENSE](./LICENSE).
