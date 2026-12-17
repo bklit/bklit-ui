@@ -105,6 +105,13 @@ export interface GlobeChartProps {
   autoRotate?: number | false;
   /** Globe radius as a fraction of the frame's short side (> 0). Default: 0.9 */
   globeSize?: number;
+  /**
+   * Shift the resting globe off-centre, as a fraction of the frame
+   * `[x, y]` (e.g. `[-0.2, 0.05]` = left and slightly down) — to leave room
+   * for overlaid UI. Slides back to the centre as you zoom in (fully by 1.5×)
+   * or flatten to the map. Default: [0, 0]
+   */
+  globeOffset?: [number, number];
   /** CSS aspect ratio of the chart. Default: "16 / 9" */
   aspectRatio?: string;
   /** Click a region or marker to fly to it; click again, the background or press Escape to fly back. Default: false */
@@ -140,6 +147,7 @@ export interface GlobeChartProps {
 
 const DEFAULT_EASE = [0.65, 0, 0.35, 1] as const;
 const DEFAULT_ROTATE: [number, number] = [-10, -25];
+const NO_OFFSET: [number, number] = [0, 0];
 const CLICK_SLOP_PX = 4;
 const WHEEL_ZOOM_SPEED = 0.002;
 
@@ -312,6 +320,7 @@ export function GlobeChart({
   draggable = true,
   autoRotate = false,
   globeSize: globeSizeProp = 0.9,
+  globeOffset = NO_OFFSET,
   aspectRatio = "16 / 9",
   clickToZoom = false,
   focusMaxZoom = 6,
@@ -355,6 +364,7 @@ export function GlobeChart({
     draggable,
     autoRotate: reducedMotion ? 0 : autoRotate || 0,
     globeSize,
+    globeOffset,
     clickToZoom,
     focusMaxZoom,
     markerZoom,
@@ -478,6 +488,7 @@ export function GlobeChart({
         width: w,
         height: h,
         globeSize: cfg.globeSize,
+        offset: cfg.globeOffset,
         padding: Math.min(16, Math.min(w, h) * 0.04),
       };
     },

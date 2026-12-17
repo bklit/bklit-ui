@@ -21,6 +21,7 @@ const frame = (overrides: Partial<GlobeFrame> = {}): GlobeFrame => ({
   width: 800,
   height: 450,
   globeSize: 0.9,
+  offset: [0, 0],
   padding: 16,
   ...overrides,
 });

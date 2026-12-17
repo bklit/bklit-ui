@@ -246,16 +246,90 @@ function useLiveCities() {
 /* Live visitors card                                                         */
 /* -------------------------------------------------------------------------- */
 
-const CARD_ASPECT = "4 / 3";
+/** Card width (px) where the top-countries list moves beside the globe. */
+const WIDE_CARD = 576;
 const BASELINE_USERS = GLOBE_SAMPLE_CITIES.reduce((s, c) => s + c.users, 0);
 /** Users online an hour ago, for the delta under the big number. */
 const LAST_HOUR_USERS = Math.round(BASELINE_USERS * 0.88);
+
+/** Resting globe placement: left of the list when wide, under the header when narrow. */
+const CARD_LAYOUT = {
+  wide: { aspectRatio: "16 / 10", globeSize: 0.78, offset: [-0.16, 0.08] },
+  narrow: { aspectRatio: "1 / 1", globeSize: 0.72, offset: [0, 0.11] },
+} as const satisfies Record<
+  string,
+  { aspectRatio: string; globeSize: number; offset: [number, number] }
+>;
+
+function useIsWide(ref: RefObject<HTMLElement | null>, minWidth: number) {
+  const [wide, setWide] = useState(false);
+  useEffect(() => {
+    const el = ref.current;
+    if (!el || typeof ResizeObserver === "undefined") {
+      return;
+    }
+    const observer = new ResizeObserver((entries) => {
+      const width = entries.at(-1)?.contentRect.width ?? 0;
+      setWide(width >= minWidth);
+    });
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, [ref, minWidth]);
+  return wide;
+}
+
+/** −, + and reset, overlaid on the chart and driven by `useGlobe`. */
+function ZoomButtons() {
+  const { zoom, zoomMin, zoomMax, zoomIn, zoomOut, resetZoom, isZoomed } =
+    useGlobe();
+  const iconButton = cn(
+    SEGMENT_BUTTON_CLASS,
+    "px-0 text-muted-foreground hover:text-foreground"
+  );
+  return (
+    <fieldset
+      aria-label="Zoom"
+      className={cn(SEGMENT_GROUP_CLASS, "items-center")}
+    >
+      <button
+        aria-label="Zoom out"
+        className={iconButton}
+        disabled={zoom <= zoomMin + 0.001 && !isZoomed}
+        onClick={() => zoomOut()}
+        type="button"
+      >
+        <ToolbarIcon kind="out" />
+      </button>
+      <button
+        aria-label="Zoom in"
+        className={iconButton}
+        disabled={zoom >= zoomMax - 0.001}
+        onClick={() => zoomIn()}
+        type="button"
+      >
+        <ToolbarIcon kind="in" />
+      </button>
+      <span aria-hidden className="mx-0.5 h-4 w-px bg-border" />
+      <button
+        aria-label="Reset zoom"
+        className={iconButton}
+        disabled={!isZoomed}
+        onClick={resetZoom}
+        type="button"
+      >
+        <ToolbarIcon kind="reset" />
+      </button>
+    </fieldset>
+  );
+}
 
 function LiveVisitorsCard() {
   const { worldData, names } = useGlobeWorld();
   const layer = useVisitorLayer(names);
   const cardRef = useRef<HTMLDivElement>(null);
   const cities = useLiveCities(cardRef);
+  const wide = useIsWide(cardRef, WIDE_CARD);
+  const layout = wide ? CARD_LAYOUT.wide : CARD_LAYOUT.narrow;
   const [view, setView] = useState<GlobeView>("globe");
 
   const total = cities.reduce((sum, city) => sum + city.users, 0);
@@ -276,48 +350,21 @@ function LiveVisitorsCard() {
 
   return (
     <div
-      className="@container mx-auto w-full max-w-3xl rounded-xl border bg-card"
+      className="@container relative mx-auto w-full max-w-3xl overflow-hidden rounded-xl border bg-card"
       ref={cardRef}
     >
-      <div className="flex flex-wrap items-start justify-between gap-3 p-4 sm:p-5">
-        <div className="flex min-w-0 flex-col gap-1">
-          <h4 className="flex items-center gap-2 font-medium text-sm">
-            <span aria-hidden className="relative flex size-2">
-              <span className="absolute inline-flex size-full animate-ping rounded-full bg-emerald-500/50 motion-reduce:hidden" />
-              <span className="relative inline-flex size-2 rounded-full bg-emerald-500" />
-            </span>
-            Live visitors
-          </h4>
-          <div className="flex items-baseline gap-2">
-            <span className="font-semibold text-3xl tabular-nums tracking-tight">
-              {count.format(total)}
-            </span>
-            <span
-              className={cn(
-                "text-xs tabular-nums",
-                delta >= 0
-                  ? "text-emerald-600 dark:text-emerald-400"
-                  : "text-destructive"
-              )}
-            >
-              {delta >= 0 ? "+" : "−"}
-              {Math.abs(delta).toFixed(1)}%
-            </span>
-            <span className="text-muted-foreground text-xs">vs last hour</span>
-          </div>
-        </div>
-        <ViewSwitch onViewChange={setView} view={view} />
-      </div>
-
-      <div className="grid @xl:grid-cols-[minmax(0,1fr)_13rem] @xl:items-center gap-4 px-4 pb-4 sm:px-5 sm:pb-5">
+      <div className="relative">
         {worldData ? (
           <GlobeChart
-            aspectRatio={CARD_ASPECT}
+            aspectRatio={layout.aspectRatio}
             autoRotate={4}
             clickToZoom
             data={worldData}
+            globeOffset={[...layout.offset]}
+            globeSize={layout.globeSize}
             onViewChange={setView}
             view={view}
+            zoomEnabled
           >
             <GlobeSphere />
             <GlobeFeature
@@ -340,32 +387,71 @@ function LiveVisitorsCard() {
               markerValueLabel="Online now"
               valueLabel="Visitors (30d)"
             />
+            <div className="absolute bottom-3 left-3 z-10 sm:bottom-4 sm:left-4">
+              <ZoomButtons />
+            </div>
           </GlobeChart>
         ) : (
-          <GlobeLoading aspectRatio={CARD_ASPECT} />
+          <GlobeLoading aspectRatio={layout.aspectRatio} />
         )}
 
-        <div className="flex flex-col gap-2.5 border-t @xl:border-t-0 @xl:border-l @xl:pt-0 pt-3 @xl:pl-5">
-          <p className="text-muted-foreground text-xs">Top countries</p>
-          <ul className="flex flex-col gap-2.5">
-            {topCountries.map((row) => (
-              <li className="flex flex-col gap-1" key={row.country}>
-                <div className="flex items-baseline justify-between gap-2 text-sm">
-                  <span className="truncate">{row.country}</span>
-                  <span className="font-medium tabular-nums">
-                    {count.format(row.users)}
-                  </span>
-                </div>
-                <div className="h-1 overflow-hidden rounded-full bg-muted">
-                  <div
-                    className="h-full rounded-full bg-[var(--chart-scale-04)] transition-[width] duration-500 ease-out motion-reduce:transition-none"
-                    style={{ width: `${(row.users / total) * 100}%` }}
-                  />
-                </div>
-              </li>
-            ))}
-          </ul>
+        {/* Header floats over the chart; only the switch takes pointer events */}
+        <div className="pointer-events-none absolute inset-x-0 top-0 z-10 flex flex-wrap items-start justify-between gap-3 bg-linear-to-b from-card via-card/80 to-transparent p-4 pb-8 sm:p-5 sm:pb-10">
+          <div className="flex min-w-0 flex-col gap-1">
+            <h4 className="flex items-center gap-2 font-medium text-sm">
+              <span aria-hidden className="relative flex size-2">
+                <span className="absolute inline-flex size-full animate-ping rounded-full bg-emerald-500/50 motion-reduce:hidden" />
+                <span className="relative inline-flex size-2 rounded-full bg-emerald-500" />
+              </span>
+              Live visitors
+            </h4>
+            <div className="flex items-baseline gap-2">
+              <span className="font-semibold text-3xl tabular-nums tracking-tight">
+                {count.format(total)}
+              </span>
+              <span
+                className={cn(
+                  "text-xs tabular-nums",
+                  delta >= 0
+                    ? "text-emerald-600 dark:text-emerald-400"
+                    : "text-destructive"
+                )}
+              >
+                {delta >= 0 ? "+" : "−"}
+                {Math.abs(delta).toFixed(1)}%
+              </span>
+              <span className="text-muted-foreground text-xs">
+                vs last hour
+              </span>
+            </div>
+          </div>
+          <div className="pointer-events-auto">
+            <ViewSwitch onViewChange={setView} view={view} />
+          </div>
         </div>
+      </div>
+
+      {/* Under the chart when narrow; a panel floating on its right when wide */}
+      <div className="@xl:absolute @xl:top-1/2 @xl:right-5 @xl:z-10 flex @xl:w-52 @xl:-translate-y-1/2 flex-col gap-2.5 @xl:rounded-lg @xl:border border-t @xl:bg-card/85 @xl:p-3.5 p-4 @xl:backdrop-blur-sm sm:p-5">
+        <p className="text-muted-foreground text-xs">Top countries</p>
+        <ul className="flex flex-col gap-2.5">
+          {topCountries.map((row) => (
+            <li className="flex flex-col gap-1" key={row.country}>
+              <div className="flex items-baseline justify-between gap-2 text-sm">
+                <span className="truncate">{row.country}</span>
+                <span className="font-medium tabular-nums">
+                  {count.format(row.users)}
+                </span>
+              </div>
+              <div className="h-1 overflow-hidden rounded-full bg-muted">
+                <div
+                  className="h-full rounded-full bg-[var(--chart-scale-04)] transition-[width] duration-500 ease-out motion-reduce:transition-none"
+                  style={{ width: `${(row.users / total) * 100}%` }}
+                />
+              </div>
+            </li>
+          ))}
+        </ul>
       </div>
     </div>
   );
@@ -373,7 +459,7 @@ function LiveVisitorsCard() {
 
 const LIVE_VISITORS_SOURCE = `"use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { type RefObject, useEffect, useMemo, useRef, useState } from "react";
 import {
   GlobeChart,
   GlobeFeature,
@@ -382,6 +468,7 @@ import {
   GlobeSphere,
   GlobeTooltip,
   type GlobeView,
+  useGlobe,
 } from "@/components/charts/globe";
 import { cn } from "@/lib/utils";
 
@@ -391,6 +478,32 @@ ${CITIES_SOURCE}
 
 const count = new Intl.NumberFormat("en-US");
 
+// Resting globe placement: left of the list when wide, under the header when
+// narrow. globeOffset slides back to the centre as you zoom in, so a zoomed
+// globe fills the whole card.
+const layouts = {
+  wide: { aspectRatio: "16 / 10", globeSize: 0.78, offset: [-0.16, 0.08] },
+  narrow: { aspectRatio: "1 / 1", globeSize: 0.72, offset: [0, 0.11] },
+} satisfies Record<string, { aspectRatio: string; globeSize: number; offset: [number, number] }>;
+
+function useIsWide(ref: RefObject<HTMLElement | null>, minWidth: number) {
+  const [wide, setWide] = useState(false);
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    const observer = new ResizeObserver((entries) => {
+      setWide((entries.at(-1)?.contentRect.width ?? 0) >= minWidth);
+    });
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, [ref, minWidth]);
+  return wide;
+}
+
+const group = "inline-flex items-center rounded-full border bg-background/80 p-0.5 backdrop-blur-sm";
+const button =
+  "inline-flex h-7 min-w-7 items-center justify-center rounded-full px-2.5 font-medium text-xs transition-colors disabled:pointer-events-none disabled:opacity-40 pointer-coarse:h-9 pointer-coarse:min-w-9";
+
 function ViewSwitch({
   view,
   onViewChange,
@@ -399,18 +512,13 @@ function ViewSwitch({
   onViewChange: (view: GlobeView) => void;
 }) {
   return (
-    <fieldset
-      aria-label="Map view"
-      className="inline-flex shrink-0 rounded-full border bg-background/80 p-0.5"
-    >
+    <fieldset aria-label="Map view" className={group}>
       {(["globe", "flat"] as const).map((option) => (
         <button
           aria-pressed={option === view}
           className={cn(
-            "h-7 rounded-full px-2.5 font-medium text-xs transition-colors",
-            option === view
-              ? "bg-muted text-foreground"
-              : "text-muted-foreground hover:text-foreground"
+            button,
+            option === view ? "bg-muted text-foreground" : "text-muted-foreground hover:text-foreground"
           )}
           key={option}
           onClick={() => onViewChange(option)}
@@ -423,6 +531,34 @@ function ViewSwitch({
   );
 }
 
+function Icon({ d }: { d: string }) {
+  return (
+    <svg aria-hidden className="size-3.5" fill="none" stroke="currentColor" strokeLinecap="round" strokeWidth={1.75} viewBox="0 0 16 16">
+      <path d={d} />
+    </svg>
+  );
+}
+
+/** Any child of GlobeChart can drive it through useGlobe(). */
+function ZoomButtons() {
+  const { zoom, zoomMin, zoomMax, zoomIn, zoomOut, resetZoom, isZoomed } = useGlobe();
+  const iconButton = cn(button, "px-0 text-muted-foreground hover:text-foreground");
+  return (
+    <fieldset aria-label="Zoom" className={group}>
+      <button aria-label="Zoom out" className={iconButton} disabled={zoom <= zoomMin + 0.001 && !isZoomed} onClick={() => zoomOut()} type="button">
+        <Icon d="M3 8h10" />
+      </button>
+      <button aria-label="Zoom in" className={iconButton} disabled={zoom >= zoomMax - 0.001} onClick={() => zoomIn()} type="button">
+        <Icon d="M3 8h10M8 3v10" />
+      </button>
+      <span aria-hidden className="mx-0.5 h-4 w-px bg-border" />
+      <button aria-label="Reset zoom" className={iconButton} disabled={!isZoomed} onClick={resetZoom} type="button">
+        <Icon d="M3 8a5 5 0 1 0 1.5-3.5M3 2.5v2.5h2.5" />
+      </button>
+    </fieldset>
+  );
+}
+
 export function LiveVisitorsCard({
   geojson,
   usersLastHour = 120,
@@ -430,6 +566,8 @@ export function LiveVisitorsCard({
   geojson: GeoJSON.FeatureCollection;
   usersLastHour?: number;
 }) {
+  const cardRef = useRef<HTMLDivElement>(null);
+  const layout = useIsWide(cardRef, 576) ? layouts.wide : layouts.narrow;
   const cities = useLiveCities();
   const [view, setView] = useState<GlobeView>("globe");
 
@@ -444,44 +582,19 @@ export function LiveVisitorsCard({
   }, [cities]);
 
   return (
-    // Container queries: stacked when narrow, globe + list side by side when wide
-    <div className="@container w-full max-w-3xl rounded-xl border bg-card">
-      <div className="flex flex-wrap items-start justify-between gap-3 p-4 sm:p-5">
-        <div className="flex flex-col gap-1">
-          <h4 className="flex items-center gap-2 font-medium text-sm">
-            <span className="relative flex size-2">
-              <span className="absolute inline-flex size-full animate-ping rounded-full bg-emerald-500/50 motion-reduce:hidden" />
-              <span className="relative inline-flex size-2 rounded-full bg-emerald-500" />
-            </span>
-            Live visitors
-          </h4>
-          <div className="flex items-baseline gap-2">
-            <span className="font-semibold text-3xl tabular-nums tracking-tight">
-              {count.format(total)}
-            </span>
-            <span
-              className={cn(
-                "text-xs tabular-nums",
-                delta >= 0 ? "text-emerald-600 dark:text-emerald-400" : "text-destructive"
-              )}
-            >
-              {delta >= 0 ? "+" : "−"}
-              {Math.abs(delta).toFixed(1)}%
-            </span>
-            <span className="text-muted-foreground text-xs">vs last hour</span>
-          </div>
-        </div>
-        <ViewSwitch onViewChange={setView} view={view} />
-      </div>
-
-      <div className="grid gap-4 px-4 pb-4 @xl:grid-cols-[minmax(0,1fr)_13rem] @xl:items-center sm:px-5 sm:pb-5">
+    // The chart fills the card; header, zoom buttons and (when wide) the list float over it
+    <div className="@container relative w-full max-w-3xl overflow-hidden rounded-xl border bg-card" ref={cardRef}>
+      <div className="relative">
         <GlobeChart
-          aspectRatio="4 / 3"
+          aspectRatio={layout.aspectRatio}
           autoRotate={4}
           clickToZoom
           data={geojson}
+          globeOffset={layout.offset}
+          globeSize={layout.globeSize}
           onViewChange={setView}
           view={view}
+          zoomEnabled
         >
           <GlobeSphere />
           <GlobeFeature
@@ -505,27 +618,62 @@ export function LiveVisitorsCard({
             markerValueLabel="Online now"
             valueLabel="Visitors (30d)"
           />
+          <div className="absolute bottom-3 left-3 z-10 sm:bottom-4 sm:left-4">
+            <ZoomButtons />
+          </div>
         </GlobeChart>
 
-        <div className="flex flex-col gap-2.5 border-t pt-3 @xl:border-t-0 @xl:border-l @xl:pt-0 @xl:pl-5">
-          <p className="text-muted-foreground text-xs">Top countries</p>
-          <ul className="flex flex-col gap-2.5">
-            {topCountries.map(([country, users]) => (
-              <li className="flex flex-col gap-1" key={country}>
-                <div className="flex items-baseline justify-between gap-2 text-sm">
-                  <span className="truncate">{country}</span>
-                  <span className="font-medium tabular-nums">{count.format(users)}</span>
-                </div>
-                <div className="h-1 overflow-hidden rounded-full bg-muted">
-                  <div
-                    className="h-full rounded-full bg-[var(--chart-scale-04)] transition-[width] duration-500 ease-out"
-                    style={{ width: \`\${(users / total) * 100}%\` }}
-                  />
-                </div>
-              </li>
-            ))}
-          </ul>
+        {/* Only the switch takes pointer events, so the globe drags under the header */}
+        <div className="pointer-events-none absolute inset-x-0 top-0 z-10 flex flex-wrap items-start justify-between gap-3 bg-linear-to-b from-card via-card/80 to-transparent p-4 pb-8 sm:p-5 sm:pb-10">
+          <div className="flex flex-col gap-1">
+            <h4 className="flex items-center gap-2 font-medium text-sm">
+              <span className="relative flex size-2">
+                <span className="absolute inline-flex size-full animate-ping rounded-full bg-emerald-500/50 motion-reduce:hidden" />
+                <span className="relative inline-flex size-2 rounded-full bg-emerald-500" />
+              </span>
+              Live visitors
+            </h4>
+            <div className="flex items-baseline gap-2">
+              <span className="font-semibold text-3xl tabular-nums tracking-tight">
+                {count.format(total)}
+              </span>
+              <span
+                className={cn(
+                  "text-xs tabular-nums",
+                  delta >= 0 ? "text-emerald-600 dark:text-emerald-400" : "text-destructive"
+                )}
+              >
+                {delta >= 0 ? "+" : "−"}
+                {Math.abs(delta).toFixed(1)}%
+              </span>
+              <span className="text-muted-foreground text-xs">vs last hour</span>
+            </div>
+          </div>
+          <div className="pointer-events-auto">
+            <ViewSwitch onViewChange={setView} view={view} />
+          </div>
         </div>
+      </div>
+
+      {/* Under the chart when narrow; a panel floating on its right when wide */}
+      <div className="flex flex-col gap-2.5 border-t p-4 sm:p-5 @xl:absolute @xl:top-1/2 @xl:right-5 @xl:z-10 @xl:w-52 @xl:-translate-y-1/2 @xl:rounded-lg @xl:border @xl:bg-card/85 @xl:p-3.5 @xl:backdrop-blur-sm">
+        <p className="text-muted-foreground text-xs">Top countries</p>
+        <ul className="flex flex-col gap-2.5">
+          {topCountries.map(([country, users]) => (
+            <li className="flex flex-col gap-1" key={country}>
+              <div className="flex items-baseline justify-between gap-2 text-sm">
+                <span className="truncate">{country}</span>
+                <span className="font-medium tabular-nums">{count.format(users)}</span>
+              </div>
+              <div className="h-1 overflow-hidden rounded-full bg-muted">
+                <div
+                  className="h-full rounded-full bg-[var(--chart-scale-04)] transition-[width] duration-500 ease-out"
+                  style={{ width: \`\${(users / total) * 100}%\` }}
+                />
+              </div>
+            </li>
+          ))}
+        </ul>
       </div>
     </div>
   );
@@ -537,18 +685,19 @@ export const globeLiveVisitorsCard: Recipe = {
   title: "Live visitors card",
   category: "maps",
   description:
-    "An analytics card: live user count, a slowly turning globe with pulsing city markers, and the top countries underneath — or beside it on wide screens.",
-  look: "a bordered dashboard card. The header has a small green live dot and the title “Live visitors”, a large tabular number of users online now with a small green “+x.x%” and muted “vs last hour” beside it, and a compact Globe / Map segmented pill on the right. Below, a small spherical globe turns slowly on its own: countries are filled with a 5-step sequential scale by 30-day visitors, countries without data are hatched with fine diagonal lines over the muted tone, and there's no graticule or outline. Small foreground-coloured dots mark cities; every second or so a few cities gain or lose a user and those dots ripple once. The Globe / Map pill unrolls the globe into a flat map and back. Underneath (side by side with the globe when the card is wider than ~576px) is a “Top countries” list: country name, live users, and a thin bar in the scale colour showing its share. No glows, no coloured background.",
+    "An analytics card: live user count, a slowly turning globe with pulsing city markers and zoom buttons, and the top countries underneath — or floating beside it on wide screens. Zooming in fills the whole card with the map.",
+  look: "a bordered dashboard card. The header has a small green live dot and the title “Live visitors”, a large tabular number of users online now with a small green “+x.x%” and muted “vs last hour” beside it, and a compact Globe / Map segmented pill on the right. The globe fills the card edge to edge behind everything: the header floats over it on a soft fade of the card colour, and at rest the globe sits off-centre (left of the list on wide cards, below the header on narrow ones) and turns slowly on its own: countries are filled with a 5-step sequential scale by 30-day visitors, countries without data are hatched with fine diagonal lines over the muted tone, and there's no graticule or outline. Small foreground-coloured dots mark cities; every second or so a few cities gain or lose a user and those dots ripple once. The Globe / Map pill unrolls the globe into a flat map and back. A small −  / + / reset pill sits bottom-left; zooming in slides the globe to the centre and grows it to fill the whole card, under the floating header and list. Underneath the globe on narrow cards — or as a small bordered, slightly translucent panel floating on the right when the card is wider than ~576px — is a “Top countries” list: country name, live users, and a thin bar in the scale colour showing its share. No glows, no coloured background.",
   charts: [
     globeChart(
       LiveVisitorsCard,
       [
-        "Wrap everything in an `@container` card (`rounded-xl border bg-card`). Header: live dot + title, a `text-3xl tabular-nums` user count with a small coloured delta, and a Globe / Map segmented control on the right.",
+        "Wrap everything in an `@container relative overflow-hidden` card (`rounded-xl border bg-card`). The chart is the card's background; the header (live dot + title, a `text-3xl tabular-nums` count, a coloured delta and a Globe / Map segmented control) floats over its top edge on a `from-card` fade, with `pointer-events-none` except the control so the globe still drags underneath.",
         "Control the view from the header: keep `view` in state and pass `view` and `onViewChange` to `GlobeChart`, so the segmented control can live outside the chart.",
-        'Use `GlobeChart` with `aspectRatio="4 / 3"`, `autoRotate={4}` and `clickToZoom`. Add `<GlobeSphere />` and `<GlobeFeature getFeatureColor={…} getFeaturePattern={hasNoData} patternSpacing={1} />` — the pattern hatches countries without data.',
+        'Use `GlobeChart` with `autoRotate={4}`, `clickToZoom` and `zoomEnabled`. Measure the card (a `ResizeObserver`) and pick a layout: wide = `aspectRatio="16 / 10"`, `globeSize={0.78}`, `globeOffset={[-0.16, 0.08]}`; narrow = `"1 / 1"`, `0.72`, `[0, 0.11]`. `globeOffset` parks the resting globe clear of the overlays and slides it back to the centre as you zoom, so by 1.5× (one zoom step) it fills the card.',
+        "Add `<GlobeSphere />` and `<GlobeFeature getFeatureColor={…} getFeaturePattern={hasNoData} patternSpacing={1} />` — the pattern hatches countries without data.",
         'Render one `GlobeMarker` per city with `value={city.users}` and `pulse="onChange"` so a marker ripples whenever its live count changes; feed the cities from your realtime source (the sample jitters a few every 1.2 s).',
-        'Add `GlobeTooltip` with `getFeatureValue`, `valueLabel="Visitors (30d)"` and `markerValueLabel="Online now"`.',
-        "Lay out the body as a grid that becomes `@xl:grid-cols-[minmax(0,1fr)_13rem]`, with a top-countries list (name, count, thin `--chart-scale-04` share bar) under or beside the globe.",
+        'Add `GlobeTooltip` with `getFeatureValue`, `valueLabel="Visitors (30d)"` and `markerValueLabel="Online now"`, plus a `ZoomButtons` child (−, +, reset from `useGlobe()`) pinned bottom-left.',
+        "Put the top-countries list (name, count, thin `--chart-scale-04` share bar) after the chart: in flow with a top border when narrow, and `@xl:absolute @xl:right-5 @xl:top-1/2` as a small `bg-card/85` bordered panel when wide.",
       ],
       LIVE_VISITORS_SOURCE
     ),
