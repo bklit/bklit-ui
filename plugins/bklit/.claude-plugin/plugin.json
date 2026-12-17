@@ -1,0 +1,24 @@
+{
+  "name": "bklit",
+  "displayName": "Bklit UI",
+  "version": "1.0.0",
+  "description": "Install, compose, style and migrate Bklit UI charts (React and React Native, shadcn registry), and name chart parts precisely. Four skills: bklit-ui, bklit-ui-design, bklit-ui-migrate and bklit-ui-vocabulary.",
+  "author": {
+    "name": "Bklit",
+    "url": "https://bklit.com"
+  },
+  "homepage": "https://bklit.com/docs/skills",
+  "repository": "https://github.com/bklit/bklit-ui",
+  "license": "MIT",
+  "keywords": [
+    "charts",
+    "react",
+    "react-native",
+    "shadcn",
+    "data-visualization",
+    "recharts-migration"
+  ],
+  "documentationUrl": "https://bklit.com/docs/skills",
+  "supportUrl": "https://github.com/bklit/bklit-ui/issues",
+  "icon": "./.claude-plugin/icon.png"
+}
