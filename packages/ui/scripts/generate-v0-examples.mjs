@@ -22,6 +22,21 @@ export { Bar } from "./bar";
 export { BarXAxis } from "./bar-x-axis";
 export { Grid } from "./grid";
 export { ChartTooltip } from "./tooltip";`,
+  "waterfall-chart": `export { BarChart } from "./bar-chart";
+export { Bar } from "./bar";
+export { BarXAxis } from "./bar-x-axis";
+export { Grid } from "./grid";
+export { YAxis } from "./y-axis";
+export { ChartTooltip } from "./tooltip";
+export { waterfallData } from "./waterfall";`,
+  "box-plot-chart": `export { BarChart } from "./bar-chart";
+export { Bar } from "./bar";
+export { BarTick, BarWhisker } from "./bar-whisker";
+export { BarXAxis } from "./bar-x-axis";
+export { boxPlotData } from "./box-plot";
+export { Grid } from "./grid";
+export { YAxis } from "./y-axis";
+export { ChartTooltip } from "./tooltip";`,
   "line-chart": `export { LineChart } from "./line-chart";
 export { Line } from "./line";
 export { Grid } from "./grid";
@@ -144,6 +159,60 @@ const EXAMPLES = {
   <Grid horizontal />
   <Bar dataKey="revenue" fill="var(--chart-line-primary)" lineCap="round" />
   <Bar dataKey="profit" fill="var(--chart-line-secondary)" lineCap="round" />
+  <BarXAxis />
+  <ChartTooltip />
+</BarChart>`,
+  },
+  "waterfall-chart": {
+    registryDependencies: [
+      "@bklit/bar-chart",
+      "@bklit/grid",
+      "@bklit/y-axis",
+      "@bklit/chart-tooltip",
+    ],
+    dependencies: ["motion"],
+    importFrom:
+      "BarChart, Bar, BarXAxis, Grid, YAxis, ChartTooltip, waterfallData",
+    data: `const data = waterfallData([
+  { label: "Revenue", value: 420, total: true },
+  { label: "Services", value: 130 },
+  { label: "COGS", value: -180 },
+  { label: "Payroll", value: -140 },
+  { label: "Marketing", value: -60 },
+  { label: "Gross", total: true },
+  { label: "Tax", value: -35 },
+  { label: "Net", total: true },
+]);`,
+    body: `<BarChart data={data} xDataKey="label" margin={{ top: 8, right: 8, bottom: 40, left: 56 }}>
+  <Grid horizontal />
+  <Bar dataKey="waterfallEnd" baseKey="waterfallStart" colorKey="waterfallColor" lineCap={4} />
+  <YAxis formatValue={(v) => \`$\${v}\`} />
+  <BarXAxis />
+  <ChartTooltip dotColor={(p) => String(p.waterfallColor)} />
+</BarChart>`,
+  },
+  "box-plot-chart": {
+    registryDependencies: [
+      "@bklit/bar-chart",
+      "@bklit/grid",
+      "@bklit/y-axis",
+      "@bklit/chart-tooltip",
+    ],
+    dependencies: ["motion"],
+    importFrom:
+      "BarChart, Bar, BarWhisker, BarTick, BarXAxis, Grid, YAxis, ChartTooltip, boxPlotData",
+    data: `const data = boxPlotData([
+  { endpoint: "/login", values: [118, 96, 141, 102, 248, 110, 125, 99] },
+  { endpoint: "/search", values: [231, 305, 198, 274, 620, 255, 240, 288] },
+  { endpoint: "/checkout", values: [402, 377, 455, 389, 420, 910, 398, 431] },
+  { endpoint: "/profile", values: [84, 92, 77, 101, 88, 95, 180, 90] },
+]);`,
+    body: `<BarChart data={data} xDataKey="endpoint" margin={{ top: 16, right: 8, bottom: 40, left: 56 }}>
+  <Grid horizontal />
+  <BarWhisker lowKey="boxMin" highKey="boxMax" outliersKey="boxOutliers" />
+  <Bar dataKey="boxQ3" baseKey="boxQ1" lineCap={4} />
+  <BarTick valueKey="boxMedian" />
+  <YAxis formatValue={(v) => \`\${v} ms\`} />
   <BarXAxis />
   <ChartTooltip />
 </BarChart>`,
