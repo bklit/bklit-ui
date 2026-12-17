@@ -27,7 +27,10 @@ import { BackgroundCustomize, BackgroundCustomizePreview } from "@/components/do
 Use `Background` instead of `Grid` when you want a textured plot fill rather than reference lines. It must be a child of a cartesian chart (`LineChart`, `AreaChart`, `BarChart`, `ScatterChart`, `CandlestickChart`, `ComposedChart`, `LiveLineChart`, and other charts that provide chart context).
 
 ```tsx
-import { LineChart, Line, Background, ChartTooltip, XAxis } from "@bklitui/ui/charts";
+import { LineChart, Line } from "@/components/charts/line-chart";
+import { Background } from "@/components/charts/background";
+import { ChartTooltip } from "@/components/charts/tooltip";
+import { XAxis } from "@/components/charts/x-axis";
 
 <LineChart data={data}>
   <Background pattern="diagonal-up" />

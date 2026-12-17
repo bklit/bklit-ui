@@ -22,7 +22,9 @@ import { GridCustomize, GridCustomizePreview } from "@/components/docs/customize
 The Grid component adds visual reference lines to charts. It must be used inside a chart component (`LineChart`, `AreaChart`, `BarChart`, `ScatterChart`, `CandlestickChart`, `LiveLineChart`, and other cartesian charts).
 
 ```tsx
-import { LineChart, Line, Grid, ChartTooltip } from "@bklitui/ui/charts";
+import { LineChart, Line } from "@/components/charts/line-chart";
+import { Grid } from "@/components/charts/grid";
+import { ChartTooltip } from "@/components/charts/tooltip";
 
 <LineChart data={data}>
   <Grid horizontal />

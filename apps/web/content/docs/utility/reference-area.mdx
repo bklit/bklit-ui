@@ -29,7 +29,11 @@ import { OpenInStudioButton } from "@/components/docs/open-in-studio-button";
 `ReferenceArea` draws a horizontal band between two Y data values. Place it as a child of any cartesian chart (`LineChart`, `AreaChart`, `BarChart`, `ScatterChart`, `CandlestickChart`, `ComposedChart`, `LiveLineChart`). It renders in the underlay layer — above grid and background, behind series.
 
 ```tsx
-import { LineChart, Line, Grid, ReferenceArea, ChartTooltip, XAxis } from "@bklitui/ui/charts";
+import { LineChart, Line } from "@/components/charts/line-chart";
+import { Grid } from "@/components/charts/grid";
+import { ReferenceArea } from "@/components/charts/reference-area";
+import { ChartTooltip } from "@/components/charts/tooltip";
+import { XAxis } from "@/components/charts/x-axis";
 
 <LineChart data={data}>
   <Grid horizontal />

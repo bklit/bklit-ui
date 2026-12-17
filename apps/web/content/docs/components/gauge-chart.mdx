@@ -58,7 +58,7 @@ Use the Bklit UI gauge to show a single value against a range, such as a score, 
 - **Animation:** the fill sweeps from zero on a zero-bounce spring and follows later `value` changes from where it is; reduced motion renders instantly — see [Animation](#animation).
 
 ```tsx
-import { Gauge } from "@bklitui/ui/charts";
+import { Gauge } from "@/components/charts/gauge";
 
 export default function RevenueGauge() {
   return (
@@ -485,7 +485,7 @@ No track: a conic sector, a thin progress ring, an inside ruler labelled in real
 | `className` | `string` | - | Root wrapper |
 | `children` | `ReactNode` | - | Defs (`PatternPreset`, `*Gradient`, …) |
 
-Sizes given as a "fraction of size" are relative to the smaller of the gauge's width and height, so dials scale cleanly. Every option type is exported from `@bklitui/ui/charts` (`GaugeRulerOptions`, `GaugeNeedleOptions`, …).
+Sizes given as a "fraction of size" are relative to the smaller of the gauge's width and height, so dials scale cleanly. Every option type is exported from `@/components/charts/gauge` (`GaugeRulerOptions`, `GaugeNeedleOptions`, …).
 
 ### GaugeRulerOptions
 

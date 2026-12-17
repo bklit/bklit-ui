@@ -32,7 +32,10 @@ Build scatter charts by composing `ScatterChart` with one or more `Scatter` seri
 ### Basic Example
 
 ```tsx
-import { ScatterChart, Scatter, Grid, XAxis, ChartTooltip } from "@bklitui/ui/charts";
+import { ScatterChart, Scatter } from "@/components/charts/scatter-chart";
+import { Grid } from "@/components/charts/grid";
+import { XAxis } from "@/components/charts/x-axis";
+import { ChartTooltip } from "@/components/charts/tooltip";
 
 const data = [
   { date: new Date("2025-01-01"), users: 1200 },
@@ -100,15 +103,11 @@ The example below plots lines changed per merged PR, month by month: **Fastlane*
 </ComponentPreview>
 
 ```tsx
-import {
-  ChartTooltip,
-  Grid,
-  Scatter,
-  ScatterChart,
-  TooltipContent,
-  XAxis,
-  YAxis,
-} from "@bklitui/ui/charts";
+import { ChartTooltip, TooltipContent } from "@/components/charts/tooltip";
+import { Grid } from "@/components/charts/grid";
+import { Scatter, ScatterChart } from "@/components/charts/scatter-chart";
+import { XAxis } from "@/components/charts/x-axis";
+import { YAxis } from "@/components/charts/y-axis";
 
 // Seeded Park–Miller PRNG — identical on server and client (no Math.random)
 function seededRandom(seed: number) {

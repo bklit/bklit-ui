@@ -28,15 +28,14 @@ import {
 ```tsx
 import {
   ChartMarkers,
-  ChartTooltip,
-  Grid,
-  Line,
-  LineChart,
   MarkerTooltipContent,
   type ChartMarker,
   useActiveMarkers,
-  XAxis,
-} from "@bklitui/ui/charts";
+} from "@/components/charts/markers";
+import { ChartTooltip } from "@/components/charts/tooltip";
+import { Grid } from "@/components/charts/grid";
+import { Line, LineChart } from "@/components/charts/line-chart";
+import { XAxis } from "@/components/charts/x-axis";
 
 const markers: ChartMarker[] = [
   {
@@ -144,15 +143,11 @@ Three markers share a date, so the middle badge shows a count and fans out on ho
 
 `ChartMarkers` always draws a circular badge. For a minimal annotation — a small diamond above the plot with a dashed guide — write your own layer with [`useChart`](/docs/utility/use-chart). `xScale` maps the marker date to a pixel, and `innerHeight` is the plot height. Any SVG you return renders in the chart's plot space, so negative `y` sits in the top margin. Set the static `__isPostOverlay` flag on the component (the same flag `LineSeriesTerminalMarker` uses) so the layer renders outside the series reveal clip; otherwise the glyph above the plot top is clipped.
 
-<ComponentShowcase code={`import {
-  AreaChart,
-  Area,
-  ChartTooltip,
-  chartCssVars,
-  Grid,
-  useChart,
-  XAxis,
-} from "@bklitui/ui/charts";
+<ComponentShowcase code={`import { AreaChart, Area } from "@/components/charts/area-chart";
+import { ChartTooltip } from "@/components/charts/tooltip";
+import { chartCssVars, useChart } from "@/components/charts/chart-context";
+import { Grid } from "@/components/charts/grid";
+import { XAxis } from "@/components/charts/x-axis";
 
 const markers = [
   { date: new Date(2024, 0, 5), title: "Deploy" },

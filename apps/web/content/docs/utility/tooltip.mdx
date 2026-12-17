@@ -21,7 +21,9 @@ import { TooltipDefaultDemo, TooltipCrosshairOnlyDemo, TooltipMinimalDemo, Toolt
 The ChartTooltip component provides hover interactions for charts. It must be used inside a chart component (`LineChart`, `AreaChart`, `BarChart`).
 
 ```tsx
-import { LineChart, Line, Grid, ChartTooltip } from "@bklitui/ui/charts";
+import { LineChart, Line } from "@/components/charts/line-chart";
+import { Grid } from "@/components/charts/grid";
+import { ChartTooltip } from "@/components/charts/tooltip";
 
 <LineChart data={data}>
   <Grid horizontal />
@@ -493,7 +495,7 @@ If your custom pill is a very different width from the default, set `tickerHalfW
 `DateTicker` is exported, so you can place the same pill anywhere (e.g. above a chart, or in a custom overlay). It takes the same `animation`, `variant`, `className` and `style` props:
 
 ```tsx
-import { DateTicker } from "@bklitui/ui/charts";
+import { DateTicker } from "@/components/charts/tooltip";
 
 <DateTicker currentIndex={index} labels={labels} visible animation="roll" variant="glass" />
 ```

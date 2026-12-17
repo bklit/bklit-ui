@@ -3,6 +3,8 @@
  * from the component's own defaults, so the snippet stays short.
  */
 
+import { publicChartImports } from "@bklitui/studio/public-chart-imports";
+
 type PropValue = string | number | boolean | null | undefined;
 
 /**
@@ -71,25 +73,20 @@ export function indent(block: string, by = "  ") {
 
 /**
  * Full snippet: an import block plus the JSX. Import names are de-duplicated
- * and kept in the order given; `extraImports` are whole lines (e.g. a d3
+ * and kept in the order given, one import per installed file
+ * (`@/components/charts/<file>`); `extraImports` are whole lines (e.g. a d3
  * curve) placed above.
  */
 export function snippet(
   imports: readonly (string | null | false | undefined)[],
   body: string,
   {
-    from = "@bklitui/ui/charts",
     extraImports = [],
   }: {
-    from?: string;
     extraImports?: readonly (string | null | false | undefined)[];
   } = {}
 ) {
-  const names = [...new Set(imports.filter(Boolean) as string[])];
-  const importBlock =
-    names.length > 3
-      ? `import {\n${names.map((n) => `  ${n},`).join("\n")}\n} from "${from}";`
-      : `import { ${names.join(", ")} } from "${from}";`;
+  const importBlock = publicChartImports(imports);
   const lines = [...(extraImports.filter(Boolean) as string[]), importBlock];
   return `${lines.join("\n")}\n\n${body}\n`;
 }

@@ -23,7 +23,11 @@ import { PatternsCustomize, PatternsCustomizePreview } from "@/components/docs/c
 `PatternPreset` renders an SVG `<pattern>` definition. Put it inside any chart's children, give it a unique `id`, and reference it with `fill="url(#id)"` on a series, slice, segment or link.
 
 ```tsx
-import { Area, AreaChart, Grid, PatternArea, PatternPreset, XAxis } from "@bklitui/ui/charts";
+import { Area, AreaChart } from "@/components/charts/area-chart";
+import { Grid } from "@/components/charts/grid";
+import { PatternArea } from "@/components/charts/pattern-area";
+import { PatternPreset } from "@/components/charts/pattern-preset";
+import { XAxis } from "@/components/charts/x-axis";
 
 <AreaChart data={data}>
   <PatternPreset id="desktop-pattern" preset="diagonal-up" color="var(--chart-1)" />
@@ -94,7 +98,7 @@ Every preset is painted in a single color (`color`). Base names repeat every 6px
 `renderPatternPreset(preset, id, options)` returns the same definition as a function call. Use it where you need a `ReactNode`, for example inside a render prop:
 
 ```tsx
-import { renderPatternPreset } from "@bklitui/ui/charts";
+import { renderPatternPreset } from "@/components/charts/pattern-preset";
 
 <FunnelChart
   data={data}
@@ -109,7 +113,7 @@ import { renderPatternPreset } from "@bklitui/ui/charts";
 `PatternTile` wraps your own artwork in a square, repeating pattern. Draw inside a `size × size` box and paint with `currentColor` so `color` controls it. It takes `id`, `size` (default `48`), `scale`, `color`, `opacity` and `background`.
 
 <ComponentShowcase
-  code={`import { PatternTile } from "@bklitui/ui/charts";
+  code={`import { PatternTile } from "@/components/charts/pattern-tile";
 
 <PatternTile id="plus" size={12} color="var(--chart-2)">
   <path d="M5.5 3h1v6h-1zM3 5.5h6v1h-6z" fill="currentColor" />

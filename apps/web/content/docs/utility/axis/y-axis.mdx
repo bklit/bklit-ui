@@ -19,7 +19,10 @@ import { YAxisCustomize, YAxisCustomizePreview } from "@/components/docs/customi
 The YAxis component displays value labels along the left or right side of time-series charts (`LineChart`, `AreaChart`, `ComposedChart`, `ScatterChart`, and vertical `BarChart`). It must be used inside the chart shell. Ensure your chart has sufficient margin for the labels.
 
 ```tsx
-import { LineChart, Line, XAxis, YAxis, ChartTooltip } from "@bklitui/ui/charts";
+import { LineChart, Line } from "@/components/charts/line-chart";
+import { XAxis } from "@/components/charts/x-axis";
+import { YAxis } from "@/components/charts/y-axis";
+import { ChartTooltip } from "@/components/charts/tooltip";
 
 <LineChart data={data} margin={{ left: 50 }}>
   <Line dataKey="value" />

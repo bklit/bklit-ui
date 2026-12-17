@@ -55,13 +55,11 @@ Use the Bklit UI bar chart to compare values across categories. It draws vertica
 The Bar Chart uses the same composable API as the Line and Area charts. Build charts by combining components:
 
 ```tsx
-import {
-  BarChart,
-  Bar,
-  BarXAxis,
-  Grid,
-  ChartTooltip,
-} from "@bklitui/ui/charts";
+import { BarChart } from "@/components/charts/bar-chart";
+import { Bar } from "@/components/charts/bar";
+import { BarXAxis } from "@/components/charts/bar-x-axis";
+import { Grid } from "@/components/charts/grid";
+import { ChartTooltip } from "@/components/charts/tooltip";
 
 const data = [
   { month: "Jan", revenue: 12000, profit: 4500 },
@@ -464,15 +462,12 @@ Give bars a head-on 3D perspective and a glass-block sheen by layering `BarDepth
 Add **`perspective`** to the `Bar` and you're done — it shrinks the front face's top so the lid sits flush on the bar (instead of floating above it) and forces a flat top so the lid meets it with no gap. **Always pass it when using the depth layers.**
 
 ```tsx
-import {
-  BarChart,
-  Bar,
-  BarDepthBack,
-  BarDepthFront,
-  BarXAxis,
-  Grid,
-  ChartTooltip,
-} from "@bklitui/ui/charts";
+import { BarChart } from "@/components/charts/bar-chart";
+import { Bar } from "@/components/charts/bar";
+import { BarDepthBack, BarDepthFront } from "@/components/charts/bar-depth";
+import { BarXAxis } from "@/components/charts/bar-x-axis";
+import { Grid } from "@/components/charts/grid";
+import { ChartTooltip } from "@/components/charts/tooltip";
 
 <BarChart data={data} xDataKey="month">
   <Grid horizontal />
@@ -783,7 +778,9 @@ Set `dither` on a `Bar` to fill each bar with ordered-dither pixels: solid at th
 Toggle **Loading** / **Ready** in the preview to swap the shimmer skeleton for the real bars.
 
 ```tsx
-import { BarChart, Bar, BarXAxis } from "@bklitui/ui/charts";
+import { BarChart } from "@/components/charts/bar-chart";
+import { Bar } from "@/components/charts/bar";
+import { BarXAxis } from "@/components/charts/bar-x-axis";
 
 function RevenueChart({ data, isLoading }) {
   return (
@@ -798,7 +795,7 @@ function RevenueChart({ data, isLoading }) {
 For the common "render a placeholder until data arrives" case, `BarChartLoading` is a turnkey shortcut for `<BarChart status="loading" />`:
 
 ```tsx
-import { BarChartLoading } from "@bklitui/ui/charts";
+import { BarChartLoading } from "@/components/charts/bar-chart-loading";
 
 <BarChartLoading />;
 ```

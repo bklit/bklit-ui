@@ -25,17 +25,14 @@ A box plot is a `BarChart` with three layers. The `boxPlotData` helper works out
 ## Usage
 
 ```tsx
-import {
-  Bar,
-  BarChart,
-  BarTick,
-  BarWhisker,
-  BarXAxis,
-  boxPlotData,
-  ChartTooltip,
-  Grid,
-  YAxis,
-} from "@bklitui/ui/charts";
+import { Bar } from "@/components/charts/bar";
+import { BarChart } from "@/components/charts/bar-chart";
+import { BarTick, BarWhisker } from "@/components/charts/bar-whisker";
+import { BarXAxis } from "@/components/charts/bar-x-axis";
+import { boxPlotData } from "@/components/charts/box-plot";
+import { ChartTooltip } from "@/components/charts/tooltip";
+import { Grid } from "@/components/charts/grid";
+import { YAxis } from "@/components/charts/y-axis";
 
 const rows = [
   { endpoint: "/login", values: [118, 96, 141, 102, 248] },

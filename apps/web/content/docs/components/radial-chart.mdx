@@ -29,14 +29,12 @@ Use the Bklit UI radial chart to lay data around a circle or a partial arc: 24-h
 `RadialChart` is the shell: it measures itself, owns the shared geometry, value scale, hover-by-angle, legend hover and the enter flag. Layers draw into it and read everything from context.
 
 ```tsx
-import {
-  RadialAxis,
-  RadialCenter,
-  RadialChart,
-  RadialDotBar,
-  RadialLegend,
-  RadialScrubber,
-} from "@bklitui/ui/charts";
+import { RadialAxis } from "@/components/charts/radial-axis";
+import { RadialCenter } from "@/components/charts/radial-center";
+import { RadialChart } from "@/components/charts/radial-chart";
+import { RadialDotBar } from "@/components/charts/radial-dot-bar";
+import { RadialLegend } from "@/components/charts/radial-legend";
+import { RadialScrubber } from "@/components/charts/radial-scrubber";
 
 const series = [
   { dataKey: "merged", label: "Merged", color: "var(--chart-1)" },
@@ -686,7 +684,8 @@ Pass a preset id for defaults, or a `RadialDotPattern`:
 Build your own layer from the shared context — geometry (`radius`, `innerRadius`, `outerRadius`, `centerRadius`, `layout`), angles (`binAngle`, `binStartAngle`, `angleToBin`, `fractionToAngle`, `timeToAngle`), the value scale (`valueDomain`, `valueScale`, `valueToAngle`, `ringBand`), state (`hoveredIndex`, `hoveredSeries`, `futureBins`, `nowIndex`, `totals`) and the enter flag (`revealed`).
 
 ```tsx
-import { polarToCartesian, radialNumberAt, useRadialChart } from "@bklitui/ui/charts";
+import { polarToCartesian } from "@/components/charts/radial-geometry";
+import { radialNumberAt, useRadialChart } from "@/components/charts/radial-chart";
 
 function PeakMarkers({ dataKey }: { dataKey: string }) {
   const { data, binAngle, valueScale, revealed } = useRadialChart();

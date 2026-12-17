@@ -175,7 +175,10 @@ Connect the legend to a chart for bidirectional hover interactions:
 
 ```tsx
 import { useState } from "react";
-import { RingChart, Ring, RingCenter, Legend, LegendItemComponent, LegendMarker, LegendLabel, LegendValue } from "@bklitui/ui/charts";
+import { RingChart } from "@/components/charts/ring-chart";
+import { Ring } from "@/components/charts/ring";
+import { RingCenter } from "@/components/charts/ring-center";
+import { Legend, LegendItem as LegendItemComponent, LegendMarker, LegendLabel, LegendValue } from "@/components/charts/legend";
 
 function SyncedChart() {
   const [hoveredIndex, setHoveredIndex] = useState<number | null>(null);
@@ -214,7 +217,7 @@ function SyncedChart() {
 Access the legend context from any child component:
 
 ```tsx
-import { useLegend } from "@bklitui/ui/charts";
+import { useLegend } from "@/components/charts/legend";
 
 function CustomComponent() {
   const { items, hoveredIndex, setHoveredIndex } = useLegend();
@@ -227,7 +230,7 @@ function CustomComponent() {
 Access the current item data from within a LegendItemComponent:
 
 ```tsx
-import { useLegendItem } from "@bklitui/ui/charts";
+import { useLegendItem } from "@/components/charts/legend";
 
 function CustomItemContent() {
   const { item, index, isHovered, isFaded, percentage } = useLegendItem();

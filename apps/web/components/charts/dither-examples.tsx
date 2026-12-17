@@ -73,7 +73,8 @@ export function RadialDitherExample() {
   );
 }
 
-export const radialDitherCode = `import { DitherPattern, useRadialChart } from "@bklitui/ui/charts";
+export const radialDitherCode = `import { DitherPattern } from "@/components/charts/dither";
+import { useRadialChart } from "@/components/charts/radial-chart";
 
 // RadialChart draws around (0, 0): pass its radii to the pattern.
 function RadialDither(props) {

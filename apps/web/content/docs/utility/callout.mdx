@@ -24,7 +24,10 @@ import { CalloutCustomize, CalloutCustomizePreview } from "@/components/docs/cus
 A **callout** is a label tied to one data point by a leader line, with a marker on the point. Use it to point at a value that matters: a launch, a record, the latest figure. Place `ChartCallout` as a child of `LineChart`, `AreaChart`, `ComposedChart`, or a vertical `BarChart`, after the series so the marker sits on top.
 
 ```tsx
-import { AreaChart, Area, ChartCallout, XAxis, ChartTooltip } from "@bklitui/ui/charts";
+import { AreaChart, Area } from "@/components/charts/area-chart";
+import { ChartCallout } from "@/components/charts/chart-callout";
+import { XAxis } from "@/components/charts/x-axis";
+import { ChartTooltip } from "@/components/charts/tooltip";
 
 <AreaChart data={data} margin={{ top: 48 }}>
   <Area dataKey="deployments" />
