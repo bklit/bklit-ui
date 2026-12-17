@@ -2532,6 +2532,73 @@
       ]
     },
     {
+      "name": "globe-chart",
+      "type": "registry:component",
+      "title": "Globe Chart",
+      "description": "A 3D globe choropleth that unrolls into a flat world map, with click-to-zoom, zoom controls, city markers and surface-anchored patterns",
+      "registryDependencies": [
+        "@bklit/utils",
+        "@bklit/chart-utils",
+        "@bklit/chart-tooltip",
+        "@bklit/chart-parent-size"
+      ],
+      "dependencies": [
+        "@types/geojson",
+        "d3-geo",
+        "motion"
+      ],
+      "devDependencies": [
+        "@types/d3-geo"
+      ],
+      "files": [
+        {
+          "path": "src/charts/globe/globe-chart.tsx",
+          "type": "registry:component",
+          "target": "components/charts/globe/globe-chart.tsx"
+        },
+        {
+          "path": "src/charts/globe/globe-context.tsx",
+          "type": "registry:component",
+          "target": "components/charts/globe/globe-context.tsx"
+        },
+        {
+          "path": "src/charts/globe/globe-projection.ts",
+          "type": "registry:component",
+          "target": "components/charts/globe/globe-projection.ts"
+        },
+        {
+          "path": "src/charts/globe/globe-surface-pattern.ts",
+          "type": "registry:component",
+          "target": "components/charts/globe/globe-surface-pattern.ts"
+        },
+        {
+          "path": "src/charts/globe/globe-layers.tsx",
+          "type": "registry:component",
+          "target": "components/charts/globe/globe-layers.tsx"
+        },
+        {
+          "path": "src/charts/globe/globe-tooltip.tsx",
+          "type": "registry:component",
+          "target": "components/charts/globe/globe-tooltip.tsx"
+        },
+        {
+          "path": "src/charts/globe/globe-controls.tsx",
+          "type": "registry:component",
+          "target": "components/charts/globe/globe-controls.tsx"
+        },
+        {
+          "path": "src/charts/globe/index.ts",
+          "type": "registry:component",
+          "target": "components/charts/globe/index.ts"
+        },
+        {
+          "path": "src/charts/chart-scale.ts",
+          "type": "registry:component",
+          "target": "components/charts/chart-scale.ts"
+        }
+      ]
+    },
+    {
       "name": "funnel-chart",
       "type": "registry:component",
       "title": "Funnel Chart",

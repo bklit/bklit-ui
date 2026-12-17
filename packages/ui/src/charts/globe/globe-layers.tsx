@@ -2,11 +2,12 @@
 
 import {
   type GeoPermissibleObjects,
+  geoBounds,
   geoDistance,
   geoGraticule,
   geoPath,
 } from "d3-geo";
-import { useEffect, useMemo, useRef } from "react";
+import { useEffect, useId, useMemo, useRef } from "react";
 import { cn } from "@/lib/utils";
 import { CHART_SCALE_VARS } from "../chart-scale";
 import {
@@ -18,6 +19,8 @@ import {
 } from "./globe-context";
 import {
   type GlobePatternStyle,
+  patternBaseSpacing,
+  type SurfaceBox,
   surfaceGeometry,
   surfaceLattice,
 } from "./globe-surface-pattern";
@@ -156,7 +159,10 @@ export interface GlobeFeatureProps {
   getFeaturePattern?: (feature: GlobeFeatureType, index: number) => boolean;
   /** Default: "diagonal" */
   pattern?: GlobePatternStyle;
-  /** Distance between pattern lines in degrees. Default: 2 */
+  /**
+   * Distance between pattern lines in degrees (min 0.25; "dots" min 2.5 to
+   * keep the dot count light). Default: 2
+   */
   patternSpacing?: number;
   /** Pattern line width (dot radius for "dots") in px. Default: 0.75 */
   patternStrokeWidth?: number;
@@ -184,13 +190,16 @@ export function GlobeFeature({
   patternRefine = true,
   className,
 }: GlobeFeatureProps) {
-  const { features, uid } = useGlobeStable();
+  const { features, uid: chartUid } = useGlobeStable();
+  // Per-layer ids, so two GlobeFeature layers don't share clip paths.
+  const uid = `${chartUid}-${useId().replace(/[^a-zA-Z0-9_-]/g, "")}`;
   const { hoveredFeatureIndex, focusedFeatureIndex, dragging } =
     useGlobeInteraction();
   const pathRefs = useRef<(SVGPathElement | null)[]>([]);
   const hatchRef = useRef<SVGPathElement>(null);
   const hatchCacheRef = useRef<{
     key: string;
+    boxes: SurfaceBox[] | undefined;
     geometry: GeoPermissibleObjects;
   } | null>(null);
 
@@ -207,6 +216,26 @@ export function GlobeFeature({
     return indices;
   }, [features, getFeaturePattern]);
   const hasPattern = patterned.length > 0;
+  const baseSpacing = patternBaseSpacing(pattern, patternSpacing);
+  const dotsStyle = pattern === "dots";
+  // Dots are only generated inside the patterned regions' boxes.
+  const boxes = useMemo<SurfaceBox[] | undefined>(() => {
+    if (!dotsStyle) {
+      return undefined;
+    }
+    const out: SurfaceBox[] = [];
+    for (const index of patterned) {
+      const item = features[index];
+      if (!item) {
+        continue;
+      }
+      const box = geoBounds(item.feature) as SurfaceBox;
+      if (box.flat().every(Number.isFinite)) {
+        out.push(box);
+      }
+    }
+    return out;
+  }, [dotsStyle, features, patterned]);
 
   useGlobeDrawer((state: GlobeDrawState) => {
     const { path, projection, camera } = state;
@@ -223,16 +252,20 @@ export function GlobeFeature({
     }
     // Lon/lat lattice through the same projection as the regions.
     const { spacing, window } = surfaceLattice(
-      patternSpacing,
+      baseSpacing,
       camera.zoom,
       patternRefine,
       [camera.lon, camera.lat]
     );
     const key = `${pattern}|${spacing}|${window.lon0}|${window.lon1}|${window.lat0}|${window.lat1}`;
-    if (hatchCacheRef.current?.key !== key) {
+    if (
+      hatchCacheRef.current?.key !== key ||
+      hatchCacheRef.current.boxes !== boxes
+    ) {
       hatchCacheRef.current = {
         key,
-        geometry: surfaceGeometry(pattern, spacing, window),
+        boxes,
+        geometry: surfaceGeometry(pattern, spacing, window, boxes),
       };
     }
     const hatchPath =
@@ -254,7 +287,6 @@ export function GlobeFeature({
     "var(--chart-1)";
 
   const clipId = `${uid}-pattern-clip`;
-  const dotsStyle = pattern === "dots";
   const patternDimmed = spotlight !== null && !patterned.includes(spotlight);
 
   return (

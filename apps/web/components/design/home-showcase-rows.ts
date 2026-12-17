@@ -1,4 +1,4 @@
-import type { ChartSlug } from "@/components/charts/chart-slugs";
+import type { ChartSlug } from "@bklitui/studio";
 import type { HomeShowcaseId } from "@/components/home-components";
 
 /**

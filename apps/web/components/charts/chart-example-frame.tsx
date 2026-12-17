@@ -7,7 +7,7 @@ import { Fragment, type ReactNode, useEffect, useState } from "react";
 import type { ChartExamplePreviewLayout } from "@/components/charts/chart-example-preview";
 import { ChartPresentDialog } from "@/components/charts/chart-present-dialog";
 import { ChartPreviewGate } from "@/components/charts/chart-preview-gate";
-import { isChartSlug } from "@/components/charts/chart-slugs";
+import { isStudioChartSlug } from "@/components/charts/chart-slugs";
 import type { EditableData } from "@/components/charts/editable-data";
 import { ComponentShowcase } from "@/components/docs/component-showcase";
 import { InlineMarkdown } from "@/components/inline-markdown";
@@ -126,7 +126,7 @@ export function ChartExampleFrame({
           >
             Open docs
           </Button>
-          {isChartSlug(chartSlug) ? (
+          {isStudioChartSlug(chartSlug) ? (
             <Button
               render={<Link href={studioChartHref(chartSlug)} />}
               size="xs"

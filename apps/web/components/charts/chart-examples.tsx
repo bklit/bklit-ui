@@ -205,6 +205,19 @@ import {
   SubscriptionsGantt,
 } from "@/components/charts/gantt/gantt-examples";
 import {
+  GlobeAnalyticsExample,
+  GlobeMercatorExample,
+  GlobeMinimalExample,
+  GlobeUnrollExample,
+  GlobeZoomExample,
+  globeAnalyticsCode,
+  globeCitiesSnippet,
+  globeMercatorCode,
+  globeMinimalCode,
+  globeUnrollCode,
+  globeZoomCode,
+} from "@/components/charts/globe/globe-examples";
+import {
   LINE_CHART_STUDIO_TRIO_DATA,
   LineChartStudioTrioDemo,
 } from "@/components/charts/line-chart-studio-trio-demo";
@@ -8525,6 +8538,52 @@ function makeBoxPlotExamples(): ChartExample[] {
   ];
 }
 
+function makeGlobeHero(): ChartExample {
+  return {
+    title: "Globe Chart - Analytics",
+    description:
+      "Visitors by country on a slowly spinning globe: quantile buckets, a hatch on countries with no data, live city markers that ripple when their count changes, click to fly to a country and a Globe / Map toggle",
+    code: globeAnalyticsCode,
+    data: globeCitiesSnippet,
+    render: () => <GlobeAnalyticsExample />,
+  };
+}
+
+function makeGlobeExamples(): ChartExample[] {
+  return [
+    {
+      title: "Globe Chart - Unroll",
+      description:
+        'The sphere peels open into the flat map with `morph="unroll"`, to a Natural Earth or Equal Earth projection',
+      code: globeUnrollCode,
+      render: () => <GlobeUnrollExample />,
+    },
+    {
+      title: "Globe Chart - Zoomable map",
+      description:
+        "A flat Equal Earth map with wheel, pinch and button zoom; click a country to fit it, drag to pan",
+      code: globeZoomCode,
+      data: globeCitiesSnippet,
+      render: () => <GlobeZoomExample />,
+    },
+    {
+      title: "Globe Chart - Minimal",
+      description:
+        "One land tone on a faint sphere and graticule, so the only colour is the live city markers",
+      code: globeMinimalCode,
+      data: globeCitiesSnippet,
+      render: () => <GlobeMinimalExample />,
+    },
+    {
+      title: "Globe Chart - Mercator",
+      description:
+        "The familiar web-map projection, without Antarctica, rolling back up into the globe",
+      code: globeMercatorCode,
+      render: () => <GlobeMercatorExample />,
+    },
+  ];
+}
+
 function makeGanttHero(): ChartExample {
   return {
     title: "Gantt Chart - Subscriptions",
@@ -9963,6 +10022,11 @@ const chartExamplesRegistry: Record<string, RegistryEntry> = {
     factory: makeWaterfallExamples,
     hero: makeWaterfallHero,
     previewLayout: "time-series",
+  },
+  "globe-chart": {
+    factory: makeGlobeExamples,
+    hero: makeGlobeHero,
+    previewLayout: "wide",
   },
   "gauge-chart": {
     factory: makeGaugeExamples,

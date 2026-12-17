@@ -37,6 +37,11 @@ import {
   gaugeSpeedometer,
   gaugeUptimeDots,
 } from "./gauge-recipes";
+import {
+  globeCustomerLocations,
+  globeLiveVisitorsCard,
+  globeUnrollToMap,
+} from "./globe-recipes";
 import { gradientGlow } from "./gradient-glow";
 import { hatchedBackdrop } from "./hatched-backdrop";
 import { heatmapDotCalendar, heatmapWorkweek } from "./heatmaps";
@@ -126,6 +131,9 @@ export const recipes: Recipe[] = [
   choroplethVisitorMap,
   choroplethTiltedDotMap,
   choroplethPointerPinMap,
+  globeLiveVisitorsCard,
+  globeUnrollToMap,
+  globeCustomerLocations,
   ganttProjectPlan,
   ganttSubscriptionTimeline,
   ganttGradientRoadmap,
@@ -202,7 +210,7 @@ export const recipeCategories: {
     id: "maps",
     title: "Maps",
     description:
-      "Choropleth maps — dot grids, markers and a 3D camera that flies to what you click.",
+      "Choropleth maps and globes — dot grids, markers, a globe that unrolls into a map, and a camera that flies to what you click.",
   },
   {
     id: "timelines",

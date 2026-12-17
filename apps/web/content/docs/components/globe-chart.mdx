@@ -1,0 +1,333 @@
+---
+title: Globe Chart
+description: A React globe chart that morphs a 3D globe into a flat world map. Colour countries by value, drop analytics markers, click to zoom, and hatch no-data regions. Built on d3-geo and installs with the shadcn CLI.
+---
+
+import {
+  GlobeChartCustomize,
+  GlobeChartCustomizePreview,
+} from "@/components/docs/customize/pages/globe-chart";
+import { GlobeHookControlsDemo } from "@/components/docs/globe-hook-controls-demo";
+
+<ComponentPreview controls={<GlobeChartCustomize />} registryName="globe-chart">
+  <GlobeChartCustomizePreview />
+</ComponentPreview>
+
+The Bklit UI Globe Chart is a React choropleth drawn on a 3D globe that unrolls into a flat world map and rolls back up. It shades countries by value, places markers such as "10 users in London", zooms to a region or city on click, and hatches regions with no data. The [Choropleth Chart](/docs/components/choropleth-chart) is always a flat Mercator map. The Globe Chart starts as a rotating, draggable sphere and morphs into one of four flat projections, and you can zoom in either view. Both use d3-geo and GeoJSON, and both install into your React app with the shadcn/ui CLI.
+
+## Installation
+
+<InstallationTabs name="globe-chart" dependencies={["d3-geo", "topojson-client", "motion"]} />
+
+`topojson-client` is only needed to turn TopoJSON into GeoJSON. Skip it if your data is already GeoJSON.
+
+## Usage
+
+Put the layers inside `GlobeChart`. The SVG layers (`GlobeSphere`, `GlobeGraticule`, `GlobeFeature`, `GlobeMarker`) draw in the order you write them. The HTML overlays (`GlobeTooltip`, `GlobeViewToggle`, `GlobeZoomControls`) sit on top.
+
+```tsx
+import {
+  GlobeChart,
+  GlobeFeature,
+  GlobeMarker,
+  GlobeSphere,
+  GlobeTooltip,
+  GlobeViewToggle,
+  GlobeZoomControls,
+} from "@bklitui/ui/charts";
+import * as topojson from "topojson-client";
+
+const countries = topojson.feature(topology, topology.objects.countries);
+
+export function VisitorsGlobe() {
+  return (
+    <GlobeChart autoRotate={4} clickToZoom data={countries}>
+      <GlobeSphere />
+      <GlobeFeature
+        getFeatureColor={(feature) => colorFor(visitors(feature))}
+        getFeaturePattern={(feature) => visitors(feature) === null}
+      />
+      {cities.map((city) => (
+        <GlobeMarker
+          coordinates={city.coordinates}
+          key={city.id}
+          label={city.name}
+          value={city.users}
+        />
+      ))}
+      <GlobeTooltip valueLabel="Visitors" markerValueLabel="Online now" />
+      <GlobeViewToggle />
+      <GlobeZoomControls />
+    </GlobeChart>
+  );
+}
+```
+
+`data` is a GeoJSON `FeatureCollection`, the same shape the [Choropleth Chart](/docs/components/choropleth-chart#data-format) takes. Regions are named from `feature.properties.name`. Features with `properties: null` are fine; callbacks receive them with empty properties.
+
+## Components
+
+### GlobeChart
+
+The root. It owns the projection, the globe ↔ flat morph, the camera and the pointer handling, and gives its children context.
+
+| Prop | Type | Default | Description |
+|------|------|---------|-------------|
+| `data` | `FeatureCollection` | required | GeoJSON features (e.g. countries from TopoJSON) |
+| `view` | `"globe" \| "flat"` | - | Controlled view |
+| `defaultView` | `"globe" \| "flat"` | `"globe"` | Initial view when uncontrolled |
+| `onViewChange` | `(view) => void` | - | Called when the view changes (toggle, `setView`) |
+| `flatProjection` | `"equirectangular" \| "naturalEarth" \| "equalEarth" \| "mercator"` | `"equirectangular"` | Projection of the flat view |
+| `morph` | `"blend" \| "unroll"` | `"blend"` | `blend` cross-fades the projections; `unroll` flattens the sphere's curvature like peeling a ball |
+| `transition` | `{ duration?: number; ease?: [number, number, number, number] }` | `{ duration: 1400, ease: [0.65, 0, 0.35, 1] }` | Timing of the globe ↔ flat morph |
+| `recentre` | `boolean` | `true` | Slide the centre longitude to 0° (Greenwich) as the map flattens |
+| `straightenFirst` | `boolean` | `true` | Level the globe's tilt before it flattens |
+| `rotate` | `[number, number]` | `[-10, -25]` | Starting globe rotation `[longitude, latitude]` in degrees |
+| `draggable` | `boolean` | `true` | Drag to rotate the globe, or to scroll the flat map |
+| `autoRotate` | `number \| false` | `false` | Spin speed in degrees per second while idle. Pauses on hover, drag, keyboard focus and zoom, and while the chart is offscreen |
+| `globeSize` | `number` | `0.9` | Globe radius as a fraction of the frame's short side |
+| `aspectRatio` | `string` | `"16 / 9"` | CSS aspect ratio |
+| `clickToZoom` | `boolean` | `false` | Click a region or marker to fly to it. Click it again, the background, or press Escape to fly back |
+| `focusMaxZoom` | `number` | `6` | Maximum zoom when fitting a focused region |
+| `markerZoom` | `number` | `4` | Zoom when focusing a marker |
+| `focusPadding` | `number` | `0.2` | Space around a focused region, as a fraction of the frame |
+| `zoomTransition` | `{ duration?: number; ease?: [number, number, number, number] }` | `{ duration: 1100, ease: [0.65, 0, 0.35, 1] }` | Timing of click-to-zoom and zoom-button flights |
+| `flyArc` | `number` | `0.35` | How far the camera pulls out mid-flight between two far-apart targets (0–1) |
+| `zoomEnabled` | `boolean` | `false` | Wheel and pinch zoom, in both views. Cooperative: the wheel needs Ctrl/⌘ (or the chart already zoomed in), so the page still scrolls. See [Mobile and touch](#mobile-and-touch) |
+| `zoomMin` | `number` | `1` | Minimum zoom (at least 0.1) |
+| `zoomMax` | `number` | `8` | Maximum zoom for wheel, pinch and `zoomIn` |
+| `ariaLabel` | `string` | `"World map"` | Accessible name of the map |
+| `className` | `string` | - | Additional CSS class |
+
+### GlobeSphere
+
+The ocean: the globe's disc, which becomes the flat map's outline as it unrolls.
+
+| Prop | Type | Default | Description |
+|------|------|---------|-------------|
+| `fill` | `string` | `"var(--muted)"` | Ocean fill |
+| `fillOpacity` | `number` | `0.5` | Fill opacity |
+| `stroke` | `string` | - | Outline colour. Omit for no outline |
+| `strokeWidth` | `number` | `1` | Outline width |
+| `className` | `string` | - | Additional CSS class |
+
+### GlobeGraticule
+
+Latitude and longitude lines.
+
+| Prop | Type | Default | Description |
+|------|------|---------|-------------|
+| `step` | `[number, number]` | `[10, 10]` | Grid step `[longitude, latitude]` in degrees |
+| `stroke` | `string` | `"var(--chart-grid)"` | Line colour |
+| `strokeWidth` | `number` | `0.5` | Line width |
+| `hideOnFocus` | `boolean` | `true` | Fade the lines out while the camera is focused or zoomed |
+| `className` | `string` | - | Additional CSS class |
+
+### GlobeFeature
+
+The regions, with hover and focus states and an optional surface pattern.
+
+| Prop | Type | Default | Description |
+|------|------|---------|-------------|
+| `fill` | `string` | - | One fill for every region (overrides `getFeatureColor`) |
+| `getFeatureColor` | `(feature, index) => string` | cycles the chart scale | Per-region fill |
+| `stroke` | `string` | `"var(--background)"` | Border colour |
+| `strokeWidth` | `number` | `0.5` | Border width |
+| `fadedOpacity` | `number` | `0.4` | Opacity of other regions while one is hovered or focused |
+| `getFeaturePattern` | `(feature, index) => boolean` | - | Return `true` to hatch a region, e.g. when it has no data |
+| `pattern` | `"diagonal" \| "diagonalDown" \| "parallels" \| "meridians" \| "grid" \| "dots"` | `"diagonal"` | Pattern style |
+| `patternSpacing` | `number` | `2` | Distance between pattern lines, in degrees (at least 0.25; `dots` at least 2.5) |
+| `patternStrokeWidth` | `number` | `0.75` | Line width in px (dot radius for `dots`) |
+| `patternColor` | `string` | `"var(--muted-foreground)"` | Pattern colour |
+| `patternOpacity` | `number` | `0.45` | Pattern opacity |
+| `patternRefine` | `boolean` | `true` | Add lines as you zoom so the pattern keeps roughly the same density on screen |
+| `className` | `string` | - | Additional CSS class |
+
+### GlobeMarker
+
+A point at `[longitude, latitude]`. Markers stay the same size on screen while the map zooms, hide when they turn to the back of the globe, show in `GlobeTooltip`, and fly the camera to themselves when `clickToZoom` is on.
+
+| Prop | Type | Default | Description |
+|------|------|---------|-------------|
+| `coordinates` | `[number, number]` | required | `[longitude, latitude]` |
+| `label` | `string` | required | Name shown in the tooltip, and beside the marker with `showLabel` |
+| `value` | `number` | - | Value shown in the tooltip and label (e.g. live users) |
+| `id` | `string` | `label` | Unique key for focus and hover |
+| `size` | `number` | `6` | Diameter in px |
+| `color` | `string` | `"var(--foreground)"` | Fill colour |
+| `stroke` | `string` | `"var(--background)"` | Ring around the dot |
+| `strokeWidth` | `number` | `1` | Ring width |
+| `pulse` | `"none" \| "hover" \| "always" \| "onChange"` | `"hover"` | Ripple ring: off, while hovered or focused, always, or once each time `value` changes |
+| `showLabel` | `boolean` | `false` | Always draw the label beside the marker |
+| `formatValue` | `(value) => string` | `String(value)` | Formats `value` in the label |
+| `className` | `string` | - | Additional CSS class |
+
+### GlobeTooltip
+
+Follows the pointer over regions and markers. On touch screens a tap shows it.
+
+| Prop | Type | Default | Description |
+|------|------|---------|-------------|
+| `content` | `({ feature, index }) => ReactNode` | - | Custom content for a region |
+| `markerContent` | `(marker) => ReactNode` | - | Custom content for a marker |
+| `formatValue` | `(value) => string` | grouped integer | Value formatter |
+| `getFeatureName` | `(feature, index) => string` | `feature.properties.name` | Region display name |
+| `getFeatureValue` | `(feature, index) => number \| undefined` | - | Region value. `undefined` shows the name only |
+| `valueLabel` | `string` | `"Value"` | Label of the region value row |
+| `markerValueLabel` | `string` | `"Value"` | Label of the marker value row |
+| `hideDelay` | `number` | `120` | Grace period before hiding (ms), so the panel glides across borders |
+| `exit` | `boolean` | `true` | Fade the panel out when hover ends |
+| `backgroundColor` | `string` | `var(--chart-tooltip-background)` | Panel background |
+| `panelStyle` | `CSSProperties` | - | Inline styles for the panel |
+| `className` | `string` | - | Additional CSS class |
+
+### GlobeViewToggle
+
+A Globe / Map segmented control over the chart.
+
+| Prop | Type | Default | Description |
+|------|------|---------|-------------|
+| `position` | `"top-left" \| "top-right" \| "bottom-left" \| "bottom-right"` | `"top-left"` | Corner |
+| `labels` | `{ globe?: string; flat?: string }` | `{ globe: "Globe", flat: "Map" }` | Button labels |
+| `className` | `string` | - | Additional CSS class |
+
+### GlobeZoomControls
+
+Zoom in, zoom out and reset buttons. They work in both views; reset only shows while zoomed.
+
+| Prop | Type | Default | Description |
+|------|------|---------|-------------|
+| `position` | `"top-left" \| "top-right" \| "bottom-left" \| "bottom-right"` | `"bottom-right"` | Corner |
+| `step` | `number` | `1.5` | Zoom factor per click |
+| `showReset` | `boolean` | `true` | Show the reset button while zoomed |
+| `className` | `string` | - | Additional CSS class |
+
+## Zoom and view hooks
+
+`useGlobe()` gives any component inside `GlobeChart` the same controls the built-in overlays use, so you can build your own toolbar. The demo below starts on the flat map and drives the view, zoom and camera from plain buttons.
+
+<ComponentPreview flush>
+  <div className="w-full">
+    <GlobeHookControlsDemo />
+  </div>
+</ComponentPreview>
+
+```tsx
+import { useGlobe } from "@bklitui/ui/charts";
+
+function Toolbar() {
+  const { view, toggleView, zoom, zoomIn, zoomOut, resetZoom, focusPoint } =
+    useGlobe();
+  return (
+    <div className="absolute top-2 left-2 flex gap-1">
+      <button onClick={toggleView} type="button">
+        {view === "globe" ? "Unroll" : "Roll up"}
+      </button>
+      <button onClick={() => zoomOut()} type="button">−</button>
+      <span>{zoom.toFixed(1)}×</span>
+      <button onClick={() => zoomIn()} type="button">+</button>
+      <button onClick={resetZoom} type="button">Reset</button>
+      <button onClick={() => focusPoint([-0.13, 51.51], "london")} type="button">
+        London
+      </button>
+    </div>
+  );
+}
+
+<GlobeChart data={countries} defaultView="flat">
+  <GlobeFeature />
+  <Toolbar />
+</GlobeChart>;
+```
+
+| Field | Type | Description |
+|------|------|-------------|
+| `view` | `"globe" \| "flat"` | The view the chart is showing or heading to |
+| `setView` | `(view) => void` | Morph to a view |
+| `toggleView` | `() => void` | Morph to the other view |
+| `getProgress` | `() => number` | Live morph progress: `0` globe, `1` flat. Read it in an effect or animation frame |
+| `zoom` | `number` | Current zoom (`1` is the whole view) |
+| `zoomMin` / `zoomMax` | `number` | Zoom limits from `GlobeChart` |
+| `zoomIn` / `zoomOut` | `(factor?: number) => void` | Zoom about the centre of the view, globe or flat. Default factor `1.5` |
+| `resetZoom` | `() => void` | Release any focus and zoom back out |
+| `focusFeature` | `(index: number) => void` | Fly to a region by its index in `data.features` and fit it in the frame |
+| `focusPoint` | `(coordinates, key, zoom?) => void` | Fly to `[longitude, latitude]`. `key` is what `focusedKey` reports |
+| `focusedKey` | `string \| null` | Key of the focused region or point |
+| `isFocused` | `boolean` | A region or point is focused |
+| `isZoomed` | `boolean` | Zoomed in by focus, buttons, wheel or pinch |
+
+`useGlobeProgress()` returns the morph progress and re-renders while it animates. Use it for UI that should track the morph, like a label that fades as the globe flattens. `globeFeatureKey(feature, index)` returns the key `focusedKey` uses for a region.
+
+Every component that calls `useGlobe()` re-renders when the zoom changes. Keep those components small.
+
+## Patterns for no-data regions
+
+A country with no data shouldn't look like a country with a low value. Return `true` from `getFeaturePattern` and those regions get a hatch over their fill:
+
+```tsx
+<GlobeFeature
+  getFeatureColor={(feature) => colorFor(visitors(feature))}
+  getFeaturePattern={(feature) => visitors(feature) === null}
+  pattern="diagonal"
+  patternSpacing={1}
+/>
+```
+
+The pattern is drawn on the globe's surface in latitude and longitude, not as a flat SVG tile. It curves with the sphere, stays put as the globe turns, and flattens with the map. Pick `diagonal`, `diagonalDown`, `parallels`, `meridians`, `grid` or `dots`. `patternSpacing` is in degrees, and `patternRefine` adds lines as you zoom so the hatch keeps about the same density on screen. Try the styles in the **No-data pattern** control above.
+
+## Markers for analytics
+
+Markers suit live or point data, like users online per city. Pass the count as `value` and it shows in the tooltip under `markerValueLabel`:
+
+```tsx
+<GlobeMarker
+  coordinates={[-0.13, 51.51]}
+  label="London"
+  pulse="onChange"
+  value={10}
+/>
+<GlobeTooltip markerValueLabel="Online now" />
+```
+
+With `pulse="onChange"`, a marker ripples once each time its `value` changes, so new activity is visible without a constant animation. `showLabel` writes the name and value beside each marker. Markers on the far side of the globe are hidden and can't be hovered.
+
+## Mobile and touch
+
+- **Drag** sideways rotates the globe, or scrolls the flat map. A vertical swipe scrolls the page, so the chart never traps scrolling.
+- **Tap** a region or marker to show its tooltip. With `clickToZoom`, tapping it also flies there. Tap again or tap the background to fly back.
+- **Pinch** with two fingers zooms in both views when `zoomEnabled` is on. Once zoomed in, one finger pans the map in any direction; zoom back out (or tap the background) to get page scrolling back.
+- **Wheel** zoom is cooperative too: hold Ctrl or ⌘ while scrolling (a trackpad pinch does this for you). Once zoomed in, a plain wheel zooms as well, so you can scroll back out.
+- The built-in buttons grow to 36px on coarse pointers, and the chart fills its container's width at the given `aspectRatio`.
+
+## Accessibility and reduced motion
+
+- The map is an SVG with `role="img"`. Set `ariaLabel` to describe what it shows (e.g. "Visitors by country, last 30 days").
+- `GlobeViewToggle` and `GlobeZoomControls` are real buttons with labels and pressed states. Escape releases a focus in the chart you're using. Keyboard focus inside the chart pauses `autoRotate`.
+- With reduced motion on, the globe doesn't auto-rotate, the morph and camera flights jump to their end, and markers don't pulse.
+- Colour alone shouldn't carry the meaning. Hatch no-data regions with `getFeaturePattern`, and show a legend for your colour scale.
+
+## FAQ
+
+### How do I switch between the globe and the flat map?
+
+Add `<GlobeViewToggle />` for a built-in Globe / Map switch, or call `toggleView()` or `setView("flat")` from `useGlobe()` in your own component. To control it from outside the chart, pass `view` and `onViewChange`.
+
+### Can I zoom in the flat view?
+
+Yes. Zoom works in both views. `GlobeZoomControls` and the `zoomIn`, `zoomOut` and `resetZoom` functions from `useGlobe()` work without extra props. Set `zoomEnabled` for Ctrl/⌘ + wheel and pinch zoom, and `clickToZoom` to fly to a region or marker on click.
+
+### Does it work on mobile?
+
+Yes. A sideways drag rotates the globe, a vertical swipe scrolls the page, a tap shows the tooltip, and pinch zooms when `zoomEnabled` is on. The chart is responsive and the overlay buttons have touch-sized targets.
+
+### How is it different from the Choropleth Chart?
+
+The [Choropleth Chart](/docs/components/choropleth-chart) is a flat Mercator map with an optional 3D camera tilt and a dot grid mode. The Globe Chart is a real orthographic globe you can spin, drag and click, and it morphs into a flat map (equirectangular, Natural Earth, Equal Earth or Mercator). Use the Choropleth Chart for a static flat map. Use the Globe Chart when you want the globe, or the globe-to-map transition.
+
+### Which map data does it need?
+
+Any GeoJSON `FeatureCollection` of polygons. For world countries, load a TopoJSON file and convert it with `topojson.feature` from `topojson-client`.
+
+## Theming
+
+`GlobeFeature` cycles **`--chart-scale-01`** … **`--chart-scale-05`** by default. The ocean uses `--muted`, the graticule `--chart-grid`, and patterns `--muted-foreground`, so the chart follows your theme in light and dark. See [Theming](/docs/theming) for the full scale.

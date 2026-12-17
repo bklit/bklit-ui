@@ -101,6 +101,34 @@
         "Disables the bar enter via `animate={false}` on Bar (not only `animationDuration={0}`, which leaves the stagger)",
         "Keeps the default timing (1100ms, cubic-bezier(0.85, 0, 0.15, 1)) when motion is allowed"
       ]
+    },
+    {
+      "id": 9,
+      "prompt": "Add a spinning 3D world map of visitors by country to my analytics page. Users should be able to flatten it into a normal map, click a country to zoom in, and countries with no data should be hatched.",
+      "expected_output": "Installs @bklit/globe-chart and imports from @/components/charts/globe. GlobeChart with autoRotate (degrees/second, e.g. 4) and clickToZoom, children GlobeSphere → GlobeFeature (getFeatureColor on --chart-scale-* tokens, getFeaturePattern returning true for regions without data) → GlobeTooltip → GlobeViewToggle (globe ↔ flat). Data is a GeoJSON FeatureCollection.",
+      "expectations": [
+        "Runs `npx shadcn@latest add @bklit/globe-chart` (or the project's runner), not @bklit/choropleth-chart",
+        "Imports from the installed `@/components/charts/globe`, never `@bklitui/ui/charts`",
+        "Uses `autoRotate` with a degrees-per-second number for the spin",
+        "Offers the flat view via `GlobeViewToggle` or the `view` / `defaultView` prop (not a second ChoroplethChart)",
+        "Uses `clickToZoom` for click-to-zoom",
+        "Hatches no-data regions with `GlobeFeature getFeaturePattern` returning a boolean",
+        "Colours regions with `--chart-scale-*` tokens (or `CHART_SCALE_VARS`), not hardcoded hex"
+      ],
+      "files": []
+    },
+    {
+      "id": 10,
+      "prompt": "On my Bklit globe chart I want my own zoom in / zoom out buttons in the sidebar, and they should also work after the globe is switched to the flat map.",
+      "expected_output": "Explains that useGlobe() only works inside GlobeChart children, so the custom buttons render as a child (or use GlobeZoomControls); calls useGlobe().zoomIn() / zoomOut() / resetZoom(), which work in both the globe and flat views. Mentions zoomEnabled only for wheel/pinch.",
+      "expectations": [
+        "Uses `useGlobe()` and its `zoomIn` / `zoomOut` (optionally `resetZoom`)",
+        "Renders the component that calls `useGlobe()` inside `GlobeChart`'s children (or explains the constraint)",
+        "Mentions `GlobeZoomControls` as the built-in alternative",
+        "Does not claim zoom only works in one view",
+        "Does not invent props such as `onZoomIn` or a `zoom` prop on GlobeChart"
+      ],
+      "files": []
     }
   ]
 }

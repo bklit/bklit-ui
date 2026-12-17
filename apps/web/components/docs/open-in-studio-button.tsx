@@ -1,8 +1,7 @@
 "use client";
 
-import { studioChartHref } from "@bklitui/studio";
+import { type ChartSlug, studioChartHref } from "@bklitui/studio";
 import Link from "next/link";
-import type { ChartSlug } from "@/components/charts/chart-slugs";
 import { Button } from "@/components/ui/button";
 import { getAnalyticsUrl, trackEvent } from "@/lib/analytics/track-client";
 

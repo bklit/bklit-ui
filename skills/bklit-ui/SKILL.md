@@ -5,7 +5,8 @@ description: >
   registry) in a React / Next.js app, or a React Native / Expo app (beta). Use when the user wants a chart, graph,
   or data visualization: line, area, bar, live/streaming line, composed,
   scatter, candlestick/OHLC, pie, ring/donut, radial bar/clock, radar, gauge, heatmap, funnel,
-  sankey, sunburst, or choropleth/world map; a sparkline or tiny inline
+  sankey, sunburst, choropleth/world map, or a 3D globe / spinning earth that
+  unrolls into a flat map (Globe Chart); a sparkline or tiny inline
   chart (LineSparkline, AreaSparkline, BarSparkline, useSparklineHover) for
   tables, KPI cards, or dense dashboards; a dashboard, analytics page, KPI or
   stat card; chart tooltips, crosshairs, legends, markers,
@@ -67,7 +68,7 @@ There is no barrel for component items — import each export from the file that
 | `gauge` | `Gauge` (installed by `@bklit/gauge-chart`) |
 | `funnel-chart` | `FunnelChart` |
 | `sunburst-chart`, `sunburst-segment`, `sunburst-center`, `sunburst` (`buildArcs`) … | sunburst parts |
-| `heatmap` · `choropleth` · `sankey` | folder `index.ts` re-exports every part |
+| `heatmap` · `choropleth` · `globe` · `sankey` | folder `index.ts` re-exports every part (`globe`: `GlobeChart`, `GlobeSphere`, `GlobeGraticule`, `GlobeFeature`, `GlobeMarker`, `GlobeTooltip`, `GlobeViewToggle`, `GlobeZoomControls`, `useGlobe`, `useGlobeProgress`) |
 | `grid` · `x-axis` · `y-axis` · `background` · `reference-area` · `projection-line` · `trend-line` | `Grid` · `XAxis` · `YAxis` · `Background` · `ReferenceArea` · `ProjectionLine` · `TrendLine` |
 | `band` · `bollinger` | `Band` · `withBollingerBands` (installed by `@bklit/line-chart`, also `@bklit/band`) |
 | `weekends` · `deadline` | `Weekends` · `Deadline` (date-axis shading and due-date marker) |
@@ -120,6 +121,14 @@ import { chartCssVars } from "@/components/charts/chart-context";
 - `status="loading"` on `LineChart` / `AreaChart` / `BarChart` / `HeatmapChart` — one instance, no component swap.
 - Reduced motion is only **partially** handled internally — see animation.md.
 
+### Globe Chart
+- `npx shadcn@latest add @bklit/globe-chart`; import every part from `@/components/charts/globe`. Data is a GeoJSON `FeatureCollection` (same as choropleth). Not in Studio yet — tune it from the docs page.
+- Layers are children in paint order: `GlobeSphere` → `GlobeGraticule` (optional) → `GlobeFeature` → `GlobeMarker`s → `GlobeTooltip` → `GlobeViewToggle` / `GlobeZoomControls` (HTML overlays).
+- "Spinning earth" → `autoRotate={4}` (degrees/second; pauses on hover, drag and focus). "Flatten / unwrap / unroll the globe" → `view="flat"` (controlled, with `onViewChange`) or `defaultView`, or drop in `GlobeViewToggle`. `morph="blend"` (default) cross-fades the projections; `morph="unroll"` peels the sphere flat. `flatProjection`: `"equirectangular"` (default), `"naturalEarth"`, `"equalEarth"`, `"mercator"`.
+- "Fly to a country on click" → `clickToZoom` (Escape, a second click or the background flies back; `flyArc` pulls the camera out between far-apart targets). "Zoom in on the flat map" → `GlobeZoomControls` or your own buttons calling `useGlobe().zoomIn()`; wheel/pinch needs `zoomEnabled` (cooperative: Ctrl/⌘ + wheel or pinch, so the page still scrolls). `useGlobe()` only works inside `GlobeChart` children.
+- No-data regions: `GlobeFeature getFeaturePattern={(f) => value(f) == null}` hatches them on the sphere, so the hatching rotates and unrolls with the map (`pattern`, `patternSpacing` in degrees).
+- Markers: one `GlobeMarker coordinates={[lon, lat]} label value` per city; `pulse="onChange"` ripples when `value` changes (live counts). Full prop table: [composition.md](./rules/composition.md#globe-chart).
+
 ### Installation → [installation.md](./rules/installation.md)
 - Let `shadcn add` install npm deps and `@bklit/*` registry dependencies; don't pin chart npm deps (`d3-*`, `motion`) by hand.
 - Don't install `*-example` items into an existing app — they write `app/page.tsx`.
@@ -155,6 +164,7 @@ All items install with `npx shadcn@latest add @bklit/<item>`. For any `<item>`:
 | `sankey-chart` | Flows between nodes |
 | `sunburst-chart` | Hierarchical part-to-whole with drill-down |
 | `choropleth-chart` | Geo regions colored by value (world/country maps) |
+| `globe-chart` | World data on a 3D globe that morphs into a flat map and back (`view`, `GlobeViewToggle`): spinning earth (`autoRotate`), fly-to on click (`clickToZoom`), zoom buttons / `useGlobe`, hatched no-data regions, city markers. See [Globe Chart](#globe-chart) |
 
 ### Add-ons (most install automatically as dependencies)
 

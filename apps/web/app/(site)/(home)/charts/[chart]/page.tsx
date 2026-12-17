@@ -1,9 +1,9 @@
-import { chartLabels } from "@bklitui/studio";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { ChartExamplesGrid } from "@/components/charts/chart-examples";
 import {
   type ChartSlug,
+  chartLabels,
   isChartSlug,
   validChartSlugs,
 } from "@/components/charts/chart-slugs";

@@ -7,7 +7,12 @@ import {
   geoDistance,
   geoPath,
 } from "d3-geo";
-import type { FeatureCollection, Geometry, Polygon } from "geojson";
+import type {
+  FeatureCollection,
+  GeoJsonProperties,
+  Geometry,
+  Polygon,
+} from "geojson";
 import { cubicBezier, useReducedMotion } from "motion/react";
 import React, {
   type ReactNode,
@@ -63,8 +68,11 @@ export interface GlobeTransition {
 }
 
 export interface GlobeChartProps {
-  /** GeoJSON FeatureCollection (e.g. countries from TopoJSON). */
-  data: FeatureCollection<Geometry, GlobeFeatureProperties>;
+  /**
+   * GeoJSON FeatureCollection (e.g. countries from TopoJSON). Features with
+   * `properties: null` are fine; layers receive them with `properties: {}`.
+   */
+  data: FeatureCollection<Geometry, GlobeFeatureProperties | GeoJsonProperties>;
   /** Controlled view: the 3D globe or the flat map. */
   view?: GlobeView;
   /** Initial view when uncontrolled. Default: "globe" */
@@ -91,10 +99,11 @@ export interface GlobeChartProps {
   draggable?: boolean;
   /**
    * Spin the globe at this many degrees per second while idle. Pauses on
-   * hover, drag and focus; off under reduced motion. Default: false
+   * hover, drag, keyboard focus inside the chart, while zoomed or focused, and
+   * while the chart is offscreen; off under reduced motion. Default: false
    */
   autoRotate?: number | false;
-  /** Globe radius as a fraction of the frame's short side. Default: 0.9 */
+  /** Globe radius as a fraction of the frame's short side (> 0). Default: 0.9 */
   globeSize?: number;
   /** CSS aspect ratio of the chart. Default: "16 / 9" */
   aspectRatio?: string;
@@ -110,9 +119,15 @@ export interface GlobeChartProps {
   zoomTransition?: GlobeTransition;
   /** How far the camera pulls out mid-flight between two far-apart focuses (0–1). Default: 0.35 */
   flyArc?: number;
-  /** Wheel and pinch zoom (both views). Default: false */
+  /**
+   * Wheel and pinch zoom (both views), as cooperative gestures so the page
+   * still scrolls: the wheel zooms with Ctrl/⌘ held (trackpad pinch sends
+   * this) or once already zoomed in; on touch, one finger swipes vertically
+   * to scroll the page and two fingers pinch. Once zoomed in, one finger pans
+   * freely. Default: false
+   */
   zoomEnabled?: boolean;
-  /** Minimum zoom. Default: 1 */
+  /** Minimum zoom (at least 0.1). Default: 1 */
   zoomMin?: number;
   /** Maximum zoom for wheel, pinch and `zoomIn`. Default: 8 */
   zoomMax?: number;
@@ -204,6 +219,7 @@ interface ProgressTween {
 }
 
 interface DragState {
+  pointerId: number;
   x: number;
   y: number;
   startX: number;
@@ -241,6 +257,41 @@ function hoverTargetOf(target: EventTarget | null): HoverTarget {
 const clamp = (v: number, lo: number, hi: number) =>
   Math.max(lo, Math.min(hi, v));
 
+const isFinitePoint = (p: readonly [number, number]) =>
+  Number.isFinite(p[0]) && Number.isFinite(p[1]);
+
+const noop = () => undefined;
+
+/**
+ * Cooperative touch: unzoomed, vertical swipes scroll the page while
+ * horizontal drags rotate and two fingers pinch; zoomed in, one finger pans.
+ */
+function touchActionFor(zoomed: boolean, interactive: boolean): string {
+  if (!interactive) {
+    return "manipulation";
+  }
+  return zoomed ? "none" : "pan-y";
+}
+
+/**
+ * A primary press on the map stage. Overlay content (toggles, legends,
+ * sliders, labels) keeps its own pointer handling; right/middle clicks don't
+ * drag.
+ */
+function isStagePress(
+  event: ReactPointerEvent<HTMLDivElement>,
+  svg: SVGSVGElement | null
+): boolean {
+  const { target } = event;
+  if (!(svg && target instanceof Node && svg.contains(target))) {
+    return false;
+  }
+  return event.pointerType !== "mouse" || event.button === 0;
+}
+
+/** Uid of the chart the user last pressed, for Escape. */
+let lastInteractedGlobe: string | null = null;
+
 /**
  * A choropleth on a 3D globe that unrolls into a flat world map. Compose it
  * from `GlobeSphere`, `GlobeGraticule`, `GlobeFeature`, `GlobeMarker`,
@@ -260,7 +311,7 @@ export function GlobeChart({
   rotate = DEFAULT_ROTATE,
   draggable = true,
   autoRotate = false,
-  globeSize = 0.9,
+  globeSize: globeSizeProp = 0.9,
   aspectRatio = "16 / 9",
   clickToZoom = false,
   focusMaxZoom = 6,
@@ -269,13 +320,17 @@ export function GlobeChart({
   zoomTransition,
   flyArc = 0.35,
   zoomEnabled = false,
-  zoomMin = 1,
-  zoomMax = 8,
+  zoomMin: zoomMinProp = 1,
+  zoomMax: zoomMaxProp = 8,
   ariaLabel = "World map",
   className,
   children,
 }: GlobeChartProps) {
+  const globeSize = globeSizeProp > 0 ? globeSizeProp : 0.9;
+  const zoomMin = Math.max(0.1, zoomMinProp);
+  const zoomMax = Math.max(zoomMin, zoomMaxProp);
   const containerRef = useRef<HTMLDivElement>(null);
+  const svgRef = useRef<SVGSVGElement>(null);
   const { width, height } = useElementSize(containerRef, 10);
   const reducedMotion = useReducedMotion() === true;
   const uid = `globe-${useId().replace(/[^a-zA-Z0-9_-]/g, "")}`;
@@ -286,6 +341,8 @@ export function GlobeChart({
   const [focus, setFocus] = useState<Focus | null>(null);
   const [dragging, setDragging] = useState(false);
   const [ready, setReady] = useState(false);
+  // Bumped when the hovered marker re-registers (e.g. its value ticks).
+  const [markerVersion, setMarkerVersion] = useState(0);
 
   // Everything the rAF loop reads lives in refs, so animation never re-renders.
   const config = {
@@ -328,12 +385,22 @@ export function GlobeChart({
   const hoverRef = useRef(hover);
   hoverRef.current = hover;
   const dirtyRef = useRef(true);
+  /** On screen and the tab visible; offscreen charts neither spin nor draw. */
+  const visibleRef = useRef(true);
+  /** Keyboard (focus-visible) focus is inside the chart; pauses autoRotate. */
+  const focusWithinRef = useRef(false);
+  /** Schedules a frame if the loop is idle; set by the loop effect. */
+  const wakeRef = useRef<() => void>(noop);
   const drawersRef = useRef(new Set<GlobeDrawer>());
   const markersRef = useRef(new Map<string, GlobeMarkerData>());
 
   const features = useMemo<GlobeFeatureItem[]>(
     () =>
-      data.features.map((feature) => {
+      data.features.map((input) => {
+        // Normalise `properties: null` so layers can read properties safely.
+        const feature = (
+          input.properties ? input : { ...input, properties: {} }
+        ) as GlobeFeature;
         const focusShape = largestPolygon(feature);
         return {
           feature,
@@ -346,16 +413,22 @@ export function GlobeChart({
   const featuresRef = useRef(features);
   featuresRef.current = features;
 
+  /** Redraw on the next frame (wakes the loop if it is idle). */
+  const invalidate = useCallback(() => {
+    dirtyRef.current = true;
+    wakeRef.current();
+  }, []);
+
   // Rotation changes from props (docs controls) re-aim the globe.
   const [rotateLon, rotateLat] = rotate;
   useEffect(() => {
     rotateRef.current = [rotateLon, rotateLat];
-    dirtyRef.current = true;
-  }, [rotateLon, rotateLat]);
+    invalidate();
+  }, [rotateLon, rotateLat, invalidate]);
 
-  // Any prop change redraws on the next frame.
+  // Any prop or state change redraws on the next frame (and resumes spinning).
   useEffect(() => {
-    dirtyRef.current = true;
+    invalidate();
   });
 
   // Per-frame values (progress, zoom) for hooks, without re-rendering here.
@@ -387,6 +460,7 @@ export function GlobeChart({
     return value;
   }, []);
   const zoom = useSyncExternalStore(store.subscribe, store.getZoom, () => 1);
+  const isZoomed = focus !== null || zoom > 1.001;
 
   const frameFor = useCallback(
     (progress: number, camera: GlobeCamera = cameraRef.current): GlobeFrame => {
@@ -438,14 +512,17 @@ export function GlobeChart({
     return true;
   }, [frameFor]);
 
-  // One rAF loop: tween the morph and the camera, spin, draw when dirty.
+  // One rAF loop: tween the morph and the camera, spin, draw when dirty. It
+  // idles (no frames scheduled) once nothing moves; `invalidate` wakes it.
   useEffect(() => {
     let raf = 0;
-    let last = performance.now();
+    /** Previous frame time; 0 after idling, so a resumed spin doesn't jump. */
+    let last = 0;
     let drawn = false;
     // biome-ignore lint/complexity/noExcessiveCognitiveComplexity: one rAF step: morph, camera, spin, draw
     const tick = (now: number) => {
-      const dt = Math.min(64, now - last);
+      raf = 0;
+      const dt = last === 0 ? 0 : Math.min(64, now - last);
       last = now;
       const cfg = configRef.current;
 
@@ -477,17 +554,24 @@ export function GlobeChart({
         dirtyRef.current = true;
       }
 
-      // Spin only the free globe: not zoomed, dragged or hovered.
+      // Offscreen or hidden: stop here; the next wake catches up.
+      if (!visibleRef.current) {
+        last = 0;
+        return;
+      }
+
+      // Spin only the free globe: not zoomed, dragged, hovered or focused.
       const hovered = hoverRef.current;
-      if (
-        cfg.autoRotate &&
+      const spinning =
+        cfg.autoRotate !== 0 &&
         !dragRef.current &&
+        !focusWithinRef.current &&
         !cameraTweenRef.current &&
         cameraRef.current.weight === 0 &&
         progressRef.current < 0.5 &&
         hovered.featureIndex === null &&
-        hovered.markerKey === null
-      ) {
+        hovered.markerKey === null;
+      if (spinning) {
         const [lambda, phi] = rotateRef.current;
         rotateRef.current = [lambda + (cfg.autoRotate * dt) / 1000, phi];
         dirtyRef.current = true;
@@ -501,11 +585,90 @@ export function GlobeChart({
         }
         store.publish(progressRef.current, cameraRef.current.zoom);
       }
-      raf = requestAnimationFrame(tick);
+
+      if (spinning || progressTweenRef.current || cameraTweenRef.current) {
+        raf = requestAnimationFrame(tick);
+      } else {
+        last = 0;
+      }
+    };
+    wakeRef.current = () => {
+      if (raf === 0) {
+        raf = requestAnimationFrame(tick);
+      }
     };
     raf = requestAnimationFrame(tick);
-    return () => cancelAnimationFrame(raf);
+    return () => {
+      cancelAnimationFrame(raf);
+      raf = 0;
+      wakeRef.current = noop;
+    };
   }, [draw, store]);
+
+  // Keyboard focus inside the chart pauses autoRotate (a clicked toggle
+  // doesn't: it's not focus-visible).
+  useEffect(() => {
+    const el = containerRef.current;
+    if (!el) {
+      return;
+    }
+    const onFocusIn = (event: FocusEvent) => {
+      const keyboard =
+        event.target instanceof Element &&
+        event.target.matches(":focus-visible");
+      if (keyboard !== focusWithinRef.current) {
+        focusWithinRef.current = keyboard;
+        invalidate();
+      }
+    };
+    const onFocusOut = (event: FocusEvent) => {
+      const next = event.relatedTarget;
+      if (!(next instanceof Node && el.contains(next))) {
+        focusWithinRef.current = false;
+        invalidate();
+      }
+    };
+    el.addEventListener("focusin", onFocusIn);
+    el.addEventListener("focusout", onFocusOut);
+    return () => {
+      el.removeEventListener("focusin", onFocusIn);
+      el.removeEventListener("focusout", onFocusOut);
+    };
+  }, [invalidate]);
+
+  // Pause drawing and spinning while offscreen or in a background tab.
+  useEffect(() => {
+    const el = containerRef.current;
+    if (!el) {
+      return;
+    }
+    let intersecting = true;
+    const update = () => {
+      const visible = intersecting && !document.hidden;
+      if (visible !== visibleRef.current) {
+        visibleRef.current = visible;
+        if (visible) {
+          wakeRef.current();
+        }
+      }
+    };
+    const observer =
+      typeof IntersectionObserver === "undefined"
+        ? null
+        : new IntersectionObserver((entries) => {
+            const entry = entries.at(-1);
+            if (entry) {
+              intersecting = entry.isIntersecting;
+              update();
+            }
+          });
+    observer?.observe(el);
+    document.addEventListener("visibilitychange", update);
+    return () => {
+      observer?.disconnect();
+      document.removeEventListener("visibilitychange", update);
+    };
+  }, []);
 
   /** Zoom that fits `shape` once the morph reaches `atProgress`. */
   const fitZoom = useCallback(
@@ -533,6 +696,9 @@ export function GlobeChart({
   const cameraFor = useCallback(
     (next: Focus, atProgress: number): GlobeCamera | null => {
       if (next.kind === "point") {
+        if (!isFinitePoint(next.coordinates)) {
+          return null;
+        }
         const [lon, lat] = next.coordinates;
         return {
           lon,
@@ -542,7 +708,7 @@ export function GlobeChart({
         };
       }
       const item = featuresRef.current[next.index];
-      if (!item) {
+      if (!(item && isFinitePoint(item.centroid))) {
         return null;
       }
       return {
@@ -576,6 +742,7 @@ export function GlobeChart({
       duration: configRef.current.zoomDuration,
       dip: configRef.current.flyArc * 0.75 * travel,
     };
+    wakeRef.current();
   }, []);
 
   const setFocusState = useCallback((next: Focus | null) => {
@@ -608,6 +775,7 @@ export function GlobeChart({
       duration: configRef.current.zoomDuration,
       dip: 0,
     };
+    wakeRef.current();
     setFocusState(null);
   }, [setFocusState]);
 
@@ -689,6 +857,7 @@ export function GlobeChart({
         duration: cfg.zoomDuration,
         dip: 0,
       };
+      wakeRef.current();
     },
     [resetZoom, zoomAnchor]
   );
@@ -722,10 +891,10 @@ export function GlobeChart({
       const [lon, lat] = cam.weight > 0 ? [cam.lon, cam.lat] : zoomAnchor();
       cameraTweenRef.current = null;
       cameraRef.current = { lon, lat, zoom: next, weight: 1 };
-      dirtyRef.current = true;
+      invalidate();
       store.publish(progressRef.current, next);
     },
-    [resetZoom, store, zoomAnchor]
+    [invalidate, resetZoom, store, zoomAnchor]
   );
 
   const animateView = useCallback(
@@ -755,6 +924,7 @@ export function GlobeChart({
           dip: 0,
         };
       }
+      wakeRef.current();
     },
     [cameraFor]
   );
@@ -785,14 +955,28 @@ export function GlobeChart({
   );
 
   useEffect(() => {
+    // Only the chart holding focus, or the one last pressed while nothing
+    // else has focus, answers Escape.
     const onKey = (event: KeyboardEvent) => {
-      if (event.key === "Escape") {
+      if (event.key !== "Escape" || event.defaultPrevented) {
+        return;
+      }
+      const el = containerRef.current;
+      const active = document.activeElement;
+      const focusedHere = el !== null && active !== null && el.contains(active);
+      const idleFocus = active === null || active === document.body;
+      if (focusedHere || (idleFocus && lastInteractedGlobe === uid)) {
         resetZoom();
       }
     };
     window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, [resetZoom]);
+    return () => {
+      window.removeEventListener("keydown", onKey);
+      if (lastInteractedGlobe === uid) {
+        lastInteractedGlobe = null;
+      }
+    };
+  }, [resetZoom, uid]);
 
   // Turning click-to-zoom off releases a focus.
   useEffect(() => {
@@ -801,13 +985,22 @@ export function GlobeChart({
     }
   }, [clickToZoom, resetZoom]);
 
-  // Wheel zoom needs a non-passive listener to keep the page from scrolling.
+  // Cooperative wheel zoom: Ctrl/⌘ + wheel (trackpad pinch sends ctrlKey) or
+  // any wheel once zoomed in; otherwise the page scrolls. Non-passive so a
+  // zooming wheel doesn't also scroll the page.
   useEffect(() => {
     const el = containerRef.current;
     if (!(el && zoomEnabled)) {
       return;
     }
     const onWheel = (event: WheelEvent) => {
+      const cfg = configRef.current;
+      const zoomed =
+        (cameraTweenRef.current?.to.zoom ?? cameraRef.current.zoom) >
+        Math.max(1, cfg.zoomMin) + 1e-3;
+      if (!(event.ctrlKey || event.metaKey || zoomed)) {
+        return;
+      }
       event.preventDefault();
       const cam = cameraRef.current;
       zoomImmediate(cam.zoom * Math.exp(-event.deltaY * WHEEL_ZOOM_SPEED));
@@ -829,13 +1022,17 @@ export function GlobeChart({
 
   const onPointerDown = (event: ReactPointerEvent<HTMLDivElement>) => {
     const target = event.target;
-    // Overlay controls keep their own clicks.
-    if (target instanceof Element && target.closest("button, a, input")) {
+    if (!isStagePress(event, svgRef.current)) {
       return;
     }
+    lastInteractedGlobe = uid;
     if (event.pointerType !== "mouse") {
       // Touch has no hover: a tap shows the tooltip.
       updateHover(hoverTargetOf(target));
+    }
+    // One drag at a time: without pinch, extra fingers are ignored.
+    if (dragRef.current && !configRef.current.zoomEnabled) {
+      return;
     }
     pointersRef.current.set(event.pointerId, {
       x: event.clientX,
@@ -844,6 +1041,7 @@ export function GlobeChart({
     if (pointersRef.current.size === 2 && configRef.current.zoomEnabled) {
       const [a, b] = [...pointersRef.current.values()];
       if (a && b) {
+        event.currentTarget.setPointerCapture(event.pointerId);
         pinchRef.current = {
           distance: Math.max(1, Math.hypot(a.x - b.x, a.y - b.y)),
           zoom: cameraRef.current.zoom,
@@ -853,8 +1051,13 @@ export function GlobeChart({
       }
       return;
     }
+    // A third finger (or one left over from a pinch) doesn't start a drag.
+    if (dragRef.current || pinchRef.current) {
+      return;
+    }
     event.currentTarget.setPointerCapture(event.pointerId);
     dragRef.current = {
+      pointerId: event.pointerId,
       x: event.clientX,
       y: event.clientY,
       startX: event.clientX,
@@ -888,14 +1091,19 @@ export function GlobeChart({
       }
       return;
     }
-    if (!configRef.current.draggable) {
+    if (drag.pointerId !== event.pointerId) {
       return;
     }
+    // Past the slop it's a drag, not a click, even when dragging is off.
     if (
       !drag.moved &&
       Math.hypot(event.clientX - drag.startX, event.clientY - drag.startY) <
         CLICK_SLOP_PX
     ) {
+      return;
+    }
+    if (!configRef.current.draggable) {
+      drag.moved = true;
       return;
     }
     if (!drag.moved) {
@@ -929,7 +1137,7 @@ export function GlobeChart({
         clamp(phi - dy * degPerPx, -80, 80),
       ];
     }
-    dirtyRef.current = true;
+    invalidate();
   };
 
   const endPointer = (
@@ -944,10 +1152,13 @@ export function GlobeChart({
       return;
     }
     const drag = dragRef.current;
+    if (!drag || drag.pointerId !== event.pointerId) {
+      return;
+    }
     dragRef.current = null;
     setDragging(false);
-    dirtyRef.current = true;
-    if (!drag || drag.moved || cancelled || !configRef.current.clickToZoom) {
+    invalidate();
+    if (drag.moved || cancelled || !configRef.current.clickToZoom) {
       return;
     }
     const target = hoverTargetOf(drag.target);
@@ -963,25 +1174,32 @@ export function GlobeChart({
     }
   };
 
-  const registerDrawer = useCallback((drawer: GlobeDrawer) => {
-    drawersRef.current.add(drawer);
-    dirtyRef.current = true;
-    return () => {
-      drawersRef.current.delete(drawer);
-    };
-  }, []);
+  const registerDrawer = useCallback(
+    (drawer: GlobeDrawer) => {
+      drawersRef.current.add(drawer);
+      invalidate();
+      return () => {
+        drawersRef.current.delete(drawer);
+      };
+    },
+    [invalidate]
+  );
 
   const registerMarker = useCallback((marker: GlobeMarkerData) => {
     markersRef.current.set(marker.key, marker);
+    // The tooltip reads markers at render: refresh it when the hovered one
+    // changes (live values).
+    if (hoverRef.current.markerKey === marker.key) {
+      setMarkerVersion((v) => v + 1);
+    }
     return () => {
       if (markersRef.current.get(marker.key) === marker) {
         markersRef.current.delete(marker.key);
+        if (hoverRef.current.markerKey === marker.key) {
+          setMarkerVersion((v) => v + 1);
+        }
       }
     };
-  }, []);
-
-  const invalidate = useCallback(() => {
-    dirtyRef.current = true;
   }, []);
 
   const stable = useMemo<GlobeStableContextValue>(
@@ -998,10 +1216,14 @@ export function GlobeChart({
     [features, width, height, uid, registerDrawer, registerMarker, invalidate]
   );
 
-  const hoveredMarker =
-    hover.markerKey === null
-      ? null
-      : (markersRef.current.get(hover.markerKey) ?? null);
+  // `markerVersion` re-reads markersRef after the hovered marker re-registers.
+  const hoveredMarker = useMemo(
+    () =>
+      hover.markerKey === null
+        ? null
+        : (markersRef.current.get(hover.markerKey) ?? null),
+    [hover.markerKey, markerVersion]
+  );
   const interaction = useMemo<GlobeInteractionContextValue>(
     () => ({
       hoveredFeatureIndex: hover.featureIndex,
@@ -1029,7 +1251,7 @@ export function GlobeChart({
       focusPoint,
       focusedKey: focus?.key ?? null,
       isFocused: focus !== null,
-      isZoomed: focus !== null || zoom > 1.001,
+      isZoomed,
     }),
     [
       view,
@@ -1044,6 +1266,7 @@ export function GlobeChart({
       focusFeature,
       focusPoint,
       focus,
+      isZoomed,
     ]
   );
 
@@ -1052,17 +1275,9 @@ export function GlobeChart({
     [children]
   );
 
-  let cursor: string | undefined;
-  if (draggable) {
-    cursor = dragging ? "grabbing" : "grab";
-  }
-  let touchAction = "manipulation";
-  if (zoomEnabled) {
-    touchAction = "none";
-  } else if (draggable) {
-    // Horizontal drags rotate; vertical swipes still scroll the page.
-    touchAction = "pan-y";
-  }
+  const dragCursor = dragging ? "grabbing" : "grab";
+  const cursor = draggable ? dragCursor : undefined;
+  const touchAction = touchActionFor(isZoomed, draggable || zoomEnabled);
 
   return (
     <GlobeStableContext.Provider value={stable}>
@@ -1097,6 +1312,7 @@ export function GlobeChart({
                     aria-label={ariaLabel}
                     className="absolute inset-0 size-full"
                     height={height}
+                    ref={svgRef}
                     role="img"
                     style={{
                       opacity: ready ? 1 : 0,

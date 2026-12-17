@@ -1,9 +1,9 @@
 import {
+  type ChartSlug,
   defaultStudioState,
   STUDIO_EMBED_DEFAULT_HEIGHT,
   studioEmbedHref,
 } from "@bklitui/studio";
-import type { ChartSlug } from "@/components/charts/chart-slugs";
 import { StudioEmbedPreviewClient } from "@/components/docs/studio-embed-preview-client";
 
 export function StudioEmbedPreview({

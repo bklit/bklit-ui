@@ -1,8 +1,7 @@
 import { Icon } from "@bklitui/icons";
-import { chartLabels } from "@bklitui/studio";
 import type { Metadata } from "next";
 import Link from "next/link";
-import { validChartSlugs } from "@/components/charts/chart-slugs";
+import { chartLabels, validChartSlugs } from "@/components/charts/chart-slugs";
 import { siteContainerClassName } from "@/components/design/site-chrome";
 import { NavBadge } from "@/components/nav-badge";
 import { JsonLd } from "@/components/seo/json-ld";

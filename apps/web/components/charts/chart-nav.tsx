@@ -18,6 +18,7 @@ const chartTypes = [
   { label: "Funnel Chart", slug: "funnel-chart" },
   { label: "Gantt Chart", slug: "gantt-chart" },
   { label: "Gauge", slug: "gauge-chart" },
+  { label: "Globe Chart", slug: "globe-chart" },
   { label: "Heatmap Chart", slug: "heatmap-chart" },
   { label: "Line Chart", slug: "line-chart" },
   { label: "Live Line Chart", slug: "live-line-chart" },

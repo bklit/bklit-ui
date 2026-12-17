@@ -110,6 +110,7 @@ Output is deterministic per motif + seed — change the seed until the compositi
 | `migrate` | order from chaos | migrations, agent skills, tooling |
 | `waves` | jagged → smooth | fixes and polish roundups |
 | `reveal` | light along a wavefront | reveal animations, shader and glow effects |
+| `globe-unroll` | a globe opening into a flat map | globes, maps, projections, view morphs |
 
 ### Drawing a custom cover
 

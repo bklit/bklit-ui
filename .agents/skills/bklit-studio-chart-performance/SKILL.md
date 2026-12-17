@@ -122,6 +122,7 @@ Manual `/studio?chart=<slug>`:
 | Cartesian / scatter / live-line | various | ✅ #91 decimation + hover batching |
 | Sankey | `sankey-chart` | `useTransform` on link stroke — candidate for `useEnterComplete` |
 | Gauge | `gauge-chart` | Low priority (single arc) |
+| Globe | `globe-chart` | Not in Studio yet. Already draws imperatively: one rAF loop in `GlobeChart`, layers register drawers (`registerDrawer`) that set path `d` / marker transforms without React renders; `useGlobeProgress` is the only per-frame subscription. When adding it to Studio, keep control changes out of the drawer deps so dragging sliders doesn't remount the projection. |
 
 ---
 

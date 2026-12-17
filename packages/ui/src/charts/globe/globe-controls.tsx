@@ -128,7 +128,7 @@ export function GlobeZoomControls({
           BUTTON_CLASS,
           "px-0 text-muted-foreground hover:text-foreground"
         )}
-        disabled={zoom <= Math.max(1, zoomMin) + 0.001 && !isZoomed}
+        disabled={zoom <= zoomMin + 0.001 && !isZoomed}
         onClick={() => zoomOut(step)}
         type="button"
       >

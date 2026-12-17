@@ -7,6 +7,8 @@
 export type NavBadgeKind = "beta" | "featured" | "new";
 
 const navBadgesByUrl: Record<string, NavBadgeKind> = {
+  "/charts/globe-chart": "new",
+  "/docs/components/globe-chart": "new",
   "/charts/gantt-chart": "new",
   "/docs/components/gantt-chart": "new",
   "/docs/components/particle-line": "new",

@@ -113,11 +113,31 @@ so prefer the user's installed version if it disagrees.
 | Nearest-point hover | `Tooltip shared` | `useMesh`, `enableSlices` | `interactionMode: 'closest'` | `focus: 'nearest-x'` | `d3-delaunay` | built in |
 | Synced hover | `syncId` | — | — | linked selection | — | `hoveredIndex` / `onHoverChange` (legend ↔ radial); `useSparklineHover` |
 | Brush | `Brush` | — | `brush.onSelect` | `brushX` | `d3.brushX()` | `ChartBrushLayout` + `ChartBrush` (`@bklit/brush`) |
-| Zoom / pan | — | — | — | `zoomX` | `d3.zoom()` | `ChoroplethChart zoomEnabled` only |
+| Zoom / pan | — | — | — | `zoomX` | `d3.zoom()` | maps only: `ChoroplethChart zoomEnabled`, `GlobeChart zoomEnabled` / `GlobeZoomControls` |
 | Responsive | `ResponsiveContainer` | `ResponsiveLine`… | fills parent | observes container | `viewBox` / ResizeObserver | built in; `aspectRatio` |
 | Animation | `isAnimationActive`, `animationDuration` | `animate`, `motionConfig` | built-in | `svgAnimation` | `.transition().duration()` | `animate`, `animationDuration`, `enterTransition` |
 | Loading / skeleton | — | — | — | — | — | `status="loading"`, `*ChartLoading` |
 | Theme | `RechartsThemeProvider` | `theme` | `dark` | theme | — | CSS variables `--chart-*` |
+
+## Maps and globes
+
+Map and globe libraries use their own words. Columns: **d3** (`d3-geo`),
+**Mapbox / MapLibre** (GL JS), **deck.gl**, **amCharts** (amCharts 5 Map),
+**Plotly / Highcharts** (Plotly `geo`, Highcharts Maps). Bklit draws GeoJSON
+regions in SVG: there are no map tiles, streets or basemap styles.
+
+| Concept | d3 | Mapbox / MapLibre | deck.gl | amCharts | Plotly / Highcharts | Bklit |
+|---|---|---|---|---|---|---|
+| 3D globe | `d3.geoOrthographic()` | `projection: 'globe'` | `GlobeView` | `geoOrthographic()` | `projection.type: 'orthographic'` / `mapView.projection.name: 'Orthographic'` | `GlobeChart` (`view="globe"`) |
+| Flat world map | `geoEquirectangular`, `geoNaturalEarth1`, `geoEqualEarth`, `geoMercator` | `projection: 'mercator'` … | `MapView` | `geoMercator()` … | `projection.type` / `projection.name` | `GlobeChart view="flat"` + `flatProjection` |
+| Globe ↔ map morph | projection transition, `projectionTween`, interpolated projection (raw-projection blend) | `setProjection` (globe fades to mercator by zoom) | switch `views` | "globe to map" (animated `projection` switch) | — | **Unroll**: `view` / `GlobeViewToggle`, `morph="blend"` \| `"unroll"` |
+| Rotate / spin | `projection.rotate()` + `d3.timer` | `easeTo` loop ("spinning globe") | `viewState.longitude` animation | `rotationX` animation | `projection.rotation` | `rotate`, `draggable`, `autoRotate` (deg/s) |
+| Fly to a region | `d3.geoInterpolate` + `zoom.transform` | `flyTo()`, `fitBounds()` | `FlyToInterpolator` | `zoomToDataItem()`, `zoomToGeoPoint()` | — / `mapView.fitToBounds()` | **Fly-to**: `clickToZoom`, `flyArc`, `useGlobe().focusFeature` / `focusPoint` |
+| Zoom buttons | — | `NavigationControl` | — | `ZoomControl` | modebar / `mapNavigation` | `GlobeZoomControls`, `useGlobe().zoomIn` / `zoomOut` |
+| Graticule | `d3.geoGraticule()` | — | — | `GraticuleSeries` | `lataxis.showgrid` / mapline graticule | `GlobeGraticule`, `ChoroplethGraticule` |
+| Sphere / ocean | `{ type: 'Sphere' }` path | `fog`, background layer | — | background `MapPolygonSeries` | `showocean` / chart background | `GlobeSphere` |
+| Point on the map | `projection([lon, lat])` + circle | `Marker`, circle layer | `ScatterplotLayer` | `MapPointSeries` | `scattergeo` / `mappoint` | `GlobeMarker` (`pulse`), `ChoroplethMarker` |
+| No-data hatching | pattern `<defs>` (moves with the screen, not the sphere) | `fill-pattern` | `FillStyleExtension` | `pattern` on polygon | — / `nullColor` | `GlobeFeature getFeaturePattern` (drawn on the sphere) |
 
 ## False friends
 
@@ -142,4 +162,6 @@ before you translate a word.
 - **innerRadius**: px or `%` in Recharts, a **ratio** in Nivo, px in d3 and Bklit.
 - **Responsive**: Recharts wraps the chart in `ResponsiveContainer`. Nivo exports `ResponsiveX` twins. Bklit charts size to their parent automatically, so don't add a wrapper.
 - **motionConfig**: Nivo's `motionConfig` is a react-spring preset. It has nothing to do with Motion's `MotionConfig`.
+- **projection**: in d3 and map libraries a projection turns longitude and latitude into x and y. Bklit `ProjectionLine` is a **forecast** on a line chart; the map projection is `GlobeChart flatProjection`.
+- **Mapbox globe**: Mapbox / MapLibre are tiled basemaps (streets, labels, satellite). Bklit `GlobeChart` is a data chart of GeoJSON regions — no tiles, so "add street labels" or "satellite style" has **no Bklit equivalent**.
 - **Radial bar vs ring vs gauge**: Recharts has one `RadialBarChart` for all three. Bklit splits them into `RadialChart` (bars around a cycle), `RingChart` (progress rings) and `Gauge` (one value).

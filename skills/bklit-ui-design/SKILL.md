@@ -50,7 +50,7 @@ Read `warnings` first — they flag the problems that make charts look broken
 If the request uses another library's styling words (Nivo `borderRadius`, `enableGridX`, `colors={{ scheme }}`; Recharts `radius`, `CartesianGrid`, `Cell`), translate them first with the **bklit-ui-vocabulary** crosswalk.
 
 Split the sentence into intents (background, fade, shape, fill, line, markers,
-tooltip, grid, legend, loading, motion, annotation) and look each up in
+tooltip, grid, legend, loading, motion, annotation, map / globe) and look each up in
 [references/vocabulary.md](./references/vocabulary.md). Example:
 
 > "squircle bars with a ghost track and a ring on hover"

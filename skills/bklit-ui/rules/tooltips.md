@@ -1,6 +1,6 @@
 # Tooltips
 
-`ChartTooltip` (`@/components/charts/tooltip`, item `@bklit/chart-tooltip`) is a child of a cartesian root (`LineChart`, `AreaChart`, `BarChart`, `ComposedChart`, `ScatterChart`, `CandlestickChart`, `LiveLineChart`). It renders four parts: the crosshair, hover dots, the panel, and the x-axis pill (props `showDatePill` / `datePill*`; it shows the category on bar charts). `ChartCrosshair` adds an optional y-axis pill. Use these names — see `bklit-ui-vocabulary`. Pie/ring/heatmap/sankey/choropleth have their own tooltips or center stats.
+`ChartTooltip` (`@/components/charts/tooltip`, item `@bklit/chart-tooltip`) is a child of a cartesian root (`LineChart`, `AreaChart`, `BarChart`, `ComposedChart`, `ScatterChart`, `CandlestickChart`, `LiveLineChart`). It renders four parts: the crosshair, hover dots, the panel, and the x-axis pill (props `showDatePill` / `datePill*`; it shows the category on bar charts). `ChartCrosshair` adds an optional y-axis pill. Use these names — see `bklit-ui-vocabulary`. Pie/ring/heatmap/sankey/choropleth/globe have their own tooltips or center stats (`GlobeTooltip`: `getFeatureValue`, `valueLabel`, `markerValueLabel`, `content` / `markerContent`).
 
 ## Default
 

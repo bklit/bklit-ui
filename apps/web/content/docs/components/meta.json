@@ -6,6 +6,7 @@
     "box-plot-chart",
     "candlestick-chart",
     "choropleth-chart",
+    "globe-chart",
     "composed-chart",
     "funnel-chart",
     "gantt-chart",

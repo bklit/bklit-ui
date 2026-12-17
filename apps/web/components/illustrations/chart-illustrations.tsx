@@ -1130,6 +1130,99 @@ function ChoroplethIllustration() {
   );
 }
 
+/** Land masses on the globe thumbnail (clipped to the sphere), by fill level. */
+const GLOBE_LAND = [
+  {
+    d: "M8 20C13 15 21 15 25 19S27 28 22 31S18 38 21 44S19 53 15 56S7 48 6 40S4 25 8 20Z",
+    level: 2,
+  },
+  {
+    d: "M35 17C40 13 48 14 52 18S53 25 48 27S41 25 38 28S32 22 35 17Z",
+    level: 3,
+  },
+  {
+    d: "M39 33C45 31 52 33 54 39S52 50 48 56S41 60 39 53S35 45 36 40S35 35 39 33Z",
+    level: 1,
+  },
+  {
+    d: "M57 24C61 23 64 27 65 32S63 39 60 38S55 33 55 29S55 25 57 24Z",
+    level: 4,
+  },
+] as const;
+
+function GlobeIllustration() {
+  return (
+    <ThumbCard className="max-w-40">
+      <ThumbPanel className="flex items-center justify-center">
+        <ThumbSvg className="max-w-28" viewBox="0 0 72 72">
+          <defs>
+            <clipPath id="bk-ill-globe-clip">
+              <circle cx="36" cy="36" r="30" />
+            </clipPath>
+          </defs>
+          <circle
+            cx="36"
+            cy="36"
+            fill="currentColor"
+            fillOpacity={0.06}
+            r="30"
+            stroke="currentColor"
+            strokeOpacity={0.24}
+          />
+          <g clipPath="url(#bk-ill-globe-clip)">
+            {[11, 22].map((rx) => (
+              <ellipse
+                cx="36"
+                cy="36"
+                key={`meridian-${rx}`}
+                rx={rx}
+                ry="30"
+                stroke="currentColor"
+                strokeOpacity={0.12}
+              />
+            ))}
+            {[21, 36, 51].map((y) => (
+              <line
+                key={`parallel-${y}`}
+                stroke="currentColor"
+                strokeOpacity={0.12}
+                x1="0"
+                x2="72"
+                y1={y}
+                y2={y}
+              />
+            ))}
+            {GLOBE_LAND.map((land) => (
+              <path
+                d={land.d}
+                fill="currentColor"
+                fillOpacity={LEVEL_OPACITY[land.level]}
+                key={land.d}
+              />
+            ))}
+          </g>
+          <circle
+            className="fill-card text-primary"
+            cx="45"
+            cy="22"
+            r="2.5"
+            stroke="currentColor"
+            strokeWidth={1.5}
+          />
+          <circle
+            className="fill-card"
+            cx="18"
+            cy="30"
+            r="2"
+            stroke="currentColor"
+            strokeOpacity={0.48}
+          />
+        </ThumbSvg>
+      </ThumbPanel>
+    </ThumbCard>
+  );
+}
+
 // ---------------------------------------------------------------------------
 // Sparkline
 // ---------------------------------------------------------------------------
@@ -1222,6 +1315,7 @@ export const chartIllustrations: Record<string, () => ReactNode> = {
   "funnel-chart": FunnelIllustration,
   "gantt-chart": GanttIllustration,
   "gauge-chart": GaugeIllustration,
+  "globe-chart": GlobeIllustration,
   "heatmap-chart": HeatmapIllustration,
   "line-chart": LineIllustration,
   "live-line-chart": LiveLineIllustration,

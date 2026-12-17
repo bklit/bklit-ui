@@ -28,6 +28,28 @@ export interface SurfaceWindow {
 const WORLD: SurfaceWindow = { lon0: -180, lon1: 180, lat0: -84, lat1: 86 };
 /** Max distance between samples along a line, so arcs follow the rhumb. */
 const SAMPLE_DEG = 2.5;
+/** Smallest base spacing for any pattern, in degrees. */
+export const MIN_PATTERN_SPACING = 0.25;
+/**
+ * Smallest base spacing for "dots": every dot is its own path segment, so a
+ * world lattice at 1° (~45k dots) is too heavy to reproject each frame.
+ */
+export const MIN_DOT_SPACING = 2.5;
+
+/** Lon/lat box `[[west, south], [east, north]]` as from `geoBounds`. */
+export type SurfaceBox = [[number, number], [number, number]];
+
+/** Base spacing clamped for the style, so lattices stay a sane size. */
+export function patternBaseSpacing(
+  style: GlobePatternStyle,
+  spacing: number
+): number {
+  const safe = Number.isFinite(spacing) ? spacing : 2;
+  return Math.max(
+    style === "dots" ? MIN_DOT_SPACING : MIN_PATTERN_SPACING,
+    safe
+  );
+}
 
 const floorTo = (v: number, step: number) => Math.floor(v / step) * step;
 const ceilTo = (v: number, step: number) => Math.ceil(v / step) * step;
@@ -83,10 +105,43 @@ function diagonals(
   return lines;
 }
 
-function dots(spacing: number, w: SurfaceWindow): Position[] {
+const wrapLon = (lon: number) => ((((lon + 180) % 360) + 360) % 360) - 180;
+
+/** Longitude spans of `boxes` that cover `lat` (antimeridian boxes split). */
+function spansAt(
+  boxes: readonly SurfaceBox[],
+  lat: number,
+  pad: number
+): [number, number][] {
+  const spans: [number, number][] = [];
+  for (const [[west, south], [east, north]] of boxes) {
+    if (lat < south - pad || lat > north + pad) {
+      continue;
+    }
+    if (west <= east) {
+      spans.push([west - pad, east + pad]);
+    } else {
+      spans.push([west - pad, 180], [-180, east + pad]);
+    }
+  }
+  return spans;
+}
+
+function dots(
+  spacing: number,
+  w: SurfaceWindow,
+  boxes?: readonly SurfaceBox[]
+): Position[] {
   const points: Position[] = [];
   let row = 0;
   for (let lat = ceilTo(w.lat0, spacing); lat <= w.lat1; lat += spacing) {
+    // Only rows/dots inside the patterned regions' boxes; the clip path hides
+    // the rest anyway.
+    const spans = boxes ? spansAt(boxes, lat, spacing) : null;
+    if (spans?.length === 0) {
+      row++;
+      continue;
+    }
     // Widen the step toward the poles so dots stay evenly spread on the
     // sphere, keeping it a multiple of `spacing` so rows stay anchored.
     const stretch = Math.max(
@@ -101,6 +156,12 @@ function dots(spacing: number, w: SurfaceWindow): Position[] {
       lon <= w.lon1;
       lon += lonStep
     ) {
+      if (spans) {
+        const wrapped = wrapLon(lon);
+        if (!spans.some(([a, b]) => wrapped >= a && wrapped <= b)) {
+          continue;
+        }
+      }
       points.push([lon, lat]);
     }
     row++;
@@ -108,14 +169,19 @@ function dots(spacing: number, w: SurfaceWindow): Position[] {
   return points;
 }
 
+/**
+ * The pattern's lattice inside `window`. For "dots", `boxes` (the patterned
+ * regions' bounds) skips dots that would be clipped away anyway.
+ */
 export function surfaceGeometry(
   style: GlobePatternStyle,
   spacing: number,
-  window: SurfaceWindow = WORLD
+  window: SurfaceWindow = WORLD,
+  boxes?: readonly SurfaceBox[]
 ): MultiLineString | MultiPoint {
   switch (style) {
     case "dots":
-      return { type: "MultiPoint", coordinates: dots(spacing, window) };
+      return { type: "MultiPoint", coordinates: dots(spacing, window, boxes) };
     case "meridians":
       return {
         type: "MultiLineString",
@@ -162,7 +228,7 @@ export function surfaceLattice(
     return { spacing: baseSpacing, window: WORLD };
   }
   const level = Math.floor(Math.log2(zoom));
-  const spacing = Math.max(0.25, baseSpacing / 2 ** level);
+  const spacing = Math.max(MIN_PATTERN_SPACING, baseSpacing / 2 ** level);
   // Visible half-extent shrinks ~1/zoom; pad generously for wide frames.
   const half = Math.min(180, 140 / zoom);
   const lonHalf = Math.min(
