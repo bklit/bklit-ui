@@ -8,6 +8,7 @@ import {
   ParticleLinePreview,
 } from "@/components/docs/particle-line-customize";
 import { ParticleLineDateRangeDemo } from "@/components/docs/particle-line-date-range-demo";
+import { ParticleLineSegmentDemo } from "@/components/docs/particle-line-segment-demo";
 
 <ComponentPreview
   controls={<ParticleLineControls />}
@@ -127,6 +128,35 @@ A data transition uses the same canvas: the old line dissolves and the new one s
 
 With `prefers-reduced-motion`, the reveal and the particle transition are skipped: the SVG line renders straight away and data changes morph like `<Line>`.
 
+## Segments
+
+Drag across the chart to select a segment: the stretch of line inside it breaks into live particles. They drift while you hold, get shoved along by the segment's edges as you drag them, and land back on the line when you let go. The segment is marked in the line's own colours — dashed edges and a tint that fades towards the bottom of the plot — and the frame fades out as the particles land. Set `frame: false` to drop it and use the [segment selection](/docs/components/line-chart#segment-selection) components instead.
+
+<ComponentShowcase
+  code={`<LineChart data={data}>
+  <Grid horizontal />
+  <ParticleLine
+    colors={PARTICLE_LINE_GOLD}
+    dataKey="value"
+    segment={{ mode: "swarm" }}
+    stroke="#ffd45e"
+  />
+  <XAxis />
+  <YAxis />
+</LineChart>`}
+  liveChartPreview
+  previewMinHeight={360}
+>
+  <ParticleLineSegmentDemo />
+</ComponentShowcase>
+
+| Mode | While dragging |
+|------|----------------|
+| `swarm` | The line inside the segment lifts into a cloud that circles and drifts around where the line was. A faint trace of the line stays. |
+| `fill` | Particles pour from the line down to the bottom of the plot, like a particle area, and the line stays lit. |
+
+Each mode starts from its own preset (`PARTICLE_LINE_SEGMENTS`); any field you pass overrides just that knob: `force`, `turbulence`, `reactivity` (how hard moving edges push particles; `0` = not at all), `density`, `size`, `lineOpacity`, `heat`, `twinkle`, `liftDuration`, `landDuration`, `frame` and `frameOpacity` (the tint's strength at the top). `segment={false}` turns it off. With `prefers-reduced-motion` it is off.
+
 ## Effects
 
 | Effect | Reveal |
@@ -158,6 +188,7 @@ Hovering works like `Line highlight` on the sky recipes: the glow fades out, the
 | `trail` | `number` | `90` | Length of the white-hot freshly drawn stretch, in px |
 | `highlight` | `false \| { span?, fadeLength?, dimOpacity? }` | `{ span: 3, fadeLength: 40, dimOpacity: 0.25 }` | Hover segment |
 | `transition` | `false \| ParticleLineTransition` | `{ mode: "shatter" }` | Particle transition when `data` changes; see [Transitions](#transitions). `false` = plain morph |
+| `segment` | `false \| ParticleLineSegment` | `{ mode: "swarm" }` | Particles inside a dragged segment; see [Segments](#segments). `false` = off |
 
 Colours must be hex — they are uploaded to the GPU, so CSS variables are not resolved.
 

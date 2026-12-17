@@ -272,6 +272,7 @@ Close alternate:
 - **Scrubber** — A handle you drag around a radial chart to read values. Bklit: `RadialScrubber`.
 - **Drill-down** — Clicking a segment to zoom into its children. Bklit: `SunburstChart focusId` / `onFocusChange`; `ChoroplethChart clickToZoom`.
 - **Zoom / pan** — Wheel or drag to change the visible area. Bklit: choropleth only (`zoomEnabled`). Cartesian charts zoom through a **Brush** instead.
+- **Segment** — Drag across a line or area chart to select an x range in place (no mini chart, no zoom). Also called a drag selection or range highlight. Bklit: `SegmentBackground`, `SegmentLineFrom` / `SegmentLineTo`, read via `useChart().selection`; `ParticleLine segment={{ mode: "swarm" | "fill" }}` turns the line inside it into particles. Not a **Brush** and not a **Hover highlight**.
 - **Brush** — A draggable selection on a mini chart that sets the main chart's x range. Bklit: `ChartBrushLayout` + `ChartBrush` (`@bklit/brush`), for area and line charts with a date x axis.
 - **Responsive container** — The chart resizes to fill its parent. Bklit: built in; set the size on the wrapper, or use `aspectRatio` on the root.
 
