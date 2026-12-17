@@ -37,6 +37,30 @@ npx skills add bklit/bklit-ui --skill bklit-ui-vocabulary
 
 Your agent loads each skill automatically when a request matches it. Learn more about skills at [skills.sh](https://skills.sh/docs/).
 
+### Claude Code plugin
+
+In Claude Code you can install the same four skills as a plugin from the Bklit marketplace instead:
+
+```bash
+/plugin marketplace add bklit/bklit-ui
+/plugin install bklit@bklit-ui
+```
+
+Or from your terminal:
+
+```bash
+claude plugin marketplace add bklit/bklit-ui
+claude plugin install bklit@bklit-ui
+```
+
+Plugin skills are namespaced, so you can also call one directly, for example `/bklit:bklit-ui-design`. To pick up new skill versions, run `claude plugin update bklit@bklit-ui` and restart Claude Code. Install the skills one way, either `npx skills add` or the plugin, not both.
+
+The contributor skills in `.agents/skills/` are not part of the plugin.
+
+### shadcn MCP server
+
+To let your agent search and install `@bklit` charts directly, set up the shadcn MCP server too. See [MCP](/docs/mcp).
+
 ## Public skills
 
 | Skill | Use it for |
@@ -158,6 +182,7 @@ For Recharts there is a full phrasebook: every Recharts component, prop and gall
 ## Learn more
 
 - [Installation](/docs/installation) — Set up the `@bklit` registry in your project
+- [MCP](/docs/mcp) — Browse and install charts through the shadcn MCP server
 - [Theming](/docs/theming) — CSS variables and `chartCssVars`
 - [Components](/docs/components) — Chart API reference
 - [Charts gallery](/charts/area-chart) — Interactive examples

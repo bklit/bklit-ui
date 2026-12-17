@@ -1,0 +1,153 @@
+---
+title: MCP
+description: Let Claude Code, Cursor, VS Code, Codex and OpenCode browse and install Bklit charts through the shadcn MCP server.
+seoTitle: Use Bklit Charts with the shadcn MCP Server
+---
+
+Bklit doesn't run its own MCP server. Charts are published to the `@bklit` namespace of the shadcn registry, so the official [shadcn MCP server](https://ui.shadcn.com/docs/mcp) already lets your agent search, view and install them. Set it up once and you can ask in plain language:
+
+- "Show me the charts in the @bklit registry."
+- "Add a Bklit area chart with a tooltip to the dashboard page."
+- "Find a Bklit sparkline and use it in each row of the pricing table."
+- "Install @bklit/bar-chart and @bklit/chart-tooltip."
+- "Build a KPI stat card from the Bklit registry."
+
+The MCP server finds and installs charts. For how to compose, style and migrate them, also install the [Bklit agent skills](/docs/skills). The two work well together.
+
+## Set up the MCP server
+
+Run `mcp init` in your project with your client's name. It writes the client's MCP config file and adds `shadcn` as a dev dependency.
+
+```bash
+npx shadcn@latest mcp init --client claude
+```
+
+`--client` accepts `claude`, `cursor`, `vscode`, `codex` and `opencode`. If you'd rather write the config by hand, use the file for your client below.
+
+### Claude Code
+
+`npx shadcn@latest mcp init --client claude` writes `.mcp.json`:
+
+```json title=".mcp.json"
+{
+  "mcpServers": {
+    "shadcn": {
+      "command": "npx",
+      "args": ["shadcn@latest", "mcp"]
+    }
+  }
+}
+```
+
+Restart Claude Code, then run `/mcp` and check that `shadcn` shows **Connected**.
+
+### Cursor
+
+`npx shadcn@latest mcp init --client cursor` writes `.cursor/mcp.json`:
+
+```json title=".cursor/mcp.json"
+{
+  "mcpServers": {
+    "shadcn": {
+      "command": "npx",
+      "args": ["shadcn@latest", "mcp"]
+    }
+  }
+}
+```
+
+Enable the shadcn server in Cursor Settings. A green dot appears next to it once it's running.
+
+### VS Code (GitHub Copilot)
+
+`npx shadcn@latest mcp init --client vscode` writes `.vscode/mcp.json`. The top-level key is `servers`, not `mcpServers`:
+
+```json title=".vscode/mcp.json"
+{
+  "servers": {
+    "shadcn": {
+      "command": "npx",
+      "args": ["shadcn@latest", "mcp"]
+    }
+  }
+}
+```
+
+Open `.vscode/mcp.json` and click **Start** next to the shadcn server.
+
+### Codex
+
+The shadcn CLI can't edit Codex's config for you. `npx shadcn@latest mcp init --client codex` prints the snippet, and you add it to `~/.codex/config.toml` yourself:
+
+```toml title="~/.codex/config.toml"
+[mcp_servers.shadcn]
+command = "npx"
+args = ["shadcn@latest", "mcp"]
+```
+
+Restart Codex afterwards.
+
+### OpenCode
+
+`npx shadcn@latest mcp init --client opencode` writes `opencode.json`:
+
+```json title="opencode.json"
+{
+  "$schema": "https://opencode.ai/config.json",
+  "mcp": {
+    "shadcn": {
+      "type": "local",
+      "command": ["npx", "shadcn@latest", "mcp"],
+      "enabled": true
+    }
+  }
+}
+```
+
+## The @bklit registry
+
+`@bklit` is listed in the [shadcn registry directory](https://ui.shadcn.com/docs/directory), so the CLI and the MCP server resolve `@bklit/...` names without any extra setup. These commands work in any project:
+
+```bash
+npx shadcn@latest search @bklit --query "tooltip"
+npx shadcn@latest view @bklit/area-chart
+npx shadcn@latest add @bklit/area-chart
+```
+
+To pin the registry URL in your project, add it to `registries` in `components.json`. The `{name}` placeholder is replaced with the item name:
+
+```json title="components.json"
+{
+  "registries": {
+    "@bklit": "https://bklit.com/r/{name}.json"
+  }
+}
+```
+
+The MCP server needs a `components.json` in the project before it can install anything. If you don't have one yet, run `npx shadcn@latest init` first, or see [Installation](/docs/installation).
+
+## Example prompts
+
+| Ask your agent | What it does |
+|----------------|--------------|
+| "Show me all the charts in the @bklit registry" | Lists `@bklit` items with their descriptions |
+| "Add a Bklit area chart with a tooltip" | Installs `@bklit/area-chart` (which pulls in `@bklit/chart-tooltip`) into `components/charts/` |
+| "Find a Bklit chart for a sales funnel" | Searches `@bklit` and suggests `@bklit/funnel-chart` |
+| "Install @bklit/line-chart and @bklit/legend" | Installs both items and their registry dependencies |
+| "Build a revenue stat card using the Bklit stat-card blocks" | Finds the stat-card examples and adapts one to your data |
+
+After installing, the agent should read the files in `components/charts/` to confirm props, since that source is now yours. The `bklit-ui` [skill](/docs/skills) tells it to do this.
+
+## Troubleshooting
+
+- **The server doesn't respond.** Check that it's enabled in your client and restart the client. In Claude Code, run `/mcp` to see its status.
+- **No tools show up.** Run `npx clear-npx-cache`, then re-enable the server. In Cursor, open **View → Output** and select `MCP: project-*` to read its logs.
+- **Installs fail.** Make sure `components.json` exists and the target folders are writable.
+- **`@bklit` isn't found.** Make sure the name has the `@bklit/` prefix (`@bklit/area-chart`, not `area-chart`), or add the `registries` entry above.
+
+## Learn more
+
+- [shadcn MCP server](https://ui.shadcn.com/docs/mcp): the full reference
+- [Skills](/docs/skills): give agents Bklit's component APIs and design rules
+- [Installation](/docs/installation): set up a project for Bklit charts
+- [llms.txt](/llms.txt): a plain-text index of these docs for agents

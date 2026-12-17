@@ -1,0 +1,34 @@
+{
+  "$schema": "https://json.schemastore.org/claude-code-marketplace.json",
+  "name": "bklit-ui",
+  "description": "Agent skills for Bklit UI, composable React and React Native charts installed with the shadcn CLI.",
+  "owner": {
+    "name": "Bklit",
+    "url": "https://bklit.com"
+  },
+  "plugins": [
+    {
+      "name": "bklit",
+      "displayName": "Bklit UI",
+      "description": "Install, compose, style and migrate Bklit UI charts, and name chart parts precisely. Bundles the four public skills: bklit-ui, bklit-ui-design, bklit-ui-migrate and bklit-ui-vocabulary.",
+      "source": {
+        "source": "git-subdir",
+        "url": "https://github.com/bklit/bklit-ui.git",
+        "path": "skills"
+      },
+      "homepage": "https://bklit.com/docs/skills",
+      "repository": "https://github.com/bklit/bklit-ui",
+      "license": "MIT",
+      "keywords": [
+        "charts",
+        "react",
+        "react-native",
+        "shadcn",
+        "data-visualization",
+        "recharts-migration"
+      ],
+      "category": "development",
+      "skills": ["./"]
+    }
+  ]
+}
