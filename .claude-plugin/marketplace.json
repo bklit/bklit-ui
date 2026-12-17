@@ -28,9 +28,7 @@
         "recharts-migration"
       ],
       "category": "development",
-      "skills": [
-        "./"
-      ]
+      "skills": ["./"]
     }
   ]
 }
