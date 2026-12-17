@@ -3,6 +3,10 @@
 import { Icon } from "@bklitui/icons";
 import { useQueryStates } from "nuqs";
 import { Suspense, useEffect, useMemo, useRef } from "react";
+import {
+  SiteDivider,
+  siteContainerClassName,
+} from "@/components/design/site-chrome";
 import { Button } from "@/components/ui/button";
 import {
   Empty,
@@ -21,13 +25,16 @@ import {
   type RecipeSuggestions,
 } from "@/lib/recipes/filter";
 import type { Recipe, RecipeCategory } from "@/lib/recipes/types";
+import { cn } from "@/lib/utils";
 import { recipeCategories, recipes } from "./definitions";
+import { RECIPES_HERO_PROTO, RecipesHeroProto } from "./hero-proto/picker";
 import { RecipeViewer } from "./recipe-viewer";
 import {
   type RecipeFilterGroup,
   RecipesActiveFilters,
   RecipesFilterMenu,
 } from "./recipes-filters";
+import { RecipesHero, type RecipesHeroSlots } from "./recipes-hero";
 import {
   type RecipeSuggestion,
   type RecipeSuggestionGroup,
@@ -303,91 +310,104 @@ function RecipesGalleryView({
     }
   });
 
-  return (
-    <div className="flex w-full flex-col gap-10 md:gap-14">
-      <div className="flex flex-col gap-3">
-        <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
-          <div className="flex w-full items-center gap-2 sm:max-w-md">
-            <div className="min-w-0 flex-1">
-              <RecipesSearch
-                groups={suggestions}
-                onQueryChange={(value) => updateFilters({ q: value || null })}
-                onSelect={selectSuggestion}
-                query={query}
-              />
-            </div>
-            <RecipesFilterMenu groups={filterGroups} onToggle={toggleFilter} />
-          </div>
-          <p
-            aria-live="polite"
-            className="text-muted-foreground text-sm sm:ms-auto"
-          >
-            {filtering
-              ? `${plural(filtered.length, "recipe")} found`
-              : plural(orderedRecipes.length, "recipe")}
-          </p>
-        </div>
-        <RecipesActiveFilters
-          onClearAll={() => updateFilters({ chart: null, category: null })}
-          onRemove={toggleFilter}
-          options={activeFilters}
-        />
-      </div>
-
-      {sections.length === 0 ? (
-        <Empty className="rounded-xl border border-dashed">
-          <EmptyHeader>
-            <EmptyMedia variant="icon">
-              <Icon name="IconQuickSearch" />
-            </EmptyMedia>
-            <EmptyTitle>No recipes match</EmptyTitle>
-            <EmptyDescription>
-              {query.trim()
-                ? `Nothing matches “${query.trim()}” with the selected filters.`
-                : "No recipe fits every selected filter."}
-            </EmptyDescription>
-          </EmptyHeader>
-          <EmptyContent>
-            <Button onClick={clearFilters} size="sm" variant="outline">
-              Clear filters
-            </Button>
-          </EmptyContent>
-        </Empty>
-      ) : null}
-
-      {sections.map((section) => (
-        <section
-          aria-labelledby={`section-${section.id}-title`}
-          className="flex scroll-mt-[calc(var(--site-header-height)+1rem)] flex-col gap-8 md:gap-10"
-          data-recipe-section={section.id}
-          id={`section-${section.id}`}
-          key={section.id}
-        >
-          <header className="flex flex-col gap-1 border-border border-b px-1 pb-3">
-            <h2
-              className="font-heading font-semibold text-2xl text-foreground tracking-tight"
-              id={`section-${section.id}-title`}
-            >
-              {section.title}
-            </h2>
-            <p className="text-muted-foreground text-sm">
-              {section.description}
-            </p>
-          </header>
-          <div className="flex flex-col gap-12 md:gap-16">
-            {section.recipes.map((recipe) => (
-              <RecipeViewer key={recipe.id} recipe={recipe} />
-            ))}
-          </div>
-        </section>
-      ))}
-
-      <RecipesPagination
-        onPageChange={goToPage}
-        page={page}
-        pageCount={pageCount}
+  const heroSlots: RecipesHeroSlots = {
+    search: (
+      <RecipesSearch
+        groups={suggestions}
+        onQueryChange={(value) => updateFilters({ q: value || null })}
+        onSelect={selectSuggestion}
+        query={query}
       />
-    </div>
+    ),
+    filterMenu: (
+      <RecipesFilterMenu groups={filterGroups} onToggle={toggleFilter} />
+    ),
+    activeFilters: (
+      <RecipesActiveFilters
+        onClearAll={() => updateFilters({ chart: null, category: null })}
+        onRemove={toggleFilter}
+        options={activeFilters}
+      />
+    ),
+    count: filtering
+      ? `${plural(filtered.length, "recipe")} found`
+      : plural(orderedRecipes.length, "recipe"),
+    categories: filterGroups[1]?.options ?? [],
+    onToggleFilter: toggleFilter,
+  };
+
+  return (
+    <>
+      {/* PROTO(recipes-hero) start: swap back to <RecipesHero {...heroSlots} /> */}
+      {RECIPES_HERO_PROTO ? (
+        <RecipesHeroProto {...heroSlots} />
+      ) : (
+        <RecipesHero {...heroSlots} />
+      )}
+      {/* PROTO(recipes-hero) end */}
+      <SiteDivider />
+      <section
+        className={cn(
+          siteContainerClassName,
+          "flex scroll-mt-(--site-header-height) flex-col gap-10 pt-8 pb-12 md:gap-14 md:pt-10"
+        )}
+        id="recipes"
+      >
+        {sections.length === 0 ? (
+          <Empty className="rounded-xl border border-dashed">
+            <EmptyHeader>
+              <EmptyMedia variant="icon">
+                <Icon name="IconQuickSearch" />
+              </EmptyMedia>
+              <EmptyTitle>No recipes match</EmptyTitle>
+              <EmptyDescription>
+                {query.trim()
+                  ? `Nothing matches “${query.trim()}” with the selected filters.`
+                  : "No recipe fits every selected filter."}
+              </EmptyDescription>
+            </EmptyHeader>
+            <EmptyContent>
+              <Button onClick={clearFilters} size="sm" variant="outline">
+                Clear filters
+              </Button>
+            </EmptyContent>
+          </Empty>
+        ) : null}
+
+        {sections.map((section) => (
+          <section
+            aria-labelledby={`section-${section.id}-title`}
+            className="flex scroll-mt-[calc(var(--site-header-height)+1rem)] flex-col gap-8 md:gap-10"
+            data-recipe-section={section.id}
+            id={`section-${section.id}`}
+            key={section.id}
+          >
+            <header className="flex flex-col gap-1 border-border border-b px-1 pb-3">
+              <h2
+                className="font-heading font-semibold text-2xl text-foreground tracking-tight"
+                id={`section-${section.id}-title`}
+              >
+                {section.title}
+              </h2>
+              <p className="text-muted-foreground text-sm">
+                {section.description}
+              </p>
+            </header>
+            <div className="flex flex-col gap-12 md:gap-16">
+              {section.recipes.map((recipe) => (
+                <RecipeViewer key={recipe.id} recipe={recipe} />
+              ))}
+            </div>
+          </section>
+        ))}
+
+        <RecipesPagination
+          onPageChange={goToPage}
+          page={page}
+          pageCount={pageCount}
+        />
+      </section>
+    </>
   );
 }
 

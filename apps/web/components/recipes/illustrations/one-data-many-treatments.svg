@@ -1,0 +1,80 @@
+<svg
+  fill="none"
+  height="440"
+  stroke="currentColor"
+  stroke-width="1"
+  style="color:#171717;font-family:Cal Sans, sans-serif;font-weight:400"
+  viewBox="0 0 560 440"
+  width="560"
+  xmlns="http://www.w3.org/2000/svg"
+>
+  <title>One dataset, three treatments</title>
+  <desc>
+    Six values project straight down through a line, rounded bars and a
+    highlighted area: the positions stay fixed while the treatment changes.
+  </desc>
+  <path
+    d="M176 56V129M176 135V248M176 268V364M232 56V113M232 119V232M232 268V348M288 56V121M288 127V240M288 268V356M344 56V97M344 103V216M344 268V332M400 56V105M400 111V224M400 268V340M456 56V89M456 95V208M456 268V324"
+    opacity="0.14"
+  />
+  <path d="M152 152H480M152 268H480M152 384H480" opacity="0.32" />
+  <path d="M176 132L232 116L288 124L344 100L400 108L456 92" />
+  <g fill="currentColor" stroke="none">
+    <circle cx="176" cy="132" r="3" />
+    <circle cx="232" cy="116" r="3" />
+    <circle cx="288" cy="124" r="3" />
+    <circle cx="344" cy="100" r="3" />
+    <circle cx="400" cy="108" r="3" />
+    <circle cx="456" cy="92" r="3" />
+  </g>
+  <path
+    d="M164 268V254A6 6 0 0 1 170 248H182A6 6 0 0 1 188 254V268M220 268V238A6 6 0 0 1 226 232H238A6 6 0 0 1 244 238V268M276 268V246A6 6 0 0 1 282 240H294A6 6 0 0 1 300 246V268M332 268V222A6 6 0 0 1 338 216H350A6 6 0 0 1 356 222V268M388 268V230A6 6 0 0 1 394 224H406A6 6 0 0 1 412 230V268M444 268V214A6 6 0 0 1 450 208H462A6 6 0 0 1 468 214V268"
+  />
+  <path
+    d="M176 364L232 348L288 356L344 332L400 340L456 324V384H176Z"
+    fill="currentColor"
+    fill-opacity="0.055"
+    stroke="none"
+  />
+  <path d="M176 384V364L232 348L288 356L344 332L400 340L456 324V384" />
+  <path
+    d="M492 208V268M488 212l8 -8M488 272l8 -8M476 208H500M484 268H500"
+    opacity="0.32"
+  />
+  <g
+    fill="currentColor"
+    font-size="11"
+    opacity="0.72"
+    stroke="none"
+    text-anchor="end"
+  >
+    <text x="136" y="156">Line</text>
+    <text x="136" y="272">Rounded bars</text>
+    <text x="136" y="388">Area</text>
+    <text x="136" y="52">Data</text>
+  </g>
+  <g
+    fill="currentColor"
+    font-size="11"
+    opacity="0.5"
+    stroke="none"
+    text-anchor="middle"
+  >
+    <text x="176" y="52">20</text>
+    <text x="232" y="52">36</text>
+    <text x="288" y="52">28</text>
+    <text x="344" y="52">52</text>
+    <text x="400" y="52">44</text>
+    <text x="456" y="52">60</text>
+  </g>
+  <text
+    fill="currentColor"
+    font-size="11"
+    opacity="0.5"
+    stroke="none"
+    x="500"
+    y="242"
+  >
+    60
+  </text>
+</svg>

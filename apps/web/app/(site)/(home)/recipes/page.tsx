@@ -1,13 +1,7 @@
 import type { Metadata } from "next";
-import {
-  SiteDivider,
-  siteContainerClassName,
-} from "@/components/design/site-chrome";
 import { RecipesGallery } from "@/components/recipes/recipes-gallery";
-import { RecipesHero } from "@/components/recipes/recipes-hero";
 import { JsonLd } from "@/components/seo/json-ld";
 import { breadcrumbJsonLd, pageMetadata } from "@/lib/seo";
-import { cn } from "@/lib/utils";
 
 export const metadata: Metadata = pageMetadata({
   title: "React Chart Recipes",
@@ -25,17 +19,8 @@ export default function RecipesPage() {
           { name: "Recipes", path: "/recipes" },
         ])}
       />
-      <RecipesHero />
-      <SiteDivider />
-      <section
-        className={cn(
-          siteContainerClassName,
-          "scroll-mt-(--site-header-height) pt-8 pb-12 md:pt-12"
-        )}
-        id="recipes"
-      >
-        <RecipesGallery />
-      </section>
+      {/* Hero (title, search, filters) and results share the gallery's URL state. */}
+      <RecipesGallery />
     </main>
   );
 }
