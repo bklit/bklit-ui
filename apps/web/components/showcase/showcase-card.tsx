@@ -109,6 +109,7 @@ export function ShowcaseCard({ project }: { project: ShowcaseProject }) {
             height={900}
             src={project.image}
             style={{
+              objectPosition: project.imagePosition,
               transform: reducedMotion
                 ? undefined
                 : getShowcaseImageTransform(imageHovered),

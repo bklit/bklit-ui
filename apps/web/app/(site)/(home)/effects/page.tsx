@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { LightLoom } from "@/components/design/plotter/illustrations";
 import {
   SiteDivider,
   SitePageHeader,
@@ -38,6 +39,7 @@ export default function EffectsPage() {
           </Button>
         }
         description="GPU light for the charts you already have. Each effect rides the chart's own enter animation, then wakes around the pointer on hover. One child component, no changes to the chart."
+        illustration={<LightLoom />}
         title="Effects"
       />
       <SiteDivider />

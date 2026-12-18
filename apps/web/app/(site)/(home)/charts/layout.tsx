@@ -5,6 +5,8 @@ import type { ReactNode } from "react";
 import { useEffect } from "react";
 import { ChartNav } from "@/components/charts/chart-nav";
 import { chartLabels, isChartSlug } from "@/components/charts/chart-slugs";
+import { drawGallery } from "@/components/design/plotter/fields";
+import { Plotter } from "@/components/design/plotter/plotter";
 import {
   SiteDivider,
   SitePageHeader,
@@ -39,11 +41,16 @@ export default function ChartsLayout({ children }: { children: ReactNode }) {
     };
   }, []);
 
-  const heading = galleryHeading(usePathname());
+  const pathname = usePathname();
+  const heading = galleryHeading(pathname);
 
   return (
     <div className="flex flex-1 flex-col">
-      <SitePageHeader description={heading.description} title={heading.title} />
+      <SitePageHeader
+        description={heading.description}
+        illustration={pathname === "/charts" && <Plotter draw={drawGallery} />}
+        title={heading.title}
+      />
       <SiteDivider />
       <div className="flex flex-col gap-8 pt-8 pb-8 md:gap-12 md:pt-12">
         <section className={siteContainerClassName}>

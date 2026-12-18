@@ -2,8 +2,8 @@ import { Icon } from "@bklitui/icons";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { CompareLedger } from "@/components/compare/compare-ledger";
-import { MotionOrbit } from "@/components/compare/motion-orbit";
 import { WhyBklit } from "@/components/compare/why-bklit";
+import { SpringField } from "@/components/design/plotter/illustrations";
 import {
   SiteDivider,
   SitePageHeader,
@@ -102,9 +102,7 @@ export default function CompareHubPage() {
           </>
         }
         description="How Bklit UI compares with the other React chart libraries, feature by feature. Every claim about another library is checked against its own docs, and the only performance numbers we quote come from our open benchmark."
-        illustration={
-          <MotionOrbit className="pointer-events-none hidden w-full max-w-[28rem] select-none justify-self-end text-foreground lg:block" />
-        }
+        illustration={<SpringField />}
         title="Compare React chart libraries"
       />
       <SiteDivider />

@@ -5,7 +5,6 @@ import { BenchmarkReference } from "@/components/benchmarks/benchmark-reference"
 import { BenchmarkReproduce } from "@/components/benchmarks/benchmark-reproduce";
 import {
   SiteDivider,
-  SitePageHeader,
   siteContainerClassName,
 } from "@/components/design/site-chrome";
 import { pageMetadata } from "@/lib/seo";
@@ -21,7 +20,7 @@ export const metadata: Metadata = pageMetadata({
 export default function BenchmarksPage() {
   return (
     <main className="flex flex-1 flex-col">
-      <SitePageHeader
+      <BenchmarkPageClient
         description={
           <>
             Bklit UI against Recharts, TanStack Charts, ECharts, Nivo, Chart.js,
@@ -55,14 +54,8 @@ export default function BenchmarksPage() {
             </span>
           </>
         }
-        title="Benchmarks"
+        reference={<BenchmarkReference />}
       />
-      <SiteDivider />
-      <div className={cn(siteContainerClassName, "py-8 md:py-12")}>
-        <BenchmarkReference />
-      </div>
-      <SiteDivider />
-      <BenchmarkPageClient />
       <SiteDivider />
       <div
         className={cn(siteContainerClassName, "scroll-mt-20 py-8 md:py-12")}

@@ -3,8 +3,11 @@
 import { Icon } from "@bklitui/icons";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { flushSync } from "react-dom";
+import { Plotter } from "@/components/design/plotter/plotter";
+import { drawTiming } from "@/components/design/plotter/radial";
 import {
   SiteDivider,
+  SitePageHeader,
   SiteSectionHeader,
   siteContainerClassName,
 } from "@/components/design/site-chrome";
@@ -259,7 +262,13 @@ function useStageFitSize() {
   return [ref, size] as const;
 }
 
-export function BenchmarkPageClient() {
+export function BenchmarkPageClient({
+  description,
+  reference,
+}: {
+  description: React.ReactNode;
+  reference: React.ReactNode;
+}) {
   const [kind, setKind] = useState<BenchChartKind>("line");
   const [size, setSize] = useState<number>(BENCH_SIZES.line[1] ?? 1000);
   const [seriesCount, setSeriesCount] = useState<number>(1);
@@ -289,6 +298,7 @@ export function BenchmarkPageClient() {
   // `?automation`): runs one configuration in the live stage and resolves
   // with the results, without touching the page's own result state.
   const [automating, setAutomating] = useState(false);
+  const stageInUse = isRunning || automating;
   useEffect(() => {
     if (!new URLSearchParams(window.location.search).has("automation")) {
       return;
@@ -524,6 +534,18 @@ export function BenchmarkPageClient() {
 
   return (
     <>
+      <SitePageHeader
+        description={description}
+        illustration={
+          <Plotter draw={drawTiming} size="feature" suspended={stageInUse} />
+        }
+        title="Benchmarks"
+      />
+      <SiteDivider />
+      <div className={cn(siteContainerClassName, "py-8 md:py-12")}>
+        {reference}
+      </div>
+      <SiteDivider />
       <section
         className={cn(
           siteContainerClassName,
@@ -630,7 +652,7 @@ export function BenchmarkPageClient() {
                 {/* Idle placeholder: a sibling of the stage, unmounted for
                       the whole run so it adds no DOM, animation or main-thread
                       work to the measurements. */}
-                {isRunning || automating ? null : (
+                {stageInUse ? null : (
                   <Empty className="pointer-events-none absolute inset-0 px-2 py-0 sm:px-6 md:py-0">
                     <EmptyHeader>
                       <EmptyMedia className="mb-4 sm:mb-6" variant="icon">

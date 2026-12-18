@@ -3,9 +3,18 @@ export interface ShowcaseProject {
   url: string;
   image: string;
   imageAlt: string;
+  imagePosition?: string;
 }
 
 export const showcaseProjects: ShowcaseProject[] = [
+  {
+    title: "Community Studios",
+    url: "https://www.communitystudios.xyz/",
+    image: "/img/showcase/community-studios.png",
+    imageAlt:
+      "Community Studios’ CEEJAY dashboard showing Discord server growth",
+    imagePosition: "right center",
+  },
   {
     title: "OpenPanel",
     url: "https://openpanel.dev/",
@@ -58,11 +67,5 @@ export const showcaseProjects: ShowcaseProject[] = [
     url: "https://cal.com",
     image: "/img/showcase/calcom.png",
     imageAlt: "Cal.com booking insights dashboard",
-  },
-  {
-    title: "Community Studios",
-    url: "https://www.communitystudios.xyz/",
-    image: "/img/showcase/community-studios.png",
-    imageAlt: "CEEJAY Discord CRM server growth dashboard",
   },
 ];
