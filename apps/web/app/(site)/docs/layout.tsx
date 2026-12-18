@@ -9,7 +9,8 @@ export default function Layout({ children }: { children: ReactNode }) {
     <NextProvider>
       <DocsLayout
         nav={{
-          links: [...siteNavLinks],
+          // Skills already has a group in the documentation tree.
+          links: siteNavLinks.filter((link) => link.url !== "/skills"),
         }}
         tree={source.pageTree}
       >

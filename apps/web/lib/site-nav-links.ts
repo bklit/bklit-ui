@@ -15,6 +15,7 @@ export const siteNavLinks = [
   { text: "Showcase", url: "/showcase" },
   { text: "Effects", url: "/effects" },
   { text: "Charts", url: "/charts/area-chart" },
+  { text: "Skills", url: "/skills" },
   { text: "Benchmarks", url: "/benchmarks" },
   { text: "Compare", url: "/compare" },
   { text: "Changelog", url: "/changelog" },
