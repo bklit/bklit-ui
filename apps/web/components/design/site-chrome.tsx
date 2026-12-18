@@ -11,6 +11,10 @@ import { cn } from "@/lib/utils";
 export const siteContainerClassName =
   "mx-auto w-full max-w-(--site-container-max) px-4 lg:px-6";
 
+/** Leave room for the artwork on smaller laptops without stretching the copy on wide screens. */
+export const illustratedHeaderClassName =
+  "lg:grid lg:grid-cols-[min(58%,42rem)_minmax(0,1fr)] lg:items-center lg:gap-10";
+
 /** Small square marker that sits on the vertical rails. */
 const rivetBefore =
   "before:absolute before:-left-[11.5px] before:z-1 before:-ml-1 before:size-2 before:rounded-[2px] before:border before:border-border before:bg-popover before:bg-clip-padding before:shadow-xs/5 dark:before:bg-clip-border";
@@ -106,8 +110,7 @@ export function SitePageHeader({
     <section
       className={cn(
         siteContainerClassName,
-        illustration &&
-          "lg:grid lg:grid-cols-[minmax(0,42rem)_1fr] lg:items-center lg:gap-10",
+        illustration && illustratedHeaderClassName,
         className
       )}
     >

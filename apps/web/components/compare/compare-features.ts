@@ -92,6 +92,15 @@ export function featureProfile(
   });
 }
 
+/** Normalized radii for the two outlines in the head-to-head header. */
+export function comparisonProfiles(column: CompareMatrixColumnId) {
+  const radii = (id: CompareMatrixColumnId) =>
+    featureProfile(id, { yes: 1, partial: 0.55, no: 0.08 }).map(
+      ({ value }) => value
+    );
+  return { bklit: radii("bklit"), other: radii(column) };
+}
+
 /** Footnotes in the order the table shows them, row by row. */
 export function numberedNotes(
   rowIds: readonly string[],

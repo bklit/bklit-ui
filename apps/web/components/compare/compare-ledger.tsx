@@ -15,8 +15,7 @@
  *   dialog laid over Bklit's shape (enhancement only; the table has every fact).
  * - Colour only in chart marks (Bklit in the chart accent); a faint diagonal
  *   pattern behind Bklit's own row cell. "Why Bklit UI" Frames at the bottom.
- * - Header: production SitePageHeader with the "Motion by default" plotter
- *   illustration (2D spring → 3D time-lapse loop), lg+ only.
+ * - Header: a moving cross-section of the spring surface, lg+ only.
  *
  * Rejected:
  * - Horizontal matrix (libraries as columns): unreadable past six columns.

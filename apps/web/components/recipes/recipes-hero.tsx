@@ -1,7 +1,11 @@
 import type { ReactNode } from "react";
-import { siteContainerClassName } from "@/components/design/site-chrome";
+import { Plotter } from "@/components/design/plotter/plotter";
+import { drawRecipes } from "@/components/design/plotter/redesigns";
+import {
+  illustratedHeaderClassName,
+  siteContainerClassName,
+} from "@/components/design/site-chrome";
 import { cn } from "@/lib/utils";
-import { RecipesTreatmentsIllustration } from "./recipes-treatments-illustration";
 
 export const RECIPES_HERO_TITLE = "Recipes";
 export const RECIPES_HERO_DESCRIPTION =
@@ -37,8 +41,7 @@ export function RecipesCount({
 /**
  * /recipes header: title and lead, then search, filters and the result count
  * straight underneath, so the first recipe sits well inside the first screen.
- * A fading tag cloud offers one-click filters below. The plotter drawing (its
- * compact, label-free view) fills the right column from `lg` up.
+ * Only the copy needs vertical padding: the drawing has its own margins.
  */
 export function RecipesHero({
   search,
@@ -47,13 +50,8 @@ export function RecipesHero({
   tagCloud,
 }: RecipesHeroSlots) {
   return (
-    <section
-      className={cn(
-        siteContainerClassName,
-        "grid gap-8 py-8 md:py-10 lg:grid-cols-[minmax(0,1fr)_20rem] lg:items-center lg:gap-16 xl:grid-cols-[minmax(0,1fr)_22rem]"
-      )}
-    >
-      <div className="flex min-w-0 flex-col gap-6 md:gap-8">
+    <section className={cn(siteContainerClassName, illustratedHeaderClassName)}>
+      <div className="flex min-w-0 flex-col gap-6 py-8 md:gap-8 md:py-10">
         <div className="flex max-w-xl flex-col gap-2">
           <h1 className="text-balance font-bold font-heading text-3xl lg:text-4xl">
             {RECIPES_HERO_TITLE}
@@ -71,7 +69,7 @@ export function RecipesHero({
         </div>
         <div className="max-w-2xl">{tagCloud}</div>
       </div>
-      <RecipesTreatmentsIllustration className="pointer-events-none hidden w-full select-none justify-self-end text-foreground lg:flex" />
+      <Plotter draw={drawRecipes} size="feature" />
     </section>
   );
 }

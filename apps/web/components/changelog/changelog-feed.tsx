@@ -13,6 +13,8 @@ import {
   useState,
 } from "react";
 import { ChangelogRail } from "@/components/changelog/changelog-rail";
+import { drawReleases } from "@/components/design/plotter/fields";
+import { Plotter } from "@/components/design/plotter/plotter";
 import {
   SiteDivider,
   SitePageHeader,
@@ -205,6 +207,7 @@ export function ChangelogFeed({
           </InputGroup>
         }
         description="New charts, primitives and fixes shipped to Bklit UI."
+        illustration={<Plotter draw={drawReleases} />}
         title="Changelog"
       />
       <SiteDivider />

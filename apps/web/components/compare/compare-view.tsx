@@ -1,6 +1,7 @@
 import { Icon } from "@bklitui/icons";
 import Link from "next/link";
 import type { ReactNode } from "react";
+import { FeatureProfiles } from "@/components/design/plotter/illustrations";
 import {
   SiteDivider,
   SitePageHeader,
@@ -18,6 +19,7 @@ import {
 } from "@/lib/compare";
 import { cn } from "@/lib/utils";
 import { CompareBenchmark } from "./compare-benchmark";
+import { comparisonProfiles } from "./compare-features";
 
 function Section({
   id,
@@ -132,6 +134,7 @@ export function CompareView({ library }: { library: CompareLibrary }) {
         }
         description={library.intro}
         eyebrow={<CompareBreadcrumbs library={library} />}
+        illustration={<FeatureProfiles {...comparisonProfiles(library.slug)} />}
         title={library.heading}
       />
       <SiteDivider />
