@@ -18,6 +18,22 @@ export type IconProps = SVGProps<SVGSVGElement> & {
 };
 
 /**
+ * One stable `{ __html }` object per icon. A fresh object each render makes
+ * React rewrite the markup, which a MutationObserver around the icon (Base UI
+ * Toast) answers with another render: an endless loop that froze /share.
+ */
+const markupCache = new Map<IconName, { __html: string }>();
+
+function iconMarkup(name: IconName, markup: string): { __html: string } {
+  let cached = markupCache.get(name);
+  if (!cached) {
+    cached = { __html: markup };
+    markupCache.set(name, cached);
+  }
+  return cached;
+}
+
+/**
  * Renders one Central icon (round join, outlined, radius 0, stroke 1.5).
  * Same markup as `CentralIcon` from `@central-icons-react/all`, without
  * bundling every icon in every style.
@@ -55,7 +71,7 @@ function Icon({
       {ariaHidden ? null : <title>{title}</title>}
       {children}
       {/* biome-ignore lint/security/noDangerouslySetInnerHtml: static SVG markup generated from @central-icons-react */}
-      <g dangerouslySetInnerHTML={{ __html: markup }} />
+      <g dangerouslySetInnerHTML={iconMarkup(name, markup)} />
     </svg>
   );
 }

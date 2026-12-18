@@ -76,6 +76,8 @@ export interface YAxisProps {
   formatLargeNumbers?: boolean;
   /** Custom formatter for tick labels (e.g. USD). Overrides formatLargeNumbers when set. */
   formatValue?: (value: number) => string;
+  /** Space (px) between the labels and the plot edge. Default: 8 */
+  labelGap?: number;
 }
 
 function formatLabel(
@@ -144,6 +146,7 @@ const YAxisInner = memo(function YAxisInner({
   numTicks = Y_AXIS_DEFAULT_TICK_COUNT,
   formatLargeNumbers = true,
   formatValue,
+  labelGap = 8,
   container,
 }: YAxisProps & { container: HTMLDivElement }) {
   const { margin, referenceAreas } = useChartStable();
@@ -228,11 +231,15 @@ const YAxisInner = memo(function YAxisInner({
                 style={{
                   top: tick.y + Y_AXIS_LABEL_CLIP_BLEED_PX,
                   ...(isLeft
-                    ? { right: 0, justifyContent: "flex-end", paddingRight: 8 }
+                    ? {
+                        right: 0,
+                        justifyContent: "flex-end",
+                        paddingRight: labelGap,
+                      }
                     : {
                         left: 0,
                         justifyContent: "flex-start",
-                        paddingLeft: 8,
+                        paddingLeft: labelGap,
                       }),
                 }}
                 transition={
