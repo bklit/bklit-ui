@@ -5,9 +5,13 @@ import { siteHeaderNavLinks } from "@/lib/site-nav-links";
 
 const pages: SearchLink[] = [
   ["Home", "/"],
-  ...siteHeaderNavLinks.map(({ text, url }): SearchLink => [text, url]),
+  ...siteHeaderNavLinks.map(
+    ({ text, url }): SearchLink => [
+      url === "/skills" ? "Agent Skills" : text,
+      url,
+    ]
+  ),
   ["React Native", "/docs/react-native"],
-  ["Agent Skills", "/docs/skills"],
   ["Theming", "/docs/theming"],
   ["Chart Studio", "/studio"],
 ];

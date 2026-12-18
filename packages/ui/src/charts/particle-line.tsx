@@ -2518,8 +2518,10 @@ export function ParticleLine({
   const geometryKeyRef = useRef("");
   const startRef = useRef<number | null>(null);
   const [canvasReady, setCanvasReady] = useState(false);
+  const [webglUnavailable, setWebglUnavailable] = useState(false);
   /** WebGL while revealing / transitioning; a plain SVG line at rest. */
-  const [phase, setPhase] = useState<"webgl" | "svg">("webgl");
+  const [requestedPhase, setPhase] = useState<"webgl" | "svg">("webgl");
+  const phase = webglUnavailable ? "svg" : requestedPhase;
   const phaseRef = useRef(phase);
   phaseRef.current = phase;
   /**
@@ -2530,7 +2532,8 @@ export function ParticleLine({
   const [glWarm, setGlWarm] = useState(true);
   /** Canvas stays up while a segment is dragged or its particles are landing. */
   const [swarmLive, setSwarmLive] = useState(false);
-  const canvasMounted = phase === "webgl" || glWarm || swarmLive;
+  const canvasMounted =
+    !webglUnavailable && (phase === "webgl" || glWarm || swarmLive);
   const [play, setPlay] = useState<Play>({ kind: "reveal", id: 0 });
   const playRef = useRef(play);
   playRef.current = play;
@@ -2545,8 +2548,8 @@ export function ParticleLine({
 
   const preset = EFFECTS[effect];
   const morph = resolveTransition(transition);
-  const reducedMotion = useReducedMotion() ?? false;
-  const segmentSettings = reducedMotion ? null : resolveSegment(segment);
+  const particlesEnabled = !(useReducedMotion() || webglUnavailable);
+  const segmentSettings = particlesEnabled ? resolveSegment(segment) : null;
   const segmentOn = segmentSettings !== null;
   const duration = durationProp ?? animationDuration;
   const chartEase = resolveChartEase(enterTransition?.ease, animationEasing);
@@ -2669,7 +2672,7 @@ export function ParticleLine({
 
   // Plain morph (`transition={false}`, reduced motion): the same data tween as
   // `<Line>`, so the line and the tooltip's hover dots move together.
-  const morphOn = morph !== null && !reducedMotion;
+  const morphOn = morph !== null && particlesEnabled;
   const { pathD: plainPathD } = useAnimatedSeriesPath({
     chartPhase,
     curve,
@@ -2990,12 +2993,17 @@ export function ParticleLine({
     }
     cancelContextRelease(canvas);
     const renderer = createRenderer(canvas, settingsRef);
+    if (!renderer) {
+      // No animation will finish to hand the line back to SVG.
+      setWebglUnavailable(true);
+      return;
+    }
     rendererRef.current = renderer;
     // A fresh context has no buffers yet — make the geometry pass upload them.
     geometryKeyRef.current = "";
-    setCanvasReady(renderer !== null);
+    setCanvasReady(true);
     return () => {
-      renderer?.dispose();
+      renderer.dispose();
       rendererRef.current = null;
       setCanvasReady(false);
       scheduleContextRelease(canvas);

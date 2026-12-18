@@ -7,9 +7,16 @@ import type {
 } from "@bklitui/ui/charts";
 import Link from "next/link";
 import { useState } from "react";
+import { drawEffects } from "@/components/design/plotter/fields";
+import { Plotter } from "@/components/design/plotter/plotter";
+import {
+  SiteDivider,
+  siteContainerClassName,
+} from "@/components/design/site-chrome";
+import { ParticleLineFigure } from "@/components/home-showcase/home-showcase-section";
 import { Button } from "@/components/ui/button";
-import { Frame, FramePanel } from "@/components/ui/frame";
 import { useInViewOnce } from "@/lib/use-in-view-once";
+import { cn } from "@/lib/utils";
 import {
   SHADER_CHART_KINDS,
   SHADER_EFFECT_PRESETS,
@@ -34,7 +41,7 @@ const CARDS: readonly EffectCard[] = [
     effect: "aurora",
     palette: "siri",
     paletteLabel: "Siri",
-    blurb: "Iridescent light rides the sweep and washes the fill.",
+    blurb: "A band of light follows the curve and spills into the fill.",
   },
   {
     kind: "line",
@@ -62,14 +69,14 @@ const CARDS: readonly EffectCard[] = [
     effect: "electric",
     palette: "ember",
     paletteLabel: "Ember",
-    blurb: "Bolts re-strike along the edge of the ring.",
+    blurb: "Sparks trace the edge of each slice.",
   },
   {
     kind: "radar",
     effect: "aurora",
     palette: "ember",
     paletteLabel: "Ember",
-    blurb: "A warm palette on the same light, opening from the centre.",
+    blurb: "A warm glow spreads from the centre to each point.",
   },
 ];
 
@@ -80,10 +87,10 @@ const capitalize = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 
 function EffectCardView({
   card,
-  replayAll,
+  number,
 }: {
   card: EffectCard;
-  replayAll: number;
+  number: number;
 }) {
   const [replay, setReplay] = useState(0);
   // Mount (and so reveal) only once the card scrolls into view.
@@ -92,93 +99,104 @@ function EffectCardView({
   const chart = chartLabel(card.kind);
 
   return (
-    <Frame className="h-full">
-      <FramePanel className="flex min-h-[260px] items-center justify-center overflow-hidden p-4 sm:min-h-[300px] sm:p-5">
-        <div
-          className="flex w-full items-center justify-center self-stretch"
-          ref={ref}
+    <article className="flex min-w-0 flex-col bg-sidebar px-5 pt-4 pb-7 transition-colors hover:bg-background xl:px-8">
+      <div className="flex items-center justify-between">
+        <span className="font-mono text-muted-foreground text-xs">
+          Fig. {String(number).padStart(2, "0")}
+        </span>
+        <button
+          aria-label={`Replay ${title} on the ${chart.toLowerCase()} chart`}
+          className="grid size-11 cursor-pointer place-items-center rounded-lg text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-2"
+          onClick={() => setReplay((r) => r + 1)}
+          title="Replay animation"
+          type="button"
         >
-          {inView ? (
-            <ShaderRevealChart
-              compact
-              kind={card.kind}
-              light={{
-                effect: card.effect,
-                palette: card.palette,
-                ...SHADER_EFFECT_PRESETS[card.effect],
-              }}
-              replayKey={`${replayAll}-${replay}`}
-            />
-          ) : null}
-        </div>
-      </FramePanel>
-      <div className="flex items-start justify-between gap-3 px-3 pt-3 pb-2">
-        <div className="flex min-w-0 flex-col gap-0.5">
-          <h2 className="m-0 font-medium text-foreground text-sm">
-            {title}
-            <span className="font-normal text-muted-foreground">
-              {" "}
-              · {chart}
-            </span>
-          </h2>
-          <p className="m-0 text-pretty text-muted-foreground text-xs">
-            {card.blurb}{" "}
-            <span className="text-muted-foreground/72">
-              {card.paletteLabel} palette.
-            </span>
-          </p>
-        </div>
-        <div className="flex shrink-0 items-center gap-1">
-          <Button
-            aria-label={`Replay ${title} on the ${chart.toLowerCase()} chart`}
-            onClick={() => setReplay((r) => r + 1)}
-            size="icon-sm"
-            title="Replay"
-            variant="ghost"
-          >
-            <Icon name="IconArrowRotateClockwise" />
-          </Button>
-          <Button
-            aria-label="Shader reveal docs"
-            render={<Link href={`${DOCS_URL}#effects`} />}
-            size="icon-sm"
-            title="Docs"
-            variant="ghost"
-          >
-            <Icon name="IconArrowUpRight" />
-          </Button>
-        </div>
+          <Icon name="IconArrowRotateClockwise" size={16} />
+        </button>
       </div>
-    </Frame>
+      <div
+        className="flex h-68 min-w-0 items-center justify-center xl:h-80"
+        ref={ref}
+      >
+        {inView && (
+          <ShaderRevealChart
+            compact
+            kind={card.kind}
+            light={{
+              effect: card.effect,
+              palette: card.palette,
+              ...SHADER_EFFECT_PRESETS[card.effect],
+            }}
+            replayKey={replay}
+          />
+        )}
+      </div>
+      <div className="mt-3 flex items-center justify-between gap-2">
+        <h2 className="font-medium text-xl tracking-tight xl:text-2xl">
+          {title} <span className="text-muted-foreground">· {chart}</span>
+        </h2>
+        <Link
+          aria-label={`${title} ${chart.toLowerCase()} shader settings`}
+          className="group inline-flex min-h-11 items-center gap-1.5 rounded-sm font-medium text-muted-foreground text-sm transition-colors hover:text-foreground focus-visible:outline-2"
+          href={`${DOCS_URL}#${card.effect}`}
+        >
+          Docs
+          <Icon
+            className="motion-safe:transition-transform motion-safe:group-hover:translate-x-0.5 motion-safe:group-hover:-translate-y-0.5"
+            name="IconArrowUpRight"
+            size={16}
+          />
+        </Link>
+      </div>
+      <p className="max-w-sm text-pretty text-muted-foreground text-sm leading-relaxed">
+        {card.blurb} {card.paletteLabel} palette.
+      </p>
+    </article>
+  );
+}
+
+export function EffectsHeader() {
+  return (
+    <header
+      className={cn(
+        siteContainerClassName,
+        "grid items-center gap-x-4 py-10 lg:grid-cols-2 lg:py-6"
+      )}
+    >
+      <div className="flex flex-col items-start gap-5 sm:px-6 xl:ps-12">
+        <h1 className="font-semibold text-[clamp(2.5rem,7vw,4.5rem)] leading-[1.05] tracking-tight">
+          Chart <span className="text-muted-foreground">effects</span>
+        </h1>
+        <p className="max-w-md text-pretty text-muted-foreground leading-relaxed sm:text-lg">
+          Watch a line break into particles as the data changes, or add a shader
+          that follows your pointer across a chart.
+        </p>
+        <Button render={<Link href={DOCS_URL} />} size="lg">
+          Read the docs
+        </Button>
+      </div>
+      <Plotter draw={drawEffects} size="wide" />
+    </header>
   );
 }
 
 export function EffectsGrid() {
-  const [replayAll, setReplayAll] = useState(0);
   return (
-    <section aria-label="Shader reveal effects" className="flex flex-col gap-4">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <p className="m-0 text-muted-foreground text-sm">
-          Hover a chart to wake the effect under the pointer.
-        </p>
-        <Button
-          onClick={() => setReplayAll((r) => r + 1)}
-          size="sm"
-          variant="outline"
-        >
-          <Icon name="IconArrowRotateClockwise" />
-          Replay all
-        </Button>
-      </div>
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 lg:gap-6">
-        {CARDS.map((card) => (
+    <>
+      <section
+        aria-label="Chart effects"
+        className="relative left-1/2 grid w-screen max-w-[calc(var(--site-container-max)+1.5rem)] -translate-x-1/2 grid-cols-1 gap-px bg-border sm:grid-cols-2 lg:grid-cols-3"
+      >
+        <ParticleLineFigure number={1} />
+        {CARDS.map((card, index) => (
           <EffectCardView
             card={card}
             key={`${card.kind}-${card.effect}`}
-            replayAll={replayAll}
+            number={index + 2}
           />
         ))}
-      </div>
-    </section>
+      </section>
+      <SiteDivider />
+    </>
   );
 }

@@ -455,7 +455,11 @@ export const globeMinimalCode = `<GlobeChart autoRotate={6} data={geojson} rotat
  * One land tone on a faint sphere and graticule, so the only colour is the
  * live city markers.
  */
-export function GlobeMinimalExample() {
+export function GlobeMinimalExample({
+  aspectRatio = ASPECT_RATIO,
+}: {
+  aspectRatio?: string;
+}) {
   const { worldData, isLoading } = useWorldDataStandalone();
   const staticPreview = useStaticChartPreview();
 
@@ -465,7 +469,7 @@ export function GlobeMinimalExample() {
 
   return (
     <GlobeChart
-      aspectRatio={ASPECT_RATIO}
+      aspectRatio={aspectRatio}
       autoRotate={staticPreview ? false : 6}
       className={CLIP_CLASS}
       data={worldData}

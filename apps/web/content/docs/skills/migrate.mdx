@@ -1,0 +1,49 @@
+---
+title: Migrate
+description: Move Recharts, shadcn or TanStack charts to Bklit UI.
+seoTitle: Migrate charts with the bklit-ui-migrate skill
+---
+
+import { MigrateExample } from "@/components/docs/skill-examples";
+import { SkillPrompt } from "@/components/docs/skill-prompt";
+import { SkillsInstallCommand } from "@/components/skills-install-command";
+
+<SkillsInstallCommand skill="bklit-ui-migrate" />
+
+Use `bklit-ui-migrate` to check what can move to Bklit before changing any files. Start with one chart so you can compare the result with the original.
+
+<SkillPrompt text="/bklit-ui-migrate Replace the tiny Recharts line in my revenue card with a Bklit sparkline. Keep the height and show the hovered day's revenue.">
+  <MigrateExample />
+</SkillPrompt>
+
+`LineSparkline` fills its parent, so the `ResponsiveContainer` wrapper can go. Move across the line to see how `useSparklineHover` feeds the date and value back to the card.
+
+## Example prompts
+
+<SkillPrompt text="/bklit-ui-migrate List our shadcn charts and flag any that need a workaround. Don't edit files yet." />
+
+<SkillPrompt text="/bklit-ui-migrate Convert the TanStack Charts sparklines on the overview page. Keep the current labels and colors." />
+
+## Finding your charts
+
+A dependency-free script, `detect-recharts.mjs`, lists every chart that uses Recharts directly or through shadcn's `components/ui/chart.tsx` (`ChartContainer`, `ChartConfig`, `ChartTooltipContent`), and every TanStack Charts (`@tanstack/charts`) `defineChart` definition. Tiny charts with one series and no axes, such as Recharts' "Tiny" line, area and bar charts or a TanStack KPI sparkline, are flagged as [sparklines](/docs/components/sparkline).
+
+## Planning the migration
+
+Each chart is classified as:
+
+- **Clean**: a direct Bklit equivalent, such as line, area, bar, pie, radar, funnel, or sankey charts, range bars, waterfalls, box plots and error bars on bars, or a tiny chart that becomes a `LineSparkline`, `AreaSparkline`, or `BarSparkline`.
+- **Needs a workaround**: for example numeric x values on a line chart, more than one stack group in a chart, a fixed y domain, or a tooltip on a sparkline (sparklines show the hovered value through `useSparklineHover` instead). The agent asks before converting these.
+- **Keep on Recharts or TanStack Charts**: no Bklit equivalent yet, such as `Treemap` or `ErrorBar` on a line, or TanStack marks like `dot`, `cell`, or `text`.
+
+TanStack Charts coverage focuses on what Bklit supports: sparklines map closely, while full `lineY`, `areaY`, and `barY` charts map to line, area, and bar charts at a high level and need a manual check of scales and axes.
+
+## Converting
+
+Files are converted one at a time: data is reshaped where needed (for example, x values to dates), components and props are mapped, and `ChartConfig` colors and labels carry over to series and tooltip rows. `components/ui/chart.tsx` and the `recharts` or `@tanstack/charts` dependency are removed only once nothing imports them, then the project is typechecked and built.
+
+## Related guides
+
+- [Migrating from Recharts](/docs/migrating-from-recharts) walks through the changes by hand.
+- [Vocabulary](/docs/skills/vocabulary) translates props from another library.
+- [Design](/docs/skills/design) helps match the original chart's appearance.

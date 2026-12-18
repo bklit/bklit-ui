@@ -1,0 +1,53 @@
+---
+title: Build
+description: Install a chart and connect it to your data and theme.
+seoTitle: Build React charts with the bklit-ui skill
+---
+
+import { BuildExample } from "@/components/docs/skill-examples";
+import { SkillPrompt } from "@/components/docs/skill-prompt";
+import { SkillsInstallCommand } from "@/components/skills-install-command";
+
+<SkillsInstallCommand skill="bklit-ui" />
+
+Use `bklit-ui` when you know what you want to show but aren't sure which components you need. It covers React on the web and [React Native and Expo](/docs/react-native) (beta).
+
+<SkillPrompt text="/bklit-ui Add a two-week area sparkline to my revenue card. Show the date and revenue as I move across it.">
+  <BuildExample />
+</SkillPrompt>
+
+Move across the sparkline to read a day's revenue. `useSparklineHover` updates the existing card, so the chart doesn't need a separate tooltip.
+
+## Example prompts
+
+<SkillPrompt text="/bklit-ui Plot daily signups as an area chart. Use our existing date field and show the count on hover." />
+
+<SkillPrompt text="/bklit-ui Add a sparkline to each row of the pricing table. Keep the rows the same height." />
+
+## Project context
+
+The skill uses `shadcn info --json` to read your project's framework, Tailwind version, aliases and installed components. If the `@bklit` registry isn't configured, the agent can add the namespace or install by URL.
+
+## Installation and imports
+
+Charts install as source with the shadcn CLI:
+
+```bash
+npx shadcn@latest add @bklit/line-chart
+```
+
+Files land in `components/charts/`, so imports use your project's alias — for example `@/components/charts/line-chart`, `@/components/charts/tooltip`, and `@/components/charts/chart-context` for `chartCssVars`. After installing, the agent reads the installed source to confirm props, since you own that code.
+
+## Composition and theming
+
+For a typical line chart, the agent starts with `LineChart`, then adds a `Grid`, the series, axes, overlays and `ChartTooltip` in drawing order.
+
+The agent uses `chartCssVars` for typed tokens. Series colors come from `--chart-1` through `--chart-5`. If your theme already defines them, `shadcn add` leaves them untouched. Heatmaps, choropleths and the globe use a sequential palette from `--chart-scale-01` to `--chart-scale-05`.
+
+You can also ask for custom tooltip rows, markers, reference areas, projections, range bands, enter animations or a loading state with `status="loading"`.
+
+## Related guides
+
+- [Design](/docs/skills/design) adapts the chart to your app's visual style.
+- [Vocabulary](/docs/skills/vocabulary) helps you describe the chart you have in mind.
+- Browse [components](/docs/components) and [examples](/charts/area-chart), or try the props in [Studio](/studio).

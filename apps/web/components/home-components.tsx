@@ -360,9 +360,9 @@ function ShowcaseBarChart({ compact }: { compact: boolean }) {
 function ShowcaseRadarChart({ compact }: { compact: boolean }) {
   return (
     <RadarChart
+      className="max-w-[250px] lg:max-w-[300px]"
       data={radarData}
       metrics={radarMetrics}
-      size={compact ? 250 : 300}
     >
       <RadarGrid stroke="var(--chart-grid)" strokeOpacity={1} />
       <RadarAxis stroke="var(--chart-grid)" strokeOpacity={1} />
@@ -375,28 +375,28 @@ function ShowcaseRadarChart({ compact }: { compact: boolean }) {
 }
 
 function ShowcaseGaugeChart({ compact }: { compact: boolean }) {
-  const gaugeSize = compact ? 220 : 260;
+  const gaugeSize = compact ? 240 : 300;
+  const winRate = 73.6;
 
   return (
     <Gauge
-      centerValue={428_000}
-      defaultLabel="ARR run rate"
-      endAngle={405}
-      formatOptions={{
-        style: "currency",
-        currency: "USD",
-        maximumFractionDigits: 0,
-      }}
+      activeFill="var(--chart-1)"
+      centerValue={winRate}
+      defaultLabel="Win rate"
+      endAngle={396}
+      formatOptions={{ minimumFractionDigits: 1, maximumFractionDigits: 1 }}
       height={gaugeSize}
-      inactiveFillOpacity={1}
-      notchCornerRadius={4}
-      notchLengthPercent={62}
-      spacing={compact ? 14 : 15}
-      startAngle={135}
-      totalNotches={30}
-      uniformWidth={false}
-      useGradient={false}
-      value={78}
+      inactiveFillOpacity={0.6}
+      minWidth={0}
+      needle="line"
+      notchCornerRadius={1}
+      notchLengthPercent={46}
+      ruler={{ position: "outside", ticks: 50, majorEvery: 5 }}
+      spacing={36}
+      startAngle={144}
+      suffix="%"
+      totalNotches={80}
+      value={winRate}
       width={gaugeSize}
     />
   );
@@ -405,28 +405,26 @@ function ShowcaseGaugeChart({ compact }: { compact: boolean }) {
 function ShowcaseHeatmapChart({ compact }: { compact: boolean }) {
   return (
     <HeatmapInteractionProvider>
-      <HeatmapInteractionBoundary>
-        <div className="flex min-h-[220px] w-full flex-col items-center justify-center gap-4 sm:gap-5 md:aspect-5/2 md:min-h-0">
-          <HeatmapChart
-            className="w-full"
-            data={contributionData}
-            gap={2}
-            layout="fluid"
-            levelStyles={heatmapLevelStyles}
-            margin={homeHeatmapMargin(compact)}
-          >
-            <HeatmapCells cornerRadius={2} inactiveOpacity={0.3} />
-            {!compact && <HeatmapXAxis />}
-            {!compact && <HeatmapYAxis />}
-            <HeatmapTooltip panelStyle={homeTooltipPanelStyle} />
-          </HeatmapChart>
-          <HeatmapLegend
-            align="center"
-            cornerRadius={2}
-            gap={2}
-            levelStyles={heatmapLevelStyles}
-          />
-        </div>
+      <HeatmapInteractionBoundary className="flex flex-col items-center justify-center gap-4 sm:gap-5">
+        <HeatmapChart
+          className="w-full"
+          data={contributionData}
+          gap={2}
+          layout="fluid"
+          levelStyles={heatmapLevelStyles}
+          margin={homeHeatmapMargin(compact)}
+        >
+          <HeatmapCells cornerRadius={2} inactiveOpacity={0.3} />
+          {!compact && <HeatmapXAxis />}
+          {!compact && <HeatmapYAxis />}
+          <HeatmapTooltip panelStyle={homeTooltipPanelStyle} />
+        </HeatmapChart>
+        <HeatmapLegend
+          align="center"
+          cornerRadius={2}
+          gap={2}
+          levelStyles={heatmapLevelStyles}
+        />
       </HeatmapInteractionBoundary>
     </HeatmapInteractionProvider>
   );
@@ -442,7 +440,10 @@ export function HomeShowcaseChart({ id }: { id: HomeShowcaseId }) {
       return <ShowcasePieChart compact={compact} />;
     case "ring":
       return (
-        <RingChart data={ringData} size={compact ? 200 : 300}>
+        <RingChart
+          className="max-w-[200px] md:max-w-[250px] lg:max-w-[300px]"
+          data={ringData}
+        >
           {ringData.map((item, index) => (
             <Ring index={index} key={item.label} />
           ))}

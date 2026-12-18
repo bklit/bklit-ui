@@ -10,17 +10,20 @@ export const HOME_MOUNT_PRIORITIES = {
   "showcase-bar": 3,
   "showcase-choropleth": 4,
   "showcase-radar": 5,
-  "showcase-gauge": 6,
-  "showcase-heatmap": 7,
-  studio: 8,
+  "showcase-heatmap": 6,
+  "showcase-composed": 7,
+  "showcase-globe": 8,
+  "showcase-radial": 9,
+  "showcase-gauge": 10,
+  "showcase-particle": 11,
+  studio: 12,
 } as const;
 
 export type HomeMountKey = keyof typeof HOME_MOUNT_PRIORITIES;
 
 export function getHomeMountPriority(key: string): number {
   return (
-    HOME_MOUNT_PRIORITIES[key as HomeMountKey] ??
-    HOME_MOUNT_PRIORITIES["showcase-heatmap"] + 1
+    HOME_MOUNT_PRIORITIES[key as HomeMountKey] ?? HOME_MOUNT_PRIORITIES.studio
   );
 }
 

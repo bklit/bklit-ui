@@ -10,7 +10,7 @@ import {
 } from "@bklitui/ui/charts";
 import { curveNatural } from "d3-shape";
 import {
-  HomeAreaSelectionDemo,
+  HomeSelectionDemo,
   SegmentChangeBadge,
   TrendSegmentBackground,
   TrendSegmentLines,
@@ -113,7 +113,7 @@ function DiamondTooltipContent({ items }: { items: DiamondMarker[] }) {
     return null;
   }
   return (
-    <div className="mt-2 space-y-1 border-chart-tooltip-muted border-t pt-2">
+    <div className="mt-2 space-y-1 border-t pt-2">
       {active.map((m) => (
         <div
           className="flex items-center gap-2 text-chart-tooltip-foreground text-sm"
@@ -179,7 +179,7 @@ export function HomeAreaChart({
       <TrendSegmentLines valueKey="revenue" />
       <DiamondMarkers items={diamondMarkers} />
       <SegmentChangeBadge valueKey="revenue" />
-      {demo ? <HomeAreaSelectionDemo /> : null}
+      {demo ? <HomeSelectionDemo /> : null}
       <ChartTooltip panelStyle={homeTooltipPanelStyle}>
         <DiamondTooltipContent items={diamondMarkers} />
       </ChartTooltip>

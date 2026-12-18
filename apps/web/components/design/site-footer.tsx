@@ -88,7 +88,7 @@ const footerColumns: FooterColumn[] = [
       { text: "Installation", href: "/docs/installation" },
       { text: "React Native Charts", href: "/docs/react-native" },
       { text: "Theming", href: "/docs/theming" },
-      { text: "Agent Skills", href: "/docs/skills" },
+      { text: "Agent Skills", href: "/skills" },
       { text: "Migrate from Recharts", href: "/docs/migrating-from-recharts" },
       { text: "Migrate from Chart.js", href: "/docs/migrating-from-chartjs" },
       { text: "Migrate from visx", href: "/docs/upgrading-from-visx" },

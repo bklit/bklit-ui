@@ -68,7 +68,7 @@ export function DesignHeroCanvas() {
           code or build with our{" "}
           <Link
             className="whitespace-nowrap text-foreground underline decoration-muted-foreground/50 underline-offset-4 hover:decoration-foreground"
-            href="/docs/skills"
+            href="/skills"
           >
             four agent skills
           </Link>

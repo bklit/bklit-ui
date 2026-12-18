@@ -1,19 +1,17 @@
 "use client";
 
 import {
-  RadialArea,
   RadialAxis,
   RadialCenter,
   RadialChart,
   RadialDotBar,
   RadialLegend,
-  RadialLine,
   RadialRingBar,
   RadialScrubber,
   type RadialSeries,
 } from "@bklitui/ui/charts";
 import { useMemo, useState } from "react";
-import { sfTemperatureData } from "@/components/charts/radial/sf-temperature-data";
+import { SeasonalTemperature } from "@/components/charts/radial/seasonal-temperature";
 import {
   nowBinIndex,
   useLocalNow,
@@ -465,127 +463,14 @@ export const storageUsageCard: Recipe = {
 /* Seasonal temperature card                                                  */
 /* -------------------------------------------------------------------------- */
 
-const temperatureSeries: RadialSeries[] = [
-  { dataKey: "avg", label: "Daily average", color: "var(--chart-1)" },
-];
-
-const dayFormat = new Intl.DateTimeFormat("en-US", {
-  month: "short",
-  day: "numeric",
-  timeZone: "UTC",
-});
-
-const annual = {
-  avg:
-    sfTemperatureData.reduce((sum, d) => sum + d.avg, 0) /
-    sfTemperatureData.length,
-  min: Math.min(...sfTemperatureData.map((d) => d.min)),
-  max: Math.max(...sfTemperatureData.map((d) => d.max)),
-  minmin: Math.min(...sfTemperatureData.map((d) => d.minmin)),
-  maxmax: Math.max(...sfTemperatureData.map((d) => d.maxmax)),
-};
-
-function TemperatureRange({
-  label,
-  low,
-  high,
-  opacity,
-}: {
-  label: string;
-  low: number;
-  high: number;
-  opacity: number;
-}) {
-  return (
-    <div className="flex items-center gap-2 text-sm">
-      <span
-        aria-hidden
-        className="h-2 w-3 shrink-0 rounded-sm"
-        style={{ background: "var(--chart-1)", opacity }}
-      />
-      <span className="flex-1 text-muted-foreground">{label}</span>
-      <span className="font-medium tabular-nums">
-        {Math.round(low)}–{Math.round(high)}°F
-      </span>
-    </div>
-  );
-}
-
 function SeasonalTemperatureCard() {
-  const [hovered, setHovered] = useState<number | null>(null);
-  const day = hovered === null ? null : sfTemperatureData[hovered];
-  const stats = day ?? annual;
-
   return (
     <div className={`${CARD_CLASS} max-w-xl`}>
       <div className="flex items-baseline justify-between gap-2">
         <h4 className="font-medium text-sm">San Francisco (SFO)</h4>
         <span className="text-muted-foreground text-xs">1999–2018</span>
       </div>
-      <div className="flex flex-col items-center gap-4 sm:flex-row sm:gap-6">
-        <div className="w-full max-w-[220px] shrink-0 sm:max-w-[240px]">
-          <RadialChart
-            angleType="time"
-            data={sfTemperatureData}
-            hoveredIndex={hovered}
-            maxValue="auto"
-            minValue="auto"
-            niceValues={false}
-            onHoverChange={setHovered}
-            series={temperatureSeries}
-            valueKeys={["minmin", "maxmax"]}
-            xDataKey="date"
-          >
-            <RadialAxis showCircle={false} showValueLabels={false} />
-            <RadialArea
-              baseDataKey="minmin"
-              color="var(--chart-1)"
-              curve="linear"
-              dataKey="maxmax"
-              fillOpacity={0.14}
-              rampFrom={1}
-              stroke="none"
-            />
-            <RadialArea
-              baseDataKey="min"
-              color="var(--chart-1)"
-              curve="linear"
-              dataKey="max"
-              fillOpacity={0.3}
-              rampFrom={1}
-              stroke="none"
-            />
-            <RadialLine dataKey="avg" strokeWidth={1.5} />
-            <RadialScrubber variant="gradient" />
-          </RadialChart>
-        </div>
-        <div className="flex w-full min-w-0 flex-1 flex-col gap-3">
-          <div>
-            <div className="font-semibold text-3xl tabular-nums tracking-tight">
-              {stats.avg.toFixed(1)}°F
-            </div>
-            <div className="text-muted-foreground text-xs">
-              {day
-                ? `average on ${dayFormat.format(day.date)}`
-                : "annual average"}
-            </div>
-          </div>
-          <div className="flex flex-col gap-1.5 border-t pt-3">
-            <TemperatureRange
-              high={stats.max}
-              label={day ? "Normal low–high" : "Normal range"}
-              low={stats.min}
-              opacity={0.45}
-            />
-            <TemperatureRange
-              high={stats.maxmax}
-              label="Record low–high"
-              low={stats.minmin}
-              opacity={0.2}
-            />
-          </div>
-        </div>
-      </div>
+      <SeasonalTemperature className="max-w-[220px] sm:max-w-[240px]" />
     </div>
   );
 }

@@ -1,0 +1,19 @@
+@media (min-width: 64rem) {
+  /* Reclaim the docs gutter and the visible space out to the site rail. */
+  .component-index {
+    margin-inline-end: calc(
+      -1.5rem -
+      clamp(0px, (100vw - var(--site-container-max)) / 2, 0.75rem)
+    );
+  }
+}
+
+[data-plotter="component"] [data-plotter-role="primary"] {
+  opacity: var(--plotter-opacity-primary, 1);
+}
+[data-plotter="component"] [data-plotter-role="secondary"] {
+  opacity: var(--plotter-opacity-secondary, 0.32);
+}
+[data-plotter="component"] [data-plotter-role="guide"] {
+  opacity: var(--plotter-opacity-guide, 0.14);
+}

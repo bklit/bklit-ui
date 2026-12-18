@@ -1,0 +1,64 @@
+---
+title: Design
+description: Match chart colors, shapes and textures to your app.
+seoTitle: Style React charts with the bklit-ui-design skill
+---
+
+import { BarExample } from "@/components/docs/skill-examples";
+import { SkillPrompt } from "@/components/docs/skill-prompt";
+import { SkillsInstallCommand } from "@/components/skills-install-command";
+
+<SkillsInstallCommand skill="bklit-ui-design" />
+
+Use `bklit-ui-design` when the data is right but the chart feels out of place. Describe the change you want, or point to an existing component to match.
+
+<SkillPrompt text="/bklit-ui-design Give the order bars rounded tops and diagonal hatching. Fade the background pattern at the edges.">
+  <BarExample variant="hatched" />
+</SkillPrompt>
+
+Both charts show the same monthly orders. The second uses `lineCap="round"` on `Bar`, a diagonal `PatternPreset` over the fill and a separate `Background` behind the bars.
+
+## Example prompts
+
+<SkillPrompt text="/bklit-ui-design Match the revenue chart to our dashboard cards in light and dark mode. Reuse our theme tokens." />
+
+<SkillPrompt text="/bklit-ui-design Show the last three days of the line as a dashed forecast. Leave the historical data solid." />
+
+## Reading your app's design
+
+Before styling, the skill runs a small dependency-free script, `detect-design.mjs`, that reports your Tailwind version, color format (oklch or hsl), dark-mode strategy, `--radius`, existing `--chart-*` palette, `components.json` style, and UI primitives. Charts are styled to fit what it finds, using your tokens rather than hardcoded colors.
+
+## Design vocabulary
+
+Plain-English requests map to exact components and props. For example:
+
+| You say | The agent writes |
+|---------|------------------|
+| "Diagonal pattern background that fades out on all sides" | `<Background />` (diagonal with a four-sided fade is the default) |
+| "Squircle bars" | `BarSquares` with `squareRadius={0.5}`, plus a ring tooltip |
+| "Pill bars" / "square bars" | `Bar` with `lineCap="round"` / `lineCap="butt"` |
+| "3D glass bars" | `BarDepthBack` → `Bar perspective` → `BarDepthFront` |
+| "Hatched area" | `PatternPreset` with `PatternArea` |
+| "Dashed last few days" / "forecast" | `dashFromIndex` / `ProjectionLine` |
+| "Shaded forecast that hits a goal" | `ProjectionLine` with `areaFill` and `target` |
+| "Numbers on the bars" | `Bar` with `showValue` |
+| "Lollipop bars" | `BarLollipop` |
+| "Glowing line" | `Line` with `glow` |
+| "Target band" | `ReferenceArea` |
+| "Min/max range" / "Range area" / "Bollinger bands" | `Band` (+ `withBollingerBands`) |
+| "Shade weekends" | `Weekends` |
+| "Due date" / "deadline marker" | `Deadline` |
+| "Line of best fit" / "trend line" | `TrendLine` |
+| "Skeleton while loading" | `status="loading"` with a `pulse` or `sweep` style |
+
+## Recipes and theming
+
+The skill draws on the [charts gallery](/charts/area-chart) for examples of subtle patterns, faded backgrounds and corners that match your `--radius`. It covers light and dark mode, including fixes for Tailwind v3 projects.
+
+When you ask for something Bklit doesn't support, such as a wave or hexagon background preset, the skill says so and offers the closest composition instead of inventing props.
+
+## Related guides
+
+- [Build](/docs/skills/build) installs and connects a new chart.
+- [Vocabulary](/docs/skills/vocabulary) identifies the parts you want to style.
+- [Theming](/docs/theming) lists the CSS variables you can change.

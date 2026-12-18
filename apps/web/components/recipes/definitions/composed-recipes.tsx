@@ -2,7 +2,6 @@
 
 import {
   Band,
-  Candlestick,
   ChartTooltip,
   ComposedChart,
   Grid,
@@ -11,62 +10,16 @@ import {
   Scatter,
   SeriesBar,
   XAxis,
-  YAxis,
-  type YDomainOverride,
 } from "@bklitui/ui/charts";
 import { curveMonotoneX } from "d3-shape";
+import { PriceVolume } from "@/components/charts/price-volume";
 import type { Recipe } from "@/lib/recipes/types";
 import {
   RECIPE_FORECAST_START,
   recipeDailyData,
   recipeForecastData,
-  recipeMarketData,
   recipeSignalData,
 } from "../recipe-data";
-
-const PRICE_MARGIN = { top: 8, right: 52, bottom: 40, left: 8 };
-
-const formatPrice = (value: number) => `$${Math.round(value)}`;
-
-/** Volume in the bottom quarter; the price axis floor drops so candles sit above it. */
-const VOLUME_DOMAIN: Record<string, YDomainOverride> = {
-  volume: ([, max]) => [0, max * 4],
-  right: ([min, max]) => [min - (max - min) * 0.45, max],
-};
-
-/* ------------------------------------------------------------------ */
-/* Price & volume                                                      */
-/* ------------------------------------------------------------------ */
-
-function PriceVolume() {
-  return (
-    <ComposedChart
-      data={recipeMarketData}
-      margin={PRICE_MARGIN}
-      maxBarSize={9}
-      yDomains={VOLUME_DOMAIN}
-    >
-      <Grid horizontal />
-      <SeriesBar
-        dataKey="volume"
-        fadedOpacity={0.5}
-        fill="color-mix(in oklch, var(--muted-foreground) 35%, transparent)"
-        yAxisId="volume"
-      />
-      <Candlestick widthRatio={0.55} yAxisId="right" />
-      <Line
-        curve={curveMonotoneX}
-        dataKey="average"
-        stroke="var(--chart-1)"
-        strokeWidth={1.5}
-        yAxisId="right"
-      />
-      <YAxis formatValue={formatPrice} orientation="right" yAxisId="right" />
-      <XAxis />
-      <ChartTooltip />
-    </ComposedChart>
-  );
-}
 
 /* ------------------------------------------------------------------ */
 /* Forecast hand-off                                                   */

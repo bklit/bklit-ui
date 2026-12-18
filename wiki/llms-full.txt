@@ -271,56 +271,103 @@ Colours are hex values rather than CSS variables, because React Native has no CS
 **You're not using Expo.** Install `@shopify/react-native-skia`, `react-native-reanimated`, `react-native-gesture-handler` and `react-native-worklets` with your package manager, run `npx pod-install` for iOS, and follow each library's setup guide (Reanimated needs its Babel plugin). Then add the charts as in step 3.
 </doc>
 
-<doc title="Skills" path="../apps/web/content/docs/skills.mdx">
-Skills give AI coding agents project-aware context about Bklit UI. Once installed, your agent knows how to install charts from the `@bklit` registry, import them from the files the CLI wrote, compose and theme them, style them with Bklit's design vocabulary, migrate existing charts, and find the right word for a chart you can only describe.
+<doc title="Skills" path="../apps/web/content/docs/skills/index.mdx">
+import { SkillsInstallCommand } from "@/components/skills-install-command";
 
-For example, you can ask your agent to:
+<div className="scroll-m-24" id="install">
 
-- "Add an area chart with tooltips to my dashboard."
-- "Build a KPI stat card with a revenue sparkline."
-- "Add a sparkline to each row of the pricing table that shows the hovered value."
-- "Give the bar chart rounded tops and a diagonal pattern that matches our theme."
-- "Use a diagonal pattern background that fades out on all sides."
-- "Replace our Recharts line chart with the Bklit one."
-- "Migrate all our shadcn charts to Bklit."
-- "Swap our TanStack Charts KPI sparklines for Bklit sparklines."
-- "Fix the crosshair color on my candlestick chart tooltip."
-- "What's it called when bars are a thin stick with a dot on top?"
-- "I used `stackId` and `ResponsiveContainer` in Recharts. What are the Bklit equivalents?"
+Install all four skills in your project. Your agent picks the right one for each request.
 
-## Install
+<SkillsInstallCommand />
+
+</div>
+
+## Choose a skill
+
+<ComponentsList section="skills" />
+
+Each guide includes a command to install just that skill. If your agent supports slash commands, you can also call a skill by name:
+
+- `/bklit-ui` — Build
+- `/bklit-ui-design` — Design
+- `/bklit-ui-migrate` — Migrate
+- `/bklit-ui-vocabulary` — Vocabulary
+
+## Claude Code plugin
+
+In Claude Code you can install the same four skills as a plugin from the Bklit marketplace instead:
 
 ```bash
-npx skills add bklit/bklit-ui
+/plugin marketplace add bklit/bklit-ui
+/plugin install bklit@bklit-ui
 ```
 
-This installs all four public skills. To install just one, pass `--skill`:
+Or from your terminal:
 
 ```bash
-npx skills add bklit/bklit-ui --skill bklit-ui
-npx skills add bklit/bklit-ui --skill bklit-ui-design
-npx skills add bklit/bklit-ui --skill bklit-ui-migrate
-npx skills add bklit/bklit-ui --skill bklit-ui-vocabulary
+claude plugin marketplace add bklit/bklit-ui
+claude plugin install bklit@bklit-ui
 ```
 
-Your agent loads each skill automatically when a request matches it. Learn more about skills at [skills.sh](https://skills.sh/docs/).
+Plugin skills are namespaced, so you can also call one directly, for example `/bklit:bklit-ui-design`. To pick up new skill versions, run `claude plugin update bklit@bklit-ui` and restart Claude Code. Install the skills one way, either `npx skills add` or the plugin, not both.
 
-## Public skills
+The contributor skills in `.agents/skills/` are not part of the plugin.
 
-| Skill | Use it for |
-|-------|-----------|
-| **bklit-ui** | Installing, importing, composing, theming, and animating charts — the core skill |
-| **bklit-ui-design** | How charts look: patterns and textures, rounded / squircle / 3D bars, edge fades, gradients, loading looks, and matching your app's theme |
-| **bklit-ui-migrate** | Moving from Recharts, shadcn `ChartContainer`, or TanStack Charts to Bklit equivalents, including tiny charts to sparklines |
-| **bklit-ui-vocabulary** | Naming what you mean: turns a loose description, or another library's term, into the precise chart term and the Bklit component or prop that provides it |
+## shadcn MCP server
 
-## What bklit-ui covers
+To let your agent search and install `@bklit` charts directly, set up the shadcn MCP server too. See [MCP](/docs/mcp).
 
-### Project context
+## Learn more
 
-The skill runs `shadcn info --json` to read your project's framework, Tailwind version, aliases, and installed components (agents that don't run the injection are told to run it themselves). If the `@bklit` registry isn't configured, it falls back to adding the namespace or installing by URL.
+- [Installation](/docs/installation) — Set up the `@bklit` registry in your project
+- [MCP](/docs/mcp) — Browse and install charts through the shadcn MCP server
+- [Theming](/docs/theming) — CSS variables and `chartCssVars`
+- [Components](/docs/components) — Chart API reference
+- [Charts gallery](/charts/area-chart) — Interactive examples
+- [Studio](/studio) — Tune props and copy generated code
+- [skills.sh](https://skills.sh/docs/) — Learn more about agent skills
 
-### Installation and imports
+## Contributing to bklit-ui
+
+If you cloned the [bklit-ui repository](https://github.com/bklit/bklit-ui) to contribute, contributor-only skills live in `.agents/skills/` (see `AGENTS.md`):
+
+| Skill | Purpose |
+|-------|---------|
+| **bklit-studio** | Build or edit charts: prototype in `/studio`, edit `packages/studio` and `packages/ui` |
+| **bklit-ship** | Ship a chart from Studio to docs, gallery, and the shadcn registry |
+| **bklit-studio-chart-performance** | Audit and fix Studio chart FPS, pan/zoom jank, and Motion subscriptions |
+| **pr-open** | Commit, push, and open a PR with the bklit-ui checklist |
+| **unit-tests** | Add tests without over-testing |
+
+These skills are marked `internal` in their frontmatter, so `npx skills add bklit/bklit-ui` does not install them — they are for monorepo development only.
+</doc>
+
+<doc title="Build" path="../apps/web/content/docs/skills/build.mdx">
+import { BuildExample } from "@/components/docs/skill-examples";
+import { SkillPrompt } from "@/components/docs/skill-prompt";
+import { SkillsInstallCommand } from "@/components/skills-install-command";
+
+<SkillsInstallCommand skill="bklit-ui" />
+
+Use `bklit-ui` when you know what you want to show but aren't sure which components you need. It covers React on the web and [React Native and Expo](/docs/react-native) (beta).
+
+<SkillPrompt text="/bklit-ui Add a two-week area sparkline to my revenue card. Show the date and revenue as I move across it.">
+  <BuildExample />
+</SkillPrompt>
+
+Move across the sparkline to read a day's revenue. `useSparklineHover` updates the existing card, so the chart doesn't need a separate tooltip.
+
+## Example prompts
+
+<SkillPrompt text="/bklit-ui Plot daily signups as an area chart. Use our existing date field and show the count on hover." />
+
+<SkillPrompt text="/bklit-ui Add a sparkline to each row of the pricing table. Keep the rows the same height." />
+
+## Project context
+
+The skill uses `shadcn info --json` to read your project's framework, Tailwind version, aliases and installed components. If the `@bklit` registry isn't configured, the agent can add the namespace or install by URL.
+
+## Installation and imports
 
 Charts install as source with the shadcn CLI:
 
@@ -330,25 +377,47 @@ npx shadcn@latest add @bklit/line-chart
 
 Files land in `components/charts/`, so imports use your project's alias — for example `@/components/charts/line-chart`, `@/components/charts/tooltip`, and `@/components/charts/chart-context` for `chartCssVars`. After installing, the agent reads the installed source to confirm props, since you own that code.
 
-### Composition and theming
+## Composition and theming
 
-Root chart → `Grid` → series → axes → overlays → `ChartTooltip`; `chartCssVars` for typed tokens; series colors from `--chart-1` … `--chart-5`, which `shadcn add` leaves untouched if your theme already defines them; sequential `--chart-scale-01` … `--chart-scale-05` for heatmaps and choropleths.
+For a typical line chart, the agent starts with `LineChart`, then adds a `Grid`, the series, axes, overlays and `ChartTooltip` in drawing order.
 
-### Tooltips, overlays, animation, and loading
+The agent uses `chartCssVars` for typed tokens. Series colors come from `--chart-1` through `--chart-5`. If your theme already defines them, `shadcn add` leaves them untouched. Heatmaps, choropleths and the globe use a sequential palette from `--chart-scale-01` to `--chart-scale-05`.
 
-`ChartTooltip` props (`content`, `rows`, `indicatorColor`, `dotVariant`, …), legends, markers, reference areas, projection lines, range bands, backgrounds, enter-animation defaults and replay, and the `status="loading"` hand-off.
+You can also ask for custom tooltip rows, markers, reference areas, projections, range bands, enter animations or a loading state with `status="loading"`.
 
-### Catalog
+## Related guides
 
-19 chart items — area, bar (including lollipop and squared bars), line, sparkline (line, area and bar, with `useSparklineHover`), live line, composed, scatter, candlestick, profit/loss line, pie, ring, radial (bars, dots, lines and areas around a clock), radar, gauge (notched, solid and sector dials with rulers, needles, zones and progress dots), heatmap, funnel, sankey, sunburst, and choropleth — plus add-ons (axes, grid, tooltip, crosshair, legend, markers, background, patterns, reference area, projection line, band, trend line, weekends, deadline, bar depth, stat flow) and stat-card blocks, each with install commands and links to [docs](/docs/components), the [charts gallery](/charts/area-chart), and [Studio](/studio).
+- [Design](/docs/skills/design) adapts the chart to your app's visual style.
+- [Vocabulary](/docs/skills/vocabulary) helps you describe the chart you have in mind.
+- Browse [components](/docs/components) and [examples](/charts/area-chart), or try the props in [Studio](/studio).
+</doc>
 
-## What bklit-ui-design covers
+<doc title="Design" path="../apps/web/content/docs/skills/design.mdx">
+import { BarExample } from "@/components/docs/skill-examples";
+import { SkillPrompt } from "@/components/docs/skill-prompt";
+import { SkillsInstallCommand } from "@/components/skills-install-command";
 
-### Reading your app's design
+<SkillsInstallCommand skill="bklit-ui-design" />
+
+Use `bklit-ui-design` when the data is right but the chart feels out of place. Describe the change you want, or point to an existing component to match.
+
+<SkillPrompt text="/bklit-ui-design Give the order bars rounded tops and diagonal hatching. Fade the background pattern at the edges.">
+  <BarExample variant="hatched" />
+</SkillPrompt>
+
+Both charts show the same monthly orders. The second uses `lineCap="round"` on `Bar`, a diagonal `PatternPreset` over the fill and a separate `Background` behind the bars.
+
+## Example prompts
+
+<SkillPrompt text="/bklit-ui-design Match the revenue chart to our dashboard cards in light and dark mode. Reuse our theme tokens." />
+
+<SkillPrompt text="/bklit-ui-design Show the last three days of the line as a dashed forecast. Leave the historical data solid." />
+
+## Reading your app's design
 
 Before styling, the skill runs a small dependency-free script, `detect-design.mjs`, that reports your Tailwind version, color format (oklch or hsl), dark-mode strategy, `--radius`, existing `--chart-*` palette, `components.json` style, and UI primitives. Charts are styled to fit what it finds, using your tokens rather than hardcoded colors.
 
-### Design vocabulary
+## Design vocabulary
 
 Plain-English requests map to exact components and props. For example:
 
@@ -371,75 +440,114 @@ Plain-English requests map to exact components and props. For example:
 | "Line of best fit" / "trend line" | `TrendLine` |
 | "Skeleton while loading" | `status="loading"` with a `pulse` or `sweep` style |
 
-### Recipes, taste, and theming
+## Recipes and theming
 
-Fifteen ready-made compositions from the [charts gallery](/charts/area-chart), opinionated taste rules (one decorative layer, subtle patterns, faded backgrounds, corner style that matches your `--radius`), and theming guidance for light and dark mode, including fixes for Tailwind v3 projects.
+The skill draws on the [charts gallery](/charts/area-chart) for examples of subtle patterns, faded backgrounds and corners that match your `--radius`. It covers light and dark mode, including fixes for Tailwind v3 projects.
 
 When you ask for something Bklit doesn't support, such as a wave or hexagon background preset, the skill says so and offers the closest composition instead of inventing props.
 
-## What bklit-ui-migrate covers
+## Related guides
 
-### Finding your charts
+- [Build](/docs/skills/build) installs and connects a new chart.
+- [Vocabulary](/docs/skills/vocabulary) identifies the parts you want to style.
+- [Theming](/docs/theming) lists the CSS variables you can change.
+</doc>
+
+<doc title="Migrate" path="../apps/web/content/docs/skills/migrate.mdx">
+import { MigrateExample } from "@/components/docs/skill-examples";
+import { SkillPrompt } from "@/components/docs/skill-prompt";
+import { SkillsInstallCommand } from "@/components/skills-install-command";
+
+<SkillsInstallCommand skill="bklit-ui-migrate" />
+
+Use `bklit-ui-migrate` to check what can move to Bklit before changing any files. Start with one chart so you can compare the result with the original.
+
+<SkillPrompt text="/bklit-ui-migrate Replace the tiny Recharts line in my revenue card with a Bklit sparkline. Keep the height and show the hovered day's revenue.">
+  <MigrateExample />
+</SkillPrompt>
+
+`LineSparkline` fills its parent, so the `ResponsiveContainer` wrapper can go. Move across the line to see how `useSparklineHover` feeds the date and value back to the card.
+
+## Example prompts
+
+<SkillPrompt text="/bklit-ui-migrate List our shadcn charts and flag any that need a workaround. Don't edit files yet." />
+
+<SkillPrompt text="/bklit-ui-migrate Convert the TanStack Charts sparklines on the overview page. Keep the current labels and colors." />
+
+## Finding your charts
 
 A dependency-free script, `detect-recharts.mjs`, lists every chart that uses Recharts directly or through shadcn's `components/ui/chart.tsx` (`ChartContainer`, `ChartConfig`, `ChartTooltipContent`), and every TanStack Charts (`@tanstack/charts`) `defineChart` definition. Tiny charts with one series and no axes, such as Recharts' "Tiny" line, area and bar charts or a TanStack KPI sparkline, are flagged as [sparklines](/docs/components/sparkline).
 
-### Planning the migration
+## Planning the migration
 
 Each chart is classified as:
 
-- **Clean**: a direct Bklit equivalent, such as line, area, bar, pie, radar, funnel, or sankey charts, or a tiny chart that becomes a `LineSparkline`, `AreaSparkline`, or `BarSparkline`.
-- **Needs a workaround**: for example numeric x values on a line chart, stacked areas, a fixed y domain, or a tooltip on a sparkline (sparklines show the hovered value through `useSparklineHover` instead). The agent asks before converting these.
-- **Keep on Recharts or TanStack Charts**: no Bklit equivalent yet, such as `Treemap` or `ErrorBar`, or TanStack marks like `dot`, `cell`, or `text`.
+- **Clean**: a direct Bklit equivalent, such as line, area, bar, pie, radar, funnel, or sankey charts, range bars, waterfalls, box plots and error bars on bars, or a tiny chart that becomes a `LineSparkline`, `AreaSparkline`, or `BarSparkline`.
+- **Needs a workaround**: for example numeric x values on a line chart, more than one stack group in a chart, a fixed y domain, or a tooltip on a sparkline (sparklines show the hovered value through `useSparklineHover` instead). The agent asks before converting these.
+- **Keep on Recharts or TanStack Charts**: no Bklit equivalent yet, such as `Treemap` or `ErrorBar` on a line, or TanStack marks like `dot`, `cell`, or `text`.
 
 TanStack Charts coverage focuses on what Bklit supports: sparklines map closely, while full `lineY`, `areaY`, and `barY` charts map to line, area, and bar charts at a high level and need a manual check of scales and axes.
 
-### Converting
+## Converting
 
 Files are converted one at a time: data is reshaped where needed (for example, x values to dates), components and props are mapped, and `ChartConfig` colors and labels carry over to series and tooltip rows. `components/ui/chart.tsx` and the `recharts` or `@tanstack/charts` dependency are removed only once nothing imports them, then the project is typechecked and built.
 
-## What bklit-ui-vocabulary covers
+## Related guides
 
-### Naming what you mean
+- [Migrating from Recharts](/docs/migrating-from-recharts) walks through the changes by hand.
+- [Vocabulary](/docs/skills/vocabulary) translates props from another library.
+- [Design](/docs/skills/design) helps match the original chart's appearance.
+</doc>
+
+<doc title="Vocabulary" path="../apps/web/content/docs/skills/vocabulary.mdx">
+import { BarExample } from "@/components/docs/skill-examples";
+import { SkillPrompt } from "@/components/docs/skill-prompt";
+import { SkillsInstallCommand } from "@/components/skills-install-command";
+
+<SkillsInstallCommand skill="bklit-ui-vocabulary" />
+
+Use `bklit-ui-vocabulary` when you can picture a chart but don't know what to ask for. It also translates names you know from another chart library.
+
+<SkillPrompt text="/bklit-ui-vocabulary What do you call a bar chart where each bar is a thin stick with a dot at the top? Which component draws it?">
+  <BarExample variant="lollipop" />
+</SkillPrompt>
+
+That's a **lollipop chart**. The second example replaces `Bar` with `BarLollipop` inside the same vertical `BarChart`. Each dot marks the value that the top of the bar used to show.
+
+## Example prompts
+
+<SkillPrompt text="/bklit-ui-vocabulary What's the little label on the x-axis that moves with my cursor? How do I hide just that part?" />
+
+<SkillPrompt text="/bklit-ui-vocabulary I used stackId and ResponsiveContainer in Recharts. What are the Bklit equivalents?" />
+
+## Naming what you mean
 
 Describe a chart, a part of a chart or a behavior, and the skill names it, then points to the Bklit piece that provides it. It works like a reverse dictionary for data visualization:
 
 | You say | The term | In Bklit |
 |---------|----------|----------|
 | "The line that follows my mouse" | Crosshair | `ChartTooltip showCrosshair`, `ChartCrosshair` |
+| "The little label on the axis under my cursor" | Axis pill | `ChartTooltip showDatePill` (x-axis), `ChartCrosshair` (y-axis) |
 | "A thin stick with a dot on top" | Lollipop chart | `BarLollipop` |
 | "The shaded min/max range around the line" | Range band | `Band upperKey lowerKey` |
 | "The strip that marks the normal range" | Reference area | `ReferenceArea y1 y2` |
 | "Bars around a clock face" | Radial bar chart | `RadialChart` + `RadialBar` |
 | "Where the forecast reaches the goal" | Goal crossing | `ProjectionLine target` |
+| "A box with a line at the median and dots for odd values" | Box plot | `boxPlotData` + `BarWhisker` + `Bar baseKey` + `BarTick` |
+| "A spinning earth that flattens into a map" | Globe chart, unroll | `GlobeChart autoRotate`, `view="flat"` / `GlobeViewToggle` |
 
-The glossary covers chart types, anatomy, scales and axes, marks, stacking, color, reference and annotation, interaction, motion and loading, and radial geometry. When a chart has no Bklit component, such as a treemap, box plot or stacked area, the skill says so plainly and suggests the nearest option.
+The glossary covers chart types, anatomy, scales and axes, marks, stacking, color, reference and annotation, interaction, motion and loading, maps and globes, and radial geometry. When a chart has no Bklit component, such as a treemap, bullet chart or streamgraph, the skill says so plainly and suggests the nearest option.
 
-### Coming from another library
+## Coming from another library
 
-A crosswalk maps the terms used by Recharts, Nivo, TanStack React Charts, TanStack Charts (`@tanstack/charts`) and d3 to Bklit. You can ask for a chart in the words you already know — "a Bklit bar chart with Nivo's `groupMode="stacked"` and `enableLabel`" — and the agent translates them to `BarChart stacked` and `Bar showValue` before it builds. It also flags false friends, where the same word means different things. For example, Recharts `layout="vertical"` means horizontal bars, a d3 scale's `range` is pixels rather than a value band, and Recharts `barGap` is pixels while Bklit's is a fraction.
+A crosswalk maps the terms used by Recharts, Nivo, TanStack React Charts, TanStack Charts (`@tanstack/charts`) and d3 to Bklit, plus map and globe terms from Mapbox, MapLibre, deck.gl, amCharts, Plotly and Highcharts. You can ask for a chart in the words you already know — "a Bklit bar chart with Nivo's `groupMode="stacked"` and `enableLabel`" — and the agent translates them to `BarChart stacked` and `Bar showValue` before it builds. It also flags false friends, where the same word means different things. For example, Recharts `layout="vertical"` means horizontal bars, a d3 scale's `range` is pixels rather than a value band, and Recharts `barGap` is pixels while Bklit's is a fraction.
 
-## Learn more
+For Recharts there is a full phrasebook: every Recharts component, prop and gallery example ("the Waterfall example", `connectNulls`, a `ReferenceLine` on horizontal bars) mapped to Bklit, marked direct, workaround or missing. It also covers the one rule that trips people up: Recharts names overlay props by screen axis, Bklit by role, so on horizontal bars a Recharts `ReferenceLine x={100}` becomes `Grid highlightRowValues={[100]}`.
 
-- [Installation](/docs/installation) — Set up the `@bklit` registry in your project
-- [Theming](/docs/theming) — CSS variables and `chartCssVars`
-- [Components](/docs/components) — Chart API reference
-- [Charts gallery](/charts/area-chart) — Interactive examples
-- [Studio](/studio) — Tune props and copy generated code
-- [skills.sh](https://skills.sh/docs/) — Learn more about agent skills
+## Related guides
 
-## Contributing to bklit-ui
-
-If you cloned the [bklit-ui repository](https://github.com/bklit/bklit-ui) to contribute, contributor-only skills live in `.agents/skills/` (see `AGENTS.md`):
-
-| Skill | Purpose |
-|-------|---------|
-| **bklit-studio** | Build or edit charts: prototype in `/studio`, edit `packages/studio` and `packages/ui` |
-| **bklit-ship** | Ship a chart from Studio to docs, gallery, and the shadcn registry |
-| **bklit-studio-chart-performance** | Audit and fix Studio chart FPS, pan/zoom jank, and Motion subscriptions |
-| **pr-open** | Commit, push, and open a PR with the bklit-ui checklist |
-| **unit-tests** | Add tests without over-testing |
-
-These skills are marked `internal` in their frontmatter, so `npx skills add bklit/bklit-ui` does not install them — they are for monorepo development only.
+- [Build](/docs/skills/build) turns the term into a working chart.
+- [Migrate](/docs/skills/migrate) converts an existing implementation.
 </doc>
 
 <doc title="Theming" path="../apps/web/content/docs/theming.mdx">

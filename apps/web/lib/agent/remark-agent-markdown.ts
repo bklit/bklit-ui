@@ -19,6 +19,7 @@ import type {
 } from "mdast-util-mdx-jsx";
 import { type Options, toMarkdown } from "mdast-util-to-markdown";
 import type { Processor } from "unified";
+import { skillsInstallCommand } from "../skills-install";
 
 /**
  * Remark plugin that turns a docs page's MDX tree into plain Markdown for
@@ -274,6 +275,14 @@ function convertElement(
     }
     case "InstallationTabs":
       return installation(node);
+    case "SkillsInstallCommand":
+      return [
+        code(skillsInstallCommand(stringAttribute(node, "skill")), "bash"),
+      ];
+    case "SkillPrompt": {
+      const prompt = stringAttribute(node, "text");
+      return prompt ? [code(prompt, "text")] : [];
+    }
     case "PackageManagerTabs":
       return packageManager(node);
     case "Callout":

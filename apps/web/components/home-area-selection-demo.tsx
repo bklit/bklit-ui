@@ -12,7 +12,7 @@ import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 
 /**
- * Homepage demo: a multiplayer-style cursor fades in over the area chart,
+ * Homepage demo: a multiplayer-style cursor fades in over the chart,
  * hovers (tooltip + crosshair), then presses and drags a segment selection.
  *
  * Each frame sends a synthetic mouse event to the chart's interaction layer
@@ -321,16 +321,13 @@ function createPointerBridge(
   return { sync, reset };
 }
 
-function canPlay() {
-  return (
-    window.matchMedia("(hover: hover) and (pointer: fine)").matches &&
-    !window.matchMedia("(prefers-reduced-motion: reduce)").matches
-  );
-}
-
 // --- Component --------------------------------------------------------------
 
-export function HomeAreaSelectionDemo() {
+export function HomeSelectionDemo({
+  onCycleComplete,
+}: {
+  onCycleComplete?: () => void;
+}) {
   const { innerWidth, innerHeight, margin, isLoaded, containerRef } =
     useChartStable();
   const [container, setContainer] = useState<HTMLDivElement | null>(null);
@@ -356,22 +353,14 @@ export function HomeAreaSelectionDemo() {
     const target = svg?.querySelector(":scope > g > rect");
     // Hovering anywhere on the showcase card pauses the demo.
     const hoverRoot =
-      container?.closest<HTMLElement>('[data-slot="frame"]') ?? container;
-    if (
-      !(
-        isLoaded &&
-        cursor &&
-        arrow &&
-        ring &&
-        svg &&
-        target &&
-        hoverRoot &&
-        canPlay()
-      )
-    ) {
+      container?.closest<HTMLElement>("[data-home-demo]") ?? container;
+    if (!(isLoaded && cursor && arrow && ring && svg && target && hoverRoot)) {
       return;
     }
 
+    const autoplay = window.matchMedia(
+      "(hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)"
+    );
     const bridge = createPointerBridge(svg, target, () => geometryRef.current);
     let frame = 0;
     let startTimer = 0;
@@ -426,7 +415,7 @@ export function HomeAreaSelectionDemo() {
 
     const schedule = (delay: number) => {
       window.clearTimeout(startTimer);
-      if (inView && !paused) {
+      if (inView && !paused && autoplay.matches) {
         startTimer = window.setTimeout(play, delay);
       }
     };
@@ -441,14 +430,16 @@ export function HomeAreaSelectionDemo() {
       const tick = (now: number) => {
         elapsed += Math.min(now - last, MAX_FRAME_MS);
         last = now;
-        const next = sample(TIMELINE, elapsed);
+        const finished = elapsed >= TIMELINE.duration;
+        const next = finished ? IDLE : sample(TIMELINE, elapsed);
         bridge.sync(state, next);
         state = next;
         paint(next);
-        if (elapsed < TIMELINE.duration) {
-          frame = requestAnimationFrame(tick);
-        } else {
+        if (finished) {
+          onCycleComplete?.();
           schedule(LOOP_GAP_MS);
+        } else {
+          frame = requestAnimationFrame(tick);
         }
       };
       paint(IDLE);
@@ -474,11 +465,15 @@ export function HomeAreaSelectionDemo() {
     hoverRoot.addEventListener("pointerenter", onEnter);
     hoverRoot.addEventListener("pointerleave", onLeave);
 
+    const restart = () => {
+      stop(true);
+      schedule(START_DELAY_MS);
+    };
+    autoplay.addEventListener("change", restart);
     const observer = new IntersectionObserver(
       ([entry]) => {
-        inView = entry?.isIntersecting === true;
-        stop(true);
-        schedule(START_DELAY_MS);
+        inView = (entry?.intersectionRatio ?? 0) >= 0.6;
+        restart();
       },
       { threshold: 0.6 }
     );
@@ -486,13 +481,14 @@ export function HomeAreaSelectionDemo() {
 
     return () => {
       observer.disconnect();
+      autoplay.removeEventListener("change", restart);
       hoverRoot.removeEventListener("pointerenter", onEnter);
       hoverRoot.removeEventListener("pointerleave", onLeave);
       window.clearTimeout(startTimer);
       cancelAnimationFrame(frame);
       bridge.reset(state, true);
     };
-  }, [isLoaded, container]);
+  }, [isLoaded, container, onCycleComplete]);
 
   if (!container) {
     return null;
@@ -548,7 +544,7 @@ export function HomeAreaSelectionDemo() {
 }
 
 // Keep out of the series reveal clip (the cursor layer itself is a portal).
-(HomeAreaSelectionDemo as unknown as Record<string, boolean>).__isPostOverlay =
+(HomeSelectionDemo as unknown as Record<string, boolean>).__isPostOverlay =
   true;
 
 const percentFormat = new Intl.NumberFormat("en-US", {
