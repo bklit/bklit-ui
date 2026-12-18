@@ -27,6 +27,8 @@
     "@sparticuz/chromium-min": "^149.0.0",
     "@tanstack/charts": "1.1.0",
     "@tanstack/react-virtual": "^3.14.31",
+    "@upstash/ratelimit": "^2.2.4",
+    "@upstash/redis": "^1.41.1",
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
     "d3-geo": "3.1.0",

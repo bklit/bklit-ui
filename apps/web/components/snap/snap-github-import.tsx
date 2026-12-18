@@ -1,6 +1,7 @@
 "use client";
 
 import { type FormEvent, useState } from "react";
+import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import {
@@ -16,6 +17,7 @@ import {
   parseGithubRepo,
   SNAP_GITHUB_METRIC_LABEL,
   SNAP_GITHUB_METRICS,
+  type SnapGithubError,
   type SnapGithubImport,
   type SnapGithubMetric,
 } from "@/lib/snap/github";
@@ -56,11 +58,22 @@ export function SnapGithubImportForm({
       const res = await fetch(
         `/api/share/github?repo=${encodeURIComponent(name)}&metric=${metric}`
       );
-      const body = (await res.json()) as SnapGithubImport & { error?: string };
-      if (!res.ok || body.error) {
+      const body = (await res.json().catch(() => ({}))) as Partial<
+        SnapGithubImport & SnapGithubError
+      >;
+      if (res.status === 429) {
+        // Rate limited: the server's message already says when to retry.
+        const wait = Number(res.headers.get("Retry-After")) || 60;
+        const message =
+          body.error ??
+          `Too many imports. Try again in ${Math.ceil(wait / 60)} min.`;
+        toast.error(message);
+        throw new Error(message);
+      }
+      if (!res.ok || body.error || !body.dataset) {
         throw new Error(body.error ?? "Couldn't reach GitHub.");
       }
-      onImport(body);
+      onImport(body as SnapGithubImport);
       setStatus({ kind: "idle" });
     } catch (error) {
       setStatus({

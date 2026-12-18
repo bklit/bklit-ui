@@ -1,41 +1,81 @@
 import { NextResponse } from "next/server";
 import {
-  fetchGithubSeries,
-  GithubError,
   parseGithubRepo,
   SNAP_GITHUB_METRICS,
+  type SnapGithubError,
   type SnapGithubMetric,
 } from "@/lib/snap/github";
+import {
+  GithubError,
+  importGithubSeries,
+  retryText,
+} from "@/lib/snap/github-server";
+import { createRateLimiter } from "@/lib/snap/rate-limit";
+import { clientIp, isCrossSiteRequest } from "@/lib/snap/request-guard";
+
+/** Any request (cached or not) per client IP per minute. */
+const requestLimiter = createRateLimiter("github-all", 60, 60);
+
+const NO_STORE = { "Cache-Control": "no-store" };
+
+function errorResponse(message: string, status: number, retryAfter?: number) {
+  const body: SnapGithubError = { error: message };
+  const headers: Record<string, string> = { ...NO_STORE };
+  if (retryAfter) {
+    body.retryAfter = retryAfter;
+    headers["Retry-After"] = String(retryAfter);
+  }
+  return NextResponse.json(body, { status, headers });
+}
 
 /**
  * GET /api/share/github?repo=owner/repo&metric=stars
- * A repo's history as a Snap dataset. Uses GITHUB_TOKEN when set (5,000
- * requests/hour instead of 60); responses are cached for an hour.
+ * A repo's history as a Snap dataset (see lib/snap/github-server.ts).
+ * Results sit in the Data Cache for a day and on the CDN for 6 hours.
+ * Guarded by an origin check and per-IP rate limits (lib/snap/rate-limit.ts).
  */
 export async function GET(request: Request) {
+  if (
+    isCrossSiteRequest(request.headers, process.env.NODE_ENV === "development")
+  ) {
+    return errorResponse("Cross-site requests aren't allowed.", 403);
+  }
+
   const params = new URL(request.url).searchParams;
   const repo = parseGithubRepo(params.get("repo") ?? "");
   const metric = params.get("metric") as SnapGithubMetric;
   if (!repo) {
-    return NextResponse.json(
-      { error: "Enter a repo like owner/repo or its GitHub URL." },
-      { status: 400 }
+    return errorResponse(
+      "Enter a repo like owner/repo or its GitHub URL.",
+      400
     );
   }
   if (!SNAP_GITHUB_METRICS.includes(metric)) {
-    return NextResponse.json({ error: "Unknown metric." }, { status: 400 });
+    return errorResponse("Unknown metric.", 400);
   }
+
+  const ip = clientIp(request.headers);
+  const limit = await requestLimiter.limit(ip);
+  if (!limit.success) {
+    return errorResponse(
+      `That's a lot of imports. Try again ${retryText(limit.retryAfter)}.`,
+      429,
+      limit.retryAfter
+    );
+  }
+
   try {
-    const result = await fetchGithubSeries(repo, metric);
+    const { result, cached } = await importGithubSeries(repo, metric, ip);
     return NextResponse.json(result, {
       headers: {
-        "Cache-Control": "public, s-maxage=3600, stale-while-revalidate=86400",
+        "Cache-Control": "public, s-maxage=21600, stale-while-revalidate=86400",
+        "X-Snap-Cache": cached ? "HIT" : "MISS",
       },
     });
   } catch (error) {
-    const status = error instanceof GithubError ? error.status : 502;
-    const message =
-      error instanceof GithubError ? error.message : "Couldn't reach GitHub.";
-    return NextResponse.json({ error: message }, { status });
+    if (error instanceof GithubError) {
+      return errorResponse(error.message, error.status, error.retryAfter);
+    }
+    return errorResponse("Couldn't reach GitHub.", 502);
   }
 }
