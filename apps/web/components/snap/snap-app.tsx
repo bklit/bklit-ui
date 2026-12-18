@@ -9,10 +9,20 @@ import {
   SnapCalloutEditor,
   type SnapCalloutTarget,
 } from "@/components/snap/snap-callouts";
-import { SnapCanvas, type SnapCanvasCopy } from "@/components/snap/snap-canvas";
+import {
+  SnapCanvas,
+  type SnapCanvasCopy,
+  snapEffectivePadding,
+} from "@/components/snap/snap-canvas";
 import { formatSnapValue } from "@/components/snap/snap-chart";
 import { SnapDataPanel } from "@/components/snap/snap-data-panel";
-import { SnapMenuBar } from "@/components/snap/snap-menu-bar";
+import {
+  SNAP_DRAWER_BOTTOM_VH,
+  SNAP_DRAWER_RESERVE,
+  SnapDrawer,
+} from "@/components/snap/snap-drawer";
+import { SnapEditorDrawer } from "@/components/snap/snap-editor-drawer";
+import { SnapMenuBar, type SnapPanel } from "@/components/snap/snap-menu-bar";
 import { SnapShortcutHints } from "@/components/snap/snap-shortcut-hints";
 import { SnapStageGuides } from "@/components/snap/snap-stage-guides";
 import { SNAP_NAME } from "@/lib/snap/brand";
@@ -29,6 +39,7 @@ import {
   SNAP_FORMATS,
   SNAP_LONG_URL_CHARS,
   serializeSnapCallouts,
+  snapSettingsPose,
   snapShareUrl,
   useSnapDataset,
   useSnapSettings,
@@ -37,9 +48,8 @@ import { cn } from "@/lib/utils";
 
 /** Chart entrance length: exports wait for it so the PNG isn't mid-draw. */
 const ENTRANCE_SETTLE_MS = 1600;
-/** Below this the data panel overlays the stage instead of docking. */
-const DOCK_MIN_WIDTH = 960;
-const DATA_PANEL_RESERVE = 380 + 24;
+/** From this width the drawers sit on the right; below, a bottom sheet. */
+const SIDE_DRAWER_MIN_WIDTH = 768;
 
 /** Stage insets: room for the header and floating bar, tighter on phones. */
 function stageInsets(viewportWidth: number) {
@@ -62,6 +72,23 @@ function isTypingTarget(target: EventTarget | null) {
     (target.isContentEditable ||
       target.closest("input, textarea, select, [role='slider']") !== null)
   );
+}
+
+const PANEL_KEYS: Record<string, SnapPanel> = { e: "editor", d: "data" };
+
+/** E / D toggle the Editor / Data drawers (bare keys, outside fields). */
+function panelShortcut(event: KeyboardEvent): SnapPanel | null {
+  if (
+    event.metaKey ||
+    event.ctrlKey ||
+    event.altKey ||
+    event.shiftKey ||
+    event.repeat ||
+    isTypingTarget(event.target)
+  ) {
+    return null;
+  }
+  return PANEL_KEYS[event.key.toLowerCase()] ?? null;
 }
 
 const CALLOUT_DATE = new Intl.DateTimeFormat("en-US", {
@@ -138,7 +165,9 @@ function toastAction(
 export function SnapApp() {
   const [settings, setSettings] = useSnapSettings();
   const { dataset, setDataset } = useSnapDataset();
-  const [dataOpen, setDataOpen] = useState(false);
+  const [panel, setPanel] = useState<SnapPanel | null>(null);
+  /** A view slider / the focus dot is being dragged: no card transition. */
+  const [liveView, setLiveView] = useState(false);
   const [calloutEditor, setCalloutEditor] = useState<{
     target: SnapCalloutTarget;
     at: { x: number; y: number };
@@ -162,11 +191,24 @@ export function SnapApp() {
     [format]
   );
 
+  const pose = snapSettingsPose(settings);
+  const pad = snapEffectivePadding(settings.pad, size.width, size.height);
+  const cardAspect = (size.width - pad * 2) / (size.height - pad * 2);
+
   const insets = stageInsets(viewport.width);
-  const docked = dataOpen && viewport.width >= DOCK_MIN_WIDTH;
-  const availWidth =
-    viewport.width - insets.x * 2 - (docked ? DATA_PANEL_RESERVE : 0);
-  const availHeight = viewport.height - insets.top - insets.bottom;
+  const drawerSide =
+    viewport.width >= SIDE_DRAWER_MIN_WIDTH ? "right" : "bottom";
+  // The open drawer takes its side of the stage, so the whole card stays in
+  // view and previews every edit.
+  const reserveRight =
+    panel && drawerSide === "right" ? SNAP_DRAWER_RESERVE : 0;
+  const reserveBottom =
+    panel && drawerSide === "bottom"
+      ? Math.round(viewport.height * SNAP_DRAWER_BOTTOM_VH) + 12
+      : 0;
+  const stageBottom = reserveBottom || insets.bottom;
+  const availWidth = viewport.width - insets.x * 2 - reserveRight;
+  const availHeight = viewport.height - insets.top - stageBottom;
   const scale = Math.max(
     0.2,
     Math.min(MAX_FIT_SCALE, availWidth / size.width, availHeight / size.height)
@@ -274,6 +316,18 @@ export function SnapApp() {
     }
   }, [dataset, settings]);
 
+  useEffect(() => {
+    const onKeyDown = (event: KeyboardEvent) => {
+      const next = panelShortcut(event);
+      if (next) {
+        event.preventDefault();
+        setPanel((open) => (open === next ? null : next));
+      }
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, []);
+
   // ⌘C copies the image (unless text is selected or a field is focused),
   // ⌘S downloads the PNG, and pasting data anywhere loads it.
   useEffect(() => {
@@ -338,7 +392,10 @@ export function SnapApp() {
 
   return (
     <div className="dark fixed inset-0 overflow-hidden bg-[#0a0a0a] text-foreground">
-      <header className="absolute inset-x-0 top-0 z-20 flex h-14 items-center justify-between px-5">
+      <header
+        className="absolute inset-x-0 top-0 z-20 flex h-14 items-center justify-between px-5"
+        style={{ paddingRight: 20 + reserveRight }}
+      >
         <nav
           aria-label="Breadcrumb"
           className="flex items-center gap-2 text-sm"
@@ -364,8 +421,8 @@ export function SnapApp() {
         className="absolute inset-0 flex items-center justify-center transition-[padding] duration-200 ease-out"
         style={{
           paddingTop: insets.top,
-          paddingBottom: insets.bottom,
-          paddingRight: docked ? DATA_PANEL_RESERVE : 0,
+          paddingBottom: stageBottom,
+          paddingRight: reserveRight,
         }}
       >
         <div
@@ -387,6 +444,7 @@ export function SnapApp() {
               copy={copy}
               dataset={dataset}
               height={size.height}
+              liveView={liveView}
               onCalloutRequest={(target, at) =>
                 setCalloutEditor({ target, at })
               }
@@ -397,6 +455,7 @@ export function SnapApp() {
                 stacked: settings.stacked,
               }}
               padding={settings.pad}
+              pose={pose}
               scale={scale}
               showLegend={settings.legend}
               showLogo={settings.logo}
@@ -413,18 +472,16 @@ export function SnapApp() {
 
       <div
         className="absolute inset-x-3 bottom-4 z-20 flex justify-center transition-[padding] duration-200 ease-out sm:bottom-6"
-        style={{ paddingRight: docked ? DATA_PANEL_RESERVE : 0 }}
+        style={{ paddingRight: reserveRight }}
       >
         <SnapMenuBar
-          dataOpen={dataOpen}
           longLink={hashLength > SNAP_LONG_URL_CHARS}
           onCopyImage={copyImage}
           onCopyLink={copyLink}
-          onDataOpenChange={setDataOpen}
           onDownloadPng={downloadPng}
           onDownloadSvg={() => downloadImage("svg")}
-          onReplay={() => setReplayKey((key) => key + 1)}
-          seriesCount={dataset?.series.length ?? 0}
+          onPanelChange={setPanel}
+          panel={panel}
           setSettings={setSettings}
           settings={settings}
         />
@@ -470,23 +527,45 @@ export function SnapApp() {
         />
       ) : null}
 
-      {dataset ? (
-        <SnapDataPanel
-          dataset={dataset}
-          onClose={() => setDataOpen(false)}
-          onDatasetChange={setDataset}
-          onGithubImport={({ dataset: next, title, sub, note }) => {
-            replaceDataset(next);
-            setSettings({ title, sub, note });
-            toast.success("Imported from GitHub", {
-              id: "snap-github",
-              description: datasetSummary(next),
-            });
-          }}
-          open={dataOpen}
-          seedKey={seedKey}
-        />
-      ) : null}
+      <SnapEditorDrawer
+        cardAspect={cardAspect}
+        dataset={dataset}
+        onLiveChange={setLiveView}
+        onOpenChange={(open) => setPanel(open ? "editor" : null)}
+        onReplay={() => setReplayKey((key) => key + 1)}
+        open={panel === "editor"}
+        pose={pose}
+        seriesCount={dataset?.series.length ?? 0}
+        setSettings={setSettings}
+        settings={settings}
+        side={drawerSide}
+        theme={theme}
+      />
+
+      <SnapDrawer
+        description="Paste from a sheet, a CSV, or JSON rows."
+        fill
+        onOpenChange={(open) => setPanel(open ? "data" : null)}
+        open={panel === "data"}
+        side={drawerSide}
+        title="Data"
+      >
+        {dataset ? (
+          <SnapDataPanel
+            dataset={dataset}
+            onDatasetChange={setDataset}
+            onGithubImport={({ dataset: next, title, sub, note }) => {
+              replaceDataset(next);
+              setSettings({ title, sub, note });
+              toast.success("Imported from GitHub", {
+                id: "snap-github",
+                description: datasetSummary(next),
+              });
+            }}
+            seedKey={seedKey}
+          />
+        ) : null}
+      </SnapDrawer>
     </div>
   );
 }

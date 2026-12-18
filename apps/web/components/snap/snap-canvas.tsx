@@ -31,7 +31,11 @@ import { SnapLogo } from "@/components/snap/snap-logo";
 import { useSnapViewStyle } from "@/components/snap/snap-perspective";
 import { SNAP_WATERMARK } from "@/lib/snap/brand";
 import type { SnapDataset } from "@/lib/snap/dataset";
-import { SNAP_VIEW_ATTR, type SnapView } from "@/lib/snap/perspective";
+import {
+  SNAP_VIEW_ATTR,
+  type SnapPose,
+  type SnapView,
+} from "@/lib/snap/perspective";
 import { type SnapTheme, snapThemeChartVars } from "@/lib/snap/themes";
 import type { SnapCallout, SnapChartType } from "@/lib/snap/url-state";
 import { cn } from "@/lib/utils";
@@ -343,9 +347,15 @@ export function SnapCanvas({
   callouts,
   onCalloutRequest,
   view,
+  pose,
+  liveView = false,
 }: {
-  /** Camera preset for the card; the frame around it stays flat. */
+  /** Camera preset (or `custom`) for the card; the frame stays flat. */
   view: SnapView;
+  /** The pose `view` resolves to (tilt, zoom, focus). */
+  pose: SnapPose;
+  /** A view control is being dragged: no transition on the card. */
+  liveView?: boolean;
   callouts: SnapCallout[];
   /** Right-click on a point (or click a callout): open the editor there. */
   onCalloutRequest: (
@@ -445,7 +455,10 @@ export function SnapCanvas({
   const stat = showStat ? headlineStat(dataset) : null;
   const density = cardDensity(height - pad * 2);
   const backdrop = background ? theme.backdrop : undefined;
-  const viewStyle = useSnapViewStyle(view, width - pad * 2, height - pad * 2);
+  const viewStyle = useSnapViewStyle(pose, width - pad * 2, height - pad * 2, {
+    preset: view !== "custom",
+    live: liveView,
+  });
 
   return (
     <div

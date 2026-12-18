@@ -73,7 +73,7 @@ export function rulesMatch(
 
 const labelClassName = "text-muted-foreground text-xs";
 
-function SelectField({
+export function SelectField({
   control,
   value,
   onChange,
@@ -113,7 +113,7 @@ function SelectField({
   );
 }
 
-function SliderField({
+export function SliderField({
   control,
   value,
   onChange,
@@ -151,7 +151,7 @@ function SliderField({
   );
 }
 
-function ToggleField({
+export function ToggleField({
   label,
   disabled,
   checked,
@@ -238,7 +238,7 @@ function ColorField({
   );
 }
 
-function SegmentedField({
+export function SegmentedField({
   control,
   value,
   onChange,

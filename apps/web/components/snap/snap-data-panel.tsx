@@ -1,6 +1,5 @@
 "use client";
 
-import { Icon } from "@bklitui/icons";
 import { useEffect, useRef, useState } from "react";
 import { SnapGithubImportForm } from "@/components/snap/snap-github-import";
 import { Button } from "@/components/ui/button";
@@ -31,19 +30,16 @@ function summary(result: Extract<ParseResult, { ok: true }>): string {
 }
 
 /**
- * Data editor docked on the right: paste from Sheets/Excel (TSV), CSV, or
- * JSON rows. Parses as you type; the chart only takes a dataset that parsed.
+ * Data editor (hosted in the Data drawer): paste from Sheets/Excel (TSV),
+ * CSV, or JSON rows. Parses as you type; the chart only takes a dataset that
+ * parsed.
  */
 export function SnapDataPanel({
-  open,
-  onClose,
   dataset,
   onDatasetChange,
   onGithubImport,
   seedKey,
 }: {
-  open: boolean;
-  onClose: () => void;
   dataset: SnapDataset;
   onDatasetChange: (dataset: SnapDataset) => void;
   /** A repo's history replaces the data and the card's copy. */
@@ -95,35 +91,7 @@ export function SnapDataPanel({
   };
 
   return (
-    <aside
-      aria-hidden={!open}
-      className={cn(
-        "fixed inset-y-3 right-3 z-30 flex w-[min(380px,calc(100vw-24px))] flex-col overflow-hidden rounded-xl border bg-popover/95 text-popover-foreground shadow-[0_8px_24px_-12px_rgb(0_0_0/0.35)] backdrop-blur-md transition-[translate,opacity] duration-200 ease-out motion-reduce:transition-none",
-        open
-          ? "translate-x-0 opacity-100"
-          : "pointer-events-none translate-x-[calc(100%+24px)] opacity-0"
-      )}
-      inert={!open}
-    >
-      <div className="flex items-center justify-between border-b px-4 py-3">
-        <div>
-          <h2 className="font-medium text-sm">Data</h2>
-          <p className="text-muted-foreground text-xs">
-            Paste from a sheet, a CSV, or JSON rows.
-          </p>
-        </div>
-        <Button
-          aria-label="Close data"
-          className="size-8"
-          onClick={onClose}
-          size="icon"
-          type="button"
-          variant="ghost"
-        >
-          <Icon className="size-4" name="IconCrossSmall" />
-        </Button>
-      </div>
-
+    <div className="flex min-h-0 flex-1 touch-auto flex-col">
       <div className="border-b px-4 py-3">
         <SnapGithubImportForm onImport={onGithubImport} />
       </div>
@@ -132,7 +100,7 @@ export function SnapDataPanel({
         <textarea
           aria-label="Chart data"
           className={cn(
-            "min-h-0 flex-1 resize-none bg-transparent px-4 py-3 font-mono text-[12px] leading-5 outline-none",
+            "min-h-0 flex-1 resize-none bg-transparent px-4 py-3 font-mono text-[12px] leading-5 outline-none max-sm:text-base",
             dragging && "bg-accent/40"
           )}
           onChange={(event) => apply(event.target.value)}
@@ -182,6 +150,6 @@ export function SnapDataPanel({
           </Button>
         </div>
       </div>
-    </aside>
+    </div>
   );
 }
