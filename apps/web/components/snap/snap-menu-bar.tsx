@@ -1,6 +1,6 @@
 "use client";
 
-import { Icon } from "@bklitui/icons";
+import { Icon, type IconName } from "@bklitui/icons";
 import type { ReactNode } from "react";
 import { SnapLogo } from "@/components/snap/snap-logo";
 import { useModKey } from "@/components/snap/snap-shortcut-hints";
@@ -27,7 +27,6 @@ import {
   SegmentedControl,
   SegmentedControlItem,
 } from "@/components/ui/segmented-control";
-import { Spinner } from "@/components/ui/spinner";
 import { Switch } from "@/components/ui/switch";
 import {
   Tooltip,
@@ -174,26 +173,11 @@ function ThemeIcon({ theme }: { theme: SnapTheme }) {
   );
 }
 
-const CHART_TYPE_LABEL: Record<SnapChartType, string> = {
-  line: "Line",
-  area: "Area",
-  bar: "Bar",
+const CHART_TYPES: Record<SnapChartType, { label: string; icon: IconName }> = {
+  line: { label: "Line", icon: "IconTradingViewLine" },
+  area: { label: "Area", icon: "IconTrending5" },
+  bar: { label: "Bar", icon: "IconChart5" },
 };
-
-export type SnapActionStatus = "idle" | "busy" | "done" | "error";
-
-function statusIcon(status: SnapActionStatus, idle: ReactNode) {
-  if (status === "busy") {
-    return <Spinner className="size-4" />;
-  }
-  if (status === "done") {
-    return <Icon className="size-4" name="IconCheckmark1" />;
-  }
-  if (status === "error") {
-    return <Icon className="size-4 text-destructive" name="IconCrossSmall" />;
-  }
-  return idle;
-}
 
 export function SnapMenuBar({
   settings,
@@ -201,9 +185,7 @@ export function SnapMenuBar({
   seriesCount,
   dataOpen,
   onDataOpenChange,
-  copyStatus,
   onCopyImage,
-  linkStatus,
   onCopyLink,
   longLink,
   onDownloadPng,
@@ -215,9 +197,7 @@ export function SnapMenuBar({
   seriesCount: number;
   dataOpen: boolean;
   onDataOpenChange: (open: boolean) => void;
-  copyStatus: SnapActionStatus;
   onCopyImage: () => void;
-  linkStatus: SnapActionStatus;
   onCopyLink: () => void;
   longLink: boolean;
   onDownloadPng: () => void;
@@ -226,6 +206,7 @@ export function SnapMenuBar({
 }) {
   const mod = useModKey();
   const theme = getSnapTheme(settings.theme);
+  const chartType = CHART_TYPES[settings.chart];
   const format = SNAP_FORMATS[settings.format];
   const pngSize = `${format.width * SNAP_PIXEL_RATIO}×${format.height * SNAP_PIXEL_RATIO}`;
 
@@ -277,28 +258,46 @@ export function SnapMenuBar({
         <Divider />
 
         {/* Chart type */}
-        <SegmentedControl
-          aria-label="Chart type"
-          render={
-            <RadioGroupPrimitive
-              onValueChange={(value) =>
-                setSettings({ chart: value as SnapChartType })
-              }
-              value={settings.chart}
-            />
-          }
-          size="sm"
-        >
-          {SNAP_CHART_TYPES.map((type) => (
-            <SegmentedControlItem
-              className="px-2.5 text-xs"
-              key={type}
-              render={<RadioPrimitive.Root value={type} />}
-            >
-              {CHART_TYPE_LABEL[type]}
-            </SegmentedControlItem>
-          ))}
-        </SegmentedControl>
+        <Menu>
+          <MenuTrigger
+            render={
+              <Button
+                aria-label={`Chart type: ${chartType.label}`}
+                className={cn(TEXT_BUTTON, "text-foreground")}
+                size="sm"
+                type="button"
+                variant="ghost"
+              />
+            }
+          >
+            <Icon className="size-4" name={chartType.icon} />
+            <span className="text-xs">{chartType.label}</span>
+            <Icon className="size-4 opacity-60" name="IconChevronDownSmall" />
+          </MenuTrigger>
+          <MenuPopup align="center" className="dark min-w-40" side="top">
+            <MenuGroup>
+              <MenuGroupLabel>Chart</MenuGroupLabel>
+              <MenuRadioGroup
+                onValueChange={(value) =>
+                  setSettings({ chart: value as SnapChartType })
+                }
+                value={settings.chart}
+              >
+                {SNAP_CHART_TYPES.map((type) => (
+                  <MenuRadioItem key={type} value={type}>
+                    <span className="flex items-center gap-2.5">
+                      <Icon
+                        className="size-4 text-muted-foreground"
+                        name={CHART_TYPES[type].icon}
+                      />
+                      {CHART_TYPES[type].label}
+                    </span>
+                  </MenuRadioItem>
+                ))}
+              </MenuRadioGroup>
+            </MenuGroup>
+          </MenuPopup>
+        </Menu>
 
         <Divider />
 
@@ -538,7 +537,7 @@ export function SnapMenuBar({
             type="button"
             variant="ghost"
           >
-            {statusIcon(linkStatus, <Icon name="IconShareOs" />)}
+            <Icon name="IconShareOs" />
           </Button>
         </BarTooltip>
 
@@ -558,11 +557,7 @@ export function SnapMenuBar({
                 />
               }
             >
-              {/* ⌘C copies from anywhere; confirm it here. */}
-              {statusIcon(
-                copyStatus,
-                <Icon className="size-4" name="IconShareArrowDown" />
-              )}
+              <Icon className="size-4" name="IconShareArrowDown" />
             </MenuTrigger>
           </BarTooltip>
           <MenuPopup align="end" className="dark min-w-52" side="top">

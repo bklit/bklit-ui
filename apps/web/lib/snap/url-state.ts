@@ -5,6 +5,7 @@ import {
   decompressFromEncodedURIComponent,
 } from "lz-string";
 import {
+  createSerializer,
   parseAsBoolean,
   parseAsNumberLiteral,
   parseAsString,
@@ -12,7 +13,7 @@ import {
   throttle,
   useQueryStates,
 } from "nuqs";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import { parseSnapData, type SnapDataset } from "@/lib/snap/dataset";
 import {
   SNAP_SAMPLE_CSV,
@@ -117,6 +118,29 @@ const HASH_KEY = "d=";
 /** Past this the link still works, but some apps truncate long URLs. */
 export const SNAP_LONG_URL_CHARS = 8000;
 
+/**
+ * Every setting spelled out, defaults included: the address bar drops
+ * defaults (nuqs `clearOnDefault`), but a shared link must still render the
+ * same chart after a default changes.
+ */
+const serializeSnapSettings = createSerializer(snapSettingsParsers, {
+  clearOnDefault: false,
+});
+
+/** The link "Copy link" shares: all settings in the query, data in the hash. */
+export function snapShareUrl(
+  settings: SnapSettings,
+  dataset: SnapDataset
+): string {
+  const base = `${window.location.origin}${window.location.pathname}`;
+  const query = serializeSnapSettings(base, {
+    ...settings,
+    // An empty value would still print `callouts=`.
+    callouts: settings.callouts || null,
+  });
+  return `${query}#${HASH_KEY}${encodeDataset(dataset)}`;
+}
+
 function encodeDataset(dataset: SnapDataset): string {
   return compressToEncodedURIComponent(JSON.stringify(dataset));
 }
@@ -134,6 +158,12 @@ function decodeHash(hash: string): SnapDataset | null {
   return result.ok ? result.dataset : null;
 }
 
+function writeHash(encoded: string) {
+  const url = new URL(window.location.href);
+  url.hash = `${HASH_KEY}${encoded}`;
+  window.history.replaceState(window.history.state, "", url);
+}
+
 function sampleDataset(): SnapDataset {
   const result = parseSnapData(SNAP_SAMPLE_CSV);
   if (!result.ok) {
@@ -147,40 +177,29 @@ const HASH_WRITE_DELAY_MS = 300;
 /**
  * The dataset, mirrored into `#d=<lz-string>`. Reads the hash once on mount
  * (so a shared link opens the same chart) and writes it back, debounced, on
- * every change. `null` until mounted so SSR and the first client render
- * agree.
+ * every change, the sample included, so the address bar is always a working
+ * link. `null` until mounted so SSR and the first client render agree.
  */
 export function useSnapDataset() {
-  const [dataset, setDatasetState] = useState<SnapDataset | null>(null);
+  const [dataset, setDataset] = useState<SnapDataset | null>(null);
   const [fromLink, setFromLink] = useState(false);
-  const writeTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   useEffect(() => {
     const linked = decodeHash(window.location.hash);
     setFromLink(linked !== null);
-    setDatasetState(linked ?? sampleDataset());
+    setDataset(linked ?? sampleDataset());
   }, []);
 
-  useEffect(
-    () => () => {
-      if (writeTimer.current) {
-        clearTimeout(writeTimer.current);
-      }
-    },
-    []
-  );
-
-  const setDataset = useCallback((next: SnapDataset) => {
-    setDatasetState(next);
-    if (writeTimer.current) {
-      clearTimeout(writeTimer.current);
+  useEffect(() => {
+    if (!dataset) {
+      return;
     }
-    writeTimer.current = setTimeout(() => {
-      const url = new URL(window.location.href);
-      url.hash = `${HASH_KEY}${encodeDataset(next)}`;
-      window.history.replaceState(window.history.state, "", url);
-    }, HASH_WRITE_DELAY_MS);
-  }, []);
+    const timer = setTimeout(
+      () => writeHash(encodeDataset(dataset)),
+      HASH_WRITE_DELAY_MS
+    );
+    return () => clearTimeout(timer);
+  }, [dataset]);
 
   return { dataset, setDataset, fromLink };
 }

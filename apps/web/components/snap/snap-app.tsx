@@ -3,6 +3,7 @@
 import { useReducedMotion } from "motion/react";
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { toast } from "sonner";
 import { BklitLogo } from "@/components/icons/bklit";
 import {
   SnapCalloutEditor,
@@ -11,10 +12,7 @@ import {
 import { SnapCanvas, type SnapCanvasCopy } from "@/components/snap/snap-canvas";
 import { formatSnapValue } from "@/components/snap/snap-chart";
 import { SnapDataPanel } from "@/components/snap/snap-data-panel";
-import {
-  type SnapActionStatus,
-  SnapMenuBar,
-} from "@/components/snap/snap-menu-bar";
+import { SnapMenuBar } from "@/components/snap/snap-menu-bar";
 import { SnapShortcutHints } from "@/components/snap/snap-shortcut-hints";
 import { SnapStageGuides } from "@/components/snap/snap-stage-guides";
 import { SNAP_NAME } from "@/lib/snap/brand";
@@ -31,6 +29,7 @@ import {
   SNAP_FORMATS,
   SNAP_LONG_URL_CHARS,
   serializeSnapCallouts,
+  snapShareUrl,
   useSnapDataset,
   useSnapSettings,
 } from "@/lib/snap/url-state";
@@ -38,7 +37,6 @@ import { cn } from "@/lib/utils";
 
 /** Chart entrance length: exports wait for it so the PNG isn't mid-draw. */
 const ENTRANCE_SETTLE_MS = 1600;
-const STATUS_RESET_MS = 1600;
 /** Below this the data panel overlays the stage instead of docking. */
 const DOCK_MIN_WIDTH = 960;
 const DATA_PANEL_RESERVE = 380 + 24;
@@ -102,32 +100,39 @@ function useViewportSize() {
   return size;
 }
 
-function useActionStatus() {
-  const [status, setStatus] = useState<SnapActionStatus>("idle");
-  const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
-  useEffect(
-    () => () => {
-      if (timer.current) {
-        clearTimeout(timer.current);
-      }
-    },
-    []
-  );
-  const run = useCallback(async (action: () => Promise<void>) => {
-    if (timer.current) {
-      clearTimeout(timer.current);
-    }
-    setStatus("busy");
-    try {
-      await action();
-      setStatus("done");
-    } catch (error) {
+function errorMessage(error: unknown) {
+  return error instanceof Error ? error.message : undefined;
+}
+
+function datasetSummary(dataset: SnapDataset) {
+  const rows = dataset.rows.length;
+  const series = dataset.series.length;
+  return `${series} series · ${rows} row${rows === 1 ? "" : "s"}`;
+}
+
+/**
+ * Loading → success / error toast for an export. One id per action, so
+ * mashing ⌘S updates the toast instead of stacking new ones.
+ */
+function toastAction(
+  id: string,
+  work: () => Promise<void>,
+  copy: {
+    loading: string;
+    success: string;
+    description?: string;
+    error: string;
+  }
+) {
+  toast.promise(work, {
+    id,
+    loading: copy.loading,
+    success: { message: copy.success, description: copy.description },
+    error: (error: unknown) => {
       console.error(error);
-      setStatus("error");
-    }
-    timer.current = setTimeout(() => setStatus("idle"), STATUS_RESET_MS);
-  }, []);
-  return [status, run] as const;
+      return { message: copy.error, description: errorMessage(error) };
+    },
+  });
 }
 
 export function SnapApp() {
@@ -140,9 +145,6 @@ export function SnapApp() {
   } | null>(null);
   const [seedKey, setSeedKey] = useState(0);
   const [replayKey, setReplayKey] = useState(0);
-  const [copyStatus, runCopy] = useActionStatus();
-  const [linkStatus, runLink] = useActionStatus();
-  const [, runDownload] = useActionStatus();
   const [hashLength, setHashLength] = useState(0);
   const canvasRef = useRef<HTMLDivElement>(null);
   const mountedAt = useRef(0);
@@ -204,43 +206,73 @@ export function SnapApp() {
     if (!el) {
       return;
     }
-    runCopy(async () => {
-      await settle();
-      await copySnapPng(el, size);
-    });
-  }, [runCopy, settle, size]);
+    toastAction(
+      "snap-copy-image",
+      async () => {
+        await settle();
+        await copySnapPng(el, size);
+      },
+      {
+        loading: "Copying image…",
+        success: "Image copied",
+        description: "Paste it into a post, doc or chat.",
+        error: "Couldn't copy the image",
+      }
+    );
+  }, [settle, size]);
 
-  const downloadPng = useCallback(() => {
-    const el = canvasRef.current;
-    if (!el) {
+  const downloadImage = useCallback(
+    (ext: "png" | "svg") => {
+      const el = canvasRef.current;
+      if (!el) {
+        return;
+      }
+      const filename = snapFilename(settings.title, ext);
+      const label = ext.toUpperCase();
+      toastAction(
+        `snap-download-${ext}`,
+        async () => {
+          await settle();
+          await (ext === "png" ? downloadSnapPng : downloadSnapSvg)(
+            el,
+            size,
+            filename
+          );
+        },
+        {
+          loading: `Rendering ${label}…`,
+          success: `${label} saved`,
+          description: filename,
+          error: `Couldn't save the ${label}`,
+        }
+      );
+    },
+    [settle, size, settings.title]
+  );
+  const downloadPng = useCallback(() => downloadImage("png"), [downloadImage]);
+
+  const copyLink = useCallback(async () => {
+    if (!dataset) {
       return;
     }
-    const filename = snapFilename(settings.title, "png");
-    runDownload(async () => {
-      await settle();
-      await downloadSnapPng(el, size, filename);
-    });
-  }, [runDownload, settle, size, settings.title]);
-
-  const downloadSvg = useCallback(() => {
-    const el = canvasRef.current;
-    if (!el) {
-      return;
+    const url = snapShareUrl(settings, dataset);
+    try {
+      await navigator.clipboard.writeText(url);
+      toast.success("Link copied", {
+        id: "snap-copy-link",
+        description:
+          url.length > SNAP_LONG_URL_CHARS
+            ? "It's long (the data rides along); some apps may cut it."
+            : "The chart and its data live in the link.",
+      });
+    } catch (error) {
+      console.error(error);
+      toast.error("Couldn't copy the link", {
+        id: "snap-copy-link",
+        description: errorMessage(error),
+      });
     }
-    const filename = snapFilename(settings.title, "svg");
-    runDownload(async () => {
-      await settle();
-      await downloadSnapSvg(el, size, filename);
-    });
-  }, [runDownload, settle, size, settings.title]);
-
-  const copyLink = useCallback(() => {
-    runLink(async () => {
-      // The hash write is debounced; give it a beat to land.
-      await wait(350);
-      await navigator.clipboard.writeText(window.location.href);
-    });
-  }, [runLink]);
+  }, [dataset, settings]);
 
   // ⌘C copies the image (unless text is selected or a field is focused),
   // ⌘S downloads the PNG, and pasting data anywhere loads it.
@@ -272,10 +304,22 @@ export function SnapApp() {
         return;
       }
       const text = event.clipboardData?.getData("text/plain") ?? "";
+      if (!text.trim()) {
+        return;
+      }
+      event.preventDefault();
       const parsed = parseSnapData(text);
       if (parsed.ok) {
-        event.preventDefault();
         replaceDataset(parsed.dataset);
+        toast.success("Data pasted", {
+          id: "snap-paste",
+          description: datasetSummary(parsed.dataset),
+        });
+      } else {
+        toast.error("Couldn't read that data", {
+          id: "snap-paste",
+          description: parsed.message,
+        });
       }
     };
     window.addEventListener("keydown", onKeyDown);
@@ -371,15 +415,13 @@ export function SnapApp() {
         style={{ paddingRight: docked ? DATA_PANEL_RESERVE : 0 }}
       >
         <SnapMenuBar
-          copyStatus={copyStatus}
           dataOpen={dataOpen}
-          linkStatus={linkStatus}
           longLink={hashLength > SNAP_LONG_URL_CHARS}
           onCopyImage={copyImage}
           onCopyLink={copyLink}
           onDataOpenChange={setDataOpen}
           onDownloadPng={downloadPng}
-          onDownloadSvg={downloadSvg}
+          onDownloadSvg={() => downloadImage("svg")}
           onReplay={() => setReplayKey((key) => key + 1)}
           seriesCount={dataset?.series.length ?? 0}
           setSettings={setSettings}
@@ -435,6 +477,10 @@ export function SnapApp() {
           onGithubImport={({ dataset: next, title, sub, note }) => {
             replaceDataset(next);
             setSettings({ title, sub, note });
+            toast.success("Imported from GitHub", {
+              id: "snap-github",
+              description: datasetSummary(next),
+            });
           }}
           open={dataOpen}
           seedKey={seedKey}
