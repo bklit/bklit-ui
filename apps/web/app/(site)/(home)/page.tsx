@@ -3,7 +3,6 @@ import { DesignHeroCanvas } from "@/components/design/design-hero-canvas";
 import { HomeAgentSkills } from "@/components/design/home-agent-skills";
 import { HomeFaqSection } from "@/components/design/home-faq-section";
 import { HomeHeroSection } from "@/components/design/home-hero-section";
-import { HomeShowcaseSection } from "@/components/design/home-showcase-section";
 import { HomeSponsorsSection } from "@/components/design/home-sponsors-section";
 import { HomeTestimonialsSection } from "@/components/design/home-testimonials-section";
 import {
@@ -11,6 +10,7 @@ import {
   siteContainerClassName,
 } from "@/components/design/site-chrome";
 import { UsedBySection } from "@/components/design/used-by-section";
+import { HomeShowcaseSection } from "@/components/home-showcase/home-showcase-section";
 import { JsonLd } from "@/components/seo/json-ld";
 import {
   homeOgImages,
@@ -55,7 +55,7 @@ export default function HomePage() {
       <SiteDivider />
       <HomeAgentSkills />
       <SiteDivider />
-      <HomeShowcaseSection className="pb-8 md:pb-12" />
+      <HomeShowcaseSection />
       <SiteDivider />
       <UsedBySection />
       <SiteDivider />

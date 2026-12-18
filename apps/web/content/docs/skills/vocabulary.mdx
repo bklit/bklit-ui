@@ -1,0 +1,54 @@
+---
+title: Vocabulary
+description: Describe a chart part and find its name and Bklit prop.
+seoTitle: Find chart terms with the bklit-ui-vocabulary skill
+---
+
+import { BarExample } from "@/components/docs/skill-examples";
+import { SkillPrompt } from "@/components/docs/skill-prompt";
+import { SkillsInstallCommand } from "@/components/skills-install-command";
+
+<SkillsInstallCommand skill="bklit-ui-vocabulary" />
+
+Use `bklit-ui-vocabulary` when you can picture a chart but don't know what to ask for. It also translates names you know from another chart library.
+
+<SkillPrompt text="/bklit-ui-vocabulary What do you call a bar chart where each bar is a thin stick with a dot at the top? Which component draws it?">
+  <BarExample variant="lollipop" />
+</SkillPrompt>
+
+That's a **lollipop chart**. The second example replaces `Bar` with `BarLollipop` inside the same vertical `BarChart`. Each dot marks the value that the top of the bar used to show.
+
+## Example prompts
+
+<SkillPrompt text="/bklit-ui-vocabulary What's the little label on the x-axis that moves with my cursor? How do I hide just that part?" />
+
+<SkillPrompt text="/bklit-ui-vocabulary I used stackId and ResponsiveContainer in Recharts. What are the Bklit equivalents?" />
+
+## Naming what you mean
+
+Describe a chart, a part of a chart or a behavior, and the skill names it, then points to the Bklit piece that provides it. It works like a reverse dictionary for data visualization:
+
+| You say | The term | In Bklit |
+|---------|----------|----------|
+| "The line that follows my mouse" | Crosshair | `ChartTooltip showCrosshair`, `ChartCrosshair` |
+| "The little label on the axis under my cursor" | Axis pill | `ChartTooltip showDatePill` (x-axis), `ChartCrosshair` (y-axis) |
+| "A thin stick with a dot on top" | Lollipop chart | `BarLollipop` |
+| "The shaded min/max range around the line" | Range band | `Band upperKey lowerKey` |
+| "The strip that marks the normal range" | Reference area | `ReferenceArea y1 y2` |
+| "Bars around a clock face" | Radial bar chart | `RadialChart` + `RadialBar` |
+| "Where the forecast reaches the goal" | Goal crossing | `ProjectionLine target` |
+| "A box with a line at the median and dots for odd values" | Box plot | `boxPlotData` + `BarWhisker` + `Bar baseKey` + `BarTick` |
+| "A spinning earth that flattens into a map" | Globe chart, unroll | `GlobeChart autoRotate`, `view="flat"` / `GlobeViewToggle` |
+
+The glossary covers chart types, anatomy, scales and axes, marks, stacking, color, reference and annotation, interaction, motion and loading, maps and globes, and radial geometry. When a chart has no Bklit component, such as a treemap, bullet chart or streamgraph, the skill says so plainly and suggests the nearest option.
+
+## Coming from another library
+
+A crosswalk maps the terms used by Recharts, Nivo, TanStack React Charts, TanStack Charts (`@tanstack/charts`) and d3 to Bklit, plus map and globe terms from Mapbox, MapLibre, deck.gl, amCharts, Plotly and Highcharts. You can ask for a chart in the words you already know — "a Bklit bar chart with Nivo's `groupMode="stacked"` and `enableLabel`" — and the agent translates them to `BarChart stacked` and `Bar showValue` before it builds. It also flags false friends, where the same word means different things. For example, Recharts `layout="vertical"` means horizontal bars, a d3 scale's `range` is pixels rather than a value band, and Recharts `barGap` is pixels while Bklit's is a fraction.
+
+For Recharts there is a full phrasebook: every Recharts component, prop and gallery example ("the Waterfall example", `connectNulls`, a `ReferenceLine` on horizontal bars) mapped to Bklit, marked direct, workaround or missing. It also covers the one rule that trips people up: Recharts names overlay props by screen axis, Bklit by role, so on horizontal bars a Recharts `ReferenceLine x={100}` becomes `Grid highlightRowValues={[100]}`.
+
+## Related guides
+
+- [Build](/docs/skills/build) turns the term into a working chart.
+- [Migrate](/docs/skills/migrate) converts an existing implementation.

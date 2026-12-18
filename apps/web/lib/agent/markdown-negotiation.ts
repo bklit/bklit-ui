@@ -97,6 +97,7 @@ export const KNOWN_TOP_LEVEL_SEGMENTS: ReadonlySet<string> = new Set([
   "recipes",
   "share",
   "showcase",
+  "skills",
   "studio",
   // app/ metadata files
   "apple-icon.png",

@@ -137,8 +137,9 @@ function SidebarFolder({
   node: PageTree.Folder;
   pathname: string;
 }) {
-  const isChildActive = hasActiveChild(node, pathname);
-  const [isOpen, setIsOpen] = useState(node.defaultOpen ?? isChildActive);
+  const [openOverride, setIsOpen] = useState<boolean>();
+  const isOpen =
+    openOverride ?? node.defaultOpen ?? hasActiveChild(node, pathname);
 
   const indexPage = node.index;
   const isIndexActive = indexPage?.url === pathname;

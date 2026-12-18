@@ -93,6 +93,15 @@ export default function sitemap(): MetadataRoute.Sitemap {
       priority: 0.8,
     },
     {
+      url: `${SITE_URL}/skills`,
+      lastModified: gitLastModified([
+        "app/(site)/(home)/skills",
+        "components/skills",
+      ]),
+      changeFrequency: "monthly",
+      priority: 0.8,
+    },
+    {
       url: `${SITE_URL}/showcase`,
       lastModified: gitLastModified([
         "app/(site)/(home)/showcase",

@@ -7,7 +7,7 @@ const pages: SearchLink[] = [
   ["Home", "/"],
   ...siteHeaderNavLinks.map(({ text, url }): SearchLink => [text, url]),
   ["React Native", "/docs/react-native"],
-  ["Agent Skills", "/docs/skills"],
+  ["Agent Skills", "/skills"],
   ["Theming", "/docs/theming"],
   ["Chart Studio", "/studio"],
 ];

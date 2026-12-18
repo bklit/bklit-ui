@@ -1,0 +1,74 @@
+---
+title: Skills
+description: Teach your coding agent to build, style and migrate charts using your project's components and theme.
+seoTitle: Agent Skills for React Charts
+---
+
+import { SkillsInstallCommand } from "@/components/skills-install-command";
+
+<div className="scroll-m-24" id="install">
+
+Install all four skills in your project. Your agent picks the right one for each request.
+
+<SkillsInstallCommand />
+
+</div>
+
+## Choose a skill
+
+<ComponentsList section="skills" />
+
+Each guide includes a command to install just that skill. If your agent supports slash commands, you can also call a skill by name:
+
+- `/bklit-ui` — Build
+- `/bklit-ui-design` — Design
+- `/bklit-ui-migrate` — Migrate
+- `/bklit-ui-vocabulary` — Vocabulary
+
+## Claude Code plugin
+
+In Claude Code you can install the same four skills as a plugin from the Bklit marketplace instead:
+
+```bash
+/plugin marketplace add bklit/bklit-ui
+/plugin install bklit@bklit-ui
+```
+
+Or from your terminal:
+
+```bash
+claude plugin marketplace add bklit/bklit-ui
+claude plugin install bklit@bklit-ui
+```
+
+Plugin skills are namespaced, so you can also call one directly, for example `/bklit:bklit-ui-design`. To pick up new skill versions, run `claude plugin update bklit@bklit-ui` and restart Claude Code. Install the skills one way, either `npx skills add` or the plugin, not both.
+
+The contributor skills in `.agents/skills/` are not part of the plugin.
+
+## shadcn MCP server
+
+To let your agent search and install `@bklit` charts directly, set up the shadcn MCP server too. See [MCP](/docs/mcp).
+
+## Learn more
+
+- [Installation](/docs/installation) — Set up the `@bklit` registry in your project
+- [MCP](/docs/mcp) — Browse and install charts through the shadcn MCP server
+- [Theming](/docs/theming) — CSS variables and `chartCssVars`
+- [Components](/docs/components) — Chart API reference
+- [Charts gallery](/charts/area-chart) — Interactive examples
+- [Studio](/studio) — Tune props and copy generated code
+- [skills.sh](https://skills.sh/docs/) — Learn more about agent skills
+
+## Contributing to bklit-ui
+
+If you cloned the [bklit-ui repository](https://github.com/bklit/bklit-ui) to contribute, contributor-only skills live in `.agents/skills/` (see `AGENTS.md`):
+
+| Skill | Purpose |
+|-------|---------|
+| **bklit-studio** | Build or edit charts: prototype in `/studio`, edit `packages/studio` and `packages/ui` |
+| **bklit-ship** | Ship a chart from Studio to docs, gallery, and the shadcn registry |
+| **bklit-studio-chart-performance** | Audit and fix Studio chart FPS, pan/zoom jank, and Motion subscriptions |
+| **pr-open** | Commit, push, and open a PR with the bklit-ui checklist |
+| **unit-tests** | Add tests without over-testing |
+
+These skills are marked `internal` in their frontmatter, so `npx skills add bklit/bklit-ui` does not install them — they are for monorepo development only.

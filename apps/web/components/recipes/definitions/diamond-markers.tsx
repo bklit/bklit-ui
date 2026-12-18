@@ -89,7 +89,7 @@ function DiamondTooltipContent({ items }: { items: DiamondMarker[] }) {
     return null;
   }
   return (
-    <div className="mt-2 space-y-1 border-chart-tooltip-muted border-t pt-2">
+    <div className="mt-2 space-y-1 border-t pt-2">
       {active.map((marker) => (
         <div
           className="flex items-center gap-2 text-chart-tooltip-foreground text-sm"
@@ -213,7 +213,7 @@ function DiamondTooltipContent({ items }: { items: DiamondMarker[] }) {
     return null;
   }
   return (
-    <div className="mt-2 space-y-1 border-chart-tooltip-muted border-t pt-2">
+    <div className="mt-2 space-y-1 border-t pt-2">
       {active.map((marker) => (
         <div
           className="flex items-center gap-2 text-chart-tooltip-foreground text-sm"

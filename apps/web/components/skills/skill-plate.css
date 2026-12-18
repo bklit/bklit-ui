@@ -1,0 +1,25 @@
+[data-plotter="skill"] {
+  stroke: var(--plotter-ink, currentColor);
+}
+
+[data-plotter="skill"] :is(path, circle, ellipse) {
+  vector-effect: non-scaling-stroke;
+}
+
+[data-plotter="skill"] [data-plotter-role="primary"] {
+  stroke-width: var(--plotter-stroke-primary, 1);
+  opacity: var(--plotter-opacity-primary, 1);
+  stroke-dasharray: none;
+}
+
+[data-plotter="skill"] [data-plotter-role="secondary"] {
+  stroke-width: var(--plotter-stroke-secondary, 1);
+  opacity: var(--plotter-opacity-secondary, 0.32);
+  stroke-dasharray: none;
+}
+
+[data-plotter="skill"] [data-plotter-role="guide"] {
+  stroke-width: var(--plotter-stroke-guide, 1);
+  opacity: var(--plotter-opacity-guide, 0.14);
+  stroke-dasharray: none;
+}

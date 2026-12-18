@@ -23,7 +23,7 @@ export function HomeAgentSkills() {
       <h2 id="agent-skills-heading">
         <Link
           className="inline-flex items-center gap-1 font-medium text-sm hover:underline"
-          href="/docs/skills"
+          href="/skills"
         >
           Built for coding agents
           <Icon

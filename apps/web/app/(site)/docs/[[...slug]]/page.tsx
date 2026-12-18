@@ -5,6 +5,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import type { ComponentType } from "react";
 import { isChartSlug } from "@/components/charts/chart-slugs";
+import { ComponentGallery } from "@/components/docs/component-gallery/gallery";
 import { ComponentPreview } from "@/components/docs/component-preview";
 import { ComponentShowcase } from "@/components/docs/component-showcase";
 import { ComponentsList } from "@/components/docs/components-list";
@@ -90,6 +91,28 @@ export default async function Page(props: {
     },
     breadcrumbJsonLd(docsBreadcrumbs(slugs, data.title)),
   ];
+  const actions = (
+    <PageActions
+      content={pageMarkdown}
+      markdownPath={docsMarkdownPath(page.url)}
+      title={data.title}
+      url={page.url}
+    />
+  );
+
+  if (page.url === "/docs/components") {
+    return (
+      <div className="component-index" data-slot="docs">
+        <JsonLd data={jsonLd} />
+        <MDX
+          components={{
+            ComponentsList: () => <ComponentGallery actions={actions} />,
+          }}
+        />
+        <PageFooter next={neighbours.next} previous={neighbours.previous} />
+      </div>
+    );
+  }
 
   // Layout adapted from coss ui docs (https://coss.com/ui, MIT): the article
   // sits in a Frame on the tinted docs canvas; prev/next live in the frame foot.
@@ -121,12 +144,7 @@ export default async function Page(props: {
                     </p>
                   )}
                   <div className="@min-[38rem]:col-start-2 @min-[38rem]:row-start-1 @min-[38rem]:mt-1 mt-2 flex flex-wrap items-center gap-2">
-                    <PageActions
-                      content={pageMarkdown}
-                      markdownPath={docsMarkdownPath(page.url)}
-                      title={data.title}
-                      url={page.url}
-                    />
+                    {actions}
                   </div>
                 </div>
               </header>

@@ -189,10 +189,6 @@ import {
   composedFeaturedLayers,
 } from "@/components/charts/composed-featured";
 import {
-  RadialDitherExample,
-  radialDitherCode,
-} from "@/components/charts/dither-examples";
-import {
   type EditableData,
   editableData,
 } from "@/components/charts/editable-data";
@@ -7043,18 +7039,7 @@ function makeGaugeExamples(): ChartExample[] {
 }
 
 function makeRadialExamples(): ChartExample[] {
-  return [
-    ...radialChartVariants.map((variant) => ({ ...variant })),
-    {
-      title: "Radial Chart - Dither",
-      description:
-        "Stacked radial bars dithered from sparse at the hub to solid at the rim",
-      code: radialDitherCode,
-      footer:
-        "RadialChart draws around (0, 0): read `innerRadius` / `outerRadius` from `useRadialChart()` and pass them to `DitherPattern`. Url fills don't paint HTML swatches, so this drops `RadialLegend`.",
-      render: () => <RadialDitherExample />,
-    },
-  ];
+  return radialChartVariants.map((variant) => ({ ...variant }));
 }
 
 const SANKEY_DITHER_COLORS = [

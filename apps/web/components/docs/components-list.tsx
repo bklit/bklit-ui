@@ -1,6 +1,8 @@
 import { getChartIllustration } from "@/components/illustrations/chart-illustrations";
 import { IllustrationCard } from "@/components/illustrations/illustration-card";
+import { SkillIllustration } from "@/components/illustrations/skill-illustrations";
 import { source } from "@/lib/source";
+import { cn } from "@/lib/utils";
 
 /**
  * Illustrated index grid for a docs section. Defaults to chart components;
@@ -9,7 +11,7 @@ import { source } from "@/lib/source";
 export function ComponentsList({
   section = "components",
 }: {
-  section?: "components" | "utility";
+  section?: "components" | "utility" | "skills";
 }) {
   // Get pages directly from source
   const pages = source
@@ -18,12 +20,23 @@ export function ComponentsList({
     .sort((a, b) => (a.data.title ?? "").localeCompare(b.data.title ?? ""));
 
   return (
-    <div className="not-prose grid gap-6 pt-2 sm:grid-cols-2 xl:grid-cols-3">
+    <div
+      className={cn(
+        "not-prose grid gap-6 pt-2 sm:grid-cols-2",
+        section !== "skills" && "xl:grid-cols-3"
+      )}
+    >
       {pages.map((page) => (
         <IllustrationCard
           description={page.data.description}
           href={page.url}
-          illustration={getChartIllustration(page.slugs.at(-1) ?? "")}
+          illustration={
+            section === "skills" ? (
+              <SkillIllustration slug={page.slugs[1] ?? ""} />
+            ) : (
+              getChartIllustration(page.slugs.at(-1) ?? "")
+            )
+          }
           key={page.url}
           title={page.data.title ?? ""}
         />
