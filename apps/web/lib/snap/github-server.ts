@@ -16,10 +16,10 @@ import {
 import { createRateLimiter } from "@/lib/snap/rate-limit";
 
 /*
- * Server side of the Snap GitHub import. One uncached import costs ~2–14
- * GitHub calls (stars / PRs sample 12 pages), so the finished result is kept
- * in Next's Data Cache for a day per (lowercased repo, metric): repeats cost
- * no GitHub calls on any instance.
+ * Server side of the Snap GitHub import. One uncached import costs ~2–21
+ * GitHub calls (stars read up to 20 history pages, PRs sample 12), so the
+ * finished result is kept in Next's Data Cache for a day per (lowercased
+ * repo, metric): repeats cost no GitHub calls on any instance.
  *
  * No conditional requests (ETag / If-None-Match): GitHub's 304s are free, but
  * Next's Data Cache keeps neither the ETag nor the body we'd revalidate, so
@@ -28,8 +28,11 @@ import { createRateLimiter } from "@/lib/snap/rate-limit";
  */
 
 const API = "https://api.github.com";
-/** Pages sampled for stars / PRs: enough for a smooth curve, light on rate limit. */
+/** Pages sampled for PRs: enough for a smooth curve, light on rate limit. */
 const SAMPLE_PAGES = 12;
+/** Star history pages (30 weeks each) fetched at most: ~11.5 years. */
+const STAR_HISTORY_MAX_PAGES = 20;
+const WEEK_MS = 7 * 86_400_000;
 /** GitHub caps paginated lists at 400 pages of 100. */
 const MAX_PAGE = 400;
 const POINTS = 36;
@@ -94,13 +97,13 @@ function quotaRetryAfter(now = Date.now()): number {
 
 // ── Requests ────────────────────────────────────────────────────────────
 
-async function request(path: string, accept?: string): Promise<Response> {
+async function request(path: string): Promise<Response> {
   for (let attempt = 0; ; attempt++) {
     const authorization = await githubAuthorization();
     // No Data Cache per call: the finished import is cached instead.
     const res = await fetch(`${API}${path}`, {
       headers: {
-        Accept: accept ?? "application/vnd.github+json",
+        Accept: "application/vnd.github+json",
         "X-GitHub-Api-Version": "2022-11-28",
         ...(authorization ? { Authorization: authorization } : {}),
       },
@@ -138,8 +141,8 @@ function assertOk(res: Response) {
   throw new GithubError(`GitHub returned ${res.status}.`);
 }
 
-async function gh(path: string, accept?: string): Promise<Response> {
-  const res = await request(path, accept);
+async function gh(path: string): Promise<Response> {
+  const res = await request(path);
   assertOk(res);
   return res;
 }
@@ -198,8 +201,7 @@ function resample(points: [number, number][], end: number): [string, number][] {
 async function sampledTimeline(
   path: string,
   dateOf: (item: Record<string, unknown>) => string | undefined,
-  total: number,
-  accept?: string
+  total: number
 ): Promise<[number, number][]> {
   const pages = Math.min(MAX_PAGE, Math.max(1, Math.ceil(total / 100)));
   const picks = new Set<number>([1]);
@@ -211,7 +213,7 @@ async function sampledTimeline(
   const sep = path.includes("?") ? "&" : "?";
   const results = await Promise.all(
     [...picks].map(async (page) => {
-      const res = await gh(`${path}${sep}per_page=100&page=${page}`, accept);
+      const res = await gh(`${path}${sep}per_page=100&page=${page}`);
       const items = (await res.json()) as Record<string, unknown>[];
       const out: [number, number][] = [];
       const firstDate = items[0] ? dateOf(items[0]) : undefined;
@@ -229,6 +231,78 @@ async function sampledTimeline(
   const points = results.flat().sort((a, b) => a[0] - b[0]);
   points.push([Date.now(), Math.max(total, points.at(-1)?.[1] ?? 0)]);
   return points;
+}
+
+interface StarWeek {
+  /** Week start (Sunday 00:00 UTC), Unix seconds. */
+  week: number;
+  /** Stars gained that week, net of unstars. */
+  total: number;
+}
+
+/**
+ * Running star count over time from /stargazers/history: weekly net new
+ * stars, newest first, 30 weeks a page. Page 1's Link rel="last" says how
+ * many pages the repo's lifetime spans; the rest load in parallel, up to
+ * STAR_HISTORY_MAX_PAGES. `from` is set when older weeks were left out.
+ */
+async function starTimeline(
+  name: string,
+  total: number,
+  createdAt: number
+): Promise<{ points: [number, number][]; from: number | null }> {
+  const path = `/repos/${name}/stargazers/history`;
+  const firstRes = await gh(path);
+  if (firstRes.status === 202) {
+    throw new GithubError(
+      "GitHub is still computing this repo's stars. Try again in a minute.",
+      503
+    );
+  }
+  const lastPage = Number(
+    LAST_PAGE_PATTERN.exec(firstRes.headers.get("link") ?? "")?.[1] ?? 1
+  );
+  const pages = Math.min(lastPage, STAR_HISTORY_MAX_PAGES);
+  const rest = await Promise.all(
+    Array.from(
+      { length: pages - 1 },
+      async (_, i) =>
+        (await (await gh(`${path}?page=${i + 2}`)).json()) as StarWeek[]
+    )
+  );
+  const weeks = [(await firstRes.json()) as StarWeek[], ...rest]
+    .flat()
+    .sort((a, b) => a.week - b.week);
+  const now = Date.now();
+  const first = weeks[0];
+  if (!first) {
+    return {
+      points: [
+        [createdAt, 0],
+        [now, total],
+      ],
+      from: null,
+    };
+  }
+  const truncated = lastPage > pages;
+  const fetched = weeks.reduce((sum, week) => sum + week.total, 0);
+  // Stars from weeks left out (or counted since) make up the difference.
+  let running = Math.max(0, total - fetched);
+  const points: [number, number][] = [[first.week * 1000, running]];
+  for (const week of weeks) {
+    running += week.total;
+    // A week's stars are all in by its end (the current week: by now).
+    points.push([Math.min(now, week.week * 1000 + WEEK_MS), running]);
+  }
+  points.push([now, total]);
+  // Unstars can dip a week below zero net, and the count can move while
+  // we page; clamp to keep a running total that never decreases.
+  let floor = 0;
+  for (const point of points) {
+    point[1] = Math.min(total, Math.max(floor, point[1]));
+    floor = point[1];
+  }
+  return { points, from: truncated ? first.week * 1000 : null };
 }
 
 interface RepoInfo {
@@ -270,16 +344,18 @@ async function fetchGithubSeries(
   const since = monthYear.format(new Date(info.created_at));
 
   if (metric === "stars") {
-    const points = await sampledTimeline(
-      `/repos/${name}/stargazers`,
-      (item) => item.starred_at as string | undefined,
+    const { points, from } = await starTimeline(
+      name,
       info.stargazers_count,
-      "application/vnd.github.star+json"
+      Date.parse(info.created_at)
     );
+    const count = `${compact.format(info.stargazers_count)} stars`;
     return {
       dataset: cumulativeDataset("Stars", resample(points, Date.now())),
       title: `${name} stars`,
-      sub: `${compact.format(info.stargazers_count)} stars since ${since}`,
+      sub: from
+        ? `${count}, history since ${monthYear.format(new Date(from))}`
+        : `${count} since ${since}`,
       note,
     };
   }
@@ -394,7 +470,7 @@ async function computeImport(
   return fetchGithubSeries(repoKey, metric);
 }
 
-const cachedImport = unstable_cache(computeImport, ["snap-github-import-v1"], {
+const cachedImport = unstable_cache(computeImport, ["snap-github-import-v2"], {
   revalidate: IMPORT_CACHE_SECONDS,
   tags: ["snap-github"],
 });
