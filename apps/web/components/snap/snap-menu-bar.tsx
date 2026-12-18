@@ -36,6 +36,11 @@ import {
   TooltipTrigger,
 } from "@/components/ui/tooltip";
 import { SNAP_PIXEL_RATIO } from "@/lib/snap/export";
+import {
+  SNAP_VIEW_POSES,
+  SNAP_VIEWS,
+  type SnapView,
+} from "@/lib/snap/perspective";
 import { getSnapTheme, SNAP_THEMES, type SnapTheme } from "@/lib/snap/themes";
 import {
   type SetSnapSettings,
@@ -343,6 +348,45 @@ export function SnapMenuBar({
                     </MenuRadioItem>
                   );
                 })}
+              </MenuRadioGroup>
+            </MenuGroup>
+          </MenuPopup>
+        </Menu>
+
+        {/* Camera preset */}
+        <Menu>
+          <BarTooltip label="View">
+            <MenuTrigger
+              render={
+                <Button
+                  aria-label={`View: ${SNAP_VIEW_POSES[settings.view].label}`}
+                  className={cn(
+                    ICON_BUTTON,
+                    settings.view !== "flat" && "text-foreground"
+                  )}
+                  size="icon"
+                  type="button"
+                  variant="ghost"
+                />
+              }
+            >
+              <Icon name="IconLayersTwo" />
+            </MenuTrigger>
+          </BarTooltip>
+          <MenuPopup align="center" className="dark min-w-44" side="top">
+            <MenuGroup>
+              <MenuGroupLabel>View</MenuGroupLabel>
+              <MenuRadioGroup
+                onValueChange={(value) =>
+                  setSettings({ view: value as SnapView })
+                }
+                value={settings.view}
+              >
+                {SNAP_VIEWS.map((view) => (
+                  <MenuRadioItem key={view} value={view}>
+                    {SNAP_VIEW_POSES[view].label}
+                  </MenuRadioItem>
+                ))}
               </MenuRadioGroup>
             </MenuGroup>
           </MenuPopup>

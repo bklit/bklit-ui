@@ -21,8 +21,10 @@ import {
   type SnapChartOptions,
 } from "@/components/snap/snap-chart";
 import { SnapLogo } from "@/components/snap/snap-logo";
+import { useSnapViewStyle } from "@/components/snap/snap-perspective";
 import { SNAP_WATERMARK } from "@/lib/snap/brand";
 import type { SnapDataset } from "@/lib/snap/dataset";
+import { SNAP_VIEW_ATTR, type SnapView } from "@/lib/snap/perspective";
 import { type SnapTheme, snapThemeChartVars } from "@/lib/snap/themes";
 import type { SnapCallout, SnapChartType } from "@/lib/snap/url-state";
 import { cn } from "@/lib/utils";
@@ -324,7 +326,10 @@ export function SnapCanvas({
   chartKey,
   callouts,
   onCalloutRequest,
+  view,
 }: {
+  /** Camera preset for the card; the frame around it stays flat. */
+  view: SnapView;
   callouts: SnapCallout[];
   /** Right-click on a point (or click a callout): open the editor there. */
   onCalloutRequest: (
@@ -413,10 +418,11 @@ export function SnapCanvas({
   const stat = showStat ? headlineStat(dataset) : null;
   const density = cardDensity(height - pad * 2);
   const backdrop = background ? theme.backdrop : undefined;
+  const viewStyle = useSnapViewStyle(view, width - pad * 2, height - pad * 2);
 
   return (
     <div
-      className="absolute top-0 left-0 origin-top-left select-none"
+      className="absolute top-0 left-0 origin-top-left select-none overflow-hidden"
       data-snap-canvas=""
       ref={canvasRef}
       style={{
@@ -437,6 +443,7 @@ export function SnapCanvas({
       ) : null}
       <div
         className="relative flex size-full flex-col overflow-hidden"
+        {...{ [SNAP_VIEW_ATTR]: view }}
         style={{
           ...snapThemeChartVars(theme),
           background: theme.surface.background,
@@ -446,6 +453,7 @@ export function SnapCanvas({
           color: theme.foreground,
           fontFamily: theme.fonts.body,
           padding: `${density.top}px ${density.x}px ${density.bottom}px`,
+          ...viewStyle,
         }}
       >
         <SnapCardHeader

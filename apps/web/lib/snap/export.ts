@@ -1,3 +1,5 @@
+import { settleSnapView } from "@/lib/snap/perspective";
+
 /** Exported PNG pixels per CSS pixel of the canvas layout. */
 export const SNAP_PIXEL_RATIO = 2;
 
@@ -15,7 +17,7 @@ export async function renderSnapCanvas(
   size: { width: number; height: number }
 ): Promise<HTMLCanvasElement> {
   const { domToCanvas } = await import("modern-screenshot");
-  await document.fonts.ready;
+  await Promise.all([document.fonts.ready, settleSnapView(canvasEl)]);
   return domToCanvas(canvasEl, {
     scale: SNAP_PIXEL_RATIO,
     width: size.width,
@@ -82,7 +84,7 @@ export async function downloadSnapSvg(
   filename: string
 ): Promise<void> {
   const { domToSvg } = await import("modern-screenshot");
-  await document.fonts.ready;
+  await Promise.all([document.fonts.ready, settleSnapView(canvasEl)]);
   const dataUrl = await domToSvg(canvasEl, {
     width: size.width,
     height: size.height,
