@@ -37,12 +37,24 @@ const SeasonalTemperature = dynamic(
     ),
   { loading: () => <ChartMountPlaceholder />, ssr: false }
 );
-export type FigureId = HomeShowcaseId | "composed" | "globe" | "radial";
+const Particle = dynamic(
+  () => import("./particle-line").then((mod) => mod.HomeParticleLine),
+  { loading: () => <ChartMountPlaceholder />, ssr: false }
+);
+
+export type FigureId =
+  | HomeShowcaseId
+  | "composed"
+  | "globe"
+  | "radial"
+  | "particle";
 
 function ChartContent({ id }: { id: FigureId }) {
   switch (id) {
     case "line":
       return <Area />;
+    case "particle":
+      return <Particle />;
     case "composed":
       return <PriceVolume className="h-full" />;
     case "globe":

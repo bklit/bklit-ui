@@ -15,7 +15,8 @@ export const HOME_MOUNT_PRIORITIES = {
   "showcase-globe": 8,
   "showcase-radial": 9,
   "showcase-gauge": 10,
-  studio: 11,
+  "showcase-particle": 11,
+  studio: 12,
 } as const;
 
 export type HomeMountKey = keyof typeof HOME_MOUNT_PRIORITIES;

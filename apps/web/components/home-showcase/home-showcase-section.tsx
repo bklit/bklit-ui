@@ -11,7 +11,7 @@ import { type FigureId, LiveChart } from "./live-chart";
 
 interface Figure {
   id: FigureId;
-  chart: ChartSlug;
+  chart: ChartSlug | "particle-line";
   title?: string;
   description?: string;
   wide?: boolean;
@@ -47,9 +47,22 @@ const figures: Figure[] = [
   { id: "gauge", chart: "gauge-chart" },
 ];
 
+const particleFigure: Figure = {
+  id: "particle",
+  chart: "particle-line",
+  description:
+    "Drag across the line to scatter a segment into particles. Try new data to watch them settle into a new shape.",
+};
+
+export function ParticleLineFigure({ number }: { number: number }) {
+  return <ChartFigure figure={particleFigure} number={number} />;
+}
+
 function ChartFigure({ figure, number }: { figure: Figure; number: number }) {
   const { chart, id, description, wide } = figure;
-  const title = figure.title ?? chartLabels[chart];
+  const title =
+    figure.title ??
+    (chart === "particle-line" ? "Particle Line" : chartLabels[chart]);
   const caption = (
     <span className="flex h-11 items-center font-mono text-muted-foreground text-xs">
       Fig. {String(number).padStart(2, "0")}
@@ -59,15 +72,17 @@ function ChartFigure({ figure, number }: { figure: Figure; number: number }) {
   const docs = inStudio
     ? studioChartDocsHref(chart)
     : `/docs/components/${chart}`;
+  const example =
+    chart === "particle-line"
+      ? "/charts/line-chart#particle-transition"
+      : "/charts/globe-chart#minimal";
   const action = (
     <Link
       aria-label={
-        inStudio
-          ? `Open ${title} in Studio`
-          : "Open Globe Chart - Minimal example"
+        inStudio ? `Open ${title} in Studio` : `Open ${title} example`
       }
       className="group/action inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-sm font-medium text-muted-foreground text-sm transition-colors hover:text-foreground focus-visible:outline-2"
-      href={inStudio ? studioChartHref(chart) : "/charts/globe-chart#minimal"}
+      href={inStudio ? studioChartHref(chart) : example}
     >
       {inStudio ? "Studio" : "Example"}
       <Icon
@@ -81,7 +96,10 @@ function ChartFigure({ figure, number }: { figure: Figure; number: number }) {
     "inline-flex min-h-11 items-center rounded-sm underline-offset-4 hover:underline focus-visible:outline-2";
   if (description) {
     return (
-      <article className="flex min-w-0 flex-col justify-between gap-x-10 bg-sidebar px-5 py-7 md:col-span-3 md:flex-row md:items-center md:px-8 lg:px-12 lg:py-12">
+      <article
+        className="col-span-full flex min-w-0 scroll-mt-(--site-header-height) flex-col justify-between gap-x-10 bg-sidebar px-5 py-7 md:flex-row md:items-center md:px-8 lg:px-12 lg:py-12"
+        id={chart}
+      >
         <div className="md:w-[30%]">
           {caption}
           <h2 className="mt-1 text-balance font-medium text-3xl tracking-tight lg:text-4xl">
@@ -101,7 +119,13 @@ function ChartFigure({ figure, number }: { figure: Figure; number: number }) {
             {action}
           </div>
         </div>
-        <div className="relative mt-5 min-h-72 min-w-0 flex-1 lg:min-h-88 xl:min-h-96">
+        <div
+          className={cn(
+            "relative mt-5 min-h-72 min-w-0 flex-1 lg:min-h-88 xl:min-h-96",
+            id === "particle" && "max-md:mt-11"
+          )}
+          data-home-demo=""
+        >
           <LiveChart id={id} title={title} />
         </div>
       </article>
@@ -145,6 +169,7 @@ export function HomeShowcaseSection() {
       {figures.map((figure, i) => (
         <ChartFigure figure={figure} key={figure.id} number={i + 1} />
       ))}
+      <ParticleLineFigure number={figures.length + 1} />
     </section>
   );
 }

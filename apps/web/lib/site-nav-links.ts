@@ -23,7 +23,6 @@ export const siteNavLinks = [
 /** Sidebar-only destinations, left out of the desktop top navigation. */
 const SIDEBAR_ONLY_URLS = new Set<string>([
   "/showcase",
-  "/effects",
   "/benchmarks",
   "/compare",
   "/changelog",

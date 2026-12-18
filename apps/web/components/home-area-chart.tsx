@@ -10,7 +10,7 @@ import {
 } from "@bklitui/ui/charts";
 import { curveNatural } from "d3-shape";
 import {
-  HomeAreaSelectionDemo,
+  HomeSelectionDemo,
   SegmentChangeBadge,
   TrendSegmentBackground,
   TrendSegmentLines,
@@ -179,7 +179,7 @@ export function HomeAreaChart({
       <TrendSegmentLines valueKey="revenue" />
       <DiamondMarkers items={diamondMarkers} />
       <SegmentChangeBadge valueKey="revenue" />
-      {demo ? <HomeAreaSelectionDemo /> : null}
+      {demo ? <HomeSelectionDemo /> : null}
       <ChartTooltip panelStyle={homeTooltipPanelStyle}>
         <DiamondTooltipContent items={diamondMarkers} />
       </ChartTooltip>
