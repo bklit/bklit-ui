@@ -2,6 +2,7 @@
 
 import {
   isChartInRegistry,
+  openInV0Href,
   registryV0ExampleJsonUrl,
   StudioCodeSheetTrigger,
   type StudioUrlState,
@@ -9,9 +10,10 @@ import {
 } from "@bklitui/studio";
 import Link from "next/link";
 import { DocsCodeBlock } from "@/components/docs/docs-code-block";
-import { OpenInV0Button } from "@/components/docs/open-in-v0-button";
 import { PackageManagerTabs } from "@/components/docs/package-manager-tabs";
+import { V0Icon } from "@/components/icons/v0";
 import { Button } from "@/components/ui/button";
+import { getAnalyticsUrl, trackEvent } from "@/lib/analytics/track-client";
 
 /** Code card sunk below the drawer surface (darker than `--popover` in both themes). */
 const sheetCodeCardClass =
@@ -20,6 +22,10 @@ const sheetCodeCardClass =
 const sheetCodeScrollClass = "max-h-80 overflow-auto overscroll-contain py-3";
 
 export function WebStudioCodeSheet({ state }: { state: StudioUrlState }) {
+  const registryUrl = isChartInRegistry(state.chart)
+    ? registryV0ExampleJsonUrl(state.chart)
+    : null;
+
   return (
     <StudioCodeSheetTrigger
       className="w-full"
@@ -32,17 +38,33 @@ export function WebStudioCodeSheet({ state }: { state: StudioUrlState }) {
           >
             Documentation
           </Button>
-          {isChartInRegistry(state.chart) ? (
-            <OpenInV0Button
-              chart={state.chart}
-              registryJsonUrl={registryV0ExampleJsonUrl(state.chart)}
-              surface="studio"
-            />
+          {registryUrl ? (
+            <Button
+              className="h-8 gap-1 px-3 text-xs"
+              render={
+                <a
+                  aria-label="Open in v0"
+                  href={openInV0Href(registryUrl)}
+                  onClick={() =>
+                    trackEvent("studio_open_v0", {
+                      chart: state.chart,
+                      url: getAnalyticsUrl(),
+                      registry_json_url: registryUrl,
+                    })
+                  }
+                  rel="noreferrer"
+                  target="_blank"
+                />
+              }
+              variant="white"
+            >
+              Open in <V0Icon className="size-5" />
+            </Button>
           ) : null}
         </>
       }
       installSection={
-        isChartInRegistry(state.chart) ? (
+        registryUrl ? (
           <PackageManagerTabs
             className={sheetCodeCardClass}
             name={state.chart}

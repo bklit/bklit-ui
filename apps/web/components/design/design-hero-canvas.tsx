@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/button";
 function WorksWith() {
   return (
     <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-muted-foreground text-sm max-[360px]:gap-x-2 max-[360px]:text-xs sm:gap-x-6">
-      <span className="font-mono text-[11px] uppercase tracking-wider">
+      <span className="font-mono text-[11px] uppercase tracking-wider max-[360px]:sr-only">
         Works with
       </span>
       <Link
@@ -55,21 +55,24 @@ function WorksWith() {
 
 export function DesignHeroCanvas() {
   return (
-    <div className="grid items-center gap-10 lg:grid-cols-[5fr_6fr] lg:gap-14 xl:gap-20">
-      <div className="flex flex-col items-start gap-5 sm:gap-6">
-        <h1 className="max-w-2xl text-balance font-bold font-heading text-4xl leading-[1.06] sm:text-5xl xl:text-6xl">
-          Design engineered charts for React and React Native
+    <div className="grid items-center gap-6 lg:grid-cols-2 lg:gap-12 xl:gap-16">
+      <div className="@container flex min-w-0 flex-col items-start gap-5">
+        <h1 className="text-balance font-bold font-heading text-[clamp(1.375rem,8.1cqi,3.75rem)] leading-[1.06]">
+          Design engineered charts{" "}
+          <span className="mt-1 block text-[0.68em] text-foreground/65">
+            for React and React Native
+          </span>
         </h1>
-        <p className="max-w-lg text-pretty text-muted-foreground sm:text-lg">
+        <p className="max-w-xl text-balance text-muted-foreground sm:text-lg">
           Open-source, animated charts for shadcn/ui and Expo (beta). Copy the
-          code or give your agent{" "}
+          code or build with our{" "}
           <Link
-            className="text-foreground underline decoration-muted-foreground/50 underline-offset-4 hover:decoration-foreground"
+            className="whitespace-nowrap text-foreground underline decoration-muted-foreground/50 underline-offset-4 hover:decoration-foreground"
             href="/docs/skills"
           >
-            four ready-to-use skills
-          </Link>{" "}
-          to build, style and migrate charts.
+            four agent skills
+          </Link>
+          .
         </p>
         <div className="flex flex-wrap gap-2">
           <Button render={<Link href="/docs/installation" />} size="lg">

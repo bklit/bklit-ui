@@ -9,7 +9,7 @@ export const plotterWidths = {
   compact: "max-w-md",
   wide: "max-w-lg",
   feature: "max-w-[35rem]",
-  home: "max-w-2xl",
+  home: "max-w-[35rem]",
 };
 
 /** Client-side player shared by the homepage morph and the page illustrations. */

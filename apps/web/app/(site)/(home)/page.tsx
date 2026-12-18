@@ -48,7 +48,7 @@ export default function HomePage() {
     <main className="flex flex-1 flex-col">
       <JsonLd data={homeJsonLd} />
       <HomeHeroSection>
-        <div className={`${siteContainerClassName} py-10 md:py-14 xl:py-20`}>
+        <div className={`${siteContainerClassName} py-8 md:py-10`}>
           <DesignHeroCanvas />
         </div>
       </HomeHeroSection>

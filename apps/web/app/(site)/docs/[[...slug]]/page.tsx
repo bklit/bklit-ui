@@ -8,11 +8,11 @@ import { isChartSlug } from "@/components/charts/chart-slugs";
 import { ComponentPreview } from "@/components/docs/component-preview";
 import { ComponentShowcase } from "@/components/docs/component-showcase";
 import { ComponentsList } from "@/components/docs/components-list";
-import { CopyPageButton } from "@/components/docs/copy-page-button";
 import { DocsCallout } from "@/components/docs/docs-callout";
 import { DocsTable } from "@/components/docs/docs-table";
 import { InstallationTabs } from "@/components/docs/installation-tabs";
 import { PackageManagerTabs } from "@/components/docs/package-manager-tabs";
+import { PageActions } from "@/components/docs/page-actions";
 import { PageFooter } from "@/components/docs/page-footer";
 import { PlatformBadges } from "@/components/docs/platform-badges";
 import { ExpoPreview } from "@/components/docs/react-native/expo-preview";
@@ -68,8 +68,7 @@ export default async function Page(props: {
       ? {}
       : { previous: docPages[pageIndex - 1], next: docPages[pageIndex + 1] };
 
-  // "Copy page" copies the same agent Markdown as `/docs/<slug>.md`, built
-  // from the compiled MDX (production doesn't ship `content/`).
+  // Include the same Markdown as `/docs/<slug>.md` for agents without web access.
   const pageMarkdown = docsPageMarkdown(page);
 
   const slugs = params.slug ?? [];
@@ -108,22 +107,27 @@ export default async function Page(props: {
                   : "max-w-(--docs-article-max)"
               )}
             >
-              <header className="mb-10 flex flex-col gap-2">
-                <h1 className="m-0 scroll-m-20 font-bold font-heading text-3xl text-foreground xl:text-4xl">
-                  {data.title}
-                </h1>
-                {data.description && (
-                  <p className="m-0 max-w-(--docs-prose-max) text-balance text-muted-foreground sm:text-lg">
-                    {data.description}
-                  </p>
-                )}
-                <div className="flex items-center justify-between gap-2 pt-3">
-                  <CopyPageButton
-                    content={pageMarkdown}
-                    title={data.title}
-                    url={page.url}
-                  />
-                  <PlatformBadges slugs={slugs} />
+              <header className="@container mb-10">
+                <div className="grid @min-[38rem]:grid-cols-[minmax(0,1fr)_auto] items-start gap-x-6 gap-y-2">
+                  <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
+                    <h1 className="m-0 scroll-m-20 text-balance font-bold font-heading text-3xl text-foreground xl:text-4xl">
+                      {data.title}
+                    </h1>
+                    <PlatformBadges slugs={slugs} />
+                  </div>
+                  {data.description && (
+                    <p className="col-span-full m-0 max-w-(--docs-prose-max) text-balance text-muted-foreground sm:text-lg">
+                      {data.description}
+                    </p>
+                  )}
+                  <div className="@min-[38rem]:col-start-2 @min-[38rem]:row-start-1 @min-[38rem]:mt-1 mt-2 flex flex-wrap items-center gap-2">
+                    <PageActions
+                      content={pageMarkdown}
+                      markdownPath={docsMarkdownPath(page.url)}
+                      title={data.title}
+                      url={page.url}
+                    />
+                  </div>
                 </div>
               </header>
               <div className="docs-prose prose prose-neutral dark:prose-invert max-w-none">

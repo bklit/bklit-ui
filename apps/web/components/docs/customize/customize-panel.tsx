@@ -1,9 +1,10 @@
 "use client";
 
 import { Icon } from "@bklitui/icons";
-import { type ReactNode, useEffect, useRef, useState } from "react";
+import { type ReactNode, useImperativeHandle } from "react";
+import { CopyAction, useCopyFeedback } from "@/components/copy-button";
 import { Button } from "@/components/ui/button";
-import { useCustomize } from "./customize-context";
+import { useCustomize, useCustomizeCodeRef } from "./customize-context";
 import { CustomizeFields } from "./customize-fields";
 import type {
   CustomizeControl,
@@ -63,9 +64,12 @@ export function CustomizePanel<T extends CustomizeValues>({
   title,
 }: CustomizePanelProps<T>) {
   const { values, setValue, reset, triggerReplay } = useCustomize(defaults);
-  const [copied, setCopied] = useState(false);
-  const copiedTimer = useRef<number>(undefined);
-  useEffect(() => () => window.clearTimeout(copiedTimer.current), []);
+  const { copy, status } = useCopyFeedback();
+  const codeRef = useCustomizeCodeRef();
+  useImperativeHandle(codeRef, () => () => code?.(values) ?? "", [
+    code,
+    values,
+  ]);
 
   if (process.env.NODE_ENV !== "production") {
     for (const control of controls) {
@@ -84,26 +88,18 @@ export function CustomizePanel<T extends CustomizeValues>({
     }
   };
 
-  const copy = () => {
-    if (!code) {
-      return;
-    }
-    navigator.clipboard.writeText(code(values)).then(() => {
-      setCopied(true);
-      window.clearTimeout(copiedTimer.current);
-      copiedTimer.current = window.setTimeout(() => setCopied(false), 1200);
-    });
-  };
-
   return (
     <CustomizeFields
       actions={
         <>
           {code ? (
-            <Button onClick={copy} size="xs" variant="ghost">
-              <Icon name={copied ? "IconCheckmark1" : "IconClipboard2"} />
-              {copied ? "Copied" : "Copy code"}
-            </Button>
+            <CopyAction
+              label="Copy code"
+              onClick={() => copy(code(values))}
+              size="xs"
+              status={status}
+              variant="ghost"
+            />
           ) : null}
           <Button
             onClick={() =>

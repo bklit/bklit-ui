@@ -1,8 +1,91 @@
 "use client";
 
 import { Icon } from "@bklitui/icons";
-import { useCallback, useState } from "react";
-import { Button } from "@/components/ui/button";
+import { useEffect, useRef, useState } from "react";
+import { Button, type ButtonProps } from "@/components/ui/button";
+import { cn } from "@/lib/utils";
+
+type CopyStatus = "idle" | "copied" | "failed";
+
+export function useCopyFeedback() {
+  const [status, setStatus] = useState<CopyStatus>("idle");
+  const timer = useRef<number>(undefined);
+  useEffect(() => () => window.clearTimeout(timer.current), []);
+
+  async function copy(text: string) {
+    let success = false;
+    try {
+      await navigator.clipboard.writeText(text);
+      success = true;
+    } catch {
+      // Clipboard access can be blocked even in secure contexts.
+    }
+    setStatus(success ? "copied" : "failed");
+    window.clearTimeout(timer.current);
+    timer.current = window.setTimeout(() => setStatus("idle"), 1800);
+    return success;
+  }
+
+  return { copy, status };
+}
+
+const stateClass =
+  "col-start-1 row-start-1 inline-flex items-center justify-center gap-1.5 transition-[translate,scale,opacity] duration-180 ease-[cubic-bezier(.23,1,.32,1)] group-focus-visible/copy:transition-none";
+
+export function CopyAction({
+  status,
+  label = "Copy prompt",
+  className,
+  children,
+  size = "sm",
+  variant = "outline",
+  ...props
+}: ButtonProps & { status: CopyStatus; label?: string }) {
+  const done = status !== "idle";
+  const feedback = status === "failed" ? "Copy failed" : "Copied";
+
+  return (
+    <Button
+      className={cn("group/copy", className)}
+      size={size}
+      variant={variant}
+      {...props}
+    >
+      <span
+        aria-hidden
+        className="grid place-items-center motion-safe:transition-transform motion-safe:duration-150 motion-safe:ease-[cubic-bezier(.23,1,.32,1)] motion-safe:group-[:active:not(:focus-visible)]/copy:scale-[.97]"
+      >
+        <span
+          className={cn(
+            stateClass,
+            done && "opacity-0 motion-safe:-translate-y-1 motion-safe:scale-95"
+          )}
+        >
+          <Icon data-icon="inline-start" name="IconClipboard2" />
+          {label}
+        </span>
+        <span
+          className={cn(
+            stateClass,
+            !done && "opacity-0 motion-safe:translate-y-1 motion-safe:scale-95"
+          )}
+        >
+          <Icon
+            data-icon="inline-start"
+            name={
+              status === "failed" ? "IconExclamationCircle" : "IconCheckmark1"
+            }
+          />
+          {label && feedback}
+        </span>
+      </span>
+      <span aria-live="polite" className="sr-only">
+        {done ? feedback : label}
+      </span>
+      {children}
+    </Button>
+  );
+}
 
 export function CopyButton({
   text,
@@ -13,43 +96,18 @@ export function CopyButton({
   className?: string;
   "aria-label"?: string;
 }) {
-  const [copied, setCopied] = useState(false);
-
-  const copy = useCallback(async () => {
-    await navigator.clipboard.writeText(text);
-    setCopied(true);
-    setTimeout(() => setCopied(false), 2000);
-  }, [text]);
+  const { copy, status } = useCopyFeedback();
 
   return (
-    <Button
-      aria-label={ariaLabel ?? (copied ? "Copied" : "Copy")}
+    <CopyAction
+      aria-label={ariaLabel ?? "Copy"}
       className={className}
-      onClick={copy}
+      label=""
+      onClick={() => copy(text)}
       size="icon-sm"
+      status={status}
       type="button"
       variant="ghost"
-    >
-      <span className="relative block size-3">
-        <Icon
-          className="absolute inset-0 size-3 transition-all duration-300 ease-out"
-          name="IconClipboard2"
-          style={{
-            opacity: copied ? 0 : 1,
-            filter: copied ? "blur(4px)" : "blur(0px)",
-            transform: copied ? "scale(0.8)" : "scale(1)",
-          }}
-        />
-        <Icon
-          className="absolute inset-0 size-3 transition-all duration-300 ease-out"
-          name="IconCheckmark1"
-          style={{
-            opacity: copied ? 1 : 0,
-            filter: copied ? "blur(0px)" : "blur(4px)",
-            transform: copied ? "scale(1)" : "scale(0.8)",
-          }}
-        />
-      </span>
-    </Button>
+    />
   );
 }

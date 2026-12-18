@@ -1,6 +1,5 @@
 "use client";
 
-import { studioChartHref } from "@bklitui/studio";
 import { useReducedMotion } from "motion/react";
 import Link from "next/link";
 import { Fragment, type ReactNode, useEffect, useState } from "react";
@@ -10,6 +9,8 @@ import { ChartPreviewGate } from "@/components/charts/chart-preview-gate";
 import { isStudioChartSlug } from "@/components/charts/chart-slugs";
 import type { EditableData } from "@/components/charts/editable-data";
 import { ComponentShowcase } from "@/components/docs/component-showcase";
+import { CopyPreviewPrompt } from "@/components/docs/copy-preview-prompt";
+import { OpenInStudioButton } from "@/components/docs/open-in-studio-button";
 import { InlineMarkdown } from "@/components/inline-markdown";
 import {
   ShowcaseIconAction,
@@ -118,23 +119,21 @@ export function ChartExampleFrame({
             <InlineMarkdown source={description} />
           </p>
         </div>
-        <div className="flex shrink-0 flex-wrap items-center gap-1.5">
+        <div className="flex shrink-0 flex-wrap items-center gap-1">
           <Button
             render={<Link href={`/docs/components/${chartSlug}`} />}
-            size="xs"
-            variant="outline"
+            size="compact"
+            variant="ghost"
           >
-            Open docs
+            Docs
           </Button>
           {isStudioChartSlug(chartSlug) ? (
-            <Button
-              render={<Link href={studioChartHref(chartSlug)} />}
-              size="xs"
-              variant="outline"
-            >
-              Open in Studio
-            </Button>
+            <OpenInStudioButton slug={chartSlug} />
           ) : null}
+          <CopyPreviewPrompt
+            example={{ title, anchorId, code: fullCode }}
+            name={chartSlug}
+          />
         </div>
       </header>
 
