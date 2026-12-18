@@ -326,7 +326,7 @@ const ChartCrosshairInner = memo(function ChartCrosshairInner({
               : { right: `calc(100% - ${margin.left - PILL_TEXT_INSET}px)` }),
           }}
         >
-          <div className="-translate-y-1/2 overflow-hidden rounded-full bg-zinc-900 px-4 py-1 text-white shadow-lg dark:bg-zinc-100 dark:text-zinc-900">
+          <div className="-translate-y-1/2 overflow-hidden rounded-full bg-zinc-900 px-4 py-1 text-white shadow-[0_1px_2px_rgb(0_0_0/0.08),0_2px_6px_-2px_rgb(0_0_0/0.08)] dark:bg-zinc-100 dark:text-zinc-900">
             <div className="flex h-6 items-center whitespace-nowrap font-medium text-sm tabular-nums">
               {useFlow ? (
                 <NumberFlow

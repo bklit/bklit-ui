@@ -36,6 +36,7 @@
     "fumadocs-mdx": "^11.6.5",
     "fumadocs-ui": "^15.2.9",
     "geist": "^1.7.2",
+    "lz-string": "^1.5.0",
     "mdast-util-gfm-table": "2.0.0",
     "mdast-util-to-markdown": "2.1.2",
     "modern-screenshot": "^4.7.0",

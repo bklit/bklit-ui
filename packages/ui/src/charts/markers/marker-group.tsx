@@ -491,7 +491,7 @@ function MarkerCircleHTML({
   return (
     <m.div
       className={cn(
-        "relative flex h-full w-full items-center justify-center rounded-full shadow-lg",
+        "relative flex h-full w-full items-center justify-center rounded-full shadow-[0_1px_2px_rgb(0_0_0/0.08),0_2px_6px_-2px_rgb(0_0_0/0.08)]",
         hasAction && "cursor-pointer"
       )}
       onClick={hasAction ? handleClick : undefined}
