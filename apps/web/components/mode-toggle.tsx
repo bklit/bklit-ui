@@ -1,10 +1,10 @@
 "use client";
 
-import { Icon } from "@bklitui/icons";
 import { usePathname } from "next/navigation";
 import { useTheme } from "next-themes";
-import { useCallback, useEffect, useState } from "react";
-import { Button } from "./ui/button";
+import { useEffect } from "react";
+import { RadioGroupPrimitive, RadioPrimitive } from "./ui/radio-group";
+import { SegmentedControl, SegmentedControlItem } from "./ui/segmented-control";
 
 function isTypingTarget(target: EventTarget | null): boolean {
   if (!(target instanceof HTMLElement)) {
@@ -19,24 +19,12 @@ function isTypingTarget(target: EventTarget | null): boolean {
   );
 }
 
-export function ModeToggle() {
+// Keep the shortcut active even when the appearance popover is closed.
+export function useModeShortcut() {
   const { setTheme, resolvedTheme } = useTheme();
   const pathname = usePathname();
-  const [mounted, setMounted] = useState(false);
 
   useEffect(() => {
-    setMounted(true);
-  }, []);
-
-  const toggleTheme = useCallback(() => {
-    setTheme(resolvedTheme === "dark" ? "light" : "dark");
-  }, [resolvedTheme, setTheme]);
-
-  useEffect(() => {
-    if (!mounted) {
-      return;
-    }
-
     // Studio toolbar owns the D shortcut on /studio.
     if (pathname?.startsWith("/studio")) {
       return;
@@ -53,43 +41,39 @@ export function ModeToggle() {
         return;
       }
       event.preventDefault();
-      toggleTheme();
+      setTheme(resolvedTheme === "dark" ? "light" : "dark");
     };
 
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
-  }, [mounted, pathname, toggleTheme]);
+  }, [pathname, resolvedTheme, setTheme]);
+}
 
-  if (!mounted) {
-    return (
-      <Button
-        aria-label="Toggle theme"
-        className="relative size-8"
-        size="icon"
-        variant="ghost"
-      >
-        <div className="size-4" />
-      </Button>
-    );
-  }
-
-  const isDark = resolvedTheme === "dark";
+export function ModeToggle() {
+  const { theme, setTheme } = useTheme();
 
   return (
-    <Button
+    <SegmentedControl
       aria-keyshortcuts="D"
-      aria-label={`Switch to ${isDark ? "light" : "dark"} mode`}
-      className="relative size-8"
-      onClick={toggleTheme}
-      size="icon"
-      title={`Switch to ${isDark ? "light" : "dark"} mode (D)`}
-      variant="ghost"
+      aria-label="Site theme"
+      className="w-full"
+      render={
+        <RadioGroupPrimitive
+          onValueChange={(value) => setTheme(String(value))}
+          value={theme ?? "system"}
+        />
+      }
+      size="sm"
     >
-      {isDark ? (
-        <Icon className="size-4" name="IconSun" />
-      ) : (
-        <Icon className="size-4" name="IconMoon" />
-      )}
-    </Button>
+      {["Light", "Dark", "System"].map((label) => (
+        <SegmentedControlItem
+          className="flex-1"
+          key={label}
+          render={<RadioPrimitive.Root value={label.toLowerCase()} />}
+        >
+          {label}
+        </SegmentedControlItem>
+      ))}
+    </SegmentedControl>
   );
 }

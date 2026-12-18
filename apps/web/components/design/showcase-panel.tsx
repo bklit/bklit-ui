@@ -99,7 +99,7 @@ export function DesignShowcasePanel({
     });
   const [hoverFine, setHoverFine] = useState(false);
   const [focused, setFocused] = useState(false);
-  const [coarsePointer, setCoarsePointer] = useState(false);
+  const [persistentActions, setPersistentActions] = useState(false);
   const [replayKey, setReplayKey] = useState(0);
 
   const replay = useCallback(() => {
@@ -107,15 +107,17 @@ export function DesignShowcasePanel({
   }, []);
 
   useEffect(() => {
-    const mq = window.matchMedia("(hover: hover) and (pointer: fine)");
-    const update = () => setCoarsePointer(!mq.matches);
+    // Resolve visibility after hydration so the initial action markup matches SSR.
+    const mq = window.matchMedia(
+      "(hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)"
+    );
+    const update = () => setPersistentActions(!mq.matches);
     update();
     mq.addEventListener("change", update);
     return () => mq.removeEventListener("change", update);
   }, []);
 
-  const showActions =
-    reducedMotion === true || coarsePointer || hoverFine || focused;
+  const showActions = persistentActions || hoverFine || focused;
 
   return (
     <Frame

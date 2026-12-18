@@ -22,8 +22,14 @@ import {
 } from "react";
 import { useChartTheme } from "@/components/chart-theme/chart-theme-provider";
 import { ChartThemeSwatchIcon } from "@/components/chart-theme/chart-theme-swatch-icon";
+import { ModeToggle, useModeShortcut } from "@/components/mode-toggle";
 import { Button } from "@/components/ui/button";
-import { Popover, PopoverPopup, PopoverTrigger } from "@/components/ui/popover";
+import {
+  Popover,
+  PopoverPopup,
+  PopoverTitle,
+  PopoverTrigger,
+} from "@/components/ui/popover";
 import { CUSTOM_CHART_THEME_ID } from "@/lib/chart-themes";
 import { cn } from "@/lib/utils";
 
@@ -99,7 +105,7 @@ function useMeasuredHeight<T extends HTMLElement>() {
 
 /**
  * Animates popover height between views and slides/crossfades the content.
- * The negative margin + padding pair gives focus rings room inside the clip.
+ * The horizontal margin + padding pair gives focus rings room inside the clip.
  */
 function AnimatedViews({
   view,
@@ -117,7 +123,7 @@ function AnimatedViews({
   return (
     <motion.div
       animate={{ height: height ?? "auto" }}
-      className="-mx-1 -my-3 overflow-hidden"
+      className="-mx-1 overflow-hidden"
       initial={false}
       transition={reduce ? { duration: 0 } : HEIGHT_TRANSITION}
     >
@@ -178,6 +184,7 @@ function PaletteOption({
 }
 
 export function ChartThemeSelector() {
+  useModeShortcut();
   const {
     themeId,
     theme,
@@ -203,8 +210,8 @@ export function ChartThemeSelector() {
 
   if (!mounted) {
     return (
-      <Button aria-label="Chart palette" size="default" variant="ghost">
-        <div className="size-5" />
+      <Button aria-label="Appearance" size="default" variant="ghost">
+        <div className="h-2.5 w-4.5" />
       </Button>
     );
   }
@@ -239,9 +246,9 @@ export function ChartThemeSelector() {
         <PopoverTrigger
           render={
             <Button
-              aria-label="Chart palette"
+              aria-label="Appearance"
               size="default"
-              title="Chart palette"
+              title="Appearance"
               variant="ghost"
             />
           }
@@ -252,8 +259,22 @@ export function ChartThemeSelector() {
         </PopoverTrigger>
         <PopoverPopup
           align="end"
-          className="w-64 text-xs ease-[cubic-bezier(0.23,1,0.32,1)] [--viewport-inline-padding:--spacing(2)] data-ending-style:scale-98 data-starting-style:scale-96 data-ending-style:opacity-0 data-ending-style:duration-100 data-starting-style:duration-200 motion-reduce:data-ending-style:scale-100 motion-reduce:data-starting-style:scale-100"
+          className="w-68 text-xs transition-opacity duration-150 ease-out data-starting-style:scale-100 data-ending-style:opacity-0 motion-reduce:transition-none [&_[data-slot=popover-viewport]]:p-3"
         >
+          <div className="mb-2 flex flex-col gap-2 border-b pb-3">
+            <div className="flex items-center justify-between px-2">
+              <PopoverTitle className="font-medium text-xs">
+                Appearance
+              </PopoverTitle>
+              <kbd
+                className="text-muted-foreground text-xs [@media(pointer:coarse)]:hidden"
+                title="Toggle light and dark mode"
+              >
+                D
+              </kbd>
+            </div>
+            <ModeToggle />
+          </div>
           <AnimatedViews direction={direction} view={view}>
             {view === "list" ? (
               <div className="flex flex-col gap-1">
@@ -325,8 +346,7 @@ export function ChartThemeSelector() {
                   ) : null}
                 </div>
                 <p className="text-[11px] text-muted-foreground leading-snug">
-                  Editing {editMode} mode colors. Switch the site theme to edit
-                  the {editMode === "dark" ? "light" : "dark"} mode values.
+                  Editing {editMode} mode colors.
                 </p>
                 <ChartPaletteEditor
                   colors={theme[editMode]}

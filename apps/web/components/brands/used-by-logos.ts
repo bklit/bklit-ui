@@ -136,6 +136,3 @@ export const usedByLogos: UsedByLogo[] = [
     Logo: Shopify,
   },
 ];
-
-export const usedByLogoClassName =
-  "h-auto max-h-full w-full max-w-full text-muted-foreground transition-colors duration-[180ms] ease-[cubic-bezier(0.33,1,0.68,1)] group-hover:text-foreground";
