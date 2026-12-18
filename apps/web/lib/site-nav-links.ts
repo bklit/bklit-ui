@@ -18,7 +18,6 @@ export const siteNavLinks = [
   { text: "Benchmarks", url: "/benchmarks" },
   { text: "Compare", url: "/compare" },
   { text: "Changelog", url: "/changelog" },
-  { text: "Studio", url: "/studio" },
 ] as const satisfies readonly SiteNavLink[];
 
 /** Sidebar-only destinations, left out of the desktop top navigation. */

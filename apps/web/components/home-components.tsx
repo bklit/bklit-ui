@@ -38,6 +38,7 @@ import {
   type RingData,
   TooltipContent,
 } from "@bklitui/ui/charts";
+import type { ReactNode } from "react";
 import { useWorldDataStandalone } from "@/components/docs/use-world-data";
 import { HomeShowcaseAreaChart } from "@/components/home-area-chart";
 import { getHeatmapDemoData } from "@/lib/heatmap-demo-data";
@@ -294,7 +295,15 @@ function useShowcaseCompact() {
   return useHomeChartCompact();
 }
 
-function ShowcasePieChart({ compact }: { compact: boolean }) {
+export function ShowcasePieChart({
+  animate = true,
+  children,
+  compact,
+}: {
+  animate?: boolean;
+  children?: ReactNode;
+  compact: boolean;
+}) {
   return (
     <PieChart
       data={pieData}
@@ -313,11 +322,12 @@ function ShowcasePieChart({ compact }: { compact: boolean }) {
         preset="diagonal-down"
         strokeWidth={1.5}
       />
-      <PieSlice index={0} />
-      <PieSlice index={1} />
-      <PieSlice fill="url(#home-pie-pattern-1)" index={2} />
-      <PieSlice fill="url(#home-pie-pattern-2)" index={3} />
+      <PieSlice animate={animate} index={0} />
+      <PieSlice animate={animate} index={1} />
+      <PieSlice animate={animate} fill="url(#home-pie-pattern-1)" index={2} />
+      <PieSlice animate={animate} fill="url(#home-pie-pattern-2)" index={3} />
       <PieCenter defaultLabel="Total" />
+      {children}
     </PieChart>
   );
 }

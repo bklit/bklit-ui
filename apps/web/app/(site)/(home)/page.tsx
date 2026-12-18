@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { DesignHeroCanvas } from "@/components/design/design-hero-canvas";
+import { HomeAgentSkills } from "@/components/design/home-agent-skills";
 import { HomeFaqSection } from "@/components/design/home-faq-section";
 import { HomeHeroSection } from "@/components/design/home-hero-section";
 import { HomeShowcaseSection } from "@/components/design/home-showcase-section";
@@ -47,19 +48,17 @@ export default function HomePage() {
     <main className="flex flex-1 flex-col">
       <JsonLd data={homeJsonLd} />
       <HomeHeroSection>
-        <div
-          className={`${siteContainerClassName} pt-6 pb-8 md:pt-10 md:pb-12`}
-        >
+        <div className={`${siteContainerClassName} py-10 md:py-14 xl:py-20`}>
           <DesignHeroCanvas />
         </div>
       </HomeHeroSection>
       <SiteDivider />
-      {/* 4 charts · trusted by · 4 more charts */}
-      <HomeShowcaseSection className="pb-8 md:pb-12" rows={[0, 2]} />
+      <HomeAgentSkills />
+      <SiteDivider />
+      <HomeShowcaseSection className="pb-8 md:pb-12" />
       <SiteDivider />
       <UsedBySection />
       <SiteDivider />
-      <HomeShowcaseSection rows={[2, 4]} />
       <HomeTestimonialsSection />
       <HomeSponsorsSection />
       <HomeFaqSection />

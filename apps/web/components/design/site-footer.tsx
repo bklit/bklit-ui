@@ -3,6 +3,7 @@
 import Link from "fumadocs-core/link";
 import { useTheme } from "next-themes";
 import { useEffect, useState } from "react";
+import { VercelOss } from "@/components/brands/vercel-oss";
 import { FooterNavLink } from "@/components/design/footer-nav-link";
 import {
   SiteDivider,
@@ -150,6 +151,14 @@ export function SiteFooter() {
               beta). Copy-paste components for shadcn/ui, built with d3, Motion
               and Tailwind CSS.
             </p>
+            <a
+              className="inline-flex w-fit max-w-full text-muted-foreground hover:text-foreground"
+              href="https://vercel.com/oss"
+              rel="noopener noreferrer"
+              target="_blank"
+            >
+              <VercelOss className="h-auto w-44 max-w-full" />
+            </a>
           </div>
 
           {footerColumns.map((column) => (

@@ -16,7 +16,6 @@ import {
   siteContainerClassName,
   siteRailsClassName,
 } from "@/components/design/site-chrome";
-import { ModeToggle } from "@/components/mode-toggle";
 import { NavBadge } from "@/components/nav-badge";
 import { getAnalyticsUrl, trackEvent } from "@/lib/analytics/track-client";
 import { getNavBadge } from "@/lib/nav-badges";
@@ -64,10 +63,7 @@ function isNavLinkActive(pathname: string | null, url: string) {
   }
   // Section links that point at a default child page (e.g. /charts/area-chart).
   const section = url.split("/")[1];
-  return (
-    (section === "charts" || section === "studio") &&
-    pathname.startsWith(`/${section}`)
-  );
+  return section === "charts" && pathname.startsWith(`/${section}`);
 }
 
 /** Mobile nav — coss ui's left drawer (https://coss.com/ui, MIT). */
@@ -428,7 +424,7 @@ export function SiteHeader({
             })}
           </nav>
 
-          <div className="mx-2 hidden md:flex">
+          <div className="flex md:mx-2">
             <DocsSearchTrigger hideIfDisabled />
           </div>
 
@@ -473,7 +469,6 @@ export function SiteHeader({
             </Button>
           ) : null}
           <ChartThemeSelector />
-          <ModeToggle />
         </div>
       </div>
     </header>
