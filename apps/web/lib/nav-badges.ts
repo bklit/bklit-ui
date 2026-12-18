@@ -9,17 +9,8 @@ export type NavBadgeKind = "beta" | "featured" | "new";
 const navBadgesByUrl: Record<string, NavBadgeKind> = {
   "/charts/globe-chart": "new",
   "/docs/components/globe-chart": "new",
-  "/charts/gantt-chart": "new",
-  "/docs/components/gantt-chart": "new",
-  "/docs/components/particle-line": "new",
   "/docs/react-native": "beta",
-  "/recipes": "new",
-  "/charts/box-plot-chart": "new",
-  "/docs/components/box-plot-chart": "new",
-  "/charts/waterfall-chart": "new",
-  "/docs/components/waterfall-chart": "new",
   "/docs/utility/callout": "new",
-  "/docs/utility/dither": "new",
   "/docs/utility/shader-reveal": "new",
   "/effects": "new",
 };

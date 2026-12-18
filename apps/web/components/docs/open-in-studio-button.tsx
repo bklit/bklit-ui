@@ -1,5 +1,6 @@
 "use client";
 
+import { Icon } from "@bklitui/icons";
 import { type ChartSlug, studioChartHref } from "@bklitui/studio";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
@@ -25,11 +26,23 @@ export function OpenInStudioButton({
 
   return (
     <Button
-      className="h-8 gap-1 px-3 text-xs"
-      render={<Link href={studioUrl} onClick={handleClick} />}
-      variant="outline"
+      render={
+        <Link
+          href={studioUrl}
+          onClick={handleClick}
+          rel="noopener"
+          target="_blank"
+        />
+      }
+      size="compact"
+      variant="ghost"
     >
-      Open in Studio
+      Studio
+      <Icon
+        className="text-muted-foreground"
+        data-icon="inline-end"
+        name="IconArrowUpRight"
+      />
     </Button>
   );
 }

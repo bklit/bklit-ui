@@ -16,6 +16,8 @@ export const buttonVariants = cva(
     },
     variants: {
       size: {
+        compact:
+          "h-8 gap-1 px-[calc(--spacing(2)-1px)] text-sm [&_svg:not([class*='size-'])]:size-4",
         default: "h-9 px-[calc(--spacing(3)-1px)] sm:h-8",
         icon: "size-9 sm:size-8",
         "icon-lg": "size-10 sm:size-9",

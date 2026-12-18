@@ -1,7 +1,7 @@
 import { Icon } from "@bklitui/icons";
 import Link from "next/link";
-import { CopyButton } from "@/components/copy-button";
 import { siteContainerClassName } from "@/components/design/site-chrome";
+import { SkillsInstallCommand } from "@/components/skills-install-command";
 import { cn } from "@/lib/utils";
 
 const agents = [
@@ -10,8 +10,6 @@ const agents = [
   ["codex", "Codex"],
   ["gemini", "Gemini CLI"],
 ] as const;
-
-const install = "npx skills add bklit/bklit-ui";
 
 export function HomeAgentSkills() {
   return (
@@ -46,13 +44,7 @@ export function HomeAgentSkills() {
           </li>
         ))}
       </ul>
-      <div className="flex items-center gap-2 rounded-lg border bg-muted/40 py-1 pr-1 pl-3">
-        <code className="select-all text-xs sm:text-sm">{install}</code>
-        <CopyButton
-          aria-label="Copy agent skills install command"
-          text={install}
-        />
-      </div>
+      <SkillsInstallCommand />
     </section>
   );
 }

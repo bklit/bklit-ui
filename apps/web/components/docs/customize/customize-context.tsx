@@ -3,14 +3,17 @@
 import {
   createContext,
   type ReactNode,
+  type RefObject,
   useCallback,
   useContext,
   useMemo,
+  useRef,
   useState,
 } from "react";
 import type { CustomizeValue, CustomizeValues } from "./types";
 
 interface CustomizeState {
+  codeRef: RefObject<(() => string) | null>;
   overrides: CustomizeValues;
   setOverrides: (update: (prev: CustomizeValues) => CustomizeValues) => void;
   replay: number;
@@ -19,15 +22,21 @@ interface CustomizeState {
 
 const CustomizeContext = createContext<CustomizeState | null>(null);
 
+/** Generate the panel's current snippet only when the preview action needs it. */
+export function useCustomizeCodeRef() {
+  return useContext(CustomizeContext)?.codeRef;
+}
+
 /**
  * Shares control values between a preview and its "Customize" panel, which
  * render in different slots (see `ComponentPreview controls`).
  */
 export function CustomizeProvider({ children }: { children: ReactNode }) {
+  const codeRef = useRef<(() => string) | null>(null);
   const [overrides, setOverrides] = useState<CustomizeValues>({});
   const [replay, setReplay] = useState(0);
   const value = useMemo(
-    () => ({ overrides, setOverrides, replay, setReplay }),
+    () => ({ codeRef, overrides, setOverrides, replay, setReplay }),
     [overrides, replay]
   );
   return (

@@ -2,10 +2,14 @@
 
 import { Icon } from "@bklitui/icons";
 import dynamic from "next/dynamic";
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useMemo, useState } from "react";
 import { CODE_PANEL_HEADER_CLASS } from "@/components/blocks/block-code-panel-header";
 import { ChartPresentDialog } from "@/components/charts/chart-present-dialog";
-import { CopyButton } from "@/components/copy-button";
+import {
+  CopyAction,
+  CopyButton,
+  useCopyFeedback,
+} from "@/components/copy-button";
 import { Button } from "@/components/ui/button";
 import { Frame, FramePanel } from "@/components/ui/frame";
 import {
@@ -126,41 +130,19 @@ function CopyPromptButton({
   onCopied: (scope: RecipePromptScope) => void;
   onViewPrompt: () => void;
 }) {
-  const [copied, setCopied] = useState(false);
-  const timeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const { copy: copyText, status } = useCopyFeedback();
 
-  useEffect(
-    () => () => {
-      if (timeoutRef.current) {
-        clearTimeout(timeoutRef.current);
-      }
-    },
-    []
-  );
-
-  const copy = useCallback(
-    async (target: RecipePromptScope) => {
-      try {
-        await navigator.clipboard.writeText(getPrompt(target));
-      } catch {
-        // Clipboard permission denied (e.g. insecure context) — "View prompt" still works.
-        return;
-      }
+  async function copy(target: RecipePromptScope) {
+    if (await copyText(getPrompt(target))) {
       onCopied(target);
-      setCopied(true);
-      if (timeoutRef.current) {
-        clearTimeout(timeoutRef.current);
-      }
-      timeoutRef.current = setTimeout(() => setCopied(false), 2000);
-    },
-    [getPrompt, onCopied]
-  );
+    }
+  }
 
   const multiChart = chartCount > 1;
 
   return (
     <div className="inline-flex" data-slot="copy-prompt">
-      <Button
+      <CopyAction
         aria-label={
           scope === "all"
             ? "Copy prompt for all charts"
@@ -168,17 +150,14 @@ function CopyPromptButton({
         }
         className="rounded-e-none before:rounded-e-none"
         onClick={() => copy(scope)}
-        size="sm"
-        type="button"
-        variant="outline"
+        status={status}
       >
-        <span aria-live="polite">{copied ? "Copied" : "Copy prompt"}</span>
         {multiChart ? (
           <span className="rounded-sm bg-muted px-1 font-normal text-[11px] text-muted-foreground leading-4">
             {scope === "all" ? "All" : chartLabel}
           </span>
         ) : null}
-      </Button>
+      </CopyAction>
       <Menu>
         <MenuTrigger
           render={

@@ -8044,43 +8044,30 @@ function ChartHeroCurveToolbar({
   );
 }
 
-function AreaHeroWithCurveSelect({
-  data = areaHeroData,
-}: {
-  data?: typeof areaHeroData;
-}) {
-  const [curveId, setCurveId] = useState("monotoneX");
-  const curve = useMemo(() => {
-    const hit = HERO_CURVE_OPTIONS.find((o) => o.value === curveId);
-    return hit?.curve ?? curveMonotoneX;
-  }, [curveId]);
-
+function renderAreaHero(data: typeof areaHeroData) {
   return (
-    <div className="space-y-3">
-      <ChartHeroCurveToolbar onValueChange={setCurveId} value={curveId} />
-      <AreaExampleChart aspectRatio="4 / 1" data={data}>
-        <Grid horizontal />
-        <Area
-          curve={curve}
-          dataKey="revenue"
-          fill="var(--chart-line-primary)"
-          fillOpacity={0.3}
-          strokeWidth={2}
-        />
-        <Area
-          curve={curve}
-          dataKey="costs"
-          fill="var(--chart-line-secondary)"
-          fillOpacity={0.2}
-          strokeWidth={1.5}
-        />
-        <SegmentBackground />
-        <SegmentLineFrom />
-        <SegmentLineTo />
-        <XAxis />
-        <ChartTooltip />
-      </AreaExampleChart>
-    </div>
+    <AreaExampleChart aspectRatio="4 / 1" data={data}>
+      <Grid horizontal />
+      <Area
+        curve={curveNatural}
+        dataKey="revenue"
+        fill="var(--chart-line-primary)"
+        fillOpacity={0.3}
+        strokeWidth={2}
+      />
+      <Area
+        curve={curveNatural}
+        dataKey="costs"
+        fill="var(--chart-line-secondary)"
+        fillOpacity={0.2}
+        strokeWidth={1.5}
+      />
+      <SegmentBackground />
+      <SegmentLineFrom />
+      <SegmentLineTo />
+      <XAxis />
+      <ChartTooltip />
+    </AreaExampleChart>
   );
 }
 
@@ -8324,14 +8311,13 @@ import {
 function makeAreaHero(): ChartExample {
   return {
     title: "Area Chart - Interactive",
-    description:
-      "Revenue vs costs over 30 days with segment selection. Use the curve menu to compare d3-shape curves on both areas.",
-    code: `import { curveMonotoneX } from "d3-shape";
+    description: "Revenue vs costs over 30 days with segment selection.",
+    code: `import { curveNatural } from "d3-shape";
 
 <AreaChart aspectRatio="4 / 1" data={chartData}>
   <Grid horizontal />
-  <Area curve={curveMonotoneX} dataKey="revenue" fill="var(--chart-line-primary)" fillOpacity={0.3} strokeWidth={2} />
-  <Area curve={curveMonotoneX} dataKey="costs" fill="var(--chart-line-secondary)" fillOpacity={0.2} strokeWidth={1.5} />
+  <Area curve={curveNatural} dataKey="revenue" fill="var(--chart-line-primary)" fillOpacity={0.3} strokeWidth={2} />
+  <Area curve={curveNatural} dataKey="costs" fill="var(--chart-line-secondary)" fillOpacity={0.2} strokeWidth={1.5} />
   <SegmentBackground />
   <SegmentLineFrom />
   <SegmentLineTo />
@@ -8343,12 +8329,11 @@ function makeAreaHero(): ChartExample {
   revenue: Math.floor(8000 + Math.sin(i / 5) * 4000 + ((i * 11) % 2000)),
   costs: Math.floor(5000 + Math.cos(i / 4) * 2000 + ((i * 7) % 1500)),
 }));`,
-    footer:
-      "Click and drag to select a range. Hero curve menu uses the same Area `curve` prop for revenue and costs.",
-    render: () => <AreaHeroWithCurveSelect />,
+    footer: "Click and drag to select a range.",
+    render: () => renderAreaHero(areaHeroData),
     editableData: editableData({
       data: areaHeroData,
-      render: (rows) => <AreaHeroWithCurveSelect data={rows} />,
+      render: renderAreaHero,
     }),
   };
 }

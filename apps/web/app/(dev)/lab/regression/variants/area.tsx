@@ -101,7 +101,7 @@ const HERO_CURVES: readonly {
   },
 ];
 
-/** chart-examples.tsx `AreaHeroWithCurveSelect` at a fixed curve (no toolbar). */
+/** chart-examples.tsx `renderAreaHero` with alternate curves for regression coverage. */
 function AreaHero({ curve }: { curve: CurveFactory }) {
   return (
     <AreaChart aspectRatio="4 / 1" data={areaHeroData} margin={EXAMPLE_MARGIN}>
@@ -467,10 +467,10 @@ const heroCurveVariants: LabVariant[] = HERO_CURVES.map(
     kind: "single",
     id: `hero-${id}`,
     label: `Hero · ${label}`,
-    source: `${EXAMPLES}: Area Chart - Interactive (AreaHeroWithCurveSelect, curve "${label}")`,
+    source: `${EXAMPLES}: Area Chart - Interactive (renderAreaHero, curve "${label}")`,
     exercises:
-      id === "monotone-x"
-        ? "Hero default: 4/1, two areas, segment selection layers, monotoneX"
+      id === "natural"
+        ? "Hero default: 4/1, two areas, segment selection layers, natural"
         : `Hero with the ${label} curve on both areas (path interpolation)`,
     height: 200,
     render: () => <AreaHero curve={curve} />,

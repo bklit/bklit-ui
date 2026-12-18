@@ -42,7 +42,7 @@ const codePanelContentClassName = cn(
 
 /**
  * Preview + collapsible code (shadcn docs pattern). Used for variant sections in MDX.
- * Primary hero preview with Open in v0 / Studio uses {@link ComponentPreview} instead.
+ * Primary hero preview with prompt and Studio actions uses {@link ComponentPreview} instead.
  *
  * @see https://github.com/shadcn-ui/ui/blob/main/apps/v4/components/code-collapsible-wrapper.tsx
  */
