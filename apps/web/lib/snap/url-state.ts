@@ -7,6 +7,7 @@ import {
 import {
   createSerializer,
   parseAsBoolean,
+  parseAsFloat,
   parseAsNumberLiteral,
   parseAsString,
   parseAsStringLiteral,
@@ -15,7 +16,12 @@ import {
 } from "nuqs";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { parseSnapData, type SnapDataset } from "@/lib/snap/dataset";
-import { SNAP_VIEWS } from "@/lib/snap/perspective";
+import {
+  resolveSnapPose,
+  SNAP_FLAT_POSE,
+  SNAP_VIEWS,
+  type SnapPose,
+} from "@/lib/snap/perspective";
 import {
   SNAP_SAMPLE_CSV,
   SNAP_SAMPLE_NOTE,
@@ -106,7 +112,26 @@ const snapSettingsParsers = {
   stat: parseAsBoolean.withDefault(false),
   callouts: parseAsString.withDefault(""),
   view: parseAsStringLiteral(SNAP_VIEWS).withDefault("flat"),
+  /**
+   * The custom camera (read only while `view=custom`; presets carry their
+   * own pose). Defaults are the flat pose, so they drop out of the URL.
+   */
+  rx: parseAsFloat.withDefault(SNAP_FLAT_POSE.rx),
+  ry: parseAsFloat.withDefault(SNAP_FLAT_POSE.ry),
+  rz: parseAsFloat.withDefault(SNAP_FLAT_POSE.rz),
+  zoom: parseAsFloat.withDefault(SNAP_FLAT_POSE.zoom),
+  fx: parseAsFloat.withDefault(SNAP_FLAT_POSE.fx),
+  fy: parseAsFloat.withDefault(SNAP_FLAT_POSE.fy),
 };
+
+/** The pose the card shows for these settings. */
+export function snapSettingsPose(
+  settings: {
+    view: SnapSettings["view"];
+  } & SnapPose
+): SnapPose {
+  return resolveSnapPose(settings.view, settings);
+}
 
 export function serializeSnapCallouts(callouts: SnapCallout[]): string {
   return callouts.length > 0 ? JSON.stringify(callouts) : "";
@@ -185,6 +210,15 @@ const serializeSnapSettings = createSerializer(snapSettingsParsers, {
   clearOnDefault: false,
 });
 
+const POSE_CLEARED = {
+  rx: null,
+  ry: null,
+  rz: null,
+  zoom: null,
+  fx: null,
+  fy: null,
+} as const;
+
 /** The link "Copy link" shares: all settings in the query, data in the hash. */
 export function snapShareUrl(
   settings: SnapSettings,
@@ -195,6 +229,8 @@ export function snapShareUrl(
     ...settings,
     // An empty value would still print `callouts=`.
     callouts: settings.callouts || null,
+    // Presets carry their own pose: only a custom view spells it out.
+    ...(settings.view === "custom" ? {} : POSE_CLEARED),
   });
   return `${query}#${HASH_KEY}${encodeDataset(dataset)}`;
 }

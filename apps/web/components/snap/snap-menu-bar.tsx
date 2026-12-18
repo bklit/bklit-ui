@@ -1,11 +1,9 @@
 "use client";
 
 import { Icon, type IconName } from "@bklitui/icons";
-import type { ReactNode } from "react";
 import { SnapLogo } from "@/components/snap/snap-logo";
 import { useModKey } from "@/components/snap/snap-shortcut-hints";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
 import {
   Menu,
   MenuGroup,
@@ -18,16 +16,6 @@ import {
   MenuShortcut,
   MenuTrigger,
 } from "@/components/ui/menu";
-import { Popover, PopoverPopup, PopoverTrigger } from "@/components/ui/popover";
-import {
-  RadioGroupPrimitive,
-  RadioPrimitive,
-} from "@/components/ui/radio-group";
-import {
-  SegmentedControl,
-  SegmentedControlItem,
-} from "@/components/ui/segmented-control";
-import { Switch } from "@/components/ui/switch";
 import {
   Tooltip,
   TooltipPopup,
@@ -35,26 +23,19 @@ import {
   TooltipTrigger,
 } from "@/components/ui/tooltip";
 import { SNAP_PIXEL_RATIO } from "@/lib/snap/export";
-import {
-  SNAP_VIEW_POSES,
-  SNAP_VIEWS,
-  type SnapView,
-} from "@/lib/snap/perspective";
 import { getSnapTheme, SNAP_THEMES, type SnapTheme } from "@/lib/snap/themes";
 import {
   type SetSnapSettings,
   SNAP_CHART_TYPES,
   SNAP_FORMATS,
-  SNAP_PADDINGS,
   type SnapChartType,
-  type SnapFormat,
   type SnapSettings,
 } from "@/lib/snap/url-state";
 import { cn } from "@/lib/utils";
 
 /** Same pill as Studio's floating menu bar (`editor-menu-bar.tsx`). */
 const MENU_BAR_CLASS =
-  "relative flex max-w-full flex-wrap items-center justify-center gap-0.5 rounded-xl border bg-popover/90 not-dark:bg-clip-padding p-1 text-popover-foreground shadow-[0_8px_24px_-6px_rgb(0_0_0/0.08),0_2px_6px_-2px_rgb(0_0_0/0.05)] backdrop-blur-md before:pointer-events-none before:absolute before:inset-0 before:rounded-[calc(var(--radius-xl)-1px)] before:shadow-[0_1px_--theme(--color-black/4%)] dark:shadow-[0_4px_12px_-6px_rgb(0_0_0/0.3)] dark:before:shadow-[0_-1px_--theme(--color-white/6%)]";
+  "relative flex max-w-full flex-nowrap items-center justify-center gap-0.5 rounded-xl border bg-popover/90 not-dark:bg-clip-padding p-1 text-popover-foreground shadow-[0_8px_24px_-6px_rgb(0_0_0/0.08),0_2px_6px_-2px_rgb(0_0_0/0.05)] backdrop-blur-md before:pointer-events-none before:absolute before:inset-0 before:rounded-[calc(var(--radius-xl)-1px)] before:shadow-[0_1px_--theme(--color-black/4%)] dark:shadow-[0_4px_12px_-6px_rgb(0_0_0/0.3)] dark:before:shadow-[0_-1px_--theme(--color-white/6%)]";
 const ICON_BUTTON = "size-8 rounded-lg sm:size-8 [&_svg]:size-4";
 const TEXT_BUTTON =
   "h-8 gap-1.5 rounded-lg px-2 text-muted-foreground hover:text-foreground sm:h-8";
@@ -104,55 +85,6 @@ function Swatch({ colors }: { colors: readonly [string, string, string] }) {
   );
 }
 
-function Label({
-  children,
-  value,
-}: {
-  children: ReactNode;
-  value?: ReactNode;
-}) {
-  return (
-    <div className="flex items-center justify-between">
-      <span className="font-medium text-muted-foreground text-xs">
-        {children}
-      </span>
-      {value === undefined ? null : (
-        <span className={cn(MONO, "text-foreground")}>{value}</span>
-      )}
-    </div>
-  );
-}
-
-function ToggleRow({
-  label,
-  checked,
-  onCheckedChange,
-  disabled,
-}: {
-  label: string;
-  checked: boolean;
-  onCheckedChange: (checked: boolean) => void;
-  disabled?: boolean;
-}) {
-  return (
-    <div
-      className={cn(
-        "flex items-center justify-between",
-        disabled && "opacity-50"
-      )}
-    >
-      <Label>{label}</Label>
-      <Switch
-        aria-label={label}
-        checked={checked}
-        className="[--thumb-size:--spacing(4)]"
-        disabled={disabled}
-        onCheckedChange={onCheckedChange}
-      />
-    </div>
-  );
-}
-
 const THEME_GROUPS = [
   { id: "brand", label: "Brands" },
   { id: "style", label: "Styles" },
@@ -184,30 +116,42 @@ const CHART_TYPES: Record<SnapChartType, { label: string; icon: IconName }> = {
   bar: { label: "Bar", icon: "IconChart5" },
 };
 
+export type SnapPanel = "editor" | "data";
+
+const PANELS: Record<
+  SnapPanel,
+  { label: string; icon: IconName; shortcut: string }
+> = {
+  editor: { label: "Editor", icon: "IconSettingsSliderHor", shortcut: "E" },
+  data: { label: "Data", icon: "IconTable", shortcut: "D" },
+};
+
+/**
+ * The floating bar: the two choices made most (theme, chart type), the two
+ * drawers (Editor = Customize, Data) and the exports. Everything else lives
+ * in the Editor drawer.
+ */
 export function SnapMenuBar({
   settings,
   setSettings,
-  seriesCount,
-  dataOpen,
-  onDataOpenChange,
+  panel,
+  onPanelChange,
   onCopyImage,
   onCopyLink,
   longLink,
   onDownloadPng,
   onDownloadSvg,
-  onReplay,
 }: {
   settings: SnapSettings;
   setSettings: SetSnapSettings;
-  seriesCount: number;
-  dataOpen: boolean;
-  onDataOpenChange: (open: boolean) => void;
+  /** The open drawer, if any. */
+  panel: SnapPanel | null;
+  onPanelChange: (panel: SnapPanel | null) => void;
   onCopyImage: () => void;
   onCopyLink: () => void;
   longLink: boolean;
   onDownloadPng: () => void;
   onDownloadSvg: () => void;
-  onReplay: () => void;
 }) {
   const mod = useModKey();
   const theme = getSnapTheme(settings.theme);
@@ -232,7 +176,7 @@ export function SnapMenuBar({
             }
           >
             <ThemeIcon theme={theme} />
-            <span className="text-xs">{theme.name}</span>
+            <span className="hidden text-xs sm:inline">{theme.name}</span>
             <Icon className="size-4 opacity-60" name="IconChevronDownSmall" />
           </MenuTrigger>
           <MenuPopup align="start" className="dark min-w-52" side="top">
@@ -276,7 +220,7 @@ export function SnapMenuBar({
             }
           >
             <Icon className="size-4" name={chartType.icon} />
-            <span className="text-xs">{chartType.label}</span>
+            <span className="hidden text-xs sm:inline">{chartType.label}</span>
             <Icon className="size-4 opacity-60" name="IconChevronDownSmall" />
           </MenuTrigger>
           <MenuPopup align="center" className="dark min-w-40" side="top">
@@ -306,265 +250,28 @@ export function SnapMenuBar({
 
         <Divider />
 
-        {/* Format */}
-        <Menu>
-          <MenuTrigger
-            render={
+        {(Object.keys(PANELS) as SnapPanel[]).map((key) => {
+          const item = PANELS[key];
+          const active = panel === key;
+          return (
+            <BarTooltip key={key} label={`${item.label} (${item.shortcut})`}>
               <Button
-                aria-label={`Format: ${format.label} ${format.ratio}`}
-                className={cn(TEXT_BUTTON, MONO)}
+                aria-expanded={active}
+                className={cn(
+                  TEXT_BUTTON,
+                  active && "bg-accent text-foreground"
+                )}
+                onClick={() => onPanelChange(active ? null : key)}
                 size="sm"
                 type="button"
                 variant="ghost"
-              />
-            }
-          >
-            {format.ratio}
-            <Icon className="size-4 opacity-60" name="IconChevronDownSmall" />
-          </MenuTrigger>
-          <MenuPopup align="center" className="dark min-w-56" side="top">
-            <MenuGroup>
-              <MenuGroupLabel>Format</MenuGroupLabel>
-              <MenuRadioGroup
-                onValueChange={(value) =>
-                  setSettings({ format: value as SnapFormat })
-                }
-                value={settings.format}
               >
-                {(Object.keys(SNAP_FORMATS) as SnapFormat[]).map((key) => {
-                  const item = SNAP_FORMATS[key];
-                  return (
-                    <MenuRadioItem key={key} value={key}>
-                      <span className="flex w-full items-center justify-between gap-4">
-                        <span>
-                          {item.label} {item.ratio}
-                        </span>
-                        <span className={cn(MONO, "text-muted-foreground")}>
-                          {item.width * SNAP_PIXEL_RATIO}×
-                          {item.height * SNAP_PIXEL_RATIO}
-                        </span>
-                      </span>
-                    </MenuRadioItem>
-                  );
-                })}
-              </MenuRadioGroup>
-            </MenuGroup>
-          </MenuPopup>
-        </Menu>
-
-        {/* Camera preset */}
-        <Menu>
-          <BarTooltip label="View">
-            <MenuTrigger
-              render={
-                <Button
-                  aria-label={`View: ${SNAP_VIEW_POSES[settings.view].label}`}
-                  className={cn(
-                    ICON_BUTTON,
-                    settings.view !== "flat" && "text-foreground"
-                  )}
-                  size="icon"
-                  type="button"
-                  variant="ghost"
-                />
-              }
-            >
-              <Icon name="IconLayersTwo" />
-            </MenuTrigger>
-          </BarTooltip>
-          <MenuPopup align="center" className="dark min-w-44" side="top">
-            <MenuGroup>
-              <MenuGroupLabel>View</MenuGroupLabel>
-              <MenuRadioGroup
-                onValueChange={(value) =>
-                  setSettings({ view: value as SnapView })
-                }
-                value={settings.view}
-              >
-                {SNAP_VIEWS.map((view) => (
-                  <MenuRadioItem key={view} value={view}>
-                    {SNAP_VIEW_POSES[view].label}
-                  </MenuRadioItem>
-                ))}
-              </MenuRadioGroup>
-            </MenuGroup>
-          </MenuPopup>
-        </Menu>
-
-        {/* Canvas + chart options */}
-        <Popover>
-          <BarTooltip label="Layout">
-            <PopoverTrigger
-              render={
-                <Button
-                  aria-label="Layout"
-                  className={ICON_BUTTON}
-                  size="icon"
-                  type="button"
-                  variant="ghost"
-                />
-              }
-            >
-              <Icon name="IconSettingsSliderHor" />
-            </PopoverTrigger>
-          </BarTooltip>
-          <PopoverPopup align="center" className="dark w-72" side="top">
-            <div className="flex flex-col gap-4">
-              <div className="flex flex-col gap-2">
-                <Label>Padding</Label>
-                <SegmentedControl
-                  aria-label="Padding"
-                  className="w-full"
-                  render={
-                    <RadioGroupPrimitive
-                      onValueChange={(value) =>
-                        setSettings({
-                          pad: Number(value) as (typeof SNAP_PADDINGS)[number],
-                        })
-                      }
-                      value={String(settings.pad)}
-                    />
-                  }
-                  size="sm"
-                >
-                  {SNAP_PADDINGS.map((value) => (
-                    <SegmentedControlItem
-                      className={cn("flex-1", MONO)}
-                      key={value}
-                      render={<RadioPrimitive.Root value={String(value)} />}
-                    >
-                      {value}
-                    </SegmentedControlItem>
-                  ))}
-                </SegmentedControl>
-              </div>
-              <ToggleRow
-                checked={settings.bg}
-                label="Background"
-                onCheckedChange={(bg) => setSettings({ bg })}
-              />
-              <ToggleRow
-                checked={settings.legend}
-                label="Legend"
-                onCheckedChange={(legend) => setSettings({ legend })}
-              />
-              <ToggleRow
-                checked={settings.grid}
-                label="Grid"
-                onCheckedChange={(grid) => setSettings({ grid })}
-              />
-              <ToggleRow
-                checked={settings.axis}
-                label="Y axis"
-                onCheckedChange={(axis) => setSettings({ axis })}
-              />
-              <ToggleRow
-                checked={settings.stacked}
-                disabled={settings.chart === "line" || seriesCount < 2}
-                label="Stacked"
-                onCheckedChange={(stacked) => setSettings({ stacked })}
-              />
-              <ToggleRow
-                checked={settings.mark}
-                label="Watermark"
-                onCheckedChange={(mark) => setSettings({ mark })}
-              />
-              <ToggleRow
-                checked={settings.logo}
-                disabled={!theme.logo}
-                label="Brand logo"
-                onCheckedChange={(logo) => setSettings({ logo })}
-              />
-              <ToggleRow
-                checked={settings.stat}
-                label="Headline number"
-                onCheckedChange={(stat) => setSettings({ stat })}
-              />
-            </div>
-          </PopoverPopup>
-        </Popover>
-
-        {/* Copy text */}
-        <Popover>
-          <BarTooltip label="Text">
-            <PopoverTrigger
-              render={
-                <Button
-                  aria-label="Text"
-                  className={ICON_BUTTON}
-                  size="icon"
-                  type="button"
-                  variant="ghost"
-                />
-              }
-            >
-              <Icon name="IconTextIndicator" />
-            </PopoverTrigger>
-          </BarTooltip>
-          <PopoverPopup align="center" className="dark w-80" side="top">
-            <div className="flex flex-col gap-3">
-              <div className="flex flex-col gap-1.5">
-                <Label>Title</Label>
-                <Input
-                  onChange={(event) =>
-                    setSettings({ title: event.target.value })
-                  }
-                  placeholder="Empty hides it"
-                  size="sm"
-                  value={settings.title}
-                />
-              </div>
-              <div className="flex flex-col gap-1.5">
-                <Label>Subtitle</Label>
-                <Input
-                  onChange={(event) => setSettings({ sub: event.target.value })}
-                  placeholder="Empty hides it"
-                  size="sm"
-                  value={settings.sub}
-                />
-              </div>
-              <div className="flex flex-col gap-1.5">
-                <Label>Footnote</Label>
-                <Input
-                  onChange={(event) =>
-                    setSettings({ note: event.target.value })
-                  }
-                  placeholder="Source, date range…"
-                  size="sm"
-                  value={settings.note}
-                />
-              </div>
-            </div>
-          </PopoverPopup>
-        </Popover>
-
-        <BarTooltip label="Edit data">
-          <Button
-            aria-expanded={dataOpen}
-            aria-label="Edit data"
-            aria-pressed={dataOpen}
-            className={cn(ICON_BUTTON, dataOpen && "bg-accent text-foreground")}
-            onClick={() => onDataOpenChange(!dataOpen)}
-            size="icon"
-            type="button"
-            variant="ghost"
-          >
-            <Icon name="IconCode" />
-          </Button>
-        </BarTooltip>
-
-        <BarTooltip label="Replay animation">
-          <Button
-            aria-label="Replay animation"
-            className={ICON_BUTTON}
-            onClick={onReplay}
-            size="icon"
-            type="button"
-            variant="ghost"
-          >
-            <Icon name="IconArrowRotateClockwise" />
-          </Button>
-        </BarTooltip>
+                <Icon className="size-4" name={item.icon} />
+                <span className="text-xs">{item.label}</span>
+              </Button>
+            </BarTooltip>
+          );
+        })}
 
         <Divider />
 
