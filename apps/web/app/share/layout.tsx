@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import { Inter } from "next/font/google";
 import { NuqsAdapter } from "nuqs/adapters/next/app";
 import type { ReactNode } from "react";
+import { SnapToaster } from "@/components/snap/snap-toaster";
 import { SNAP_NAME, SNAP_TAGLINE } from "@/lib/snap/brand";
 
 export const metadata: Metadata = {
@@ -24,6 +25,7 @@ export default function SnapLayout({ children }: { children: ReactNode }) {
   return (
     <div className={`${GeistSans.variable} ${inter.variable}`}>
       <NuqsAdapter>{children}</NuqsAdapter>
+      <SnapToaster />
     </div>
   );
 }
