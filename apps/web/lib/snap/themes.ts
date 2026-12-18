@@ -85,6 +85,12 @@ export interface SnapTheme {
   /** Series colours, in order. */
   colors: readonly string[];
   grid: string;
+  /**
+   * Whether the grid starts on (the user can still toggle it). Default: on,
+   * unless the theme has a `plotPattern` (the texture is the plot's
+   * background; grid lines over it are noise).
+   */
+  defaultGrid?: boolean;
   /** Faded texture behind the series, inside the plot. */
   plotPattern?: { id: PatternPresetId; color: string };
   fonts: { title: string; body: string; axis: string };
@@ -709,6 +715,11 @@ export function getSnapTheme(id: string | null | undefined): SnapTheme {
     SNAP_THEMES.find((theme) => theme.id === id) ??
     (SNAP_THEMES[0] as SnapTheme)
   );
+}
+
+/** Grid state when the user hasn't toggled it (see `SnapTheme.defaultGrid`). */
+export function snapThemeDefaultGrid(theme: SnapTheme): boolean {
+  return theme.defaultGrid ?? !theme.plotPattern;
 }
 
 /** Chart CSS variables a theme sets on the card (Bklit charts read these). */

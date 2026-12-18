@@ -7,6 +7,7 @@ import {
   Bar,
   BarChart,
   BarXAxis,
+  ChartLegendHoverProvider,
   ChartTooltip,
   Grid,
   Line,
@@ -64,6 +65,14 @@ const compactNumber = new Intl.NumberFormat("en-US", {
   maximumFractionDigits: 1,
 });
 
+/**
+ * Series `i`'s colour: the theme's `--chart-N` (set on the card by
+ * `snapThemeChartVars`). The legend uses this too, so marks always match.
+ */
+export function snapSeriesColor(theme: SnapTheme, i: number): string {
+  return `var(--chart-${(i % theme.colors.length) + 1})`;
+}
+
 export function formatSnapValue(
   value: number,
   dataset: Pick<SnapDataset, "prefix" | "suffix">
@@ -116,16 +125,26 @@ export interface SnapChartOptions {
   stacked: boolean;
 }
 
+function ignoreLegendHover() {
+  // The legend owns hover state; the chart only reads it.
+}
+
+/** Series dimming follows the legend (linked hover): `hoveredSeries` index. */
 export function SnapChart({
-  dataset,
-  type,
-  theme,
-  options,
-  size,
-  callouts,
-  hoverRef,
-  onEditCallout,
-}: {
+  hoveredSeries,
+  ...props
+}: SnapChartProps & { hoveredSeries: number | null }) {
+  return (
+    <ChartLegendHoverProvider
+      hoveredIndex={hoveredSeries}
+      onHoverChange={ignoreLegendHover}
+    >
+      <SnapChartBody {...props} />
+    </ChartLegendHoverProvider>
+  );
+}
+
+interface SnapChartProps {
   callouts: SnapCallout[];
   hoverRef: MutableRefObject<SnapHoverPoint | null>;
   onEditCallout: (target: SnapCalloutTarget, event: ReactMouseEvent) => void;
@@ -135,7 +154,18 @@ export function SnapChart({
   options: SnapChartOptions;
   /** Measured plot box; the chart lays out at exactly this aspect. */
   size: { width: number; height: number };
-}) {
+}
+
+function SnapChartBody({
+  dataset,
+  type,
+  theme,
+  options,
+  size,
+  callouts,
+  hoverRef,
+  onEditCallout,
+}: SnapChartProps) {
   const uid = useId().replace(/[^a-zA-Z0-9_-]/g, "");
   const chart = useMemo(() => toChartRows(dataset), [dataset]);
   const xValues = useMemo(
@@ -161,7 +191,7 @@ export function SnapChart({
   const curve = CURVES[theme.curve];
   const patternSet = theme.patterns ?? SERIES_PATTERNS;
   const seriesPattern = (i: number) => patternSet[i % patternSet.length];
-  const color = (i: number) => `var(--chart-${(i % theme.colors.length) + 1})`;
+  const color = (i: number) => snapSeriesColor(theme, i);
   const margin = {
     top: 8,
     right: 8,
