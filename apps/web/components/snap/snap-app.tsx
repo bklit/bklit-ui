@@ -360,6 +360,7 @@ export function SnapApp() {
               showStat={settings.stat}
               theme={theme}
               type={settings.chart}
+              view={settings.view}
               width={size.width}
             />
           ) : null}

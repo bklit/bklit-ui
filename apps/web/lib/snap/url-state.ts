@@ -14,6 +14,7 @@ import {
 } from "nuqs";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { parseSnapData, type SnapDataset } from "@/lib/snap/dataset";
+import { SNAP_VIEWS } from "@/lib/snap/perspective";
 import {
   SNAP_SAMPLE_CSV,
   SNAP_SAMPLE_NOTE,
@@ -103,6 +104,7 @@ const snapSettingsParsers = {
   logo: parseAsBoolean.withDefault(true),
   stat: parseAsBoolean.withDefault(false),
   callouts: parseAsString.withDefault(""),
+  view: parseAsStringLiteral(SNAP_VIEWS).withDefault("flat"),
 };
 
 export function serializeSnapCallouts(callouts: SnapCallout[]): string {
