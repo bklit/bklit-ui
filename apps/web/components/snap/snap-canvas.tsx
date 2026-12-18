@@ -1,9 +1,15 @@
 "use client";
 
 import {
+  Legend,
+  LegendItemComponent as LegendItem,
+  useLegendItem,
+} from "@bklitui/ui/charts";
+import {
   type CSSProperties,
   type RefObject,
   useEffect,
+  useMemo,
   useRef,
   useState,
 } from "react";
@@ -19,6 +25,7 @@ import {
   formatSnapValue,
   SnapChart,
   type SnapChartOptions,
+  snapSeriesColor,
 } from "@/components/snap/snap-chart";
 import { SnapLogo } from "@/components/snap/snap-logo";
 import { SNAP_WATERMARK } from "@/lib/snap/brand";
@@ -94,20 +101,29 @@ function SnapTextField({
   );
 }
 
-function LegendMark({ color, type }: { color: string; type: SnapChartType }) {
-  if (type === "line") {
-    return (
-      <span
-        className="inline-block h-0.5 w-3.5 rounded-full"
-        style={{ background: color }}
-      />
-    );
-  }
+/**
+ * One legend entry: the series' mark (a stroke for lines, a swatch for areas
+ * and bars) and name. Others fade while one is hovered, as the chart dims
+ * every series but the hovered one.
+ */
+function SnapLegendEntry({ type }: { type: SnapChartType }) {
+  const { item, isFaded } = useLegendItem();
   return (
     <span
-      className="inline-block size-2.5 rounded-[3px]"
-      style={{ background: color }}
-    />
+      className="flex items-center gap-2 transition-opacity duration-150 ease-out"
+      style={{ opacity: isFaded ? 0.4 : 1 }}
+    >
+      <span
+        className={cn(
+          "inline-block shrink-0",
+          type === "line"
+            ? "h-0.5 w-3.5 rounded-full"
+            : "size-2.5 rounded-[3px]"
+        )}
+        style={{ background: item.color }}
+      />
+      <span>{item.label}</span>
+    </span>
   );
 }
 
@@ -356,6 +372,17 @@ export function SnapCanvas({
   const plotRef = useRef<HTMLDivElement>(null);
   const plotSize = useElementSize(plotRef);
   const hoverRef = useRef<SnapHoverPoint | null>(null);
+  // Legend hover: the chart dims every other series (linked hover).
+  const [hoveredSeries, setHoveredSeries] = useState<number | null>(null);
+  const legendItems = useMemo(
+    () =>
+      dataset.series.map((label, i) => ({
+        label,
+        value: 0,
+        color: snapSeriesColor(theme, i),
+      })),
+    [dataset.series, theme]
+  );
 
   // Right-click on the plot: open the callout editor at the hovered point.
   const onContextMenu = (event: MouseEvent) => {
@@ -457,23 +484,26 @@ export function SnapCanvas({
           theme={theme}
         />
 
-        {showLegend && dataset.series.length > 0 ? (
-          <ul
-            className="flex shrink-0 flex-wrap items-center gap-x-5 gap-y-1.5 leading-none"
-            style={{ marginTop: density.gap, fontSize: density.legend }}
+        {showLegend && legendItems.length > 0 ? (
+          <div
+            className="shrink-0 leading-none"
+            style={{
+              marginTop: density.gap,
+              fontSize: density.legend,
+              color: theme.foreground,
+            }}
           >
-            {dataset.series.map((name, i) => (
-              <li className="flex items-center gap-2" key={`${name}-${i}`}>
-                <LegendMark
-                  color={
-                    theme.colors[i % theme.colors.length] ?? theme.foreground
-                  }
-                  type={type}
-                />
-                <span style={{ color: theme.foreground }}>{name}</span>
-              </li>
-            ))}
-          </ul>
+            <Legend
+              className="flex-row flex-wrap items-center gap-x-5 gap-y-1.5"
+              hoveredIndex={hoveredSeries}
+              items={legendItems}
+              onHoverChange={setHoveredSeries}
+            >
+              <LegendItem className="rounded-none bg-transparent p-0">
+                <SnapLegendEntry type={type} />
+              </LegendItem>
+            </Legend>
+          </div>
         ) : null}
 
         <div
@@ -486,6 +516,7 @@ export function SnapCanvas({
               <SnapChart
                 callouts={callouts}
                 dataset={dataset}
+                hoveredSeries={showLegend ? hoveredSeries : null}
                 hoverRef={hoverRef}
                 onEditCallout={(target, event) =>
                   onCalloutRequest(target, {

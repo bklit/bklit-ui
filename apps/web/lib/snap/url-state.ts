@@ -12,7 +12,7 @@ import {
   throttle,
   useQueryStates,
 } from "nuqs";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { parseSnapData, type SnapDataset } from "@/lib/snap/dataset";
 import {
   SNAP_SAMPLE_CSV,
@@ -20,7 +20,12 @@ import {
   SNAP_SAMPLE_SUBTITLE,
   SNAP_SAMPLE_TITLE,
 } from "@/lib/snap/sample";
-import { DEFAULT_SNAP_THEME_ID, SNAP_THEMES } from "@/lib/snap/themes";
+import {
+  DEFAULT_SNAP_THEME_ID,
+  getSnapTheme,
+  SNAP_THEMES,
+  snapThemeDefaultGrid,
+} from "@/lib/snap/themes";
 
 export const SNAP_CHART_TYPES = ["line", "area", "bar"] as const;
 export type SnapChartType = (typeof SNAP_CHART_TYPES)[number];
@@ -88,10 +93,12 @@ const snapSettingsParsers = {
   format: parseAsStringLiteral(FORMAT_KEYS).withDefault("classic"),
   pad: parseAsNumberLiteral(SNAP_PADDINGS).withDefault(64),
   bg: parseAsBoolean.withDefault(true),
-  grid: parseAsBoolean.withDefault(true),
+  /** `null` (absent): the theme's default (`snapThemeDefaultGrid`). */
+  grid: parseAsBoolean,
   axis: parseAsBoolean.withDefault(true),
   legend: parseAsBoolean.withDefault(true),
-  stacked: parseAsBoolean.withDefault(false),
+  /** `null` (absent): the chart's default (`snapDefaultStacked`). */
+  stacked: parseAsBoolean,
   mark: parseAsBoolean.withDefault(true),
   logo: parseAsBoolean.withDefault(true),
   stat: parseAsBoolean.withDefault(false),
@@ -102,16 +109,65 @@ export function serializeSnapCallouts(callouts: SnapCallout[]): string {
   return callouts.length > 0 ? JSON.stringify(callouts) : "";
 }
 
-export function useSnapSettings() {
-  return useQueryStates(snapSettingsParsers, {
+/** Areas stack by default; lines and bars don't. */
+export function snapDefaultStacked(chart: SnapChartType): boolean {
+  return chart === "area";
+}
+
+type RawSnapSettings = ReturnType<
+  typeof useQueryStates<typeof snapSettingsParsers>
+>[0];
+
+/** Settings with `grid` / `stacked` resolved against theme and chart. */
+export type SnapSettings = Omit<RawSnapSettings, "grid" | "stacked"> & {
+  grid: boolean;
+  stacked: boolean;
+};
+export type SetSnapSettings = (
+  patch: Partial<SnapSettings>
+) => Promise<URLSearchParams>;
+
+/**
+ * `grid` and `stacked` default per theme / chart type, so they're only in
+ * the URL once the user picks the other value: setting one to whatever the
+ * (patched) theme or chart would default to clears it instead.
+ */
+export function useSnapSettings(): [SnapSettings, SetSnapSettings] {
+  const [raw, setRaw] = useQueryStates(snapSettingsParsers, {
     history: "replace",
     // Typing in the title shouldn't spam history.replaceState.
     limitUrlUpdates: throttle(250),
   });
+  const settings = useMemo<SnapSettings>(
+    () => ({
+      ...raw,
+      grid: raw.grid ?? snapThemeDefaultGrid(getSnapTheme(raw.theme)),
+      stacked: raw.stacked ?? snapDefaultStacked(raw.chart),
+    }),
+    [raw]
+  );
+  const rawRef = useRef(raw);
+  rawRef.current = raw;
+  const setSettings = useCallback<SetSnapSettings>(
+    (patch) => {
+      const current = rawRef.current;
+      const theme = getSnapTheme(patch.theme ?? current.theme);
+      const chart = patch.chart ?? current.chart;
+      const next: Parameters<typeof setRaw>[0] = { ...patch };
+      if (patch.grid !== undefined) {
+        next.grid =
+          patch.grid === snapThemeDefaultGrid(theme) ? null : patch.grid;
+      }
+      if (patch.stacked !== undefined) {
+        next.stacked =
+          patch.stacked === snapDefaultStacked(chart) ? null : patch.stacked;
+      }
+      return setRaw(next);
+    },
+    [setRaw]
+  );
+  return [settings, setSettings];
 }
-
-export type SnapSettings = ReturnType<typeof useSnapSettings>[0];
-export type SetSnapSettings = ReturnType<typeof useSnapSettings>[1];
 
 const HASH_KEY = "d=";
 /** Past this the link still works, but some apps truncate long URLs. */

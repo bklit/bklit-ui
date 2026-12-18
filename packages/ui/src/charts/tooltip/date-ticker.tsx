@@ -32,6 +32,17 @@ const TICKER_SPRING = { stiffness: 400, damping: 35 };
 /** Full scroll stacks are skipped above this count — single label + instant updates. */
 const COMPACT_TICKER_THRESHOLD = 60;
 
+/**
+ * Layout width in local CSS px, subpixel. `getBoundingClientRect` is in
+ * screen px, so under a CSS-scaled ancestor (a chart in a `scale()`d card) it
+ * returns width × scale and the pill slots grow apart as the scale goes up.
+ * Same value as `getBoundingClientRect().width` when nothing is scaled.
+ */
+function layoutWidth(element: HTMLElement): number {
+  const width = Number.parseFloat(getComputedStyle(element).width);
+  return Number.isFinite(width) ? width : element.offsetWidth;
+}
+
 /** Retarget a spring, or snap it when motion should be instant. */
 function driveSpring(
   value: MotionValue<number>,
@@ -119,7 +130,7 @@ function useActiveItemWidth(
       }
       widthsRef.current = Array.from(
         stack.querySelectorAll<HTMLElement>("[data-ticker-item]"),
-        (node) => node.getBoundingClientRect().width
+        layoutWidth
       );
       const next = widthsRef.current[activeIndexRef.current];
       if (next === undefined) {
@@ -259,7 +270,7 @@ function DateTickerSurface({
 const FRAME_MS = 1000 / 60;
 
 /**
- * `width` follows the label's rendered width (`getBoundingClientRect`, as
+ * `width` follows the label's layout width (`layoutWidth`, as
  * `useActiveItemWidth` measures) with `TICKER_SPRING`, without forcing a
  * layout when the label changes: the width is read once on mount (snapped, so
  * the pill never grows in from zero) and after that in a `ResizeObserver`
@@ -300,7 +311,7 @@ function useLabelWidth(
       });
     };
 
-    let measured = labelEl.getBoundingClientRect().width;
+    let measured = layoutWidth(labelEl);
     stop();
     width.jump(measured);
 
@@ -327,7 +338,7 @@ function useLabelWidth(
       return stop;
     }
     const observer = new ResizeObserver(() => {
-      const next = labelEl.getBoundingClientRect().width;
+      const next = layoutWidth(labelEl);
       if (next !== measured) {
         measured = next;
         follow(next);
