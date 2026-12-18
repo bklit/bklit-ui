@@ -95,6 +95,7 @@ export const KNOWN_TOP_LEVEL_SEGMENTS: ReadonlySet<string> = new Set([
   "openapi.json",
   "playground",
   "recipes",
+  "share",
   "showcase",
   "studio",
   // app/ metadata files
