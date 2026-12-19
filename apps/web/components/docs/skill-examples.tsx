@@ -13,6 +13,7 @@ import {
   useSparklineHover,
 } from "@bklitui/ui/charts";
 import { type ReactNode, useId } from "react";
+import { Line, LineChart, ResponsiveContainer } from "recharts";
 import { Card, CardPanel } from "@/components/ui/card";
 
 function Comparison({
@@ -73,21 +74,39 @@ export function BuildExample() {
   return <Comparison after={<Revenue trend="area" />} before={<Revenue />} />;
 }
 
+function BeforeRevenue() {
+  return (
+    <Card className="my-auto w-full max-w-72 self-center">
+      <CardPanel className="p-4 tabular-nums">
+        <div className="flex justify-between text-muted-foreground text-xs">
+          Revenue <span>{sales.at(-1)?.day}</span>
+        </div>
+        <div className="font-medium text-2xl">
+          ${sales.at(-1)?.revenue.toLocaleString("en-US")}
+        </div>
+        <div className="h-16 w-full">
+          <ResponsiveContainer height={64} width="100%">
+            <LineChart
+              data={sales}
+              margin={{ top: 4, right: 4, bottom: -16, left: 4 }}
+            >
+              <Line
+                dataKey="revenue"
+                dot={false}
+                stroke="var(--chart-1)"
+                strokeWidth={1.5}
+              />
+            </LineChart>
+          </ResponsiveContainer>
+        </div>
+      </CardPanel>
+    </Card>
+  );
+}
+
 export function MigrateExample() {
   return (
-    <Comparison
-      after={<Revenue trend="line" />}
-      before={
-        <pre className="my-auto overflow-x-auto text-muted-foreground text-xs leading-6">
-          <code>{`<ResponsiveContainer height={64}>
-  <LineChart data={sales}>
-    <Line dataKey="revenue"
-      dot={false} />
-  </LineChart>
-</ResponsiveContainer>`}</code>
-        </pre>
-      }
-    />
+    <Comparison after={<Revenue trend="line" />} before={<BeforeRevenue />} />
   );
 }
 
