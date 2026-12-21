@@ -1,8 +1,6 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { SiteShell } from "@/components/design/site-shell";
-import { StatusPage } from "@/components/design/status-page";
-import { Button } from "@/components/ui/button";
+import { NotFoundArcade } from "@/components/not-found/arcade";
 
 export const metadata: Metadata = {
   title: "Page not found",
@@ -16,26 +14,7 @@ export const metadata: Metadata = {
 export default function NotFound() {
   return (
     <SiteShell>
-      <StatusPage
-        actions={
-          <>
-            <Button render={<Link href="/" />} size="lg">
-              Back home
-            </Button>
-            <Button
-              render={<Link href="/charts" />}
-              size="lg"
-              variant="outline"
-            >
-              Browse charts
-            </Button>
-          </>
-        }
-        code="404"
-        description="This page doesn't exist or has moved. Head back home, or browse the charts to find what you were after."
-        srCode="Error 404:"
-        title="Not the chart you're looking for"
-      />
+      <NotFoundArcade />
     </SiteShell>
   );
 }
