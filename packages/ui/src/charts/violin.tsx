@@ -1,14 +1,13 @@
 "use client";
 
 import {
+  type MotionValue,
   m,
   type Transition,
-  useReducedMotion,
-  useSpring,
   useTransform,
 } from "motion/react";
-import { memo, useLayoutEffect, useMemo } from "react";
-import { driveSpring } from "./axis-value-pill";
+import { memo, useMemo } from "react";
+import { createPortal } from "react-dom";
 import {
   type BarLane,
   type BarSlot,
@@ -19,10 +18,10 @@ import {
   useRowFade,
 } from "./bar-slots";
 import { useBarValuePointer } from "./bar-value-pointer";
-import { useChartConfig } from "./chart-config-context";
 import {
   chartCssVars,
   useChartHoverSelector,
+  useChartPortalContainer,
   useChartStable,
 } from "./chart-context";
 import { useViolinMotion } from "./use-violin-motion";
@@ -238,7 +237,6 @@ export function Violin({
           isHorizontal={isHorizontal}
           rows={rows}
           scale={scale}
-          showGuide={layout?.seriesIndex === 0}
           side={side}
         />
       ) : null}
@@ -513,74 +511,70 @@ interface CrossSectionProps {
   side: ViolinSide;
   scale: ValueScale;
   isHorizontal: boolean;
-  /** Hairline from the violin to the value pill, drawn once per chart. */
-  showGuide: boolean;
 }
 
-/** Line across the hovered violin at the pointer. `ViolinTooltip` publishes
- * the pointer, so there is none without it. */
+/** The part of the crosshair inside the hovered violin, brighter.
+ * `ViolinTooltip` publishes the pointer, so there is none without it. */
 function CrossSection({ rows, ...props }: CrossSectionProps) {
   const { containerRef } = useChartStable();
-  const pointer = useBarValuePointer(containerRef.current);
+  const container = useChartPortalContainer(containerRef);
+  const pointer = useBarValuePointer(container);
   const hoveredIndex = useChartHoverSelector(
     (hover) => hover.hoveredBarIndex ?? null
   );
   const row = hoveredIndex === null ? undefined : rows[hoveredIndex];
-  return pointer && row ? (
-    <CrossSectionLine along={pointer.along} row={row} {...props} />
-  ) : null;
+  // Over the crosshair, which is drawn above the marks.
+  return container && pointer && row?.shape
+    ? createPortal(
+        <CrossSectionLine
+          eased={pointer.eased}
+          row={row}
+          shape={row.shape}
+          {...props}
+        />,
+        container
+      )
+    : null;
 }
 
 function CrossSectionLine({
-  along,
+  eased,
   row,
+  shape,
   side,
   scale,
   isHorizontal,
-  showGuide,
 }: Omit<CrossSectionProps, "rows"> & {
-  along: number;
+  eased: MotionValue<number>;
   row: ViolinRowGeometry;
+  shape: ViolinPoint[];
 }) {
-  const { innerHeight } = useChartStable();
-  const { tooltipSpring } = useChartConfig();
-  const reduceMotion = useReducedMotion() === true;
-  // The same spring as the value pill it leads to.
-  const at = useSpring(along, tooltipSpring);
-  useLayoutEffect(() => {
-    driveSpring(at, along, reduceMotion);
-  }, [at, along, reduceMotion]);
-
-  const shape = row.shape ?? [];
+  const { margin } = useChartStable();
   const edge = (end: 0 | 1) => (position: number) =>
     edgesAt(shape, scale.invert(position), row.lane, side)[end];
-  const from = useTransform(at, edge(0));
-  const to = useTransform(at, edge(1));
-  const opacity = useTransform(at, (position) =>
+  const from = useTransform(eased, edge(0));
+  const to = useTransform(eased, edge(1));
+  const opacity = useTransform(eased, (position) =>
     violinWidthAt(shape, scale.invert(position)) > 0 ? 1 : 0
   );
   return (
-    <g data-violin-cross-section="">
-      {showGuide ? (
-        <m.line
-          {...(isHorizontal
-            ? { x1: at, x2: at, y1: to, y2: innerHeight }
-            : { x1: 0, x2: from, y1: at, y2: at })}
-          stroke={chartCssVars.crosshair}
-          strokeOpacity={0.5}
-          strokeWidth={1}
-        />
-      ) : null}
+    <svg
+      aria-hidden="true"
+      className="pointer-events-none absolute inset-0 z-10 overflow-visible"
+      data-violin-cross-section=""
+      height="100%"
+      width="100%"
+    >
       <m.line
-        {...(isHorizontal
-          ? { x1: at, x2: at, y1: from, y2: to }
-          : { x1: from, x2: to, y1: at, y2: at })}
         stroke="var(--foreground)"
-        strokeLinecap="round"
         strokeWidth={1.5}
         style={{ opacity }}
+        transform={`translate(${margin.left},${margin.top})`}
+        {...(isHorizontal
+          ? { x1: eased, x2: eased, y1: from, y2: to }
+          : { x1: from, x2: to, y1: eased, y2: eased })}
       />
-    </g>
+    </svg>
   );
 }
 

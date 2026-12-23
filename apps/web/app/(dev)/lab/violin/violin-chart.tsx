@@ -141,12 +141,12 @@ function useViolinRows(settings: ViolinSettings, dataset: Dataset) {
 const BACKGROUND = "var(--chart-background)";
 const MARGINS = {
   horizontal: {
-    full: { top: 8, right: 20, bottom: 40, left: 84 },
-    compact: { top: 8, right: 20, bottom: 40, left: 72 },
+    full: { top: 8, right: 44, bottom: 40, left: 72 },
+    compact: { top: 8, right: 44, bottom: 40, left: 64 },
   },
   vertical: {
-    full: { top: 16, right: 12, bottom: 40, left: 60 },
-    compact: { top: 16, right: 4, bottom: 40, left: 52 },
+    full: { top: 16, right: 12, bottom: 40, left: 80 },
+    compact: { top: 16, right: 4, bottom: 40, left: 80 },
   },
 };
 const FILL_OPACITY = { soft: 0.2, solid: 0.9, outline: 0, pattern: 0.08 };
@@ -287,13 +287,12 @@ export function ViolinChart({
             />
           ))
         : null}
-      {layers.map((layer, i) => (
+      {(isBox || has("box") ? layers : []).map((layer, i) => (
         <ViolinBox
           colorKey={byRow ? "color" : undefined}
           fill={layer.color}
           form={form}
           groupGap={groupGap}
-          hidden={!(isBox || has("box"))}
           key={`box-${i}`}
           lane={layer.lanes.box}
           median={!isBox && has("dot") ? "dot" : "tick"}

@@ -1,5 +1,6 @@
 "use client";
 
+import type { MotionValue } from "motion/react";
 import { useCallback, useSyncExternalStore } from "react";
 
 /**
@@ -10,6 +11,9 @@ import { useCallback, useSyncExternalStore } from "react";
  */
 export interface BarValuePointer {
   along: number;
+  /** `along`, eased. One value for everything drawn at the pointer, so the
+   * line, the pill and the marks move as one. */
+  eased: MotionValue<number>;
   source: "pointer" | "keyboard";
 }
 

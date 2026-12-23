@@ -1,7 +1,10 @@
 "use client";
 
+import { useReducedMotion, useSpring } from "motion/react";
 import { useEffect, useRef } from "react";
+import { driveSpring } from "./axis-value-pill";
 import { type BarValuePointer, setBarValuePointer } from "./bar-value-pointer";
+import { useChartConfig } from "./chart-config-context";
 import {
   type TooltipData,
   useChartHoverStore,
@@ -31,9 +34,11 @@ export function useViolinPointer(
 ) {
   const chart = useChartStable();
   const hoverStore = useChartHoverStore();
-  const latest = useRef({ chart, hoverStore, series });
+  const reducedMotion = useReducedMotion() === true;
+  const eased = useSpring(0, useChartConfig().tooltipSpring);
+  const latest = useRef({ chart, hoverStore, series, reducedMotion });
   useEffect(() => {
-    latest.current = { chart, hoverStore, series };
+    latest.current = { chart, hoverStore, series, reducedMotion };
   });
 
   useEffect(() => {
@@ -56,6 +61,7 @@ export function useViolinPointer(
   useEffect(() => {
     let row: number | null = null;
     let cursor: number | null = null;
+    let isShown = false;
 
     const select = (index: number | null) => {
       const { chart: c, hoverStore: store } = latest.current;
@@ -64,8 +70,18 @@ export function useViolinPointer(
         ?.getSnapshot()
         .setTooltipData(index === null ? null : tooltipFor(c, index));
     };
-    const track = (pointer: BarValuePointer | null) =>
-      setBarValuePointer(container, tracksValue ? pointer : null);
+    const track = (pointer: Omit<BarValuePointer, "eased"> | null) => {
+      if (!(pointer && tracksValue)) {
+        isShown = false;
+        setBarValuePointer(container, null);
+        return;
+      }
+      // It starts where the pointer enters, then springs.
+      const instant = !isShown || latest.current.reducedMotion;
+      driveSpring(eased, pointer.along, instant);
+      isShown = true;
+      setBarValuePointer(container, { ...pointer, eased });
+    };
     const clear = () => {
       select(null);
       track(null);
@@ -168,7 +184,7 @@ export function useViolinPointer(
       document.removeEventListener("pointerdown", onOutsideTap);
       setBarValuePointer(container, null);
     };
-  }, [container, tracksValue]);
+  }, [container, tracksValue, eased]);
 }
 
 /** The pointer in plot pixels, or `null` outside the plot. */

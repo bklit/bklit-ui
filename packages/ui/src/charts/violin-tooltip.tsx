@@ -12,7 +12,7 @@ import {
 } from "react";
 import { createPortal } from "react-dom";
 import { cn } from "@/lib/utils";
-import { AxisValuePill, driveSpring } from "./axis-value-pill";
+import { AxisValueCrosshair, driveSpring } from "./axis-value-pill";
 import { useBarValuePointer } from "./bar-value-pointer";
 import { type SpringConfig, useChartConfig } from "./chart-config-context";
 import {
@@ -185,7 +185,11 @@ function ViolinTooltipInner({
             <span className="pointer-events-none absolute inset-0 rounded-lg ring-2 ring-ring/50" />
           ) : null}
           {pointer && value !== null && point ? (
-            <AxisValuePill along={pointer.along} label={formatValue(value)} />
+            <AxisValueCrosshair
+              along={pointer.along}
+              eased={pointer.eased}
+              label={formatValue(value)}
+            />
           ) : null}
           <DatePillTracker
             // The ticker keeps a 4px gap for a second word; even out the

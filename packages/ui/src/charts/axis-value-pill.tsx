@@ -1,17 +1,15 @@
 "use client";
 
 import NumberFlow from "@number-flow/react";
-import { m, useMotionValue, useReducedMotion, useSpring } from "motion/react";
 import {
-  type ComponentProps,
-  useEffect,
-  useLayoutEffect,
-  useRef,
-  useState,
-} from "react";
+  type MotionValue,
+  m,
+  useMotionValue,
+  useReducedMotion,
+} from "motion/react";
+import { type ComponentProps, useEffect, useRef, useState } from "react";
 import { cn } from "@/lib/utils";
-import { type SpringConfig, useChartConfig } from "./chart-config-context";
-import { useChartStable } from "./chart-context";
+import { chartCssVars, useChartStable } from "./chart-context";
 import { useNumberFlowElementReady } from "./chart-stat-flow";
 import { setCrosshairY, VALUE_X_AXIS_ID } from "./crosshair-store";
 import { parseNumberLabel } from "./number-label";
@@ -41,7 +39,7 @@ const NUMBER_TIMING: EffectTiming = {
 
 /** Retarget a spring, or snap it when motion should be instant. */
 export function driveSpring(
-  value: ReturnType<typeof useSpring>,
+  value: MotionValue<number>,
   target: number,
   instant: boolean
 ) {
@@ -112,7 +110,14 @@ export function PillNumber(
 
 /** A formatted value whose digits roll when it changes, in a box whose width
  * springs like the category pill's. */
-function RollingLabel({ label }: { label: string }) {
+function RollingLabel({
+  label,
+  align,
+}: {
+  label: string;
+  /** Which part of the text stays put while the width springs. */
+  align: "center" | "end";
+}) {
   const ready = useNumberFlowElementReady();
   const [shown, setShown] = useState(label);
   const [throttle] = useState(() => createNumberThrottle(setShown));
@@ -131,7 +136,12 @@ function RollingLabel({ label }: { label: string }) {
   return (
     <m.div className="relative h-6" ref={boxRef} style={{ width }}>
       <span
-        className="absolute top-0 left-1/2 flex h-6 -translate-x-1/2 items-center"
+        className={cn(
+          // 1px up: the axis labels are a size smaller, and this puts both
+          // on the same baseline.
+          "absolute -top-px flex h-6 items-center",
+          align === "end" ? "right-0" : "left-1/2 -translate-x-1/2"
+        )}
         ref={labelRef}
       >
         {parsed ? (
@@ -150,35 +160,30 @@ function RollingLabel({ label }: { label: string }) {
   );
 }
 
-export interface AxisValuePillProps {
+export interface AxisValueCrosshairProps {
   /** Position along the value axis, in plot pixels. */
   along: number;
+  /** `along`, eased. Shared with whatever else is drawn at the pointer. */
+  eased: MotionValue<number>;
   /** Formatted value at that position. */
   label: string;
-  /** Default: the chart's tooltip spring. */
-  springConfig?: SpringConfig;
 }
 
 /**
- * Pill on a bar chart's value axis: beside the plot on vertical charts, under
- * it on horizontal ones. It starts where it first shows, then springs; the
- * axis fades the ticks it covers. Render it into the chart container.
+ * `ChartCrosshair`'s line and pill for a bar chart's value axis: the line
+ * spans the plot, and the pill sits beside it on vertical charts and under it
+ * on horizontal ones. The axis fades the ticks the pill covers. Render it into
+ * the chart container.
  */
-export function AxisValuePill({
+export function AxisValueCrosshair({
   along,
+  eased,
   label,
-  springConfig,
-}: AxisValuePillProps) {
-  const { margin, orientation, containerRef } = useChartStable();
-  const { tooltipSpring } = useChartConfig();
-  const reduceMotion = useReducedMotion() === true;
+}: AxisValueCrosshairProps) {
+  const { margin, orientation, containerRef, innerWidth, innerHeight } =
+    useChartStable();
   const isHorizontal = orientation === "horizontal";
-  const position = useSpring(along, springConfig ?? tooltipSpring);
   const pillRef = useRef<HTMLDivElement>(null);
-
-  useLayoutEffect(() => {
-    driveSpring(position, along, reduceMotion);
-  }, [position, along, reduceMotion]);
 
   useEffect(() => {
     const container = containerRef.current;
@@ -201,31 +206,49 @@ export function AxisValuePill({
     };
   }, [containerRef]);
 
-  const edge = margin.left - PILL_TEXT_INSET;
   return (
-    <m.div
+    <div
       aria-hidden="true"
-      className="pointer-events-none absolute z-50 w-max"
-      data-slot="value-pill"
-      ref={pillRef}
-      style={
-        isHorizontal
-          ? { left: margin.left, x: position, bottom: 4 }
-          : { left: edge, top: margin.top, y: position }
-      }
+      className="pointer-events-none absolute inset-0 z-10"
+      data-slot="value-crosshair"
     >
-      <div
-        style={{
-          // A pill wider than the margin stops at the chart's edge.
-          transform: isHorizontal
-            ? "translateX(-50%)"
-            : `translate(max(-100%, ${-edge}px), -50%)`,
-        }}
+      <svg
+        aria-hidden="true"
+        className="absolute inset-0 overflow-visible"
+        height="100%"
+        width="100%"
       >
-        <AxisPill>
-          <RollingLabel label={label} />
+        <m.line
+          shapeRendering="crispEdges"
+          stroke={chartCssVars.crosshair}
+          strokeDasharray="3,3"
+          strokeWidth={1}
+          transform={`translate(${margin.left},${margin.top})`}
+          {...(isHorizontal
+            ? { x1: eased, x2: eased, y1: 0, y2: innerHeight }
+            : { x1: 0, x2: innerWidth, y1: eased, y2: eased })}
+        />
+      </svg>
+      <m.div
+        className="absolute w-max"
+        data-slot="value-pill"
+        ref={pillRef}
+        style={
+          isHorizontal
+            ? { left: margin.left, x: eased, bottom: 4 }
+            : {
+                right: `calc(100% - ${margin.left - PILL_TEXT_INSET}px)`,
+                top: margin.top,
+                y: eased,
+              }
+        }
+      >
+        <AxisPill
+          className={isHorizontal ? "-translate-x-1/2" : "-translate-y-1/2"}
+        >
+          <RollingLabel align={isHorizontal ? "center" : "end"} label={label} />
         </AxisPill>
-      </div>
-    </m.div>
+      </m.div>
+    </div>
   );
 }

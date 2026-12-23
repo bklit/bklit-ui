@@ -68,9 +68,6 @@ export interface ViolinBoxProps {
   outlined?: boolean;
   /** Dots beyond the whiskers. Default: only with `form="box"` */
   outliers?: boolean;
-  /** Fade the box out but keep it ready, for a violin that turns into a box
-   * plot. Default: false */
-  hidden?: boolean;
   /** Opacity of rows that aren't hovered. Default: 0.3 */
   fadedOpacity?: number;
   /** Animate the entrance and data changes. Default: true */
@@ -89,7 +86,6 @@ export function ViolinBox({
   median = "tick",
   outlined = false,
   outliers = form === "box",
-  hidden = false,
   fadedOpacity = 0.3,
   animate = true,
 }: ViolinBoxProps) {
@@ -106,12 +102,7 @@ export function ViolinBox({
     slots[0]?.width ?? 0
   );
   return (
-    <g
-      data-violin-box={keys.high}
-      opacity={hidden ? 0 : 1}
-      pointerEvents="none"
-      style={{ transition: "opacity 0.3s ease-out" }}
-    >
+    <g data-violin-box={keys.high} pointerEvents="none">
       <BarWhisker
         animate={motion.moves}
         barKey={keys.high}
