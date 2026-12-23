@@ -74,18 +74,25 @@ const RingLabel = memo(function RingLabel({
     </text>
   );
 
+  // Separate keys: Motion would carry the enter opacity over to the settled
+  // label, and reduced motion switches while that is still 0.
   if (isStatic || done) {
     return (
       <m.g
         animate={{ opacity: hoverOpacity }}
         initial={false}
+        key="settled"
         transition={{ duration: 0.15 }}
       >
         {node}
       </m.g>
     );
   }
-  return <m.g style={{ opacity: enterOpacity }}>{node}</m.g>;
+  return (
+    <m.g key="entering" style={{ opacity: enterOpacity }}>
+      {node}
+    </m.g>
+  );
 });
 
 /**
