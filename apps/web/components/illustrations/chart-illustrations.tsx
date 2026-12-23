@@ -857,6 +857,43 @@ function SunburstIllustration() {
   );
 }
 
+/** Grid area and shade of each treemap cell; the first one is the accent. */
+const TREEMAP_CELLS = [
+  { area: "1 / 1 / 5 / 5", shade: ACCENT_BG },
+  { area: "5 / 1 / 7 / 4", shade: "bg-muted-foreground/32" },
+  { area: "5 / 4 / 7 / 5", shade: "bg-muted-foreground/20" },
+  { area: "1 / 5 / 4 / 8", shade: "bg-muted-foreground/44" },
+  { area: "1 / 8 / 3 / 10", shade: "bg-muted-foreground/28" },
+  { area: "3 / 8 / 4 / 10", shade: "bg-muted-foreground/16" },
+  { area: "4 / 5 / 7 / 7", shade: "bg-muted-foreground/24" },
+  { area: "4 / 7 / 6 / 10", shade: "bg-muted-foreground/20" },
+  { area: "6 / 7 / 7 / 9", shade: "bg-muted-foreground/16" },
+  { area: "6 / 9 / 7 / 10", shade: "bg-muted-foreground/10" },
+] as const;
+
+function TreemapIllustration() {
+  return (
+    <ThumbCard>
+      <ThumbPanel className="flex flex-col gap-3">
+        <div className="flex w-full items-center gap-1">
+          <Text className="w-6" variant="secondary" />
+          <div className="size-1 rounded-full bg-muted-foreground/32" />
+          <Text className="w-8" />
+        </div>
+        <div className="grid h-20 grid-cols-9 grid-rows-6 gap-0.5">
+          {TREEMAP_CELLS.map(({ area, shade }) => (
+            <div
+              className={cn("rounded-[3px]", shade)}
+              key={area}
+              style={{ gridArea: area }}
+            />
+          ))}
+        </div>
+      </ThumbPanel>
+    </ThumbCard>
+  );
+}
+
 // ---------------------------------------------------------------------------
 // Flow / grid / geo
 // ---------------------------------------------------------------------------
@@ -1331,6 +1368,7 @@ export const chartIllustrations: Record<string, () => ReactNode> = {
   "sunburst-chart": SunburstIllustration,
   "waterfall-chart": WaterfallIllustration,
   "box-plot-chart": BoxPlotIllustration,
+  "treemap-chart": TreemapIllustration,
 };
 
 /**

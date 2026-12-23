@@ -101,6 +101,13 @@ export const chartGalleryCopy: Record<ChartSlug, ChartGalleryCopy> = {
     variants:
       "The gallery starts with an interactive revenue breakdown that you can drill into. The other examples add diagonal stripes to alternate inner segments, a legend that follows both the current zoom level and the hovered segment, and a radial dither for each category that breaks into pixels towards the outer rings.",
   },
+  "treemap-chart": {
+    summary: "Parts of nested totals, sized by area.",
+    usage:
+      "Use a treemap to see which parts of a nested total are large: spend by team, bundle size by package or market value by sector. It fits many more parts than a [pie chart](/charts/pie-chart) and gives each one room for a label. Areas are hard to compare precisely, so use a [bar chart](/charts/bar-chart) for close values, and a [sunburst chart](/charts/sunburst-chart) when the levels themselves matter most.",
+    variants:
+      "The featured example switches between squared cells, convex cells and packed bubbles. Others drill into folders, fill an ellipse or a hexagon, draw contour lines inside the cells, link a legend and move to new data by quarter. Fills cover patterns, outlines, one colour by value and mono, and the last example fits 147 countries.",
+  },
   "gauge-chart": {
     summary: "One value against a range, as a dial or linear track.",
     usage:
