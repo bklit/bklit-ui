@@ -1,11 +1,19 @@
 import assert from "node:assert/strict";
+import { mkdtemp, writeFile } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import { test } from "node:test";
 import { parseAddArgs } from "../src/cli.js";
 import { groupItems, resolveName } from "../src/registry.js";
-import { run, shadcnCommand } from "../src/shadcn.js";
+import { ensureSetup } from "../src/setup.js";
+import { initCommand, run, shadcnCommand } from "../src/shadcn.js";
 
 const UNKNOWN_ALL = /Unknown option --all/;
 const NEEDS_FOLDER = /needs a folder/;
+const NO_PACKAGE = /No package.json/;
+const NO_TAILWIND = /Tailwind CSS/;
+const NEEDS_YES = /--yes/;
+const DRY_RUN = /without --dry-run/;
 const names = ["area-chart", "bar-chart", "sankey-chart", "sparkline"];
 
 test("resolves full, scoped and short names", () => {
@@ -66,7 +74,47 @@ test("groups charts, blocks and parts", () => {
 });
 
 test("doesn't pass npx's own package setting on, and returns the exit code", async () => {
-  process.env.npm_config_package = "bklit";
+  process.env.npm_config_package = "@bklit/add";
   const script = "process.exit(process.env.npm_config_package ? 1 : 7)";
   assert.equal(await run([process.execPath, "-e", script]), 7);
+});
+
+async function project(files) {
+  const cwd = await mkdtemp(join(tmpdir(), "bklit-add-"));
+  for (const [name, content] of Object.entries(files)) {
+    await writeFile(join(cwd, name), JSON.stringify(content));
+  }
+  return cwd;
+}
+
+test("goes straight ahead when the project uses shadcn", async () => {
+  const cwd = await project({ "components.json": {} });
+  await ensureSetup(["--cwd", cwd]);
+});
+
+test("explains what's missing instead of adding nothing", async () => {
+  const empty = await project({});
+  await assert.rejects(ensureSetup(["--cwd", empty, "--yes"]), NO_PACKAGE);
+
+  const plain = await project({ "package.json": { dependencies: {} } });
+  await assert.rejects(ensureSetup(["-c", plain, "--yes"]), NO_TAILWIND);
+
+  const tailwind = await project({
+    "package.json": { devDependencies: { tailwindcss: "4" } },
+  });
+  await assert.rejects(
+    ensureSetup(["-c", tailwind], undefined, { interactive: false }),
+    NEEDS_YES
+  );
+  await assert.rejects(
+    ensureSetup(["-c", tailwind, "--dry-run", "--yes"]),
+    DRY_RUN
+  );
+});
+
+test("sets up shadcn in the same folder and package manager", () => {
+  assert.equal(
+    initCommand("apps/web", "pnpm/9.0.0").join(" "),
+    "pnpm dlx shadcn@latest init --yes --defaults --cwd apps/web"
+  );
 });

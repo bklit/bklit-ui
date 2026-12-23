@@ -24,7 +24,7 @@ export async function fetchItems() {
   return items.filter((item) => INSTALLABLE_TYPES.has(item.type));
 }
 
-/** Group items for `bklit list`. */
+/** Group items for `--list`. */
 export function groupItems(items) {
   const groups = { charts: [], blocks: [], parts: [] };
   for (const item of items) {
