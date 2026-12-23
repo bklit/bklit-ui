@@ -1,21 +1,25 @@
 import { readFile } from "node:fs/promises";
 import { fetchItems, groupItems, resolveName } from "./registry.js";
+import { ensureSetup } from "./setup.js";
 import { run, shadcnCommand } from "./shadcn.js";
 
 const HELP = `Add Bklit UI charts to your React project.
 
 Usage
-  npx bklit add <name...>   Add charts or blocks, e.g. bklit add area-chart
-  npx bklit list            List charts and dashboard blocks
-  npx bklit list --all      Also list parts such as tooltips and legends
+  npx @bklit/add <name...>       Add charts or blocks, e.g. area-chart
+  npx @bklit/add --list          List charts and dashboard blocks
+  npx @bklit/add --list --all    Also list parts such as tooltips and legends
 
-"add" runs the shadcn CLI (shadcn add @bklit/<name>), which copies the source
-into your project. Its options work here too:
-  -y, --yes          Skip the confirmation prompt
+The source is copied into your project with the shadcn CLI. If the project
+isn't set up for shadcn yet, you're asked before anything changes.
+
+Options
+  -y, --yes          Skip the questions
   -o, --overwrite    Overwrite existing files
   -c, --cwd <dir>    Run in another directory
   -p, --path <dir>   Choose where the files go
   --dry-run          Preview without writing files
+  -v, --version      Show the version
 
 Docs: https://bklit.com/docs/installation`;
 
@@ -27,7 +31,7 @@ const SAFE_VALUE = /^[\w@./\\:~+-]+$/;
 const FLAG_WITH_EQUALS = /^(--(?:cwd|path))=(.*)$/;
 const SAFE_NAME = /^[a-z0-9][a-z0-9-]*$/;
 
-/** Split `add` arguments into chart names and shadcn options. */
+/** Split arguments into chart names and shadcn options. */
 export function parseAddArgs(args) {
   const names = [];
   const flags = [];
@@ -51,7 +55,7 @@ export function parseAddArgs(args) {
     } else if (FLAGS.has(arg)) {
       flags.push(arg);
     } else if (arg.startsWith("-")) {
-      throw new Error(`Unknown option ${arg}. See: npx bklit --help`);
+      throw new Error(`Unknown option ${arg}. See: npx @bklit/add --help`);
     } else {
       names.push(arg);
     }
@@ -63,7 +67,7 @@ async function add(args) {
   const { names: inputs, flags } = parseAddArgs(args);
   if (inputs.length === 0) {
     throw new Error(
-      "Which chart? For example: npx bklit add area-chart\nSee them all with: npx bklit list"
+      "Which chart? For example: npx @bklit/add area-chart\nSee them all with: npx @bklit/add --list"
     );
   }
 
@@ -83,23 +87,21 @@ async function add(args) {
   }
   if (problems.length > 0) {
     throw new Error(
-      `${problems.join("\n")}\nSee them all with: npx bklit list`
+      `${problems.join("\n")}\nSee them all with: npx @bklit/add --list`
     );
   }
 
-  const command = shadcnCommand(
-    [...new Set(names)],
-    flags,
-    process.env.npm_config_user_agent
-  );
+  const userAgent = process.env.npm_config_user_agent;
+  await ensureSetup(flags, userAgent);
+  const command = shadcnCommand([...new Set(names)], flags, userAgent);
   console.log(`Running: ${command.join(" ")}\n`);
   return run(command);
 }
 
 async function list(args) {
-  const unknown = args.find((arg) => arg !== "--all");
+  const unknown = args.find((arg) => !["--list", "--all"].includes(arg));
   if (unknown) {
-    throw new Error(`Unknown option ${unknown}. See: npx bklit --help`);
+    throw new Error(`Unknown option ${unknown}. See: npx @bklit/add --help`);
   }
 
   const groups = groupItems(await fetchItems());
@@ -120,7 +122,7 @@ async function list(args) {
     }
     console.log();
   }
-  console.log("Add one with: npx bklit add <name>");
+  console.log("Add one with: npx @bklit/add <name>");
   console.log("See them live: https://bklit.com/charts");
   return 0;
 }
@@ -132,23 +134,17 @@ async function version() {
 }
 
 /** Run the CLI and resolve with the exit code. */
-export async function main([command, ...args]) {
-  const wantsHelp = args.includes("-h") || args.includes("--help");
+export async function main(args) {
+  const has = (...flags) => flags.some((flag) => args.includes(flag));
   try {
-    if (!command || wantsHelp || ["help", "-h", "--help"].includes(command)) {
+    if (args.length === 0 || has("-h", "--help")) {
       console.log(HELP);
       return 0;
     }
-    if (["-v", "--version"].includes(command)) {
+    if (has("-v", "--version")) {
       return await version();
     }
-    if (command === "add") {
-      return await add(args);
-    }
-    if (command === "list") {
-      return await list(args);
-    }
-    throw new Error(`Unknown command "${command}". See: npx bklit --help`);
+    return has("--list") ? await list(args) : await add(args);
   } catch (error) {
     const offline =
       error.name === "TimeoutError" || error.message === "fetch failed";

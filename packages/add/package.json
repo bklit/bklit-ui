@@ -1,7 +1,7 @@
 {
-  "name": "bklit",
+  "name": "@bklit/add",
   "version": "0.1.0",
-  "description": "Add Bklit UI charts to your React project with the shadcn CLI.",
+  "description": "Add Bklit UI charts to your React project with one command.",
   "keywords": [
     "bklit",
     "charts",
@@ -19,12 +19,12 @@
   "repository": {
     "type": "git",
     "url": "git+https://github.com/bklit/bklit-ui.git",
-    "directory": "packages/cli"
+    "directory": "packages/add"
   },
   "license": "MIT",
   "type": "module",
   "bin": {
-    "bklit": "bin/bklit.js"
+    "bklit-add": "bin/add.js"
   },
   "files": [
     "bin",
@@ -37,6 +37,6 @@
     "access": "public"
   },
   "scripts": {
-    "test": "node --test test/cli.test.js"
+    "test": "node --test test/add.test.js"
   }
 }

@@ -7,7 +7,7 @@ const RUNNERS = {
   bun: ["bunx"],
 };
 
-/** Run shadcn with the package manager that ran us: `pnpm dlx bklit` uses pnpm. */
+/** Run shadcn with the package manager that ran us: `pnpm dlx @bklit/add` uses pnpm. */
 export function runnerFor(userAgent = "") {
   const [name, version = ""] = userAgent.split(" ")[0].split("/");
   // Yarn 1 has no `dlx`.
@@ -27,11 +27,23 @@ export function shadcnCommand(names, flags, userAgent) {
   ];
 }
 
+/** Set a project up for shadcn without its questions about styles and presets. */
+export function initCommand(cwd, userAgent) {
+  return [
+    ...runnerFor(userAgent),
+    "shadcn@latest",
+    "init",
+    "--yes",
+    "--defaults",
+    ...(cwd ? ["--cwd", cwd] : []),
+  ];
+}
+
 /** Run a command in the user's terminal and resolve with its exit code. */
 export function run([command, ...args]) {
   // Windows can only start npx, pnpm and yarn (`.cmd` files) through a shell.
   const shell = process.platform === "win32";
-  // `npx -p bklit bklit` exports its `-p`, which would stop our npx from
+  // `npx -p @bklit/add bklit-add` exports its `-p`, which would stop our npx from
   // looking up shadcn.
   const { npm_config_package: _, ...env } = process.env;
   return new Promise((resolve, reject) => {
