@@ -5,9 +5,9 @@ import { run, shadcnCommand } from "./shadcn.js";
 const HELP = `Add Bklit UI charts to your React project.
 
 Usage
-  npx bklit add <name...>   Add charts or blocks, e.g. bklit add area-chart
-  npx bklit list            List charts and dashboard blocks
-  npx bklit list --all      Also list parts such as tooltips and legends
+  npx @bklit/cli add <name...>   Add charts or blocks, e.g. area-chart
+  npx @bklit/cli list            List charts and dashboard blocks
+  npx @bklit/cli list --all      Also list parts such as tooltips and legends
 
 "add" runs the shadcn CLI (shadcn add @bklit/<name>), which copies the source
 into your project. Its options work here too:
@@ -51,7 +51,7 @@ export function parseAddArgs(args) {
     } else if (FLAGS.has(arg)) {
       flags.push(arg);
     } else if (arg.startsWith("-")) {
-      throw new Error(`Unknown option ${arg}. See: npx bklit --help`);
+      throw new Error(`Unknown option ${arg}. See: npx @bklit/cli --help`);
     } else {
       names.push(arg);
     }
@@ -63,7 +63,7 @@ async function add(args) {
   const { names: inputs, flags } = parseAddArgs(args);
   if (inputs.length === 0) {
     throw new Error(
-      "Which chart? For example: npx bklit add area-chart\nSee them all with: npx bklit list"
+      "Which chart? For example: npx @bklit/cli add area-chart\nSee them all with: npx @bklit/cli list"
     );
   }
 
@@ -83,7 +83,7 @@ async function add(args) {
   }
   if (problems.length > 0) {
     throw new Error(
-      `${problems.join("\n")}\nSee them all with: npx bklit list`
+      `${problems.join("\n")}\nSee them all with: npx @bklit/cli list`
     );
   }
 
@@ -99,7 +99,7 @@ async function add(args) {
 async function list(args) {
   const unknown = args.find((arg) => arg !== "--all");
   if (unknown) {
-    throw new Error(`Unknown option ${unknown}. See: npx bklit --help`);
+    throw new Error(`Unknown option ${unknown}. See: npx @bklit/cli --help`);
   }
 
   const groups = groupItems(await fetchItems());
@@ -120,7 +120,7 @@ async function list(args) {
     }
     console.log();
   }
-  console.log("Add one with: npx bklit add <name>");
+  console.log("Add one with: npx @bklit/cli add <name>");
   console.log("See them live: https://bklit.com/charts");
   return 0;
 }
@@ -148,7 +148,7 @@ export async function main([command, ...args]) {
     if (command === "list") {
       return await list(args);
     }
-    throw new Error(`Unknown command "${command}". See: npx bklit --help`);
+    throw new Error(`Unknown command "${command}". See: npx @bklit/cli --help`);
   } catch (error) {
     const offline =
       error.name === "TimeoutError" || error.message === "fetch failed";

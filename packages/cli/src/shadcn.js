@@ -7,7 +7,7 @@ const RUNNERS = {
   bun: ["bunx"],
 };
 
-/** Run shadcn with the package manager that ran us: `pnpm dlx bklit` uses pnpm. */
+/** Run shadcn with the package manager that ran us: `pnpm dlx @bklit/cli` uses pnpm. */
 export function runnerFor(userAgent = "") {
   const [name, version = ""] = userAgent.split(" ")[0].split("/");
   // Yarn 1 has no `dlx`.
