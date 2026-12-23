@@ -1,0 +1,147 @@
+/* Cell styles. --tone is the cell's own colour, set per node. */
+.treemap-stage {
+  --treemap-soft-ink: color-mix(
+    in oklab,
+    var(--foreground) 82%,
+    var(--background)
+  );
+  display: block;
+  width: 100%;
+  height: 100%;
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.treemap-cell {
+  outline: none;
+}
+
+.treemap-cell[data-drills] {
+  cursor: pointer;
+}
+
+.treemap-cell[data-leaving] {
+  pointer-events: none;
+}
+
+.treemap-cell > path {
+  fill: var(--tone);
+}
+
+.treemap-group {
+  transition:
+    fill-opacity 180ms ease-out,
+    stroke-opacity 180ms ease-out;
+}
+
+/* Text on a solid cell: near-black or near-white, whichever reads better. */
+.treemap-label {
+  --ink: oklch(
+    from var(--tone) calc(0.13 + 0.84 * clamp(0, (0.565 - l) * 1e6, 1)) 0.012 h
+  );
+  pointer-events: none;
+}
+
+.treemap-label > text {
+  fill: var(--ink);
+  font-weight: 450;
+}
+
+.treemap-label > .treemap-strong {
+  font-weight: 560;
+}
+
+.treemap-label[data-header] > text {
+  fill: var(--treemap-soft-ink);
+}
+
+.treemap-stage:is([data-fill="outline"], [data-fill="pattern"], [data-rings])
+  .treemap-label
+  > text {
+  fill: var(--treemap-soft-ink);
+}
+
+.treemap-stage[data-fill="outline"] .treemap-cell > path {
+  fill: color-mix(in oklab, var(--tone) 8%, var(--background));
+  stroke: var(--tone);
+  stroke-width: 1.25;
+}
+
+.treemap-stage[data-fill="pattern"] .treemap-cell > path {
+  fill: var(--texture);
+}
+
+.treemap-stage[data-fill="pattern"] .treemap-label[data-label] > text {
+  stroke: var(--texture-ground);
+  stroke-width: 4px;
+  stroke-linejoin: round;
+  paint-order: stroke;
+}
+
+/* Topographic: tints stack up towards the summit. */
+.treemap-stage[data-rings] .treemap-cell > path {
+  fill: color-mix(in oklab, var(--tone) 16%, var(--background));
+  stroke: none;
+}
+
+.treemap-stage[data-rings] .treemap-cell > g > path {
+  fill: var(--tone);
+  fill-opacity: 0.09;
+  stroke: var(--tone);
+  stroke-opacity: 0.6;
+  stroke-width: 1;
+}
+
+.treemap-stage[data-rings][data-fill="outline"] .treemap-cell > path {
+  fill: var(--background);
+  stroke: var(--tone);
+  stroke-width: 1.25;
+}
+
+.treemap-stage[data-rings][data-fill="outline"] .treemap-cell > g > path {
+  fill-opacity: 0;
+}
+
+.treemap-group {
+  fill: var(--tone);
+  fill-opacity: 0;
+  stroke: var(--tone);
+  stroke-opacity: 0;
+  pointer-events: none;
+}
+
+.treemap-stage[data-plates] .treemap-group {
+  fill-opacity: 0.09;
+}
+
+.treemap-stage[data-contours] .treemap-group {
+  fill-opacity: 0.08;
+  stroke-opacity: 0.55;
+  stroke-width: 1.25;
+}
+
+/* Hover: the rest of the chart steps back. While shapes move, the engine owns
+   their opacity and a transition would only lag behind it. */
+.treemap-stage:not([data-moving]) :is(.treemap-cell, .treemap-label) {
+  transition: opacity 160ms ease-out;
+}
+
+.treemap-cell[data-dim],
+.treemap-label[data-dim] {
+  opacity: 0.32;
+}
+
+.treemap-hot {
+  fill: none;
+  stroke: var(--treemap-soft-ink);
+  stroke-width: 1.5;
+  stroke-linejoin: round;
+  pointer-events: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .treemap-stage:not([data-moving]) :is(.treemap-cell, .treemap-label) {
+    transition: none;
+  }
+}
