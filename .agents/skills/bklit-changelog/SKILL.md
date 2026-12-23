@@ -1,29 +1,30 @@
 ---
 name: bklit-changelog
-description: bklit-ui monorepo contributors only — write a changelog entry for the website (markdown article + abstract geometric cover art) at apps/web/content/changelog.
+description: bklit-ui monorepo contributors only — write a changelog entry for the website (markdown article + Plotter cover drawing) at apps/web/content/changelog.
 metadata:
   internal: true
 ---
 
 # Bklit Changelog Skill
 
-Write a release note for **bklitui.com/changelog**: one markdown article plus one or more abstract, single-colour SVG covers. The finished entry should read like a short, confident product post (Linear's changelog is the bar), not a commit log.
+Write a release note for **bklitui.com/changelog**: one markdown article plus one Plotter cover drawing. The finished entry should read like a short, confident product post (Linear's changelog is the bar), not a commit log.
 
 ## Where things live
 
 | What | Path |
 |------|------|
 | Entries (one `.mdx` per entry) | `apps/web/content/changelog/YYYY-MM-DD-<slug>.mdx` |
-| Cover art | `apps/web/public/changelog/YYYY-MM-DD-<slug>.svg` |
-| Cover generator | `.agents/skills/bklit-changelog/scripts/cover.mjs` |
+| Cover drawings (source) | `apps/web/components/changelog/changelog-drawings.tsx` |
+| Cover files (exported, for OG cards) | `apps/web/public/changelog/YYYY-MM-DD-<slug>.svg` |
 | Schema (frontmatter) | `apps/web/source.config.ts` → `changelog` |
 | Loader / sorting / search text | `apps/web/lib/changelog.ts` |
-| Feed, rail, summary card, post page, prev/next nav, image | `apps/web/components/changelog/` |
+| Index (scrubber, stage, grid, pager) | `apps/web/components/changelog/changelog-index.tsx`, `changelog-scrubber.ts` |
+| Post page and its thread | `apps/web/components/changelog/changelog-post.tsx`, `changelog-spine.tsx` |
 | Routes | `apps/web/app/(site)/(home)/changelog/` — `/changelog`, `/changelog/page/<n>`, `/changelog/<slug>`, `/changelog/rss.xml` |
 | SEO (metadata, JSON-LD) | `apps/web/lib/changelog-seo.ts` |
-| Open Graph cards | `apps/web/lib/changelog-og.tsx` → `/api/og/changelog/<slug>` |
+| Open Graph cards | `apps/web/lib/changelog-og.ts` → `/api/og/changelog/<slug>` |
 
-The route slug is the file name without `.mdx`. Every entry gets its own permalink, sitemap entry, RSS item, `BlogPosting` JSON-LD and a dark Open Graph card (the cover recoloured light on the dark surface) automatically; nothing else needs registering. The feed shows 20 summary cards per page (cover, date, title, description, tags, "Read more") with Newer / Older links; the full article lives only on its own page, which ends with previous / next post previews. When a new entry lands on `main`, `.github/workflows/crosspost-changelog.yml` republishes it to dev.to and Hashnode with the canonical URL set to bklit.com (cover art is dropped there and the OG card is used as the cover), so write the body to stand on its own.
+The route slug is the file name without `.mdx`. Every entry gets its own permalink, sitemap entry, RSS item, `BlogPosting` JSON-LD and a dark Open Graph card (the cover recoloured light on the dark surface) automatically; nothing else needs registering. The index shows a scrubber over every post, the post it points at, and a grid of 20 cards per page. The full article lives only on its own page, where a thread down the side lists its `##` headings and links the newer and older posts. When a new entry lands on `main`, `.github/workflows/crosspost-changelog.yml` republishes it to dev.to and Hashnode with the canonical URL set to bklit.com (cover art is dropped there and the OG card is used as the cover), so write the body to stand on its own.
 
 ## Workflow
 
@@ -73,60 +74,23 @@ Style:
 
 ## Cover art
 
-Covers are **abstract geometric drawings** that *suggest* the feature — the shape of the data or the motion — never a screenshot, logo, UI chrome or text. Think Linear's blog art: thin strokes, lots of air, one idea per image.
+Covers are **Plotter drawings**: thin, monochrome technical line art that shows the feature's shape or motion through one construction relationship. They use the same pen as the `/charts` and `/docs/components` plates, so the three pages read as one set. Never a screenshot, logo or text.
 
-### Technical rules (required)
+1. **Reuse or draw.** If a plate in `apps/web/components/docs/component-gallery/` (`cartesian`, `polar`, `fields`) already shows the feature, use it. Otherwise add a function to `changelog-drawings.tsx`, built from the helpers in `component-gallery/pen.tsx` (`Stroke`, `Scale`, `Dial`, `dot`, `box`, `arc`, `repeat`).
+2. **Register it** in `changelogDrawings` under the entry's full slug.
+3. **Export it**: `pnpm --filter web changelog:covers YYYY-MM-DD-<slug>` writes the flat SVG that the frontmatter's `image` points at. Re-run it whenever the drawing changes.
 
-The site renders covers as a **CSS mask** over the foreground colour (`ChangelogImage`), so the same file works in light and dark mode:
+Rules:
 
-- `viewBox="0 0 1600 900"` (16:9), transparent background — **no background rect**.
-- Draw in **black only** (`#000`). Express depth with `stroke-opacity` / `fill-opacity` (≈ 0.15 → 0.9), never with other colours or gradients of colour.
-- Keep a ~160px safe margin; centre the composition.
-- Strokes 2–3px (they render at ~40% scale on the page), `stroke-linecap="round"`. Dashes: `stroke-dasharray="6 10"`.
-- No `<text>`, no raster `<image>`, no filters or blur, no external refs. Aim for < 30 KB.
+- 560×440 canvas, `currentColor`, 1px strokes, no fills. Keep about 50 units clear at the sides.
+- Give each stroke a `tone`: `primary` (outline, the subject), `secondary` (hatching, ticks), `guide` (construction lines). On hover and on scroll these three separate into layers, so use at least two.
+- One dominant form and one idea. Spacing comes from the data or a rule, not from decoration.
+- Repeating entries (such as fixes roundups) share one drawing.
+- Import heavy data (maps) with `next/dynamic`, like `Choropleth`, and add it to the lazy list in `scripts/export-changelog-covers.tsx`.
 
-### Generate with the script
+The site shows the drawing itself; Open Graph cards use the exported file and are always flat. A new entry's card is captured by the `OG images` workflow after the production deploy. If you change the cover of a **published** entry, add the `og-generate` label to the PR, or its old card stays.
 
-```sh
-node .agents/skills/bklit-changelog/scripts/cover.mjs --list
-node .agents/skills/bklit-changelog/scripts/cover.mjs <motif> apps/web/public/changelog/<slug>.svg [seed]
-```
-
-Output is deterministic per motif + seed — change the seed until the composition feels balanced.
-
-| Motif | Suggests | Use for |
-|-------|----------|---------|
-| `bar-steps` | growth, bars | bar charts, labels on bars, stacking |
-| `scatter-jitter` | distribution | scatter, strip plots, dots |
-| `band` | range, envelope | Band, confidence intervals, area ranges |
-| `step-trend` | signal in noise | trend lines, regressions, forecasts |
-| `gauge` | progress | gauges, loading, completion |
-| `dot-grid` | density | heatmaps, contribution grids |
-| `radial-bars` | comparison, score | benchmarks, performance, metrics |
-| `hue-discs` | mixing, overlap | palettes, theming, colour tokens |
-| `halo` | hover, focus | tooltips, hover states, interaction |
-| `swatches` | texture, style | recipes, patterns, visual styles |
-| `rails` | structure | site and docs design, layout |
-| `migrate` | order from chaos | migrations, agent skills, tooling |
-| `waves` | jagged → smooth | fixes and polish roundups |
-| `reveal` | light along a wavefront | reveal animations, shader and glow effects |
-| `globe-unroll` | a globe opening into a flat map | globes, maps, projections, view morphs |
-
-### Drawing a custom cover
-
-When no motif fits, hand-write the SVG (or add a motif to `cover.mjs` so it's reusable). Start from:
-
-```svg
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" fill="#000" stroke="#000" stroke-linecap="round">
-  <g>
-    <!-- one idea, 2–3px strokes, opacity for depth -->
-  </g>
-</svg>
-```
-
-**Take the style, not the pictures.** Linear's blog is the reference for *tone* (thin strokes, air, monochrome), but never recreate a specific Linear illustration — no compressed vertical-line bars, loop-de-loop spirals, fans of lines from one corner, or tick tracks with a cursor. Draw from Bklit's own vocabulary instead: chart marks (bars, dots, bands, arcs), site chrome (rails, rivets, frames), and the feature's actual shape.
-
-Good covers: one dominant form; repetition with a single change (density, length, opacity) that creates motion; a focal point slightly off-centre; plenty of negative space. Avoid: literal chart axes with labels, more than two ideas, dense noise, heavy filled areas (they read as a grey block in the mask).
+An entry without a drawing falls back to its `image` file: a black-on-transparent 1600×900 SVG, shown as a mask and without depth.
 
 ### Inline images
 
@@ -142,8 +106,7 @@ Use at most one inline image per entry, under the section it illustrates.
 
 - [ ] File named `YYYY-MM-DD-<slug>.mdx`; `date` matches (time added if same-day ordering matters)
 - [ ] Every prop / component mentioned exists in `apps/web/content/docs`; at most one code block
-- [ ] Cover is original (not a recreation of a reference illustration)
-- [ ] Cover SVG follows the technical rules; looks right in light **and** dark, and on the OG card (`/api/og/changelog/<slug>`)
+- [ ] Cover drawing registered and exported (`changelog:covers`); looks right in light **and** dark, and on the OG card (`/api/og/changelog/<slug>`)
 - [ ] Description ≤ 100 chars; title sentence case
 - [ ] Breaking changes called out with the restore props + `breaking` tag
 - [ ] Ends with a docs link

@@ -13,7 +13,8 @@ import {
   Sparkline,
   Waterfall,
 } from "./cartesian";
-import { Choropleth, Globe, Heatmap, Sankey } from "./fields";
+import { Choropleth } from "./choropleth";
+import { Globe, Heatmap, Sankey } from "./fields";
 import { Funnel, Gauge, Pie, Radar, Radial, Ring, Sunburst } from "./polar";
 
 const plates = {

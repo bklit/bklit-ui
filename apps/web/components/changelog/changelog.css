@@ -1,0 +1,23 @@
+/* The site rails sit 12px outside the container once the viewport has room
+   for them. Rules bleed out to the rail; text keeps the title's edge. */
+.changelog-rails {
+  --bleed: 1rem;
+  --bleed-out: calc(var(--bleed) * -1);
+}
+
+@media (min-width: 64rem) {
+  .changelog-rails {
+    --bleed: calc(
+      1.5rem +
+      clamp(0px, (100vw - var(--site-container-max)) / 2, 0.75rem)
+    );
+  }
+}
+
+/* A cover in motion is drawn three times, one line weight per layer. */
+[data-layer="guide"] [data-plotter-role]:not([data-plotter-role="guide"]),
+[data-layer="secondary"]
+  [data-plotter-role]:not([data-plotter-role="secondary"]),
+[data-layer="primary"] [data-plotter-role]:not([data-plotter-role="primary"]) {
+  display: none;
+}

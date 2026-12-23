@@ -1,10 +1,7 @@
 import type { MetadataRoute } from "next";
 import { validChartSlugs } from "@/components/charts/chart-slugs";
-import {
-  changelogPageHref,
-  getChangelogEntries,
-  getChangelogPageCount,
-} from "@/lib/changelog";
+import { getChangelogEntries, getChangelogPageCount } from "@/lib/changelog";
+import { changelogPageHref } from "@/lib/changelog-format";
 import { compareLibraries } from "@/lib/compare";
 import { gitLastModified, latestDate } from "@/lib/git-last-modified";
 import { SHADCN_CHARTS_PATH } from "@/lib/shadcn-charts-compare";

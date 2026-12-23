@@ -38,7 +38,7 @@ export const changelog = defineCollections({
      * (`2026-10-22T18:00:00Z`) to order several entries on the same day.
      */
     date: z.coerce.date(),
-    /** Cover art under `public/changelog/` — single-colour SVG, see the skill. */
+    /** Cover under `public/changelog/`, exported from its Plotter drawing; see the skill. */
     image: z.string().optional(),
     imageAlt: z.string().optional(),
     /** Short topic labels, also matched by search. */
