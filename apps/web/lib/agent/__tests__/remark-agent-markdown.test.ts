@@ -67,10 +67,11 @@ test("MDX components become agent-readable Markdown", () => {
   assert.ok(!md.includes("ComponentPreview"));
   assert.ok(!md.includes("AreaChartDemo"));
 
-  // Install widget → shadcn command + manual deps, registry link absolute.
+  // Install widget → both CLI commands + manual deps, registry link absolute.
   assert.ok(
     md.includes("```bash\nnpx shadcn@latest add @bklit/area-chart\n```")
   );
+  assert.ok(md.includes("```bash\nnpx @bklit/add area-chart\n```"));
   assert.ok(md.includes("`npm install d3-shape motion`"));
   assert.ok(md.includes("(https://bklit.com/r/area-chart.json)"));
 

@@ -6,10 +6,17 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 
 const STORAGE_KEY = "bklit-install-type";
 
+/** `cli` is the shadcn CLI; the value predates the Bklit CLI and is saved in visitors' browsers. */
+export type InstallTab = "cli" | "bklit" | "manual";
+
+function isInstallTab(value: string | null): value is InstallTab {
+  return value === "cli" || value === "bklit" || value === "manual";
+}
+
 interface CodeTabsProps {
   children: ReactNode;
-  defaultValue?: "cli" | "manual";
-  onTabChange?: (tab: "cli" | "manual") => void;
+  defaultValue?: InstallTab;
+  onTabChange?: (tab: InstallTab) => void;
 }
 
 export function CodeTabs({
@@ -21,7 +28,7 @@ export function CodeTabs({
 
   useEffect(() => {
     const stored = localStorage.getItem(STORAGE_KEY);
-    if (stored === "cli" || stored === "manual") {
+    if (isInstallTab(stored)) {
       setValue(stored);
       onTabChange?.(stored);
     }
@@ -30,7 +37,7 @@ export function CodeTabs({
   const handleValueChange = (newValue: string) => {
     setValue(newValue);
     localStorage.setItem(STORAGE_KEY, newValue);
-    if (newValue === "cli" || newValue === "manual") {
+    if (isInstallTab(newValue)) {
       onTabChange?.(newValue);
     }
   };
@@ -39,7 +46,10 @@ export function CodeTabs({
     <Tabs className="mt-6" onValueChange={handleValueChange} value={value}>
       <TabsList className={commandTabsListClassName}>
         <TabsTrigger className="rounded-lg" value="cli">
-          Command
+          shadcn CLI
+        </TabsTrigger>
+        <TabsTrigger className="rounded-lg" value="bklit">
+          Bklit CLI
         </TabsTrigger>
         <TabsTrigger className="rounded-lg" value="manual">
           Manual
@@ -54,7 +64,7 @@ export function CodeTabsContent({
   value,
   children,
 }: {
-  value: "cli" | "manual";
+  value: InstallTab;
   children: ReactNode;
 }) {
   return <TabsContent value={value}>{children}</TabsContent>;
