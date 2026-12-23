@@ -719,7 +719,7 @@ export function ChartTooltip(props: ChartTooltipProps) {
 
 ChartTooltip.displayName = "ChartTooltip";
 
-interface DatePillTrackerProps {
+export interface DatePillTrackerProps {
   enabled: boolean;
   visible: boolean;
   labels: string[];
@@ -738,7 +738,7 @@ interface DatePillTrackerProps {
 
 // Inner-only-on-visible so `useSpring` initializes at the real cursor x
 // instead of `margin.left` on first hover.
-function DatePillTracker(props: DatePillTrackerProps) {
+export function DatePillTracker(props: DatePillTrackerProps) {
   if (!(props.enabled && props.visible && props.labels.length > 0)) {
     return null;
   }

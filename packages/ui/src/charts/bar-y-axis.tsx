@@ -1,9 +1,7 @@
 "use client";
 
-import { m } from "motion/react";
 import { memo, useMemo } from "react";
 import { createPortal } from "react-dom";
-import { cn } from "@/lib/utils";
 import {
   useChart,
   useChartPortalContainer,
@@ -38,23 +36,19 @@ function BarYAxisLabel({
         height: bandHeight,
       }}
     >
-      <m.span
-        animate={{
-          opacity: isHovered ? 1 : 0.7,
+      {/* CSS, not Motion: it can't animate between two CSS variables. */}
+      <span
+        className="truncate whitespace-nowrap text-right text-xs transition-[color,opacity] duration-150 ease-in-out"
+        style={{
           color: isHovered
             ? "var(--foreground)"
             : "var(--chart-label, var(--color-zinc-500))",
+          maxWidth: 70,
+          opacity: isHovered ? 1 : 0.7,
         }}
-        className={cn("truncate whitespace-nowrap text-right text-xs")}
-        initial={{
-          opacity: 0.7,
-          color: "var(--chart-label, var(--color-zinc-500))",
-        }}
-        style={{ maxWidth: 70 }}
-        transition={{ duration: 0.15 }}
       >
         {label}
-      </m.span>
+      </span>
     </div>
   );
 }

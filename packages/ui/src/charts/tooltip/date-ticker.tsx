@@ -281,7 +281,7 @@ const FRAME_MS = 1000 / 60;
  * `set` from the commit — so it plays the same curve. Reduced motion jumps,
  * written to the element straight away so it paints this frame too.
  */
-function useLabelWidth(
+export function useLabelWidth(
   labelRef: RefObject<HTMLElement | null>,
   boxRef: RefObject<HTMLElement | null>,
   width: MotionValue<number>,
@@ -395,11 +395,12 @@ const DateTickerInner = memo(function DateTickerInner({
 }: DateTickerVariantProps) {
   const reduceMotion = useReducedMotion() === true;
 
-  // Parse labels into month and second-part (day or year) values
+  // Parse labels into month and second-part (day or year) values. A category
+  // with more words ("Before the release") keeps them all in the second part.
   const parsedLabels = useMemo(() => {
     return labels.map((label) => {
-      const parts = label.split(" ");
-      return { month: parts[0] || "", day: parts[1] || "" };
+      const [month = "", ...rest] = label.split(" ");
+      return { month, day: rest.join(" ") };
     });
   }, [labels]);
 
