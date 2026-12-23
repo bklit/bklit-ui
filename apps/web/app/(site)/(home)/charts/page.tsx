@@ -1,16 +1,15 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { ChartInstallCommand } from "@/components/charts/chart-install-command";
 import { chartLabels, validChartSlugs } from "@/components/charts/chart-slugs";
-import { ChartTypePreview } from "@/components/charts/chart-type-preview";
 import { siteContainerClassName } from "@/components/design/site-chrome";
+import { FigureGrid } from "@/components/docs/component-gallery/figure-grid";
+import { GalleryHero } from "@/components/docs/component-gallery/gallery-hero";
 import { InlineMarkdown } from "@/components/inline-markdown";
 import { NavBadge } from "@/components/nav-badge";
 import { JsonLd } from "@/components/seo/json-ld";
 import {
   chartExampleCount,
   chartGalleryCopy,
-  chartGalleryGroups,
   chartsHubHeading,
 } from "@/lib/chart-gallery-copy";
 import { getNavBadge } from "@/lib/nav-badges";
@@ -26,6 +25,10 @@ export const metadata: Metadata = pageMetadata({
 });
 
 const notes = [
+  {
+    title: "Install",
+    body: "Each chart is a shadcn registry item. The CLI copies its source into your project, so you can edit it like any other component. The [installation guide](/docs/installation) covers registry and theme setup.",
+  },
   {
     title: "Licence",
     body: "The chart components are MIT licensed, for personal and commercial work. The Studio editor has its own proprietary licence. Bklit UI is a separate project from shadcn/ui: see [how it compares with shadcn/ui charts](/compare/shadcn-charts) or [other React chart libraries](/compare).",
@@ -44,11 +47,39 @@ const notes = [
   },
   {
     title: "Whole layouts",
-    body: "If you need a dashboard card rather than a bare chart, start from the [blocks](/blocks), which include the heading, figures and chart.",
+    body: "For a full dashboard or a stat card, start from the [blocks](/blocks). They include the layout, headings and sample data around the charts.",
   },
 ] as const;
 
-const charts = chartGalleryGroups.flatMap((group) => group.slugs);
+const charts = [...validChartSlugs].sort((a, b) =>
+  chartLabels[a].localeCompare(chartLabels[b])
+);
+
+const chartFigures = charts.map((slug) => ({
+  slug: slug as string,
+  href: `/charts/${slug}`,
+  title: (
+    <span className="flex flex-wrap items-center gap-2">
+      <span>
+        {chartLabels[slug]}
+        <span className="sr-only"> examples</span>
+      </span>
+      <NavBadge kind={getNavBadge(`/charts/${slug}`)} />
+    </span>
+  ),
+  description: chartGalleryCopy[slug].summary,
+}));
+
+/** A line chart effect with docs but no gallery of its own. */
+const particleLine = {
+  slug: "particle-line",
+  href: "/docs/components/particle-line",
+  title: "Particle Line",
+};
+
+const figures = [...chartFigures, particleLine].sort((a, b) =>
+  a.slug.localeCompare(b.slug)
+);
 
 const jsonLd = [
   {
@@ -74,82 +105,38 @@ const jsonLd = [
   ]),
 ];
 
-const rowClassName =
-  "grid gap-4 border-border/64 border-t pt-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,4fr)] lg:gap-10";
-
-/** Hub for the chart galleries: every chart type, grouped by job. */
+/** Hub for the chart galleries, drawn like the `/docs/components` index. */
 export default function ChartsHubPage() {
   return (
-    <div className={cn(siteContainerClassName, "flex flex-col gap-10 pb-8")}>
+    <div className={cn(siteContainerClassName, "@container px-0 lg:px-0")}>
       <JsonLd data={jsonLd} />
-      {chartGalleryGroups.map((group) => (
-        <section
-          aria-labelledby={group.id}
-          className={rowClassName}
-          key={group.id}
-        >
-          <div className="flex flex-col gap-1">
-            <h2
-              className="m-0 font-medium text-foreground text-sm"
-              id={group.id}
-            >
-              {group.title}
-            </h2>
-            <p className="m-0 text-pretty text-muted-foreground text-sm">
-              {group.description}
-            </p>
-          </div>
-          <ul className="m-0 grid list-none grid-cols-2 gap-x-3 gap-y-6 p-0 sm:gap-x-4 md:grid-cols-3">
-            {group.slugs.map((slug) => (
-              <li className="group relative flex flex-col gap-2" key={slug}>
-                <ChartTypePreview slug={slug} />
-                <div className="flex flex-col gap-0.5 px-1">
-                  <h3 className="m-0 flex items-center gap-2 font-medium text-foreground text-sm">
-                    <Link
-                      className="rounded-xs underline-offset-4 outline-none after:absolute after:inset-0 after:rounded-2xl focus-visible:after:ring-2 focus-visible:after:ring-ring group-hover:underline"
-                      href={`/charts/${slug}`}
-                    >
-                      {chartLabels[slug]}
-                      <span className="sr-only"> examples</span>
-                    </Link>
-                    <NavBadge kind={getNavBadge(`/charts/${slug}`)} />
-                  </h3>
-                  <p className="m-0 text-pretty text-muted-foreground text-sm">
-                    {chartGalleryCopy[slug].summary}
-                  </p>
-                </div>
-              </li>
-            ))}
-          </ul>
-        </section>
-      ))}
-
-      <section aria-labelledby="using-the-charts" className={rowClassName}>
-        <div className="flex flex-col gap-1">
-          <h2
-            className="m-0 font-medium text-foreground text-sm"
-            id="using-the-charts"
-          >
-            Using the charts
-          </h2>
-          <p className="m-0 text-pretty text-muted-foreground text-sm">
-            Installing, styling and licensing.
-          </p>
-        </div>
-        <div className="grid gap-x-10 gap-y-6 md:grid-cols-2">
-          <div className="flex min-w-0 flex-col gap-1.5">
-            <h3 className="m-0 font-medium text-foreground text-sm">Install</h3>
-            <p className="m-0 text-pretty text-muted-foreground text-sm leading-relaxed">
-              <InlineMarkdown source="Each chart is a shadcn registry item. The CLI copies its source into your project, so you can edit it like any other component. The [installation guide](/docs/installation) covers registry and theme setup." />
-            </p>
-            <ChartInstallCommand className="mt-1" item="area-chart" />
-          </div>
+      <GalleryHero
+        className="@2xl:py-12"
+        description={`${chartExampleCount} animated, interactive examples across ${validChartSlugs.length} chart types. Pick a type, then copy the code or install it with the shadcn CLI.`}
+        title={
+          <>
+            shadcn charts{" "}
+            <span className="text-muted-foreground">
+              and React chart examples
+            </span>
+          </>
+        }
+      >
+        <ChartInstallCommand item="area-chart" />
+      </GalleryHero>
+      <FigureGrid figures={figures} />
+      <section aria-labelledby="using-the-charts">
+        <h2 className="sr-only" id="using-the-charts">
+          Using the charts
+        </h2>
+        <div className="grid @min-[44rem]:grid-cols-3 @xl:grid-cols-2 gap-px bg-border">
           {notes.map((note) => (
-            <div className="flex flex-col gap-1.5" key={note.title}>
-              <h3 className="m-0 font-medium text-foreground text-sm">
-                {note.title}
-              </h3>
-              <p className="m-0 text-pretty text-muted-foreground text-sm leading-relaxed">
+            <div
+              className="flex flex-col gap-1.5 bg-sidebar @min-[68rem]:px-6 px-5 py-6"
+              key={note.title}
+            >
+              <h3 className="font-medium text-sm">{note.title}</h3>
+              <p className="max-w-md text-pretty text-muted-foreground text-sm leading-relaxed">
                 <InlineMarkdown source={note.body} />
               </p>
             </div>

@@ -6,7 +6,7 @@ import {
   siteContainerClassName,
 } from "@/components/design/site-chrome";
 import { JsonLd } from "@/components/seo/json-ld";
-import { SkillPlate } from "@/components/skills/skill-plate";
+import { SkillsGrid } from "@/components/skills/skills-grid";
 import { SkillsHeroArt } from "@/components/skills/skills-hero-art";
 import { breadcrumbJsonLd, pageMetadata } from "@/lib/seo";
 import { skillsInstallCommand } from "@/lib/skills-install";
@@ -18,37 +18,6 @@ export const metadata = pageMetadata({
   description:
     "Install four Bklit UI skills to build, style and migrate charts with your coding agent, or find the right component and prop for a chart detail.",
 });
-
-const skills = [
-  {
-    slug: "build",
-    name: "Build",
-    command: "bklit-ui",
-    number: "01",
-    description: "Install a chart, connect your data and add interactions.",
-  },
-  {
-    slug: "design",
-    name: "Design",
-    command: "bklit-ui-design",
-    number: "02",
-    description: "Match colors, patterns and shapes to your design system.",
-  },
-  {
-    slug: "migrate",
-    name: "Migrate",
-    command: "bklit-ui-migrate",
-    number: "03",
-    description: "Move charts from Recharts, shadcn or TanStack to Bklit UI.",
-  },
-  {
-    slug: "vocabulary",
-    name: "Vocabulary",
-    command: "bklit-ui-vocabulary",
-    number: "04",
-    description: "Describe a chart part and find its name, component and prop.",
-  },
-] as const;
 
 function Install() {
   const command = skillsInstallCommand();
@@ -143,47 +112,7 @@ export default function SkillsPage() {
       <SiteDivider />
       <section className={cn(siteContainerClassName, "px-0 lg:px-0")}>
         <h2 className="sr-only">Explore the skills</h2>
-        <div className="grid sm:grid-cols-2 lg:grid-cols-4">
-          {skills.map((skill, i) => (
-            <article
-              className={cn(
-                "group relative flex flex-col px-6 py-7 transition-colors hover:bg-background xl:px-9",
-                i > 0 && "lg:border-s",
-                i % 2 === 1 && "sm:border-s",
-                i > 1 && "max-lg:border-t",
-                i === 1 && "max-sm:border-t"
-              )}
-              key={skill.slug}
-            >
-              <div className="flex items-center justify-between font-mono text-muted-foreground text-xs">
-                <span>Fig. {skill.number}</span>
-                <Icon
-                  className="group-hover:text-foreground motion-safe:transition-transform motion-safe:group-hover:translate-x-0.5 motion-safe:group-hover:-translate-y-0.5"
-                  name="IconArrowUpRight"
-                  size={18}
-                />
-              </div>
-              <SkillPlate
-                className="mx-auto my-6 max-w-56 text-foreground/90 transition-colors duration-200 group-focus-within:text-chart-1 group-hover:text-chart-1 xl:my-9"
-                slug={skill.slug}
-              />
-              <h3 className="font-medium text-2xl tracking-tight">
-                <Link
-                  className="outline-hidden after:absolute after:inset-0 focus-visible:after:ring-2 focus-visible:after:ring-inset"
-                  href={`/docs/skills/${skill.slug}`}
-                >
-                  {skill.name}
-                </Link>
-              </h3>
-              <p className="mt-2 mb-5 max-w-xs text-pretty text-muted-foreground text-sm leading-relaxed sm:text-base">
-                {skill.description}
-              </p>
-              <code className="mt-auto text-muted-foreground text-xs">
-                /{skill.command}
-              </code>
-            </article>
-          ))}
-        </div>
+        <SkillsGrid />
       </section>
       <SiteDivider />
       <div

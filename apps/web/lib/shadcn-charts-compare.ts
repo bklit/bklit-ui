@@ -84,7 +84,7 @@ export const shadcnChartsSources: ShadcnChartsSource[] = [
       updated: "4 September 2026 (chart component)",
     },
     chooseWhen:
-      "the six basic types cover you, or you want the default with the fewest moving parts. It is a thin layer over Recharts, so Recharts docs and examples apply directly, and installing it adds only two files.",
+      "the six basic types cover you, or you want the default with the fewest moving parts. It is a thin layer over Recharts, so Recharts docs and examples apply directly.",
     more: { label: "Bklit UI vs Recharts", href: "/compare/recharts" },
     sources: [
       {
@@ -123,7 +123,7 @@ export const shadcnChartsSources: ShadcnChartsSource[] = [
       updated: "18 December 2026",
     },
     chooseWhen:
-      "you want chart types beyond the basics without Recharts, motion that is already tuned, or the same charts in a React Native app. The trade-off is more code in your repo: the line chart and its shared parts came to 100 files in our install check.",
+      "you want chart types beyond the basics without Recharts, motion that is already tuned, or the same charts in a React Native app.",
     more: { label: "Browse the charts", href: "/charts" },
     sources: [
       {
