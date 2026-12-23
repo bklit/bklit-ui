@@ -67,7 +67,7 @@ export function inkOn(tone: string): string {
   return `color(from ${tone} xyz-d65 calc(${ink} * 0.9505) calc(${ink}) calc(${ink} * 1.089))`;
 }
 
-const CONTOUR_GROUND = 16;
+const CONTOUR_GROUND = 26;
 export const CONTOUR_OPACITY = 0.09;
 /** Set by the engine: how much color the lines around a label add up to. */
 export const CONTOUR_DEPTH = "--chart-treemap-depth";
@@ -225,17 +225,29 @@ export interface TreemapLegendItem {
 
 /**
  * The top-level groups with their colours, ready for `Legend`. Pass the same
- * colour options as the chart.
+ * `sort` and colour options as the chart.
  */
 export function treemapLegendItems(
   data: TreemapNode,
-  options: TreemapColorOptions = {}
+  {
+    sort = true,
+    ...options
+  }: TreemapColorOptions & {
+    /** Largest first, or `false` for the order in the data. Default: `true` */
+    sort?: boolean;
+  } = {}
 ): TreemapLegendItem[] {
   const hierarchy = buildHierarchy(data);
   const { nodes } = buildTones(hierarchy, options);
   const root = at(hierarchy.nodes, 0);
-  return root.children.map((index) => {
-    const { id, name, value } = at(hierarchy.nodes, index);
+  const groups = root.children.map((index) => ({
+    index,
+    ...at(hierarchy.nodes, index),
+  }));
+  if (!sort) {
+    groups.sort((a, b) => a.position - b.position);
+  }
+  return groups.map(({ index, id, name, value }) => {
     return {
       id,
       label: name,

@@ -35,7 +35,8 @@ export type RecipeCategory =
   | "radial"
   | "gauges"
   | "maps"
-  | "timelines";
+  | "timelines"
+  | "treemaps";
 
 /** A visual style treatment that can be applied to several chart types. */
 export interface Recipe {
