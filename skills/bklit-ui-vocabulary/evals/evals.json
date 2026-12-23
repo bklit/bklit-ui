@@ -220,6 +220,18 @@
         "Doesn't suggest `ParticleLine` or `ShaderReveal` for the donut"
       ],
       "files": []
+    },
+    {
+      "id": 19,
+      "prompt": "What's that chart that looks like a vase, fat where most of the values are? I want one with last month on the left half and this month on the right half.",
+      "expected_output": "Names the Violin plot and its split variant, and maps it to violinData(rows, { valuesKey: [\"before\", \"after\"] }) + <Violin series=\"before\" side=\"start\" /> + <Violin series=\"after\" side=\"end\" /> in a BarChart.",
+      "expectations": [
+        "Names **Violin plot** and says two halves back to back is a **split** violin",
+        "Maps it to `violinData` + `Violin` in a `BarChart`, with `series` and `side`",
+        "Does not say Bklit has no violin chart",
+        "Answer is short and term-first"
+      ],
+      "files": []
     }
   ]
 }

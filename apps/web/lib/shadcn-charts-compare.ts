@@ -113,7 +113,7 @@ export const shadcnChartsSources: ShadcnChartsSource[] = [
     facts: {
       engine: "SVG with d3 scales and shapes, no Recharts",
       chartTypes:
-        "23, including candlestick, sankey, Gantt, heatmap, funnel, box plot and maps",
+        "24, including candlestick, sankey, Gantt, heatmap, funnel, box plot, violin and maps",
       animation: "On by default, with Motion",
       darkMode: "Yes, CSS variables",
       native: "Beta: 12 chart types",
@@ -311,7 +311,7 @@ export const shadcnChartsPage = {
     "Where to get shadcn charts: shadcn/ui, Bklit UI, EvilCharts, shadcn.io, ReUI, TanStack Charts and Tremor compared on engine, chart types, licence and install.",
   /** The quotable answer. Plain text: also the page's JSON-LD abstract. */
   answer:
-    "For basic charts in a shadcn/ui app, start with shadcn/ui's own: six chart types on Recharts, MIT licensed. For more types without Recharts, Bklit UI has 23 with motion built in and no account needed, and shadcn.io has 44 but asks for a free account to get the code. EvilCharts is the pick for a bolder look on Recharts or ECharts.",
+    "For basic charts in a shadcn/ui app, start with shadcn/ui's own: six chart types on Recharts, MIT licensed. For more types without Recharts, Bklit UI has 24 with motion built in and no account needed, and shadcn.io has 44 but asks for a free account to get the code. EvilCharts is the pick for a bolder look on Recharts or ECharts.",
   disclosure:
     "We make Bklit UI, so read this with that in mind. Facts about the other six come from their own sites, repos and registries, and each entry says when to pick it over ours.",
 } as const;
@@ -339,7 +339,7 @@ export const shadcnChartsFaq: CompareFaq[] = [
   {
     question: "What is a good EvilCharts alternative?",
     answer:
-      "For animated charts that install the same way, Bklit UI covers 23 chart types to EvilCharts' 9 and doesn't use Recharts or ECharts. If you want to stay on Recharts with a plainer style, use shadcn/ui's own charts or ReUI. EvilCharts is still the better choice if you want canvas rendering or its glow and pattern styles.",
+      "For animated charts that install the same way, Bklit UI covers 24 chart types to EvilCharts' 9 and doesn't use Recharts or ECharts. If you want to stay on Recharts with a plainer style, use shadcn/ui's own charts or ReUI. EvilCharts is still the better choice if you want canvas rendering or its glow and pattern styles.",
   },
   {
     question:

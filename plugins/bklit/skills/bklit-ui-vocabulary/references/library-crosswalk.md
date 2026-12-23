@@ -60,6 +60,7 @@ so prefer the user's installed version if it disagrees.
 | Choropleth | — | `Choropleth` | — | `geoShape` | `d3.geoPath()` | `ChoroplethChart` |
 | Sparkline | tiny `LineChart` | `Line` without axes | — | `lineY` `guides: false` | — | `LineSparkline` / `AreaSparkline` / `BarSparkline` |
 | Box plot | stacked `Bar`s + `shape` | `BoxPlot` | — | `boxY` | — | `boxPlotData` + `BarWhisker` + `Bar baseKey` + `BarTick` |
+| Violin plot | — | `SwarmPlot` (points only) | — | — | `d3.bin()` or a kernel density + `area()` | `violinData` + `Violin` + `ViolinBox` / `ViolinPoints` |
 | Bullet | — | `Bullet` | — | — | — | — (target tick: `BarTick`) |
 | Waterfall | range `Bar` | — | — | `waterfall` | running totals | `waterfallData` + `Bar baseKey colorKey` |
 | Bump | — | `Bump`, `AreaBump` | — | `rank` + `lineY` | `curveBumpX` | — |
@@ -88,7 +89,7 @@ so prefer the user's installed version if it disagrees.
 | Data label | `label`, `LabelList` | `enableLabel`, `enableArcLabels` | — | `text` | `<text>` | `Bar showValue`, `Area showValue` |
 | Series | one `<Line dataKey>` | `{ id, data }` / `keys` | `{ label, data }` | `z` channel | stack layer | one `<Line dataKey>` |
 | Data key / accessor | `dataKey` | `keys`, `indexBy`, `id`, `value` | `getValue` | channel | accessor fn | `dataKey`, `xDataKey` |
-| Domain | axis `domain` | scale `min` / `max` | `min` / `max` | `domain()` | `scale.domain()` | auto; `yScaleDomainMax`, `yDomains`, sparkline `yDomain` |
+| Domain | axis `domain` | scale `min` / `max` | `min` / `max` | `domain()` | `scale.domain()` | auto; `yScaleDomainMax`, `yDomains`, `BarChart valueDomain`, sparkline `yDomain` |
 | Scale type | `XAxis type` + `scale` | `xScale.type` | `scaleType` | `scaleLinear`… | `scaleLinear`, `scaleTime`, `scaleBand`… | fixed per chart |
 | Nice | `niceTicks` | `nice` | `shouldNice` | `nice` | `scale.nice()` | automatic |
 | Band padding | `barCategoryGap`, `barGap` | `padding`, `innerPadding` | `innerBandPadding`… | band `padding` + `inset` | `paddingInner` / `paddingOuter` | `barGap` (fraction), `groupGap` (px) |

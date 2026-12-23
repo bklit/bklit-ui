@@ -53,10 +53,7 @@ export function ViolinChartCustomizePreview() {
   const { values, replay } = useCustomize(DEFAULTS);
   return (
     <div className="w-full">
-      <ViolinDemoChart
-        key={replay}
-        options={optionsOf(values)}
-      />
+      <ViolinDemoChart key={replay} options={optionsOf(values)} />
     </div>
   );
 }

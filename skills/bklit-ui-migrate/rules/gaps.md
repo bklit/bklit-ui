@@ -180,7 +180,7 @@ Still gaps:
 
 ## Fixed y domain / negative values — needs-workaround
 
-There is no `yDomain`/`domain` prop on `LineChart` / `AreaChart` / `BarChart` / `ScatterChart` (`ComposedChart` has `yDomains`, see below). `LineChart yScaleDomainMax={v}` fixes the top only (the domain becomes `[0, v × 1.1]`). Line/Area/Composed use `[0, max × 1.1]` (niced) for non-negative data and `[min − 5 %, max + 5 %]` when any value is negative. `BarChart` always includes 0 and stretches below it when any value is negative, so negative bars render downward (grouped bars and `BarLollipop`; check stacked negatives visually). `ScatterChart` always uses `[0, max × 1.1]`, so **negative points do not render correctly**.
+There is no `yDomain`/`domain` prop on `LineChart` / `AreaChart` / `ScatterChart` (`ComposedChart` has `yDomains`, see below). `BarChart` takes `valueDomain={[min, max]}`, where either end can be `"auto"`, so a fixed domain on a bar chart is clean. `LineChart yScaleDomainMax={v}` fixes the top only (the domain becomes `[0, v × 1.1]`). Line/Area/Composed use `[0, max × 1.1]` (niced) for non-negative data and `[min − 5 %, max + 5 %]` when any value is negative. Without `valueDomain`, `BarChart` includes 0 and stretches below it when any value is negative, so negative bars render downward (grouped bars and `BarLollipop`; check stacked negatives visually). `ScatterChart` always uses `[0, max × 1.1]`, so **negative points do not render correctly**.
 
 Incorrect:
 

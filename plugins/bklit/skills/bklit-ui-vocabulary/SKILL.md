@@ -164,6 +164,7 @@ Close alternate:
 - **Range bar chart** — Bars that float between a low and a high value per category instead of starting at zero. Also called floating or ranged bars. Bklit: `Bar baseKey="low" dataKey="high"` (not when `stacked`).
 - **Waterfall chart** — Floating bars that show step-by-step gains and losses up to a total. Also called a bridge chart. Bklit: `waterfallData(rows)` + `<Bar baseKey="waterfallStart" colorKey="waterfallColor" dataKey="waterfallEnd" />` in a `BarChart`.
 - **Box plot** — Per category, a box from the first to the third quartile, a line at the median, whiskers out to the spread and dots for outliers. Also called box and whisker. Bklit: `boxPlotData(rows)` + `<BarWhisker lowKey="boxMin" highKey="boxMax" outliersKey="boxOutliers" />` + `<Bar baseKey="boxQ1" dataKey="boxQ3" />` + `<BarTick valueKey="boxMedian" />` in a `BarChart`.
+- **Violin plot** — Per category, a mirrored outline that is wide where values are common and narrow where they are rare, so two peaks show as two bulges. Also called a density plot per group. Variants: **split** (two groups, one on each side), **half**, **raincloud** (half violin + box + every point). Bklit: `violinData(rows)` + `<Violin />` in a `BarChart`, with `ViolinBox`, `ViolinPoints` and `ViolinTooltip`. Split: `<Violin series="before" side="start" />` + `<Violin series="after" side="end" />`.
 - **Error bars** — A thin line with caps on each bar showing uncertainty, such as a confidence interval or ± standard error. Also called whiskers or an interval. Bklit: `<BarWhisker lowKey="low" highKey="high" />` after the `Bar` (absolute ends, not offsets). `BarChart` only, not when `stacked`; for lines use a range band.
 - **Histogram** — Touching bars over value bins that show how often values occur. Bklit: pre-bin the data, then `BarChart barGap={0}` + `Bar lineCap="butt"`.
 - **Lollipop chart** — A thin stem from the baseline with a dot at the value; a lighter-ink alternative to bars. Bklit: `BarLollipop` inside `BarChart` (vertical, non-stacked only). Negative values hang below zero.
@@ -209,7 +210,7 @@ Close alternate:
 ### Scales and axes: how values become positions
 
 - **Scale** — The function that maps data values (the **domain**) to pixels (the **range**). Bklit: chosen by the chart (time x on line and area, band x on bar, linear y).
-- **Domain** — The span of data values a scale covers, such as 0–500 or Jan–Dec. Bklit: automatic. `LineChart yScaleDomainMax` caps the top; `ComposedChart yDomains` sets it per axis; sparklines take `yDomain`.
+- **Domain** — The span of data values a scale covers, such as 0–500 or Jan–Dec. Bklit: automatic. `LineChart yScaleDomainMax` caps the top; `ComposedChart yDomains` sets it per axis; `BarChart valueDomain` fixes either end; sparklines take `yDomain`.
 - **Time scale** — An x axis that spaces dates by real elapsed time. Bklit: line, area, composed, scatter and candlestick charts expect `Date` x values.
 - **Band scale** — Equal slots for categories, each holding a bar or group. Bklit: `BarChart` x axis; `barGap` (0–1 fraction of a slot) and `barWidth` (px).
 - **Band padding** — The gap between category slots, or between bars inside a group. Bklit: `BarChart barGap` (between slots), `Bar groupGap` (inside a group, px).

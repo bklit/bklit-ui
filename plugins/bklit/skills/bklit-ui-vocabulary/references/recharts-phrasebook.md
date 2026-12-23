@@ -97,7 +97,7 @@ On ordinary charts the two agree. On horizontal bars they don't. Recharts
 | `XAxis tickFormatter` | Tick label format | `XAxis labels={rows.map(fmt)}`; `ScatterChart formatXLabel` | Workaround |
 | `XAxis angle` / `interval` | Rotated / thinned ticks | `BarXAxis maxLabels`, `XAxis numTicks` | Workaround (no rotation) |
 | `<YAxis tickFormatter>` | Tick label format | `YAxis formatValue` | Direct |
-| `<YAxis domain>` | Fixed domain | `yScaleDomainMax` on line / area | Workaround (max only) |
+| `<YAxis domain>` | Fixed domain | `valueDomain` on `BarChart`; `yDomains` on `ComposedChart`; `yScaleDomainMax` on line | Clean on bar and composed; max only on line |
 | Axis `label` (axis title) | Axis title | — | None. Put the title outside the chart |
 | Several `<XAxis>` | Multiple x axes | — | None |
 | `<Tooltip>` / `content` | Tooltip | `ChartTooltip` (`rows`, `content`) | Direct |

@@ -86,7 +86,7 @@ Defaults quoted are bklit source defaults. "—" means no equivalent: see `rules
 | `YAxis tickCount` | `YAxis numTicks` (5, hint) | |
 | `YAxis orientation="right"` | `YAxis orientation="right"` | Add `margin={{ right: 56 }}`-ish. |
 | `YAxis width` | root `margin.left` / `margin.right` | |
-| `YAxis domain` | `ComposedChart yDomains={{ [yAxisId]: [min, max] }}` | Composed only (fixed tuple or `(auto) => domain`). Elsewhere auto: `[0, max × 1.1]` niced for non-negative data, `[min − 5 %, max + 5 %]` otherwise (Line/Area/Composed). `LineChart yScaleDomainMax` fixes the top. Bar always includes 0 and extends below it for negatives; Scatter always starts at 0. |
+| `YAxis domain` | `BarChart valueDomain={[min, max]}` or `ComposedChart yDomains={{ [yAxisId]: [min, max] }}` | Bar: a number or `"auto"` for each end. Composed: a fixed tuple or `(auto) => domain`. Elsewhere auto: `[0, max × 1.1]` niced for non-negative data, `[min − 5 %, max + 5 %]` otherwise (Line/Area/Composed). `LineChart yScaleDomainMax` fixes the top. Bar without `valueDomain` includes 0 and extends below it for negatives; Scatter always starts at 0. |
 | `YAxis` category axis (`layout="vertical"`) | `BarYAxis` | `maxLabels` (20), `showAllLabels` (true). |
 
 ## Tooltip (`ChartTooltip` from `@/components/charts/tooltip`)

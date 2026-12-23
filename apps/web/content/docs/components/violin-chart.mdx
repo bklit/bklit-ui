@@ -215,6 +215,8 @@ const [form, setForm] = useState<ViolinForm>("violin");
 
 Set `orientation="horizontal"` on `BarChart` and swap `YAxis` for `BarYAxis`. `BarXAxis` then shows the values, so it takes `formatValue`. This is the better layout for long category names.
 
+Violins don't stack: leave `stacked` off.
+
 ## Axis range
 
 The value axis starts at zero and fits every outline. Set `valueDomain` on `BarChart` to change it: `[0, 100]` for a score, or `["auto", "auto"]` to fit the data. A violin has no baseline to read from, so cutting the axis is fine here.

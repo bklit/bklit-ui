@@ -89,6 +89,48 @@ function Package() {
   );
 }
 
+/** Every sample adds one small hill; stacked up, the hills are the violin's outline. */
+function ViolinShape() {
+  const samples = [
+    120, 146, 162, 176, 190, 206, 228, 262, 318, 340, 358, 378, 404, 440,
+  ];
+  const hill = (x: number, at: number) =>
+    42 * Math.exp(-(((x - at) / 27) ** 2));
+  const width = (x: number) =>
+    samples.reduce((sum, at) => sum + hill(x, at), 0);
+  const slices = Array.from({ length: 105 }, (_, i) => 72 + i * 4);
+  return (
+    <>
+      <Stroke
+        d={`${poly(60, 500, (x) => 206 - width(x))}${poly(60, 500, (x) => 206 + width(x))}`}
+      />
+      <Stroke
+        d={samples
+          .map((at) =>
+            poly(at - 52, at + 52, (x) => 206 - hill(x, at)).replace(
+              "M",
+              `M${at - 52} 206L`
+            )
+          )
+          .join("")}
+        tone="secondary"
+      />
+      <Stroke
+        d={slices.map((x) => `M${x} ${round(206 + width(x))}V206`).join("")}
+        tone="secondary"
+      />
+      <Stroke
+        d={`M120 206H174M364 206H440${box(174, 196, 190, 20)}M228 190v32`}
+      />
+      <Stroke d={samples.map((at) => dot(at, 372, 4)).join("")} />
+      <Stroke
+        d={`M60 206H500M60 372H500${samples.map((at) => `M${at} 206V368`).join("")}`}
+        tone="guide"
+      />
+    </>
+  );
+}
+
 /** One command, routed to the three files it writes. */
 function Command() {
   const xs = [76, 220, 364];
@@ -946,6 +988,7 @@ export const changelogDrawings: Record<
   string,
   ComponentType<{ turn?: number }>
 > = {
+  "2026-12-23-violin-charts": ViolinShape,
   "2026-12-24-particle-reveal": Gather,
   "2026-12-23-npm-package": Package,
   "2026-12-23-bklit-cli": Command,
