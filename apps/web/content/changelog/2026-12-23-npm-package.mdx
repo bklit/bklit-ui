@@ -1,0 +1,40 @@
+---
+title: Charts without Tailwind
+description: Every Bklit chart as one npm package, with its own CSS. Works with any styling setup.
+date: 2026-12-23T12:00:00Z
+image: /changelog/2026-12-23-npm-package.svg
+imageAlt: An open isometric box drawn in thin lines, with bars of rising height standing inside it
+tags: [npm, installation, css, beta]
+---
+
+Until now you needed Tailwind CSS to use Bklit UI. If your app is styled with CSS Modules, StyleX or a plain stylesheet, you can now install every web chart as a package. It's in beta:
+
+```bash
+npm install @bklit/ui@beta
+```
+
+Import `@bklit/ui/styles.css` once, then import your charts from `@bklit/ui`. The components and props are the same as the ones in the docs. To use an example from the site, change its imports.
+
+## CSS that stays out of your way
+
+The stylesheet is about 7 KB gzipped and only styles the charts. Its class names start with `bk`, so they can't clash with yours, and nothing else on your page changes.
+
+Style a chart with `className` or `style`, and set its colours with CSS variables such as `--chart-1`. Charts turn dark with a `dark` class or `data-theme="dark"`, and they follow the attributes that MUI and Mantine set. Add the class `bklit-system` to your `<html>` element to follow the system setting.
+
+## Also for Tailwind projects
+
+Prefer updating a dependency to keeping chart source in your repo? With Tailwind CSS 4, import `@bklit/ui/tailwind.css` instead. Your utility classes can override the charts' defaults, and the charts pick up your shadcn/ui colours.
+
+## Only ship what you use
+
+You only ship the charts you import. A line chart adds about 100 KB of JavaScript gzipped and a pie chart about 66 KB. That includes Motion, which many React apps already use.
+
+## Package or source?
+
+Copying the source is still the best way to change how a chart works, because the code is yours. Use the package when props and CSS are enough, or when you don't use Tailwind.
+
+## Beta
+
+The package works with React 18 and 19. We tested it in Next.js and Vite, with Tailwind CSS 4, CSS Modules, StyleX and plain CSS. The API may still change before the stable release, so [tell us what breaks](https://github.com/bklit/bklit-ui/issues).
+
+See the [npm package guide](/docs/npm-package).

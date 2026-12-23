@@ -1,0 +1,43 @@
+---
+title: The Bklit CLI
+description: Add charts with npx @bklit/add, even if your project has never used shadcn/ui.
+date: 2026-12-23T09:00:00Z
+image: /changelog/2026-12-23-bklit-cli.svg
+imageAlt: A single chevron on the left, with fine lines fanning out to a bar, a curve, a ring and a grid of dots
+tags: [cli, installation]
+---
+
+Bklit charts have always installed with the shadcn CLI. If your project didn't use shadcn/ui, that meant setting it up first and answering questions about styles you may not need. `@bklit/add` does it in one command:
+
+```bash
+npx @bklit/add area-chart
+```
+
+## No shadcn/ui needed
+
+If your project has no `components.json`, the CLI explains what setup adds and asks before it changes anything. Say yes and it creates the config, adds theme colours to your CSS, and puts a `cn` helper and a button in your project. Then it adds the chart. Colours you already define, including `--chart-1` to `--chart-5`, stay as they are.
+
+If you already use shadcn/ui, it goes straight to adding the chart. The files are the same ones the shadcn CLI gives you, so you can use either.
+
+## Built for typing by hand
+
+- **Short names work.** `area` adds `area-chart`, and a typo such as `snakey` suggests `sankey-chart`.
+- **Add several at once**, or a whole dashboard block: `npx @bklit/add area bar saas-analytics-dashboard-01`.
+- **See what's there** with `--list`. Add `--all` to include parts such as tooltips and legends.
+- **Preview first** with `--dry-run`, once your project is set up.
+
+It uses the package manager you run it with, whether that's npm, pnpm, yarn or bun.
+
+## For CI and coding agents
+
+Pass `--yes` to skip the questions. Without it, a script gets a clear error instead of a prompt nobody can answer.
+
+## What it needs
+
+You need Tailwind CSS and the `@/` import alias. `create-next-app` sets up both by default. If you don't use Tailwind, the CLI points you to the new [`@bklit/ui` package](/changelog/2026-12-23-npm-package) instead.
+
+## Usage data
+
+After a successful add, the CLI sends us the names of the charts you added and its own version, so we know which ones people use. It sends nothing about your project. Set `DO_NOT_TRACK=1` to turn it off.
+
+See the [installation guide](/docs/installation).
