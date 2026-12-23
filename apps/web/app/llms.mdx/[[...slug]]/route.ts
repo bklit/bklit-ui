@@ -7,7 +7,7 @@ import { source } from "@/lib/source";
 /**
  * Markdown for one docs page. Reached through `/docs/<slug>.md` (rewrite in
  * `next.config.mjs`) and through `/docs/<slug>` with `Accept: text/markdown`
- * (middleware rewrite). Prerendered for every docs page at build time.
+ * (proxy rewrite). Prerendered for every docs page at build time.
  *
  * Unknown slugs fall through to the handler (`dynamicParams`) and get a
  * Markdown 404 instead of the site's HTML not-found page. `source` is the
