@@ -22,8 +22,8 @@ export function BlocksHero() {
         </Button>
       }
       illustration={<Plotter draw={drawBlocks} />}
-      subtitle="Ready-to-go chart blocks for dashboards and analytics"
-      title="Blocks"
+      subtitle="Copy a SaaS analytics dashboard, a finance dashboard or a single stat card into your app with the shadcn CLI. Each block is MIT-licensed source code you own, built from Bklit charts and shadcn/ui components"
+      title="React dashboard chart blocks for shadcn/ui"
     />
   );
 }

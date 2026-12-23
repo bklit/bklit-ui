@@ -1,5 +1,5 @@
 /**
- * Syncs stat-card blocks from apps/web/blocks into registry sources and registry.json
+ * Syncs blocks from apps/web/blocks into registry sources and registry.json
  * (shadcn add + Open in v0). Run from packages/ui after generate-v0-examples.mjs.
  */
 import {
@@ -28,7 +28,7 @@ export { ChartStatFlow } from "./chart-stat-flow";`,
 export { ChartStatFlow } from "./chart-stat-flow";`,
 };
 
-/** @type {Record<string, { title: string, description: string, previewMaxWidth: string, registryDependencies: string[], dependencies: string[], files: string[], extraFiles?: { path: string, target: string, content?: string }[] }>} */
+/** @type {Record<string, { title: string, description: string, previewMaxWidth: string, registryDependencies: string[], dependencies: string[], files: string[], directChartImports?: boolean, extraFiles?: { path: string, target: string, content?: string }[] }>} */
 const BLOCKS = {
   "stat-card-area-01": {
     title: "Stat Card Area",
@@ -96,9 +96,64 @@ const BLOCKS = {
       "lib/use-world-data.tsx",
     ],
   },
+  // Dashboards use many charts, so they import each chart file directly instead
+  // of shipping their own `components/charts/index.ts`. A shared barrel would be
+  // overwritten by the next block a user installs.
+  "saas-analytics-dashboard-01": {
+    title: "SaaS Analytics Dashboard",
+    description:
+      "SaaS analytics dashboard with a KPI row of sparklines, revenue against the previous year, signups by plan, and an activation funnel",
+    previewMaxWidth: "max-w-6xl",
+    directChartImports: true,
+    registryDependencies: [
+      "@bklit/line-chart",
+      "@bklit/bar-chart",
+      "@bklit/funnel-chart",
+      "@bklit/sparkline",
+      "@bklit/grid",
+      "@bklit/x-axis",
+      "@bklit/y-axis",
+      "@bklit/chart-tooltip",
+      "card",
+    ],
+    dependencies: ["d3-shape", "@types/d3-shape"],
+    files: [
+      "components/saas-analytics-dashboard.tsx",
+      "components/dashboard-panel.tsx",
+      "data/saas-analytics.ts",
+    ],
+  },
+  "finance-dashboard-01": {
+    title: "Finance Dashboard",
+    description:
+      "Finance dashboard with candlesticks and volume, a profit/loss line, an allocation donut, and a holdings table with sparklines",
+    previewMaxWidth: "max-w-6xl",
+    directChartImports: true,
+    registryDependencies: [
+      "@bklit/composed-chart",
+      "@bklit/candlestick-chart",
+      "@bklit/line-chart",
+      "@bklit/profit-loss-line",
+      "@bklit/pie-chart",
+      "@bklit/sparkline",
+      "@bklit/grid",
+      "@bklit/x-axis",
+      "@bklit/y-axis",
+      "@bklit/chart-tooltip",
+      "card",
+    ],
+    dependencies: ["d3-shape", "@types/d3-shape"],
+    files: [
+      "components/finance-dashboard.tsx",
+      "components/dashboard-panel.tsx",
+      "data/finance-portfolio.ts",
+    ],
+  },
 };
 
 const COMPONENT_EXPORTS = {
+  "saas-analytics-dashboard-01": "SaasAnalyticsDashboard",
+  "finance-dashboard-01": "FinanceDashboard",
   "stat-card-area-01": "StatCardArea",
   "stat-card-line-01": "StatCardLine",
   "stat-card-choropleth-01": "StatCardChoropleth",
@@ -112,7 +167,56 @@ const COMPONENT_EXPORTS = {
 const FORBIDDEN_IMPORT =
   /from\s+["'](@central-icons-react\/[^"']+|@bklitui\/icons)["']/;
 
-function transformForRegistry(content, filePath) {
+const CHART_IMPORT_RE =
+  /import \{([^}]*)\} from ["']@bklitui\/ui\/charts["'];\n/g;
+const BARREL_EXPORT_RE = /export \{([^}]*)\} from ["']\.\/([^"']+)["'];/g;
+const TYPE_PREFIX_RE = /^type\s+/;
+
+function parseSpecifiers(list) {
+  return list
+    .split(",")
+    .map((name) => name.trim())
+    .filter(Boolean);
+}
+
+/** Chart export name -> file under `components/charts/`, read from the barrel. */
+function readChartModules() {
+  const barrel = readFileSync(join(uiRoot, "src/charts/index.ts"), "utf8");
+  const modules = new Map();
+  for (const [, names, modulePath] of barrel.matchAll(BARREL_EXPORT_RE)) {
+    for (const name of parseSpecifiers(names)) {
+      modules.set(name.replace(TYPE_PREFIX_RE, ""), modulePath);
+    }
+  }
+  return modules;
+}
+
+/** Splits the workspace barrel import into one import per chart file. */
+function splitChartImports(content, filePath) {
+  const modules = readChartModules();
+  return content.replace(CHART_IMPORT_RE, (_match, names) => {
+    const namesByModule = new Map();
+    for (const name of parseSpecifiers(names)) {
+      const modulePath = modules.get(name.replace(TYPE_PREFIX_RE, ""));
+      if (!modulePath) {
+        throw new Error(`${filePath} imports unknown chart export ${name}`);
+      }
+      namesByModule.set(modulePath, [
+        ...(namesByModule.get(modulePath) ?? []),
+        name,
+      ]);
+    }
+    return [...namesByModule]
+      .sort(([a], [b]) => a.localeCompare(b))
+      .map(
+        ([modulePath, moduleNames]) =>
+          `import { ${moduleNames.join(", ")} } from "@/components/charts/${modulePath}";\n`
+      )
+      .join("");
+  });
+}
+
+function transformForRegistry(content, filePath, directChartImports) {
   const forbidden = content.match(FORBIDDEN_IMPORT);
   if (forbidden) {
     throw new Error(
@@ -120,7 +224,11 @@ function transformForRegistry(content, filePath) {
     );
   }
 
-  return content
+  const source = directChartImports
+    ? splitChartImports(content, filePath)
+    : content;
+
+  return source
     .replaceAll("@bklitui/ui/charts", "@/components/charts")
     .replaceAll("@/components/docs/use-world-data", "@/lib/use-world-data");
 }
@@ -146,7 +254,8 @@ function copyBlockFile(blockId, relativePath) {
   mkdirSync(dirname(targetPath), { recursive: true });
   const content = transformForRegistry(
     readFileSync(sourcePath, "utf8"),
-    relativePath
+    relativePath,
+    BLOCKS[blockId].directChartImports
   );
   writeFileSync(targetPath, content);
 }
@@ -196,9 +305,7 @@ for (const [blockId, spec] of Object.entries(BLOCKS)) {
   }
 
   const exportName = COMPONENT_EXPORTS[blockId];
-  const mainComponentPath = spec.files.find((file) =>
-    file.startsWith("components/stat-card-")
-  );
+  const mainComponentPath = spec.files[0];
   const importPath = `@/components/${mainComponentPath
     ?.replace("components/", "")
     .replace(".tsx", "")}`;
@@ -231,9 +338,13 @@ export default function Component() {
 
 const registry = JSON.parse(readFileSync(registryPath, "utf8"));
 
+const generatedNames = new Set([
+  "chart-stat-flow",
+  ...Object.keys(BLOCKS).flatMap((blockId) => [blockId, `${blockId}-example`]),
+]);
+
 registry.items = registry.items.filter(
-  (item) =>
-    item.name !== "chart-stat-flow" && !item.name.startsWith("stat-card-")
+  (item) => !generatedNames.has(item.name)
 );
 
 registry.items.push(chartStatFlowItem);
@@ -280,5 +391,5 @@ for (const [blockId, spec] of Object.entries(BLOCKS)) {
 
 writeFileSync(registryPath, `${JSON.stringify(registry, null, 2)}\n`);
 console.log(
-  `Synced ${Object.keys(BLOCKS).length} stat-card blocks into registry (${Object.keys(BLOCKS).length * 2 + 1} items).`
+  `Synced ${Object.keys(BLOCKS).length} blocks into registry (${Object.keys(BLOCKS).length * 2 + 1} items).`
 );

@@ -22,7 +22,21 @@ export const statCardChoropleth01Files = [
   "data/visitors.ts",
 ] as const;
 
+export const saasAnalyticsDashboard01Files = [
+  "components/saas-analytics-dashboard.tsx",
+  "components/dashboard-panel.tsx",
+  "data/saas-analytics.ts",
+] as const;
+
+export const financeDashboard01Files = [
+  "components/finance-dashboard.tsx",
+  "components/dashboard-panel.tsx",
+  "data/finance-portfolio.ts",
+] as const;
+
 export const blockFileManifests = {
+  "saas-analytics-dashboard-01": saasAnalyticsDashboard01Files,
+  "finance-dashboard-01": financeDashboard01Files,
   "stat-card-area-01": statCardArea01Files,
   "stat-card-line-01": statCardLine01Files,
   "stat-card-choropleth-01": statCardChoropleth01Files,

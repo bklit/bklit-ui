@@ -5,7 +5,7 @@ export const statCardArea01Meta = {
   description:
     "Compact KPI card with animated average, trend badge, and a gradient AreaSparkline that swaps in the hovered month.",
   registryName: "stat-card-area-01",
-  previewHeight: 720,
+  previewHeight: 480,
 } as const;
 
 export interface BlockDisplayProps {

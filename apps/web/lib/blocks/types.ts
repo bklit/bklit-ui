@@ -12,6 +12,11 @@ export interface BlockDefinition {
   registryName: string;
   files: BlockFile[];
   preview: ReactNode;
+  /**
+   * `"center"` (default) centers a small block on a fixed-height canvas.
+   * `"fill"` gives a full-width block, such as a dashboard, its own height.
+   */
+  previewLayout?: "center" | "fill";
   previewHeight?: number;
   mobilePreviewWidth?: number;
 }

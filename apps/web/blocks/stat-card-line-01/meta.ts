@@ -5,7 +5,7 @@ export const statCardLine01Meta = {
   description:
     "Session KPI card with NumberFlow average, trend badge, and a LineSparkline that swaps in the hovered day.",
   registryName: "stat-card-line-01",
-  previewHeight: 720,
+  previewHeight: 480,
 } as const;
 
 export interface BlockDisplayProps {

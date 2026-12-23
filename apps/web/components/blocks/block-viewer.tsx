@@ -83,6 +83,7 @@ export function BlockViewer({
   registryName,
   files,
   preview,
+  previewLayout = "center",
   previewHeight = DEFAULT_PREVIEW_HEIGHT,
   mobilePreviewWidth = DEFAULT_MOBILE_WIDTH,
   embedded = false,
@@ -98,31 +99,26 @@ export function BlockViewer({
   const selectedFile =
     files.find((file) => file.path === selectedPath) ?? defaultFile ?? files[0];
   const installCommand = blockShadcnAddCommand(registryName);
+  const fillsCanvas = previewLayout === "fill";
 
   return (
     <TooltipProvider>
       <Frame className={cn("min-w-0", embedded && "w-full")}>
-        <div className="flex flex-col gap-3 px-3 py-2 lg:flex-row lg:items-center lg:gap-4">
-          <div className="flex min-w-0 flex-1 items-center gap-3">
-            <Tabs
-              className="shrink-0"
-              onValueChange={(value) => setView(value as BlockView)}
-              value={view}
-            >
-              <TabsList>
-                <TabsTrigger value="preview">Preview</TabsTrigger>
-                <TabsTrigger value="code">Code</TabsTrigger>
-              </TabsList>
-            </Tabs>
+        <div className="flex flex-wrap items-center justify-between gap-2 px-3 py-2">
+          <Tabs
+            className="shrink-0"
+            onValueChange={(value) => setView(value as BlockView)}
+            value={view}
+          >
+            <TabsList>
+              <TabsTrigger value="preview">Preview</TabsTrigger>
+              <TabsTrigger value="code">Code</TabsTrigger>
+            </TabsList>
+          </Tabs>
 
-            <p className="min-w-0 flex-1 truncate text-muted-foreground text-sm">
-              {description}
-            </p>
-          </div>
-
-          <div className="flex shrink-0 flex-wrap items-center gap-2 lg:flex-nowrap">
+          <div className="flex items-center gap-2">
             {view === "preview" ? (
-              <div className="flex items-center gap-0.5 rounded-lg border bg-background p-0.5 shadow-xs/5">
+              <div className="hidden items-center gap-0.5 rounded-lg border bg-background p-0.5 shadow-xs/5 md:flex">
                 <DeviceToggle
                   active={viewport === "desktop"}
                   label="Desktop"
@@ -155,16 +151,6 @@ export function BlockViewer({
               </TooltipTrigger>
               <TooltipPopup>Restart animation</TooltipPopup>
             </Tooltip>
-
-            <div className="hidden h-8 min-w-0 max-w-[300px] items-center gap-2 rounded-lg border bg-background px-2.5 font-mono text-[11px] text-muted-foreground shadow-xs/5 lg:flex">
-              <Icon className="size-3.5 shrink-0" name="IconConsole" />
-              <span className="min-w-0 flex-1 truncate">{installCommand}</span>
-              <CopyButton
-                aria-label="Copy install command"
-                className="size-7 shrink-0"
-                text={installCommand}
-              />
-            </div>
 
             <Button
               className="gap-1.5 px-3 text-xs"
@@ -199,12 +185,17 @@ export function BlockViewer({
         <FramePanel className="overflow-hidden p-0">
           {view === "preview" ? (
             <div
-              className="studio-preview-canvas flex items-center justify-center overflow-auto rounded-[calc(var(--radius-xl)-1px)] px-6 py-[90px]"
-              style={{ height: previewHeight }}
+              className={cn(
+                "studio-preview-canvas flex justify-center rounded-[calc(var(--radius-xl)-1px)]",
+                fillsCanvas
+                  ? "items-start p-2 sm:p-4 lg:p-6"
+                  : "items-center overflow-auto px-6 py-[90px]"
+              )}
+              style={fillsCanvas ? undefined : { height: previewHeight }}
             >
               <div
                 className={cn(
-                  "flex w-full items-center justify-center transition-[max-width] duration-300 ease-out",
+                  "flex w-full min-w-0 items-center justify-center transition-[max-width] duration-300 ease-out",
                   viewport === "mobile" && "mx-auto"
                 )}
                 key={previewKey}
@@ -261,8 +252,6 @@ export function BlockViewer({
             </div>
           )}
         </FramePanel>
-
-        <span className="sr-only">{name}</span>
       </Frame>
     </TooltipProvider>
   );

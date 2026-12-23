@@ -4186,6 +4186,124 @@
           "target": "components/charts/index.ts"
         }
       ]
+    },
+    {
+      "name": "saas-analytics-dashboard-01",
+      "type": "registry:block",
+      "title": "SaaS Analytics Dashboard",
+      "description": "SaaS analytics dashboard with a KPI row of sparklines, revenue against the previous year, signups by plan, and an activation funnel",
+      "registryDependencies": [
+        "@bklit/line-chart",
+        "@bklit/bar-chart",
+        "@bklit/funnel-chart",
+        "@bklit/sparkline",
+        "@bklit/grid",
+        "@bklit/x-axis",
+        "@bklit/y-axis",
+        "@bklit/chart-tooltip",
+        "card"
+      ],
+      "dependencies": [
+        "d3-shape",
+        "@types/d3-shape"
+      ],
+      "files": [
+        {
+          "path": "registry/blocks/saas-analytics-dashboard-01/components/saas-analytics-dashboard.tsx",
+          "type": "registry:component",
+          "target": "components/saas-analytics-dashboard.tsx"
+        },
+        {
+          "path": "registry/blocks/saas-analytics-dashboard-01/components/dashboard-panel.tsx",
+          "type": "registry:component",
+          "target": "components/dashboard-panel.tsx"
+        },
+        {
+          "path": "registry/blocks/saas-analytics-dashboard-01/data/saas-analytics.ts",
+          "type": "registry:lib",
+          "target": "data/saas-analytics.ts"
+        }
+      ]
+    },
+    {
+      "name": "saas-analytics-dashboard-01-example",
+      "type": "registry:example",
+      "title": "SaaS Analytics Dashboard Example",
+      "description": "SaaS analytics dashboard with a KPI row of sparklines, revenue against the previous year, signups by plan, and an activation funnel — demo for Open in v0",
+      "registryDependencies": [
+        "@bklit/saas-analytics-dashboard-01"
+      ],
+      "dependencies": [
+        "d3-shape",
+        "@types/d3-shape"
+      ],
+      "files": [
+        {
+          "path": "registry/examples/saas-analytics-dashboard-01.tsx",
+          "type": "registry:page",
+          "target": "app/page.tsx"
+        }
+      ]
+    },
+    {
+      "name": "finance-dashboard-01",
+      "type": "registry:block",
+      "title": "Finance Dashboard",
+      "description": "Finance dashboard with candlesticks and volume, a profit/loss line, an allocation donut, and a holdings table with sparklines",
+      "registryDependencies": [
+        "@bklit/composed-chart",
+        "@bklit/candlestick-chart",
+        "@bklit/line-chart",
+        "@bklit/profit-loss-line",
+        "@bklit/pie-chart",
+        "@bklit/sparkline",
+        "@bklit/grid",
+        "@bklit/x-axis",
+        "@bklit/y-axis",
+        "@bklit/chart-tooltip",
+        "card"
+      ],
+      "dependencies": [
+        "d3-shape",
+        "@types/d3-shape"
+      ],
+      "files": [
+        {
+          "path": "registry/blocks/finance-dashboard-01/components/finance-dashboard.tsx",
+          "type": "registry:component",
+          "target": "components/finance-dashboard.tsx"
+        },
+        {
+          "path": "registry/blocks/finance-dashboard-01/components/dashboard-panel.tsx",
+          "type": "registry:component",
+          "target": "components/dashboard-panel.tsx"
+        },
+        {
+          "path": "registry/blocks/finance-dashboard-01/data/finance-portfolio.ts",
+          "type": "registry:lib",
+          "target": "data/finance-portfolio.ts"
+        }
+      ]
+    },
+    {
+      "name": "finance-dashboard-01-example",
+      "type": "registry:example",
+      "title": "Finance Dashboard Example",
+      "description": "Finance dashboard with candlesticks and volume, a profit/loss line, an allocation donut, and a holdings table with sparklines — demo for Open in v0",
+      "registryDependencies": [
+        "@bklit/finance-dashboard-01"
+      ],
+      "dependencies": [
+        "d3-shape",
+        "@types/d3-shape"
+      ],
+      "files": [
+        {
+          "path": "registry/examples/finance-dashboard-01.tsx",
+          "type": "registry:page",
+          "target": "app/page.tsx"
+        }
+      ]
     }
   ]
 }
