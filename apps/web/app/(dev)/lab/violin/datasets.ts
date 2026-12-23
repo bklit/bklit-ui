@@ -27,6 +27,8 @@ export interface Dataset {
   /** Names of the two series, for split and grouped violins. */
   series: readonly [string, string];
   bounds?: readonly [number, number];
+  /** Value axis, when it has natural ends. */
+  domain?: readonly [number, number];
   format: (value: number) => string;
   build: (seed: number) => DatasetRow[];
 }
@@ -246,6 +248,7 @@ export const DATASETS: readonly Dataset[] = [
     measure: "Score",
     series: ["Final", "Mock"],
     bounds: [0, 100],
+    domain: [0, 100],
     format: points,
     build: buildRows(
       [

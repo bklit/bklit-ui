@@ -64,9 +64,11 @@ import {
   wrapSingleYScale,
 } from "./y-axis-scales";
 import {
+  type BarDomainEnd,
   collectBarValueExtents,
   computeDivergingStackOffsets,
   resolveBarValueDomain,
+  resolveFixedBarValueDomain,
   stackSegmentPosition,
   type YDomain,
 } from "./y-domain-utils";
@@ -95,6 +97,13 @@ export interface BarChartProps {
   aspectRatio?: string;
   /** Additional class name for the container */
   className?: string;
+  /**
+   * Ends of the value axis. A number fixes that end; `"auto"` fits it to the
+   * data. The default starts at zero, which bars need but range bars, box plots
+   * and violins don't: `["auto", "auto"]` zooms in on them, `[0, 100]` suits a
+   * score.
+   */
+  valueDomain?: readonly [BarDomainEnd, BarDomainEnd];
   /** Gap between bar groups as a fraction of band width (0-1). Default: 0.2 */
   barGap?: number;
   /** Fixed bar width in pixels. If not set, bars auto-size to fill the band. */
@@ -218,6 +227,12 @@ function extractBarConfigs(children: ReactNode): LineConfig[] {
       return;
     }
 
+    const barSeries = (childType as BarSeriesChild).__barSeries;
+    if (typeof barSeries === "function") {
+      configs.push({ ...barSeries(child.props), strokeWidth: 0 });
+      return;
+    }
+
     const props = child.props as BarProps | undefined;
     const isBarComponent =
       componentName === "Bar" ||
@@ -240,6 +255,13 @@ function extractBarConfigs(children: ReactNode): LineConfig[] {
   });
 
   return configs;
+}
+
+/** Children that stand in for a range `Bar`, like `Violin`. */
+interface BarSeriesChild {
+  __barSeries?: (
+    props: unknown
+  ) => Pick<LineConfig, "dataKey" | "baseKey" | "stroke">;
 }
 
 interface OverlayDomainConfig {
@@ -279,6 +301,7 @@ interface ChartInnerProps {
   animationEasing: string;
   enterTransition?: Transition;
   revealSignature?: string;
+  valueDomain?: readonly [BarDomainEnd, BarDomainEnd];
   barGap: number;
   barWidthProp?: number;
   orientation: BarOrientation;
@@ -312,6 +335,7 @@ const ChartCore = memo(function ChartCore({
   animationEasing,
   enterTransition,
   revealSignature = "",
+  valueDomain,
   barGap,
   barWidthProp,
   orientation,
@@ -429,15 +453,35 @@ const ChartCore = memo(function ChartCore({
     [data, domainKeys, lines, stacked]
   );
 
-  // Value scale (linear) - for the value axis. Always includes zero so bars
-  // grow from the zero line in either direction.
+  // Read as primitives, so an inline `valueDomain` doesn't rebuild the scales.
+  const domainLow = valueDomain?.[0];
+  const domainHigh = valueDomain?.[1];
+  const hasOwnDomain = domainLow !== undefined && domainHigh !== undefined;
+  // Unless told otherwise the domain includes zero, so bars grow from the zero
+  // line in either direction.
+  const resolveDomain = useCallback(
+    (extents: typeof valueExtents) =>
+      domainLow === undefined || domainHigh === undefined
+        ? resolveBarValueDomain(extents)
+        : resolveFixedBarValueDomain(extents, [domainLow, domainHigh]),
+    [domainLow, domainHigh]
+  );
+
+  // Value scale (linear) - for the value axis.
   const valueScale = useMemo(() => {
     const range = isHorizontal ? [0, innerWidth] : [innerHeight, 0];
-    return scaleLinear()
-      .domain(resolveBarValueDomain(valueExtents))
-      .nice()
+    const scale = scaleLinear()
+      .domain(resolveDomain(valueExtents))
       .range(range);
-  }, [innerWidth, innerHeight, valueExtents, isHorizontal]);
+    return hasOwnDomain ? scale : scale.nice();
+  }, [
+    innerWidth,
+    innerHeight,
+    valueExtents,
+    isHorizontal,
+    resolveDomain,
+    hasOwnDomain,
+  ]);
 
   const yScales = useMemo(() => {
     if (isHorizontal) {
@@ -447,12 +491,23 @@ const ChartCore = memo(function ChartCore({
       lines,
       data,
       innerHeight,
+      nice: !hasOwnDomain,
       resolveDomain: (dataKeys) =>
-        resolveBarValueDomain(
+        resolveDomain(
           collectBarValueExtents(data, domainKeys(dataKeys), stacked)
         ),
     });
-  }, [data, domainKeys, innerHeight, isHorizontal, lines, stacked, valueScale]);
+  }, [
+    data,
+    domainKeys,
+    hasOwnDomain,
+    innerHeight,
+    isHorizontal,
+    lines,
+    resolveDomain,
+    stacked,
+    valueScale,
+  ]);
 
   const primaryYScale = getPrimaryYScale(yScales, valueScale);
 
@@ -849,6 +904,7 @@ export function BarChart({
   revealSignature,
   aspectRatio = "2 / 1",
   className = "",
+  valueDomain,
   barGap = 0.2,
   barWidth,
   orientation = "vertical",
@@ -896,6 +952,7 @@ export function BarChart({
               stacked={stacked}
               stackGap={stackGap}
               status={status}
+              valueDomain={valueDomain}
               width={width}
               xDataKey={xDataKey}
               yDomainTween={yDomainTween}

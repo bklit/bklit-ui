@@ -1,7 +1,12 @@
-import type { PatternPresetId } from "@bklitui/ui/charts";
+import type {
+  PatternPresetId,
+  ViolinAnimationType,
+  ViolinBandwidthRule,
+  ViolinForm,
+  ViolinKernel,
+  ViolinScale,
+} from "@bklitui/ui/charts";
 import { DATASETS, type DatasetId } from "./datasets";
-import type { ViolinBandwidthRule, ViolinKernel, ViolinScale } from "./density";
-import type { ViolinEntrance, ViolinForm } from "./violin";
 
 export type Variant = "full" | "half" | "split" | "raincloud" | "grouped";
 export type Orientation = "vertical" | "horizontal";
@@ -26,7 +31,7 @@ export interface ViolinSettings {
   gap: number;
   fitAxis: boolean;
   crossSection: boolean;
-  entrance: ViolinEntrance;
+  entrance: ViolinAnimationType;
   duration: number;
   morph: number;
   seed: number;
@@ -125,7 +130,7 @@ export const SCALES: readonly Option<ViolinScale>[] = [
   { value: "area", label: "Equal area" },
   { value: "count", label: "Sample count" },
 ];
-export const ENTRANCES: readonly Option<ViolinEntrance>[] = [
+export const ENTRANCES: readonly Option<ViolinAnimationType>[] = [
   { value: "swell", label: "Swell" },
   { value: "draw", label: "Draw, then swell" },
   { value: "bloom", label: "From median" },

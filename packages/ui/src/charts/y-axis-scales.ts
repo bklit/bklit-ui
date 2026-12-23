@@ -44,8 +44,11 @@ export function buildYScalesForLines({
   lines,
   innerHeight,
   resolveDomain,
+  nice = true,
 }: {
   lines: LineConfig[];
+  /** Round the domain outwards. `false` when `resolveDomain` already did. */
+  nice?: boolean;
   /** Passed by callers; domain is resolved via `resolveDomain`. */
   data?: Record<string, unknown>[];
   innerHeight: number;
@@ -57,10 +60,8 @@ export function buildYScalesForLines({
   for (const [axisId, axisLines] of groups) {
     const dataKeys = axisLines.map((line) => line.dataKey);
     const domain = resolveDomain(dataKeys);
-    scales[axisId] = scaleLinear()
-      .domain(domain)
-      .nice()
-      .range([innerHeight, 0]);
+    const scale = scaleLinear().domain(domain).range([innerHeight, 0]);
+    scales[axisId] = nice ? scale.nice() : scale;
   }
 
   if (!scales[DEFAULT_Y_AXIS_ID]) {

@@ -219,6 +219,29 @@ export function resolveBarValueDomain({
   return [Math.min(0, minValue - padding), Math.max(0, maxValue + padding)];
 }
 
+/** An end of the value axis: fixed, or `"auto"` to fit the data. */
+export type BarDomainEnd = number | "auto";
+
+/**
+ * Bar value-axis domain with the caller's own ends. An `"auto"` end sits just
+ * past the data, zero or not; round ends come from `nice()`, which leaves a
+ * fixed end where it is.
+ */
+export function resolveFixedBarValueDomain(
+  { minValue, maxValue }: NumericExtents,
+  [low, high]: readonly [BarDomainEnd, BarDomainEnd]
+): YDomain {
+  const padding = (maxValue - minValue) * 0.05 || 1;
+  const [niceLow = 0, niceHigh = 0] = scaleLinear()
+    .domain([
+      low === "auto" ? minValue - padding : low,
+      high === "auto" ? maxValue + padding : high,
+    ])
+    .nice()
+    .domain();
+  return [low === "auto" ? niceLow : low, high === "auto" ? niceHigh : high];
+}
+
 /**
  * Composed charts with bar series always include zero, even when every bar is
  * negative. Stacked bars use diverging totals; other series still contribute
