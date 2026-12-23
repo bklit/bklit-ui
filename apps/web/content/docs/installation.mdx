@@ -16,9 +16,21 @@ Before installing Bklit UI components, make sure you have shadcn/ui set up in yo
 npx shadcn@latest init
 ```
 
-## Registry namespace
+## Install a chart
 
-Bklit is published on the shadcn registry index as `@bklit`. Add it to your `components.json` if it is not already configured:
+Add any chart by name. For example, the React area chart:
+
+<PackageManagerTabs name="area-chart" />
+
+The CLI copies the chart's files into `components/charts`, adds the other Bklit files it needs, installs its npm dependencies and merges the `--chart-*` variables into your global CSS. Variables you already define are kept.
+
+If it asks to overwrite `lib/utils.ts`, answer no when your file already exports `cn`. The charts only use that function.
+
+## The @bklit registry
+
+A shadcn registry is a set of JSON files, one per component. Each file holds the component's source and lists what else it needs. `@bklit` is the namespace for the ones on this site: `@bklit/area-chart` resolves to `https://bklit.com/r/area-chart.json`.
+
+Bklit is listed in the [shadcn registry index](https://ui.shadcn.com/docs/registry/registry-index), so the CLI recognises `@bklit` and adds it to `components.json` on first use. You may see `ui.bklit.com` there. That is our previous domain, and it redirects here. To set the registry yourself, or if your CLI version doesn't know the namespace, add:
 
 ```json
 {
@@ -28,20 +40,108 @@ Bklit is published on the shadcn registry index as `@bklit`. Add it to your `com
 }
 ```
 
-Then install components with the namespace, for example `npx shadcn@latest add @bklit/area-chart`.
+Keep `{name}` as it is: the CLI replaces it with the component's name. These commands work with any item:
 
-Chart loading labels use `@bklit/shimmering-text`, included automatically when you install `@bklit/line-chart`, `@bklit/area-chart`, or `@bklit/heatmap-chart`.
+```bash
+# Find an item
+npx shadcn@latest search @bklit -q funnel
 
-## Install a chart
+# List the files an install would write, without writing them
+npx shadcn@latest add @bklit/funnel-chart --dry-run
 
-Install any Bklit UI chart component using the CLI. For example, to add the React area chart:
+# Install it
+npx shadcn@latest add @bklit/funnel-chart
+```
 
-<PackageManagerTabs name="area-chart" />
+After that, the files are yours and nothing updates them automatically. To get a newer version, run `add` again. The CLI asks before it replaces a file you changed, and `--diff` shows the differences first.
 
-The `@bklit` namespace is configured automatically for new projects — no manual setup needed. This will:
-- Download the component source code
-- Install any required dependencies
-- Place files in your configured component directory
+## Next.js App Router
+
+Chart files start with `"use client"` because they measure their container, animate and respond to the pointer. Your page can stay a Server Component: fetch the data there and pass it to a small client component that holds the chart.
+
+This example also uses the y-axis and tooltip:
+
+```bash
+npx shadcn@latest add @bklit/area-chart @bklit/y-axis @bklit/tooltip
+```
+
+The client component:
+
+```tsx title="components/revenue-chart.tsx"
+"use client";
+
+import { Area, AreaChart } from "@/components/charts/area-chart";
+import { Grid } from "@/components/charts/grid";
+import { ChartTooltip } from "@/components/charts/tooltip";
+import { XAxis } from "@/components/charts/x-axis";
+import { YAxis } from "@/components/charts/y-axis";
+
+export type RevenuePoint = {
+  date: Date;
+  revenue: number;
+};
+
+const usd = new Intl.NumberFormat("en-US", {
+  style: "currency",
+  currency: "USD",
+  maximumFractionDigits: 0,
+});
+
+export function RevenueChart({ data }: { data: RevenuePoint[] }) {
+  return (
+    <AreaChart data={data} margin={{ left: 64 }}>
+      <Grid horizontal />
+      <Area dataKey="revenue" />
+      <XAxis />
+      <YAxis formatValue={(value) => usd.format(value)} />
+      <ChartTooltip
+        rows={(point) => [
+          {
+            color: "var(--chart-1)",
+            label: "Revenue",
+            value: usd.format(Number(point.revenue)),
+          },
+        ]}
+      />
+    </AreaChart>
+  );
+}
+```
+
+The page, which loads the data on the server:
+
+```tsx title="app/page.tsx"
+import { RevenueChart, type RevenuePoint } from "@/components/revenue-chart";
+
+async function getRevenue(): Promise<RevenuePoint[]> {
+  // Replace with your database query or fetch call.
+  return [
+    { date: new Date("2026-01-01T12:00:00Z"), revenue: 12400 },
+    { date: new Date("2026-02-01T12:00:00Z"), revenue: 15800 },
+    { date: new Date("2026-03-01T12:00:00Z"), revenue: 14900 },
+    { date: new Date("2026-04-01T12:00:00Z"), revenue: 19200 },
+    { date: new Date("2026-05-01T12:00:00Z"), revenue: 23600 },
+  ];
+}
+
+export default async function Page() {
+  const data = await getRevenue();
+
+  return (
+    <main className="mx-auto max-w-3xl p-6">
+      <h1 className="mb-4 font-semibold text-xl">Revenue</h1>
+      <RevenueChart data={data} />
+    </main>
+  );
+}
+```
+
+- **Functions can't cross from server to client.** `formatValue` and `rows` are functions, so they belong in the `"use client"` file. Passing them from a Server Component fails with "Functions cannot be passed directly to Client Components". A chart that only takes plain data, strings and numbers can be rendered from the page itself.
+- **`Date` objects can cross**, so you don't need to convert them to strings. Labels use the viewer's time zone. The example's dates are at noon UTC because midnight UTC is still the previous day in the Americas.
+- **Use a `type`, not an `interface`, for your rows.** The `data` prop accepts `Record<string, unknown>[]`, and TypeScript doesn't let an interface match that.
+- **The chart itself appears in the browser**, after it has measured its container. The server HTML reserves the space but contains no drawing, so put important figures in the page text as well.
+
+In Vite and other client-only apps, use the same component. The `"use client"` line has no effect there.
 
 ## TypeScript types
 

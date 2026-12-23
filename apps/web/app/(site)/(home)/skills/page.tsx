@@ -123,8 +123,7 @@ export default function SkillsPage() {
       >
         <div className="flex flex-col items-start gap-5 sm:px-6 xl:ps-12">
           <h1 className="text-balance font-semibold text-[clamp(2.25rem,11vw,4rem)] leading-[1.04] tracking-[-0.03em] lg:text-[min(5vw,4.5rem)]">
-            Chart skills for
-            <br />
+            Chart skills for <br />
             <span className="text-muted-foreground">your coding agent.</span>
           </h1>
           <p className="max-w-[28rem] text-pretty text-base text-muted-foreground leading-relaxed sm:text-lg">

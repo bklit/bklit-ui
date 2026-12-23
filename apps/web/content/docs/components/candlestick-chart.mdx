@@ -13,7 +13,15 @@ import { CandlestickChartDataUpdateDemo } from "@/components/docs/candlestick-ch
   <CandlestickChartCustomizePreview />
 </ComponentPreview>
 
-Use the Bklit UI candlestick chart to plot open, high, low and close prices for stocks, crypto or any trading data. It shares its time axis, tooltip and grid with the line and area charts, so you can combine it with them in a composed chart.
+Use the Bklit UI candlestick chart to plot open, high, low and close prices for stocks, crypto or any trading data. It shares its time axis, tooltip and grid with the line and area charts, so you can combine it with them in a composed chart. See the [candlestick chart examples](/charts/candlestick-chart) for gradients and pattern fills.
+
+## When to use a candlestick chart
+
+Use candles when the range inside each period matters, not only where it ended. The body spans open to close and the wick spans low to high.
+
+- Only the closing price matters: a [line chart](/docs/components/line-chart) is easier to read, and is better beyond a few hundred periods.
+- You need volume or a moving average too: use a [composed chart](/docs/components/composed-chart), where `Candlestick` can sit on its own price axis.
+- You want the spread of a sample, such as response times: use a [box plot](/docs/components/box-plot-chart). A candle's body is not a quartile range.
 
 ## Installation
 
@@ -29,33 +37,51 @@ The Candlestick Chart uses the same composable API as the Line and Area charts. 
 ### Basic Example
 
 ```tsx
-import { CandlestickChart } from "@/components/charts/candlestick-chart";
+"use client";
+
 import { Candlestick } from "@/components/charts/candlestick";
+import {
+  CandlestickChart,
+  type OHLCDataPoint,
+} from "@/components/charts/candlestick-chart";
 import { Grid } from "@/components/charts/grid";
 import { ChartTooltip } from "@/components/charts/tooltip";
 import { XAxis } from "@/components/charts/x-axis";
+import { YAxis } from "@/components/charts/y-axis";
 
-const ohlcData = [
-  { date: new Date("2025-01-01"), open: 100, high: 108, low: 96, close: 104 },
-  { date: new Date("2025-01-02"), open: 104, high: 112, low: 101, close: 109 },
-  // ... more OHLC points
-];
+const price = new Intl.NumberFormat("en-US", {
+  style: "currency",
+  currency: "USD",
+});
 
-function OHLCChart() {
+const fields = ["open", "high", "low", "close"] as const;
+
+export function PriceChart({ data }: { data: OHLCDataPoint[] }) {
   return (
-    <CandlestickChart
-      data={ohlcData}
-      margin={{ top: 16, right: 16, bottom: 40, left: 16 }}
-      style={{ height: 320 }}
-    >
+    <CandlestickChart candleGap={0.45} data={data} margin={{ left: 64 }}>
       <Grid horizontal />
-      <Candlestick fadedOpacity={0.25} />
-      <ChartTooltip content={MyOHLCTooltipContent} />
+      <Candlestick />
       <XAxis />
+      <YAxis formatValue={(value) => price.format(value)} />
+      <ChartTooltip
+        rows={(point) =>
+          fields.map((field) => ({
+            color:
+              Number(point.close) >= Number(point.open)
+                ? "var(--chart-positive)"
+                : "var(--chart-negative)",
+            label: field,
+            value: price.format(Number(point[field])),
+          }))
+        }
+        showDots={false}
+      />
     </CandlestickChart>
   );
 }
 ```
+
+Without `rows` or `content`, the tooltip lists only the close. The `rows` function above adds all four prices.
 
 ### Data shape
 
@@ -71,17 +97,54 @@ interface OHLCDataPoint {
 }
 ```
 
+Sort rows from oldest to newest. The chart draws the numbers as given: it doesn't check that `high` is the largest value or `low` the smallest. A candle counts as up when `close >= open`, so an unchanged period uses the positive color.
+
+### Merge candles into longer periods
+
+To turn daily candles into weekly ones, take the first open, the highest high, the lowest low and the last close. Averaging any of them gives a wrong candle.
+
+```tsx
+/** Merge consecutive candles, oldest first. `size` 5 turns trading days into weeks. */
+function mergeCandles(
+  candles: OHLCDataPoint[],
+  size: number
+): OHLCDataPoint[] {
+  const merged: OHLCDataPoint[] = [];
+  for (let i = 0; i < candles.length; i += size) {
+    const group = candles.slice(i, i + size);
+    merged.push({
+      date: group[0].date,
+      open: group[0].open,
+      high: Math.max(...group.map((candle) => candle.high)),
+      low: Math.min(...group.map((candle) => candle.low)),
+      close: group[group.length - 1].close,
+    });
+  }
+  return merged;
+}
+```
+
+This groups by position. If your data has holidays, group by calendar week instead.
+
+With more candles than about 1.5 per pixel of plot width, the chart merges neighbours for drawing by the same rule. The tooltip still reads the original rows.
+
+### Weekends and closed markets
+
+The x-axis is a continuous time scale, so days without trading leave a gap. There is no option to collapse them.
+
+Candle width, however, is based on the number of rows. With weekday-only data the default `candleGap` of `0.2` makes neighbouring candles overlap slightly. The example above uses `0.45` to keep them apart. Intraday data with overnight breaks needs a small fixed `candleWidth`, or one session per chart.
+
 ### Styling candles
 
 The default fill uses the semantic trend tokens `--chart-positive` (up) and `--chart-negative` (down), falling back to Tailwind emerald / red. Override with `positiveFill` and `negativeFill` for gradients or solid colors. Use `bodyPatternPositive` and `bodyPatternNegative` with `url(#pattern-id)` for pattern fills. Control spacing with `candleGap` (0–1) or fixed `candleWidth` in pixels.
 
 ### Tooltip
 
-Pass a custom `content` renderer to `ChartTooltip` that receives `{ point, index }` to show OHLC fields. Use `showCrosshair={false}` and `showDots={false}` for tooltip-only (no crosshair or dot).
+Use `rows` to list OHLC fields in the standard panel, or pass a `content` renderer that receives `{ point, index }` to replace the panel. Use `showCrosshair={false}` and `showDots={false}` for tooltip-only (no crosshair or dot).
 
 ### Background
 
-Use [`Background`](/docs/utility/background) instead of `Grid` for a pattern fill behind candles. See **Pattern Background** examples on the [candlestick chart gallery](/charts/candlestick-chart).
+Use [`Background`](/docs/utility/background) instead of `Grid` for a pattern fill behind candles. The gallery has **Pattern Background** examples.
 
 ## Updating data smoothly
 
@@ -102,3 +165,33 @@ const data = useMemo(() => prices[ticker].slice(-30), [ticker]);
 >
   <CandlestickChartDataUpdateDemo />
 </ComponentShowcase>
+
+## Candlesticks on small screens
+
+The chart keeps a 2:1 ratio, so at 358px wide it is only 179px tall including margins. Set a height with `style={{ height: 320 }}`, and show fewer candles: about 30 to 40 stay readable on a phone. Slice the data or switch to weekly candles.
+
+Dragging a finger across the plot moves the tooltip. The plot turns off the browser's own touch gestures, so a swipe that starts on it doesn't scroll the page. Leave some room around the chart to scroll with.
+
+## Accessibility
+
+Candles are drawn in an SVG with `aria-hidden="true"`. Axis labels are HTML text, but no price is available to a screen reader, and the tooltip works only with a mouse or touch. Give the latest price and change in text, and offer the data as a table.
+
+Up and down differ only by color, and the default green and red are hard to separate for many color-blind readers. Set `positiveFill` and `negativeFill` to a light and a dark color, or put a pattern on one direction with `bodyPatternNegative`. With `prefers-reduced-motion`, data updates snap instead of morphing.
+
+## Questions
+
+### Which data format does the candlestick chart need?
+
+An array of objects with a `Date` and numeric `open`, `high`, `low` and `close`. APIs often return strings or Unix seconds, so convert them first: `new Date(row.time * 1000)` and `Number(row.open)`.
+
+### Can I add volume bars or a moving average?
+
+Yes, with [`ComposedChart`](/docs/components/composed-chart). Put `SeriesBar` for volume on one `yAxisId` and `Candlestick` on another so volume keeps its zero baseline. Calculate the moving average yourself and draw it with `Line`.
+
+### Does it work with live prices?
+
+You can update the last row of `data` as prices arrive, and that candle moves to its new shape. There is no streaming helper for candles. For a scrolling real-time feed, see the [live line chart](/docs/components/live-line-chart).
+
+### Can users zoom and pan?
+
+There is no built-in wheel or pinch zoom. Control the range yourself by passing the visible slice of `data`, for example from range buttons.

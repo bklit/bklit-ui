@@ -52,7 +52,7 @@ The chart also takes the `LineChart` lifecycle props: `status` / `loadingLabel` 
 The enter reveal respects `prefers-reduced-motion`: lines, areas, bars and candles start at rest instead of animating in.
 
 - **`aspectRatio`** — wide charts (e.g. `4 / 1`) work for full-width heroes; in **narrow cards** use **`3 / 2`** or **`2 / 1`** so the plot stays tall enough to read.
-- **`barSize`**, **`maxBarSize`**, **`barGap`** — parent-level layout for `SeriesBar` groups (similar to Recharts `ComposedChart` props). Use **`barGap={0}`** and a higher **`maxBarSize`** for dense daily data so columns read like the [90 days of data](/docs/components/bar-chart#90-days-of-data) bar example.
+- **`barSize`**, **`maxBarSize`**, **`barGap`** — parent-level layout for `SeriesBar` groups (similar to Recharts `ComposedChart` props). Use **`barGap={0}`** and a higher **`maxBarSize`** for dense daily data so columns read like the [bar chart examples](/charts/bar-chart) with 90 days of data.
 - **`stacked`** / **`stackGap`** — stack `SeriesBar` segments in child order at each x (other series are not stacked). The bars' axis fits the stack totals, even with a second y-axis.
 - **`barEdgeInset`** — with any `SeriesBar`, the x-axis is inset by half a slot on each side (like a bar chart's band scale) so the first and last bars clear the y-axes. Lines, areas and the x-axis share the inset scale and stay centred on their bars. Default `true`; pass `barEdgeInset={false}` for edge-to-edge lines.
 - **`yDomains`** — per-axis domain overrides keyed by `yAxisId`: a fixed `[min, max]` or a function of the auto domain. Hoist the object out of render.
@@ -126,7 +126,7 @@ export default function Example({ data }) {
 }
 ```
 
-See the [charts gallery](/charts/composed-chart) for stacked bars, pattern fills, rounded bars, and more compositions.
+See the [composed chart examples](/charts/composed-chart) for stacked bars, pattern fills, rounded bars, and more compositions.
 
 ### Price and volume
 

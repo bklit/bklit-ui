@@ -12,7 +12,15 @@ import {
   <FunnelChartCustomizePreview />
 </ComponentPreview>
 
-Use the Bklit UI funnel chart to show how users drop off between the steps of a conversion flow, such as visits, sign-ups and purchases. Each stage animates in and highlights on hover.
+Use the Bklit UI funnel chart to show how users drop off between the steps of a conversion flow, such as visits, sign-ups and purchases. Each stage animates in and highlights on hover. For vertical layouts, per-segment colors and patterns, see the [funnel chart examples](/charts/funnel-chart).
+
+## When to use a funnel chart
+
+A funnel works when every user passes through the same steps in the same order, and each step is a subset of the one before it. Three to six steps read best.
+
+- Users can skip steps or take different routes: use a [sankey chart](/docs/components/sankey-chart).
+- You want to compare the same step across channels or months: use a [bar chart](/docs/components/bar-chart). Bars on one baseline are easier to compare than funnel widths.
+- You want to follow conversion over time: plot the rate on a [line chart](/docs/components/line-chart).
 
 ## Installation
 
@@ -20,7 +28,7 @@ Use the Bklit UI funnel chart to show how users drop off between the steps of a 
 
 ## Usage
 
-The Funnel Chart is a standalone component that renders an animated funnel visualization. Each segment represents a stage in a pipeline, with the width (or height in vertical mode) proportional to the value.
+`FunnelChart` is a single component: pass it the stages in order. Each segment starts at a thickness proportional to its own value and tapers to the next stage's value. That thickness is the height of a horizontal funnel and the width of a vertical one.
 
 ```tsx
 import { FunnelChart } from "@/components/charts/funnel-chart";
@@ -44,6 +52,124 @@ export default function SalesFunnel() {
 }
 ```
 
+## Step conversion and overall conversion
+
+The percentage badge is always **overall** conversion: the stage's value divided by the first stage's value. The other common rate, **step** conversion, divides by the previous stage. Overall conversion can only fall, so it doesn't tell you which step is weakest. Step conversion does. In this checkout, 70% of people who start paying finish, but only 30% of viewers add something to the cart:
+
+| Step | Users | From previous step | From first step |
+|------|-------|--------------------|-----------------|
+| Product view | 18,400 | 100% | 100% |
+| Add to cart | 5,520 | 30% | 30% |
+| Checkout | 2,760 | 50% | 15% |
+| Purchase | 1,932 | 70% | 10.5% |
+
+`formatPercentage` only receives the overall percentage, so it can't print step conversion. Compute the rates from the same array and show them beside the chart:
+
+```tsx
+"use client";
+
+import { FunnelChart } from "@/components/charts/funnel-chart";
+
+const steps = [
+  { label: "Product view", value: 18400 },
+  { label: "Add to cart", value: 5520 },
+  { label: "Checkout", value: 2760 },
+  { label: "Purchase", value: 1932 },
+];
+
+const percent = new Intl.NumberFormat("en-US", {
+  style: "percent",
+  maximumFractionDigits: 1,
+});
+
+const rows = steps.map((step, index) => {
+  const first = steps[0].value;
+  const previous = index === 0 ? first : steps[index - 1].value;
+  return {
+    ...step,
+    ofFirst: step.value / first,
+    ofPrevious: step.value / previous,
+    lost: previous - step.value,
+  };
+});
+
+export function CheckoutFunnel() {
+  return (
+    <figure>
+      <FunnelChart data={steps} formatPercentage={(pct) => `${pct.toFixed(1)}%`} />
+      <table className="mt-6 w-full text-left text-sm [&_td]:pr-3 [&_th]:pr-3">
+        <caption className="sr-only">Checkout conversion by step</caption>
+        <thead>
+          <tr>
+            <th scope="col">Step</th>
+            <th scope="col">Users</th>
+            <th scope="col">From previous step</th>
+            <th scope="col">From first step</th>
+            <th scope="col">Lost</th>
+          </tr>
+        </thead>
+        <tbody>
+          {rows.map((row) => (
+            <tr key={row.label}>
+              <th scope="row">{row.label}</th>
+              <td>{row.value.toLocaleString("en-US")}</td>
+              <td>{percent.format(row.ofPrevious)}</td>
+              <td>{percent.format(row.ofFirst)}</td>
+              <td>{row.lost.toLocaleString("en-US")}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </figure>
+  );
+}
+```
+
+The default badge rounds to a whole number, so 10.5% reads as 11%. The formatter above keeps one decimal.
+
+### Values to check first
+
+- The first value must be above zero, because every other stage is divided by it.
+- A stage larger than the first gets a badge over 100% and can draw outside the chart. This usually means the steps count different things, such as sessions and then users.
+- Labels must be unique. They are used as React keys.
+
+## Funnels on small screens
+
+The chart fills its container at a 2.2:1 aspect ratio, or 1:1.8 when vertical. Labels stay on one line and don't shrink, so four or five horizontal stages are tight on a phone. Render a vertical funnel there, with the labels grouped in the middle of each segment:
+
+```tsx
+<FunnelChart className="hidden md:block" data={data} />
+<FunnelChart
+  className="md:hidden"
+  data={data}
+  labelLayout="grouped"
+  labelOrientation="vertical"
+  orientation="vertical"
+/>
+```
+
+The default `spread` labels give the value and name only 16% of the width each when vertical, which is too narrow for most stage names on a phone.
+
+## Accessibility
+
+The segments are SVG hidden from assistive technology. The stage names, values and percentages are HTML text in stage order, so a screen reader can read them, but nothing ties each group together or names the chart. Add a heading, and a table like the one above if people need the exact figures.
+
+Hovering only dims the other stages. It shows no extra information, so keyboard users miss no data. The entrance animation doesn't check `prefers-reduced-motion`. To shorten it to a quick label fade for those users, pass the props yourself:
+
+```tsx
+const reducedMotion = useReducedMotion();
+
+return (
+  <FunnelChart
+    data={data}
+    enterTransition={reducedMotion ? { duration: 0 } : undefined}
+    staggerDelay={reducedMotion ? 0 : 0.12}
+  />
+);
+```
+
+Import `useReducedMotion` from `motion/react`.
+
 ## Props
 
 ### FunnelChart
@@ -66,7 +192,8 @@ export default function SalesFunnel() {
 | `labelOrientation` | `"vertical" \| "horizontal"` | auto | Stack direction for grouped labels |
 | `labelAlign` | `"center" \| "start" \| "end"` | `"center"` | Alignment of grouped labels |
 | `hoveredIndex` | `number \| null` | - | Controlled hover state (segment index) |
-| `onHoverChange` | `(index: number \| null) => void` | - | Callback when hover state changes |
+| `onHoverChange` | `(index: number \| null) => void` | - | Called when hover changes. Only fires when `hoveredIndex` is also set |
+| `enterTransition` | `Transition` | - | Motion transition for the segment entrance |
 | `grid` | `boolean \| GridConfig` | `false` | Background bands and grid lines |
 | `renderPattern` | `(id: string, color: string) => ReactNode` | - | Custom SVG pattern for the innermost ring |
 | `className` | `string` | - | Additional CSS class |
@@ -95,4 +222,21 @@ When passing an object to `grid`, the following options are available:
 | `lineOpacity` | `number` | `1` | Opacity of the grid lines |
 | `lineWidth` | `number` | `1` | Width of the grid lines in pixels |
 
-See the [charts gallery](/charts/funnel-chart) for vertical layouts, per-segment colors, patterns, and legend sync.
+## Questions
+
+### How do I make a vertical funnel chart in React?
+
+Set `orientation="vertical"`. Stages then run from top to bottom and the chart becomes taller than it is wide. Pass `style={{ aspectRatio: "1 / 1.2" }}` for a shorter one.
+
+### Can the badges show drop-off instead of conversion?
+
+Yes, measured from the first stage: `formatPercentage={(pct) => Math.round(100 - pct) + "% lost"}`. Drop-off from the previous stage isn't available in the badge. Calculate it as shown in [step conversion](#step-conversion-and-overall-conversion).
+
+### Can I put two funnels on one page?
+
+Yes. With gradients or `renderPattern`, be careful: the generated SVG ids depend on the stage number and orientation, so two horizontal funnels share them and the second can pick up the first one's fill. Solid colors are unaffected.
+
+### Does the funnel chart have a tooltip?
+
+No, the values are always visible. To show your own detail, control `hoveredIndex` with `onHoverChange` and render the hovered stage next to the chart.
+

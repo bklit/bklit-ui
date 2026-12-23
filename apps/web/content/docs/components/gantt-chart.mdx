@@ -20,7 +20,17 @@ import {
   <GanttChartCustomizePreview />
 </ComponentPreview>
 
-Use the Bklit UI Gantt chart to plan projects on a timeline. Tasks show progress and dependencies, the view pans and pinch-zooms, and a Today marker keeps your place. It's a React component you install with the shadcn/ui CLI.
+Use the Bklit UI Gantt chart to plan projects on a timeline. Tasks show progress and dependencies, the view pans and pinch-zooms, and a Today marker keeps your place. It's a React component you install with the shadcn/ui CLI. The [Gantt chart examples](/charts/gantt-chart) cover roadmaps, project plans and schedules.
+
+## When to use a Gantt chart
+
+Use one when tasks have start and end dates, and people need to see overlap, order and what is late.
+
+- Tasks have a status but no dates: a board or a table is clearer.
+- You're comparing how long things took: use a horizontal [bar chart](/docs/components/bar-chart), where every bar starts at zero.
+- You only need to mark a few dates on a metric: add [markers](/docs/utility/markers) to a line chart.
+
+This is a chart, not a scheduling engine. It draws the dates you give it, and doesn't move tasks when a predecessor slips. [Calculate dates from durations](#calculate-dates-from-durations) shows a small scheduler you can start from.
 
 ## Installation
 
@@ -35,6 +45,7 @@ import {
   GanttAxis,
   GanttBars,
   GanttChart,
+  type GanttConfig,
   GanttGrid,
   GanttLabels,
   GanttToday,
@@ -53,7 +64,7 @@ const data = [
   { id: "coral", name: "Coral Labs", start: "2026-11-19", end: "2026-12-20" },
 ];
 
-const config = {
+const config: GanttConfig = {
   trial: { label: "Trialing", pattern: "diagonal-up" },
   active: { label: "Active", color: "var(--chart-1)" },
 };
@@ -91,6 +102,85 @@ interface Row {
 ```
 
 Different field names? Map them with `idKey`, `nameKey`, `startKey`, `endKey`, `segmentsKey`, `progressKey` and `dependenciesKey`, the same way `xDataKey` works on the cartesian charts.
+
+### Calculate dates from durations
+
+If your tasks have durations instead of dates, work out the earliest dates first. Each task starts when its latest predecessor ends:
+
+```tsx
+"use client";
+
+import {
+  GanttAxis,
+  GanttBars,
+  GanttChart,
+  GanttDependencies,
+  GanttGrid,
+  GanttLabels,
+  GanttToday,
+  GanttTooltip,
+} from "@/components/charts/gantt";
+
+interface Task {
+  id: string;
+  name: string;
+  days: number;
+  after?: string[];
+}
+
+const tasks: Task[] = [
+  { id: "spec", name: "Write spec", days: 4 },
+  { id: "api", name: "Build API", days: 8, after: ["spec"] },
+  { id: "ui", name: "Build UI", days: 6, after: ["spec"] },
+  { id: "qa", name: "Test release", days: 3, after: ["api", "ui"] },
+];
+
+const addDays = (date: Date, days: number) =>
+  new Date(date.getFullYear(), date.getMonth(), date.getDate() + days);
+
+/** Earliest dates in calendar days. List predecessors before their successors. */
+export function schedule(items: Task[], projectStart: Date) {
+  const ends = new Map<string, Date>();
+
+  return items.map((task) => {
+    const start = (task.after ?? []).reduce((latest, id) => {
+      const end = ends.get(id);
+      return end && end > latest ? end : latest;
+    }, projectStart);
+    const end = addDays(start, task.days);
+    ends.set(task.id, end);
+
+    return { ...task, start, end, dependencies: task.after };
+  });
+}
+
+const start = new Date(2026, 10, 2);
+
+export function ReleasePlan() {
+  return (
+    <GanttChart
+      aria-label="Release plan"
+      data={schedule(tasks, start)}
+      role="group"
+    >
+      <GanttLabels title="Task" />
+      <GanttAxis position="top" />
+      <GanttToday />
+      <GanttGrid />
+      <GanttDependencies />
+      <GanttBars />
+      <GanttAxis position="bottom" />
+      <GanttTooltip />
+    </GanttChart>
+  );
+}
+```
+
+Here the API ends after 12 days and the UI after 10, so testing starts on day 12 and the plan takes 15 days. The UI has two days of slack.
+
+The scheduler counts calendar days. To skip weekends, change `addDays`. Because `end` is exclusive, a task can start on the same date its predecessor ends without overlapping it.
+
+The view opens at today, so for a plan in the past or far ahead, pass its start date as `today`.
 
 ## Dependencies and progress
 
@@ -340,6 +430,12 @@ const rowWindow = items.length
 
 Only rows in the window render bars, labels and row dividers. Dependency links render when they cross the window. The intro plays for the rows on screen at load, and rows scrolled in later appear without it.
 
+## Gantt charts on small screens
+
+The label column shrinks to about a third of the chart's width, with a minimum of 96px, even if you set a larger `width` on `GanttLabels`. Long names are cut off with an ellipsis, so put the distinguishing word first. You can also leave the column out and draw names inside the bars with `segmentLabel`.
+
+On touch screens, a sideways drag moves through time, two fingers zoom, and a vertical swipe still scrolls the page. `defaultScale="week"` gives each day more room.
+
 ## Hooks
 
 | Hook | Returns |
@@ -446,5 +542,29 @@ Other `div` props (`className`, `style`, `aria-*`) pass through to the root.
 - `GanttScaleToggle` is a `fieldset` of toggle buttons (`aria-pressed`), and the arrow keys move between scales.
 - Status isn't colour-only: kinds can carry a pattern or an outline, and the tooltip names the status.
 - Under `prefers-reduced-motion` the intro is skipped and every viewport change jumps.
+- `GanttLabels` renders a list, so screen readers can go through the task names. The bars are separate from that list and have no role or accessible name. Start dates are plain text, while durations, progress and dependencies aren't announced.
+- Selecting a bar, opening the tooltip, panning, and drawing a dependency need a pointer. From the keyboard you can only change the scale, use the Today chip and clear a selection with Escape.
 
-See the [charts gallery](/charts/gantt-chart) for more examples.
+If people need to work with the plan without a pointer, add a table with task, start, end, progress and predecessors.
+
+## Questions
+
+### Can users drag bars to move or resize them?
+
+No. Dragging the plot pans it. Users can select a bar, and draw or remove dependencies if you pass `onConnect` and `onDisconnect`. Let them edit dates in a form, opened from `onSelectedChange`.
+
+### Does it calculate the critical path?
+
+No. You can calculate it in your own code, give those segments a `kind` such as `critical`, and style that kind in `config`.
+
+### Can I show hours, quarters or years?
+
+Not as presets. The scales are `week` (14 days) and `month` (28 days), pinch zoom goes from about a week to about six months, and days are the smallest unit.
+
+### Can I group tasks under collapsible phases?
+
+There is no built-in grouping. One row can hold several phases through `segments`. For collapsible groups, keep the open state yourself and leave the hidden tasks out of `data`.
+
+### Does it work with server rendering in Next.js?
+
+Yes. Without a `today` prop, the server renders an empty box of the right height, because it can't know the viewer's date. The chart appears in the browser.

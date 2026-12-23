@@ -73,12 +73,13 @@ export default async function Page(props: {
   const pageMarkdown = docsPageMarkdown(page);
 
   const slugs = params.slug ?? [];
+  const heading = docsHeading(slugs, data.title);
   const pageUrl = `${SITE_URL}${page.url}`;
   const jsonLd = [
     {
       "@context": "https://schema.org",
       "@type": "TechArticle",
-      headline: data.title,
+      headline: heading,
       description: data.description,
       url: pageUrl,
       mainEntityOfPage: pageUrl,
@@ -134,7 +135,7 @@ export default async function Page(props: {
                 <div className="grid @min-[38rem]:grid-cols-[minmax(0,1fr)_auto] items-start gap-x-6 gap-y-2">
                   <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
                     <h1 className="m-0 scroll-m-20 text-balance font-bold font-heading text-3xl text-foreground xl:text-4xl">
-                      {data.title}
+                      {heading}
                     </h1>
                     <PlatformBadges slugs={slugs} />
                   </div>
@@ -182,8 +183,18 @@ export async function generateStaticParams() {
 }
 
 /**
- * `<title>` for a docs page. Chart pages lead with the search phrase people
- * type ("React Area Chart"); `seoTitle` frontmatter overrides everything.
+ * On-page heading. Chart pages say "React Funnel Chart"; the sidebar, search,
+ * breadcrumbs and Markdown keep the plain frontmatter title.
+ */
+function docsHeading([section, name]: string[], title: string): string {
+  return section === "components" && name && isChartSlug(name)
+    ? `React ${title}`
+    : title;
+}
+
+/**
+ * `<title>` for a docs page. Chart pages use the phrase people search for
+ * ("React Area Chart for shadcn/ui"); `seoTitle` frontmatter overrides it.
  */
 function docsTitle(slugs: string[], data: PageData): string {
   if (data.seoTitle) {
@@ -195,7 +206,9 @@ function docsTitle(slugs: string[], data: PageData): string {
     if (!name) {
       return "React Chart Components";
     }
-    return isChartSlug(name) ? `React ${title} Component` : title;
+    return isChartSlug(name)
+      ? `${docsHeading(slugs, title)} for shadcn/ui`
+      : title;
   }
   if (section === "utility") {
     return `${title} – React Chart Utility`;
@@ -244,12 +257,18 @@ export async function generateMetadata(props: {
   const description =
     data.description ?? `${data.title} — Bklit UI documentation.`;
 
+  // Don't repeat the brand: "Bklit UI Documentation | Bklit UI".
+  const absoluteTitle = title.startsWith(SITE_NAME);
   const metadata = pageMetadata({
     title,
+    absoluteTitle,
     description,
     path: page.url,
     ogType: "article",
-    images: docsOgImages(slugs, `${title} | ${SITE_NAME}`),
+    images: docsOgImages(
+      slugs,
+      absoluteTitle ? title : `${title} | ${SITE_NAME}`
+    ),
   });
   // <link rel="alternate" type="text/markdown"> for agents.
   return {

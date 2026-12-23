@@ -1,5 +1,5 @@
 ---
-title: Gauge
+title: Gauge Chart
 description: "A React gauge chart with a notch, solid or sector dial or a linear track, plus needles, zones, progress rings, a center label and a sweep animation"
 ---
 
@@ -28,7 +28,16 @@ import {
   <GaugeChartCustomizePreview />
 </ComponentPreview>
 
-Use the Bklit UI gauge to show a single value against a range, such as a score, a quota or a speed. Choose a dial or a linear track, then add needles, zones and a centre label.
+Use the Bklit UI gauge to show a single value against a range, such as a score, a quota or a speed. Choose a dial or a linear track, then add needles, zones and a centre label. The [gauge chart examples](/charts/gauge-chart) show arc and linear variants side by side.
+
+## When to use a gauge
+
+A gauge suits one current reading with a known minimum and maximum, where "how close to the limit?" is the question: disk usage, a credit score, engine speed.
+
+- Several progress values together: a [ring chart](/docs/components/ring-chart) uses less space than a row of gauges.
+- Comparing teams or products: a [bar chart](/docs/components/bar-chart) shares one scale.
+- What happened before now matters: use a [line chart](/docs/components/line-chart), or a [sparkline](/docs/components/sparkline) under the number.
+- There is no natural maximum, as with total revenue: show the number on its own.
 
 ## Installation
 
@@ -77,6 +86,48 @@ export default function RevenueGauge() {
   );
 }
 ```
+
+### Convert a reading to 0–100
+
+`value` is a position on the dial, not your raw reading. Convert it with `(reading - min) / (max - min) * 100`. Subtracting the minimum matters when the scale doesn't start at zero: on a freezer dial from -30 to 10 °C, a reading of -18 °C is `30`.
+
+Zones use the same 0–100 scale, so a limit of 450 GB on a 500 GB quota is `90`. `centerValue` keeps the original number.
+
+```tsx
+"use client";
+
+import { Gauge } from "@/components/charts/gauge";
+
+const toPercent = (reading: number, min: number, max: number) =>
+  ((reading - min) / (max - min)) * 100;
+
+export function StorageGauge({ used, quota }: { used: number; quota: number }) {
+  return (
+    <div
+      aria-label="Storage used"
+      aria-valuemax={quota}
+      aria-valuemin={0}
+      aria-valuenow={used}
+      aria-valuetext={`${used} of ${quota} GB`}
+      role="meter"
+    >
+      <Gauge
+        centerValue={used}
+        defaultLabel={`of ${quota} GB`}
+        minWidth={160}
+        value={toPercent(used, 0, quota)}
+        zoneDisplay="fill"
+        zones={[
+          { from: 75, to: 90, color: "var(--chart-3)" },
+          { from: 90, to: 100, color: "var(--chart-negative)" },
+        ]}
+      />
+    </div>
+  );
+}
+```
+
+Values above 100 fill the whole track and stop the needle at the end, while `centerValue` still shows the real number. Clamping is silent, so say in the label when a reading is over its limit.
 
 ### Linear gauge
 
@@ -567,10 +618,40 @@ Sizes given as a "fraction of size" are relative to the smaller of the gauge's w
 | `strokeOpacity` | `number` | `0.75` | Ring opacity |
 | `strokeWidth` | `number` | `3` | Ring width in px |
 
+## Gauges on small screens
+
+An arc gauge fills its container up to 560px wide at a 21:16 ratio, but its default `minWidth` is 300px. In a two-column phone layout or a narrow card, that makes it overflow. Pass a smaller `minWidth`, as the storage example does with `160`. Linear gauges default to 200px.
+
+Ruler labels crowd the center label on small dials. Use `labels: "ends"`, or raise `majorEvery` for fewer labels.
+
+## Accessibility
+
+The dial is an SVG with `aria-hidden="true"`. The center value and its label are HTML text, but nothing exposes the range, the zones or the fill, and a gauge without `centerValue` gives a screen reader nothing at all. The component doesn't add a role. Wrap it in an element with `role="meter"`, a label and the real minimum, maximum and current value, as in [the storage example](#convert-a-reading-to-0100).
+
+The gauge only displays a value, so it has no keyboard or pointer interaction. With `prefers-reduced-motion`, the fill and needle appear at their final position. Zones differ only by color, so also say what they mean in the label, for example "412 GB, nearly full".
+
 ## Theming
 
 Inactive (track) notches default to **`var(--border)`** — shared with ring tracks and radar grid lines. Active notches default to **`var(--chart-1)`**, as do sectors, progress rings and dots; rulers, needles and the center disc ring use **`var(--foreground)`** and the disc fill **`var(--background)`**, so dials follow light and dark mode. Override with `inactiveFill` / `activeFill`, or tune **`--border`** / **`--chart-1`** in your theme. See [Theming](/docs/theming).
 
 ## Live examples
 
-See the [Gauge gallery](/charts/gauge-chart) for arc and linear variants. Use [Studio](/studio?chart=gauge-chart) to tune every gauge prop interactively — toggle **Linear** for the horizontal notch track, **Show label** for optional center text, and the legend-style **Position** picker for label placement — then copy the resulting code.
+Use [Studio](/studio?chart=gauge-chart) to tune every gauge prop interactively — toggle **Linear** for the horizontal notch track, **Show label** for optional center text, and the legend-style **Position** picker for label placement — then copy the resulting code.
+
+## Questions
+
+### How do I make a half-circle gauge?
+
+Set `startAngle={180}` and `endAngle={360}`. Angles are in degrees, clockwise from the right-hand side, so this sweeps from left to right over the top. The chart keeps its 21:16 box, so there is empty space under the arc.
+
+### How do I color the gauge green, amber and red?
+
+Pass three `zones`. `zoneDisplay="band"` draws them around the track, `"fill"` colors the filled part, and `"both"` does both.
+
+### Can users drag the needle to set a value?
+
+No, it is display only. Use a slider for input and pass its value to the gauge.
+
+### Can one gauge show two values?
+
+`value` and `centerValue` are independent, but there is one fill and one needle. To mark a target, add a narrow zone such as `{ from: 79, to: 81, color: "var(--foreground)" }`. To compare several values, use a [ring chart](/docs/components/ring-chart).
