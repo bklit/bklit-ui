@@ -1,7 +1,7 @@
 {
   "name": "bklit",
   "displayName": "Bklit UI",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "description": "Install, compose, style and migrate Bklit UI charts (React and React Native, shadcn registry), and name chart parts precisely. Four skills: bklit-ui, bklit-ui-design, bklit-ui-migrate and bklit-ui-vocabulary.",
   "author": {
     "name": "Bklit",

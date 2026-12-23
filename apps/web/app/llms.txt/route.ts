@@ -53,6 +53,7 @@ export function GET() {
     "## Platforms",
     "",
     `- [React (web)](${SITE_URL}/docs/installation): SVG charts for any React app with Tailwind CSS, with or without shadcn/ui (Next.js, Vite, React Router, TanStack Start).`,
+    `- [React (web) without Tailwind CSS (beta)](${SITE_URL}/docs/npm-package): The same charts as an npm package with its own CSS, \`npm install @bklit/ui@beta\`.`,
     `- [React Native and Expo (beta)](${SITE_URL}/docs/react-native): The same components and props on iOS and Android, drawn with Skia and animated with Reanimated. Bklit UI is not React-web-only.`,
     "",
     "## Compare",

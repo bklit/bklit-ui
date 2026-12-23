@@ -41,7 +41,7 @@ const ICON_REL = ".claude-plugin/icon.png";
 
 // Bump when the generated skills change in a way users should pick up:
 // Claude Code keeps users on a plugin version until it changes.
-const PLUGIN_VERSION = "1.1.0";
+const PLUGIN_VERSION = "1.2.0";
 
 const PLUGIN_JSON = {
   name: "bklit",

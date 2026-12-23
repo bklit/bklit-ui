@@ -2,6 +2,7 @@
   "title": "Documentation",
   "pages": [
     "---Guides---",
+    "npm-package",
     "theming",
     "react-native",
     "skills",

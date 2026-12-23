@@ -31,7 +31,7 @@ export const homeFaq: HomeFaqItem[] = [
     id: "how-to-install",
     question: "How do I add charts to my React app?",
     answer:
-      "Run one command, for example `npx shadcn@latest add @bklit/area-chart`, or `npx @bklit/add area-chart` if your project doesn't use shadcn/ui. It copies the chart source into your project and installs its dependencies. The [installation guide](/docs/installation) walks through it step by step.",
+      "Run one command, for example `npx shadcn@latest add @bklit/area-chart`, or `npx @bklit/add area-chart` if your project doesn't use shadcn/ui. It copies the chart source into your project and installs its dependencies. Without Tailwind CSS, install the [npm package](/docs/npm-package) with `npm install @bklit/ui@beta`. The [installation guide](/docs/installation) walks through it step by step.",
   },
   {
     id: "chart-types",
@@ -73,7 +73,7 @@ export const homeFaq: HomeFaqItem[] = [
     id: "frameworks",
     question: "Does it work with Next.js, Vite and Tailwind CSS?",
     answer:
-      "Yes. The charts work in any React project with Tailwind CSS, with or without shadcn/ui, including Next.js, Vite, React Router and TanStack Start. They are client components, so in the Next.js App Router you can render them from any page.",
+      "Yes. The charts work in any React project, including Next.js, Vite, React Router and TanStack Start. With Tailwind CSS you can copy in the source, with or without shadcn/ui. Without it, the [`@bklit/ui` package](/docs/npm-package) (beta) brings its own CSS. They are client components, so in the Next.js App Router you can render them from any page.",
   },
   {
     id: "customise",

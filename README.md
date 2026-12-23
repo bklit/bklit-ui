@@ -335,6 +335,14 @@ If you don't, the Bklit CLI sets up what the chart needs:
 npx @bklit/add line-chart
 ```
 
+Not using Tailwind CSS? Install the charts as a package with its own CSS (beta):
+
+```bash
+npm install @bklit/ui@beta
+```
+
+See [npm package](https://bklit.com/docs/npm-package).
+
 See [Installation](https://bklit.com/docs/installation) for registry setup and all components.
 
 Using a coding agent? Give it the [Agent Skills](https://bklit.com/docs/skills) one of these ways:

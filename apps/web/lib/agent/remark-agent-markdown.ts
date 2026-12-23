@@ -194,6 +194,17 @@ function installation(node: JsxElement): RootContent[] {
     ]),
     code(`npx @bklit/add ${name}`, "bash"),
     paragraph([
+      text("Without Tailwind CSS, install the charts as a package (beta), "),
+      { type: "inlineCode", value: "npm install @bklit/ui@beta" },
+      text(". See "),
+      {
+        type: "link",
+        url: "/docs/npm-package",
+        children: [text("npm package")],
+      },
+      text("."),
+    ]),
+    paragraph([
       ...manual,
       {
         type: "link",
