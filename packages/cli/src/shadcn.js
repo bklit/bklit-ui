@@ -1,0 +1,42 @@
+import { spawn } from "node:child_process";
+
+const RUNNERS = {
+  npm: ["npx", "--yes"],
+  pnpm: ["pnpm", "dlx"],
+  yarn: ["yarn", "dlx"],
+  bun: ["bunx"],
+};
+
+/** Run shadcn with the package manager that ran us: `pnpm dlx bklit` uses pnpm. */
+export function runnerFor(userAgent = "") {
+  const [name, version = ""] = userAgent.split(" ")[0].split("/");
+  // Yarn 1 has no `dlx`.
+  if (name === "yarn" && version.startsWith("1.")) {
+    return RUNNERS.npm;
+  }
+  return Object.hasOwn(RUNNERS, name) ? RUNNERS[name] : RUNNERS.npm;
+}
+
+export function shadcnCommand(names, flags, userAgent) {
+  return [
+    ...runnerFor(userAgent),
+    "shadcn@latest",
+    "add",
+    ...names.map((name) => `@bklit/${name}`),
+    ...flags,
+  ];
+}
+
+/** Run a command in the user's terminal and resolve with its exit code. */
+export function run([command, ...args]) {
+  // Windows can only start npx, pnpm and yarn (`.cmd` files) through a shell.
+  const shell = process.platform === "win32";
+  // `npx -p bklit bklit` exports its `-p`, which would stop our npx from
+  // looking up shadcn.
+  const { npm_config_package: _, ...env } = process.env;
+  return new Promise((resolve, reject) => {
+    const child = spawn(command, args, { env, shell, stdio: "inherit" });
+    child.on("error", reject);
+    child.on("close", (code) => resolve(code ?? 1));
+  });
+}

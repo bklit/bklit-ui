@@ -447,6 +447,8 @@ importers:
         specifier: 11.0.5
         version: 11.0.5
 
+  packages/cli: {}
+
   packages/eslint-config:
     devDependencies:
       '@eslint/js':
