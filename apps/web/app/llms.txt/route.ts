@@ -52,7 +52,7 @@ export function GET() {
   lines.push(
     "## Platforms",
     "",
-    `- [React (web)](${SITE_URL}/docs/installation): SVG charts for any React app set up for shadcn/ui (Next.js, Vite, React Router, TanStack Start).`,
+    `- [React (web)](${SITE_URL}/docs/installation): SVG charts for any React app with Tailwind CSS, with or without shadcn/ui (Next.js, Vite, React Router, TanStack Start).`,
     `- [React Native and Expo (beta)](${SITE_URL}/docs/react-native): The same components and props on iOS and Android, drawn with Skia and animated with Reanimated. Bklit UI is not React-web-only.`,
     "",
     "## Compare",

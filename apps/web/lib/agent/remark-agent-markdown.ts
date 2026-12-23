@@ -188,6 +188,12 @@ function installation(node: JsxElement): RootContent[] {
   return [
     code(`npx shadcn@latest add ${REGISTRY_NAMESPACE}/${name}`, "bash"),
     paragraph([
+      text(
+        "Without shadcn/ui, use the Bklit CLI. It needs Tailwind CSS and sets up the rest:"
+      ),
+    ]),
+    code(`npx @bklit/add ${name}`, "bash"),
+    paragraph([
       ...manual,
       {
         type: "link",

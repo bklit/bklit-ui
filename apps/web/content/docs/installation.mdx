@@ -1,30 +1,48 @@
 ---
 title: Installation
-seoTitle: Install React Charts with shadcn/ui
-description: Add Bklit UI React chart components to Next.js, Vite or any React app with the shadcn/ui CLI in one command.
+seoTitle: Install React Charts with or without shadcn/ui
+description: Add Bklit UI React charts to Next.js, Vite or any React app with Tailwind CSS in one command, with or without shadcn/ui.
 ---
 
-Bklit UI's React charts install with the [shadcn/ui CLI](https://ui.shadcn.com/docs/cli). Each chart is copied into your project as source code, along with the few dependencies it needs (such as d3 and Motion), so there is no chart package to keep up to date. It works in any React app set up for shadcn/ui: Next.js, Vite, React Router, TanStack Start and more.
+Add a chart to your React app with one command. You can use the [shadcn CLI](https://ui.shadcn.com/docs/cli) or the Bklit CLI, and **your project doesn't need to use shadcn/ui already**. Each chart is copied into your project as source code, along with the few dependencies it needs (such as d3 and Motion), so there is no chart package to keep up to date.
 
 Building a mobile app? See [React Native](/docs/react-native) for charts that run in Expo.
 
-## Prerequisites
+## What you need
 
-Before installing Bklit UI components, make sure you have shadcn/ui set up in your project. If you haven't already, run:
-
-```bash
-npx shadcn@latest init
-```
+- **React**, in any setup: Next.js, Vite, React Router, TanStack Start and more.
+- **[Tailwind CSS](https://tailwindcss.com/docs/installation)**, which styles the charts.
+- **The `@/` import alias.** `create-next-app` sets it up by default. In Vite, [add it to your config](https://ui.shadcn.com/docs/installation/vite).
 
 ## Install a chart
 
-Add any chart by name. For example, the React area chart:
+For example, the React area chart:
 
-<PackageManagerTabs name="area-chart" />
+<InstallationTabs name="area-chart" dependencies={["d3-shape", "motion"]} />
 
-The CLI copies the chart's files into `components/charts`, adds the other Bklit files it needs, installs its npm dependencies and merges the `--chart-*` variables into your global CSS. Variables you already define are kept.
+Both CLIs add the same files. They copy the chart into `components/charts`, add the other Bklit files it needs, install its npm dependencies and merge the `--chart-*` variables into your global CSS. Variables you already define are kept.
 
-The charts import `cn` from your `lib/utils.ts`, which `shadcn init` creates. If you don't have that file, run `npx shadcn@latest add @bklit/utils`.
+### Which CLI should I use?
+
+| Your project | Use |
+| --- | --- |
+| Already uses shadcn/ui | Either one |
+| Doesn't use shadcn/ui | The Bklit CLI |
+
+The Bklit CLI runs the shadcn CLI for you. If your project has no `components.json`, it asks before setting one up, which also adds theme colours to your CSS, `lib/utils.ts` and a button component. You don't have to use any shadcn/ui components.
+
+It takes several charts at once, and `--list` shows everything you can add:
+
+```bash
+npx @bklit/add area-chart bar-chart
+npx @bklit/add --list
+```
+
+In CI, or when a coding agent runs it, add `--yes` to skip the questions.
+
+To use the shadcn CLI in a project that isn't set up for it, run `npx shadcn@latest init` first.
+
+The charts import `cn` from your `lib/utils.ts`, which that setup creates. If you don't have the file, run `npx shadcn@latest add @bklit/utils`.
 
 ## The @bklit registry
 

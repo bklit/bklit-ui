@@ -323,11 +323,16 @@ Studio is Bklit's interactive chart playground. Pick a chart, tweak styling and 
 
 ## Getting Started
 
-Bklit UI is a shadcn registry. Initialize shadcn in your project, then add a chart:
+Add a chart to any React project with Tailwind CSS. If you use shadcn/ui:
 
 ```bash
-npx shadcn@latest init
 npx shadcn@latest add @bklit/line-chart
+```
+
+If you don't, the Bklit CLI sets up what the chart needs:
+
+```bash
+npx @bklit/add line-chart
 ```
 
 See [Installation](https://bklit.com/docs/installation) for registry setup and all components.

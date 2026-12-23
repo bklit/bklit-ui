@@ -20,6 +20,14 @@ const PM_SHADCN_COMMANDS: Record<PackageManager, string> = {
   bun: "bunx --bun shadcn@latest add",
 };
 
+// Yarn 1 has no `dlx`, so yarn users get npx, as with shadcn above.
+const PM_BKLIT_COMMANDS: Record<PackageManager, string> = {
+  pnpm: "pnpm dlx @bklit/add",
+  npm: "npx @bklit/add",
+  yarn: "npx @bklit/add",
+  bun: "bunx @bklit/add",
+};
+
 const PM_ADD_COMMANDS: Record<PackageManager, string> = {
   pnpm: "pnpm add",
   npm: "npm install",
@@ -29,11 +37,14 @@ const PM_ADD_COMMANDS: Record<PackageManager, string> = {
 
 interface PackageManagerTabsProps {
   name: string;
+  /** Which CLI the command uses. */
+  cli?: "shadcn" | "bklit";
   className?: string;
 }
 
 export function PackageManagerTabs({
   name,
+  cli = "shadcn",
   className,
 }: PackageManagerTabsProps) {
   const [pm, setPm] = useState<PackageManager>("pnpm");
@@ -56,6 +67,9 @@ export function PackageManagerTabs({
   const getCommand = (manager: PackageManager) => {
     if (isDepsOnly) {
       return `${PM_ADD_COMMANDS[manager]} ${depsString}`;
+    }
+    if (cli === "bklit") {
+      return `${PM_BKLIT_COMMANDS[manager]} ${name}`;
     }
     return `${PM_SHADCN_COMMANDS[manager]} ${shadcnAddItem(name)}`;
   };

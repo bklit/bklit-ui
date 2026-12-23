@@ -10,7 +10,7 @@ It also applies to [shadcn/ui charts](https://ui.shadcn.com/charts) and Tremor c
 
 ## What changes
 
-- **The code lives in your project.** Charts install with the shadcn CLI instead of from npm, so you can open and change any of them.
+- **The code lives in your project.** Charts install with the shadcn or Bklit CLI instead of from npm, so you can open and change any of them.
 - **Line, area and composed charts use dates on the x axis.** Each row needs a `Date` under `date` (or the key you pass to `xDataKey`). Categorical x values, such as month names, belong in a [bar chart](/docs/components/bar-chart).
 - **No `ResponsiveContainer`.** Charts fill their parent's width and take their height from `aspectRatio` (default `"2 / 1"`).
 - **Colours come from CSS variables** such as `var(--chart-line-primary)`, so charts follow your theme and dark mode. See [Theming](/docs/theming).
@@ -44,7 +44,7 @@ Migrate every Recharts chart in this project to Bklit UI.
 
 ### 1. Add the Bklit charts you use
 
-Make sure your project is set up for shadcn/ui (see [Installation](/docs/installation)), then add each chart type you need:
+Add each chart type you need. If your project doesn't use shadcn/ui, run `npx @bklit/add line-chart bar-chart pie-chart` instead (see [Installation](/docs/installation)):
 
 ```bash
 npx shadcn@latest add @bklit/line-chart @bklit/bar-chart @bklit/pie-chart
