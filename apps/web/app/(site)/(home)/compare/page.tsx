@@ -2,6 +2,8 @@ import { Icon } from "@bklitui/icons";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { CompareLedger } from "@/components/compare/compare-ledger";
+import { compareLinkClassName } from "@/components/compare/compare-marks";
+import { LeavingRecharts } from "@/components/compare/leaving-recharts";
 import { WhyBklit } from "@/components/compare/why-bklit";
 import { SpringField } from "@/components/design/plotter/illustrations";
 import {
@@ -27,6 +29,10 @@ import {
   pageMetadata,
   softwareJsonLd,
 } from "@/lib/seo";
+import {
+  SHADCN_CHARTS_PATH,
+  shadcnChartsPage,
+} from "@/lib/shadcn-charts-compare";
 import { cn } from "@/lib/utils";
 
 const DESCRIPTION =
@@ -109,6 +115,7 @@ export default function CompareHubPage() {
 
       <CompareLedger />
       <WhyBklit />
+      <LeavingRecharts />
 
       <section
         aria-labelledby="comparisons"
@@ -119,6 +126,13 @@ export default function CompareHubPage() {
           title="One-on-one comparisons"
           titleId="comparisons"
         />
+        <p className="mt-0 mb-6 text-pretty text-muted-foreground text-sm">
+          Choosing where to get charts for a shadcn/ui app instead? Read{" "}
+          <Link className={compareLinkClassName} href={SHADCN_CHARTS_PATH}>
+            {shadcnChartsPage.heading}
+          </Link>
+          .
+        </p>
         <ul className="m-0 grid list-none gap-3 p-0 sm:grid-cols-2 lg:grid-cols-3">
           {compareLibraries.map((library) => (
             <li key={library.slug}>

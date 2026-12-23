@@ -7,6 +7,7 @@ import {
 } from "@/lib/changelog";
 import { compareLibraries } from "@/lib/compare";
 import { gitLastModified, latestDate } from "@/lib/git-last-modified";
+import { SHADCN_CHARTS_PATH } from "@/lib/shadcn-charts-compare";
 import { SITE_URL } from "@/lib/site-url";
 import { source } from "@/lib/source";
 
@@ -57,11 +58,13 @@ export default function sitemap(): MetadataRoute.Sitemap {
 
   const compareModified = gitLastModified([
     "lib/compare.ts",
+    "lib/shadcn-charts-compare.ts",
     "components/compare",
     "app/(site)/(home)/compare",
   ]);
   const compareRoutes: MetadataRoute.Sitemap = [
     { path: "/compare" },
+    { path: SHADCN_CHARTS_PATH },
     ...compareLibraries.map((library) => ({
       path: `/compare/${library.slug}`,
     })),
