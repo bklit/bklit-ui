@@ -39,7 +39,7 @@ export function RevenueChart() {
 }
 ```
 
-See [every chart with examples](https://bklit.com/charts) and the [docs](https://bklit.com/docs). The components and props are the same; import them from `@bklit/ui` instead of `@/components/charts/…`.
+See the [package guide](https://bklit.com/docs/npm-package), [every chart with examples](https://bklit.com/charts) and the [docs](https://bklit.com/docs). The components and props are the same; import them from `@bklit/ui` instead of `@/components/charts/…`.
 
 ## With Tailwind CSS 4
 
