@@ -1,0 +1,82 @@
+{
+  "name": "@bklit/ui",
+  "version": "0.1.0-beta.0",
+  "description": "Animated React charts that work with any styling: Tailwind CSS, StyleX, CSS Modules or plain CSS.",
+  "keywords": [
+    "react charts",
+    "charts",
+    "chart library",
+    "data visualization",
+    "react",
+    "svg",
+    "d3",
+    "animated charts",
+    "bklit"
+  ],
+  "homepage": "https://bklit.com",
+  "bugs": {
+    "url": "https://github.com/bklit/bklit-ui/issues"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/bklit/bklit-ui.git",
+    "directory": "packages/npm-ui"
+  },
+  "license": "MIT",
+  "type": "module",
+  "sideEffects": [
+    "*.css"
+  ],
+  "files": [
+    "dist"
+  ],
+  "exports": {
+    ".": {
+      "types": "./dist/charts/index.d.ts",
+      "default": "./dist/charts/index.js"
+    },
+    "./styles.css": "./dist/styles.css",
+    "./tailwind.css": "./dist/tailwind.css",
+    "./package.json": "./package.json"
+  },
+  "publishConfig": {
+    "access": "public",
+    "tag": "beta"
+  },
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "prepack": "node scripts/build.mjs",
+    "test": "node scripts/build.mjs && node --test test/build.test.mjs"
+  },
+  "dependencies": {
+    "@base-ui/react": "^1.0.0",
+    "@number-flow/react": "^0.5.4 || ^0.6.0",
+    "@types/d3-array": "^3.2.1",
+    "@types/d3-geo": "^3.1.0",
+    "@types/d3-sankey": "^0.12.5",
+    "@types/d3-scale": "^4.0.9",
+    "@types/d3-shape": "^3.1.6",
+    "@types/geojson": "^7946.0.16",
+    "clsx": "^2.1.1",
+    "d3-array": "^3.2.4",
+    "d3-geo": "^3.1.0",
+    "d3-sankey": "^0.12.3",
+    "d3-scale": "^4.0.2",
+    "d3-shape": "^3.2.0",
+    "motion": "^12.27.0 || ^15.0.0",
+    "tailwind-merge": "^3.3.0"
+  },
+  "devDependencies": {
+    "@types/react": "19.2.2",
+    "@types/react-dom": "19.2.2",
+    "lightningcss": "^1.30.2",
+    "react": "19.2.0",
+    "react-dom": "19.2.0",
+    "tailwindcss": "^4.1.8",
+    "typescript": "5.9.2"
+  },
+  "peerDependencies": {
+    "react": "^18.0.0 || ^19.0.0",
+    "react-dom": "^18.0.0 || ^19.0.0"
+  }
+}

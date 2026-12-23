@@ -1,0 +1,39 @@
+/*
+ * What Tailwind's preflight would do, only for the elements the charts render.
+ * The build adds `bk-el` to each of them. `:where()` keeps these rules weaker
+ * than the utilities that follow.
+ */
+.bk-el,
+.bk-el::before,
+.bk-el::after {
+  box-sizing: border-box;
+  border: 0 solid var(--bklit-border);
+}
+
+.bk-el:where(button, fieldset, figure, input, h3, p, ul, li) {
+  margin: 0;
+  padding: 0;
+  font: inherit;
+  letter-spacing: inherit;
+  color: inherit;
+}
+
+.bk-el:where(button) {
+  appearance: button;
+  border-radius: 0;
+  background-color: transparent;
+}
+
+.bk-el:where(ul) {
+  list-style: none;
+}
+
+.bk-el:where(svg, canvas) {
+  display: block;
+  vertical-align: middle;
+}
+
+.bk-el:where(a) {
+  color: inherit;
+  text-decoration: inherit;
+}
