@@ -1466,6 +1466,14 @@ export function createShaderRevealRenderer(
       gl.deleteVertexArray(vao);
       gl.deleteProgram(lightProgram);
       gl.deleteProgram(heatProgram);
+      // Browsers keep about 16 contexts and drop the oldest past that, which
+      // may belong to a chart on screen. Strict Mode disposes a canvas it then
+      // uses again, so only let go once the canvas has left the page.
+      setTimeout(() => {
+        if (!canvas.isConnected) {
+          gl.getExtension("WEBGL_lose_context")?.loseContext();
+        }
+      }, 0);
     },
   };
 }

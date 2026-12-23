@@ -69,6 +69,7 @@ export const CHART_IMPORT_MODULES: Record<string, readonly string[]> = {
   "loading-sweep": ["BarLoadingSkeleton","BarLoadingSkeletonProps","LineLoadingSweep","LineLoadingSweepProps","getSkeletonHeights"],
   "markers": ["ChartMarker","ChartMarkers","ChartMarkersProps","MarkerGroup","MarkerGroupProps","MarkerTooltipContent","MarkerTooltipContentProps","useActiveMarkers"],
   "particle-line": ["PARTICLE_LINE_GOLD","PARTICLE_LINE_SEGMENTS","PARTICLE_LINE_TRANSITIONS","ParticleLine","ParticleLineEffect","ParticleLineHighlight","ParticleLineProps","ParticleLineSegment","ParticleLineSegmentMode","ParticleLineSegmentSettings","ParticleLineTransition","ParticleLineTransitionMode","ParticleLineTransitionOrder","ParticleLineTransitionSettings"],
+  "particle-reveal": ["PARTICLE_REVEAL_PRESETS","ParticleReveal","ParticleRevealKind","ParticleRevealProps","ParticleRevealSettings"],
   "pattern-area": ["PatternArea","PatternAreaProps"],
   "pattern-preset": ["LegacyPatternPresetId","PATTERN_PRESETS","PATTERN_PRESET_IDS","PatternPreset","PatternPresetFamily","PatternPresetId","PatternPresetKey","PatternPresetMeta","PatternPresetOptions","PatternPresetProps","isCirclePattern","isCirclesPattern","patternPresetTileSize","renderPatternPreset","resolvePatternPresetId"],
   "pattern-tile": ["PatternTile","PatternTileProps"],

@@ -12,6 +12,8 @@ import {
 } from "motion/react";
 import { memo, useEffect, useLayoutEffect, useMemo, useRef } from "react";
 import { arcPath } from "./arc-path";
+import { useParticleMark } from "./particle-reveal/context";
+import { arcProgressAt } from "./particle-reveal/geometry";
 import { usePieHover, usePieStable } from "./pie-context";
 
 const useIsoLayoutEffect =
@@ -132,6 +134,13 @@ function allocateTicks(values: number[], count: number): number[] {
 function polar(angle: number, radius: number) {
   // d3-shape convention: 0 rad at 12 o'clock, clockwise.
   return { x: Math.sin(angle) * radius, y: -Math.cos(angle) * radius };
+}
+
+/** One tick as a filled bar, for rasterising. */
+function tickPath(angle: number, inner: number, outer: number, width: number) {
+  const { x: ux, y: uy } = polar(angle, 1);
+  const w = width / 2;
+  return `M${ux * inner - uy * w},${uy * inner + ux * w}L${ux * outer - uy * w},${uy * outer + ux * w}L${ux * outer + uy * w},${uy * outer - ux * w}L${ux * inner + uy * w},${uy * inner - ux * w}Z`;
 }
 
 interface PieTickSliceProps {
@@ -405,6 +414,53 @@ export function PieTicks({
   const transitionRef = useRef(transition);
   transitionRef.current = transition;
 
+  // Forms the ticks out of particles inside `<ParticleReveal>`.
+  const frameRef = useRef<SVGGElement>(null);
+  const particleLead = useParticleMark({
+    kind: "pie",
+    enabled: !instant,
+    delay: 0.1 * enterStaggerScale,
+    transition,
+    replayKey: `${animationKey}-${sweepEnd}-${transitionKey}`,
+    spec: () => {
+      const from = arcs[0]?.startAngle ?? 0;
+      const to = arcs.at(-1)?.endAngle ?? 0;
+      const orderAt = (x: number, y: number) =>
+        Math.min(count - 1, Math.floor(arcProgressAt(x, y, from, to) * count));
+      const lastSlice = slices.length - 1;
+      return {
+        frame: frameRef.current,
+        path: slices
+          .flatMap(({ ticks }) => ticks)
+          .map(({ angle }) =>
+            tickPath(angle, innerRadius, outerRadius, strokeWidth)
+          )
+          .join(""),
+        bounds: [-outerRadius, -outerRadius, outerRadius, outerRadius],
+        color: {
+          stops: slices.map(({ index }) => getColor(index)),
+          at: (x, y) => {
+            const order = orderAt(x, y);
+            const slice = slices.findIndex(
+              ({ ticks }) => order <= (ticks.at(-1)?.order ?? -1)
+            );
+            return lastSlice > 0 && slice > 0 ? slice / lastSlice : 0;
+          },
+        },
+        progressAt: (x, y) => {
+          const grown =
+            (Math.hypot(x, y) - innerRadius) / (outerRadius - innerRadius);
+          return (orderAt(x, y) + clamp01(grown) * SWEEP_RAMP_TICKS) / sweepEnd;
+        },
+        flow: {
+          type: "polar",
+          center: [0, 0],
+          direction: to >= from ? 1 : -1,
+        },
+      };
+    },
+  });
+
   useEffect(() => {
     if (instant) {
       sweep.jump(sweepEnd);
@@ -413,7 +469,7 @@ export function PieTicks({
     sweep.jump(0);
     const controls = animate(sweep, sweepEnd, {
       ...transitionRef.current,
-      delay: 0.1 * enterStaggerScale,
+      delay: 0.1 * enterStaggerScale + particleLead,
     });
     return () => controls.stop();
   }, [
@@ -422,13 +478,14 @@ export function PieTicks({
     sweepEnd,
     transitionKey,
     enterStaggerScale,
+    particleLead,
     animationKey,
   ]);
 
   const activeIndex = geometryScrubbing ? null : hoveredIndex;
 
   return (
-    <g className={className}>
+    <g className={className} ref={frameRef}>
       {slices.map((slice) => (
         <PieTickSlice
           color={getColor(slice.index)}

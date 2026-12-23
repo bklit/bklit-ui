@@ -8,7 +8,9 @@ import {
   useMotionValue,
   useTransform,
 } from "motion/react";
-import { memo, useEffect, useId, useMemo } from "react";
+import { memo, useEffect, useId, useMemo, useRef } from "react";
+import { useParticleMark } from "./particle-reveal/context";
+import { arcProgressAt } from "./particle-reveal/geometry";
 import { radialNumberAt, useRadialChart } from "./radial-chart";
 import { createRadialScale } from "./radial-geometry";
 import { radialSeriesColor } from "./radial-series-color";
@@ -51,22 +53,29 @@ export interface RadialBarProps {
 }
 
 const ENTER_SPREAD_S = 0.6;
-const ENTER_DURATION_S = 0.6;
-const ENTER_EASE = [0.2, 0.8, 0.2, 1] as const;
+const ENTER_TRANSITION = {
+  duration: 0.6,
+  ease: [0.2, 0.8, 0.2, 1] as const,
+};
 
-type ArcPath = (radii: {
+interface ArcRadii {
   inner: number;
   outer: number;
   start: number;
   end: number;
   corner: number;
-}) => string;
+}
+
+type ArcPath = (radii: ArcRadii) => string;
 
 interface SegmentSpec {
   key: string;
   /** Series index, or -1 for the ghost */
   seriesIndex: number;
   fill: string;
+  /** Solid color, also when `fill` is a ramp */
+  color: string;
+  rampFrom: number;
   opacity: number;
   /** Stack bounds in value space */
   y0: number;
@@ -81,6 +90,183 @@ interface ColumnSpec {
   delay: number;
 }
 
+/**
+ * A segment at enter progress `p`. Normally its whole stack grows from the
+ * band base. `inPlace`, once particles have laid the finished stack out, the
+ * column's edge instead uncovers segments where they end up, so no segment
+ * passes over another one's particles.
+ */
+function segmentRadii({
+  segment,
+  column,
+  p,
+  inPlace,
+  toRadius,
+  cornerRadius,
+  stackGap,
+}: {
+  segment: SegmentSpec;
+  column: ColumnSpec;
+  p: number;
+  inPlace: boolean;
+  toRadius: (value: number) => number;
+  cornerRadius: number;
+  stackGap: number;
+}): ArcRadii {
+  const top = column.segments.at(-1);
+  const gap = segment === top ? 0 : stackGap;
+  const edge = inPlace
+    ? toRadius((top?.y1 ?? 0) * p)
+    : Number.POSITIVE_INFINITY;
+  const grown = inPlace ? 1 : p;
+  const inner = Math.min(edge, toRadius(segment.y0 * grown));
+  return {
+    inner,
+    outer: Math.max(inner, Math.min(edge, toRadius(segment.y1 * grown) - gap)),
+    start: column.start,
+    end: column.end,
+    corner: stackGap > 0 ? cornerRadius : 0,
+  };
+}
+
+/** Finished column as one path, for the particles. */
+function columnPath(
+  column: ColumnSpec,
+  {
+    arcPath,
+    toRadius,
+    cornerRadius,
+    stackGap,
+  }: {
+    arcPath: ArcPath;
+    toRadius: (value: number) => number;
+    cornerRadius: number;
+    stackGap: number;
+  }
+): string {
+  const { segments, start, end } = column;
+  const top = segments.at(-1);
+  if (!top) {
+    return "";
+  }
+  if (stackGap > 0) {
+    return segments
+      .map((segment) =>
+        arcPath(
+          segmentRadii({
+            segment,
+            column,
+            p: 1,
+            inPlace: false,
+            toRadius,
+            cornerRadius,
+            stackGap,
+          })
+        )
+      )
+      .join("");
+  }
+  return arcPath({
+    inner: toRadius(0),
+    outer: toRadius(top.y1),
+    start,
+    end,
+    corner: cornerRadius,
+  });
+}
+
+/** Forms every column out of particles inside `<ParticleReveal>`; see `useParticleMark`. */
+function useRadialBarParticles({
+  columns,
+  arcPath,
+  toRadius,
+  toValue,
+  cornerRadius,
+  stackGap,
+  rampExtent,
+}: {
+  columns: ColumnSpec[];
+  arcPath: ArcPath;
+  toRadius: (value: number) => number;
+  toValue: (radius: number) => number;
+  cornerRadius: number;
+  stackGap: number;
+  rampExtent: number;
+}) {
+  const { animate, endAngle, innerRadius, outerRadius, revealed, startAngle } =
+    useRadialChart();
+  const frameRef = useRef<SVGGElement>(null);
+  const lead = useParticleMark({
+    kind: "radial",
+    enabled: animate && revealed,
+    delay: 0,
+    transition: ENTER_TRANSITION,
+    // One mark for all columns: 96 bins × series marks would each rasterise.
+    spec: () => {
+      const colors = [
+        ...new Set(columns.flatMap((c) => c.segments.map((s) => s.color))),
+      ];
+      if (colors.length === 0) {
+        return null;
+      }
+      const columnAt = (x: number, y: number) =>
+        columns[
+          Math.min(
+            columns.length - 1,
+            Math.floor(
+              arcProgressAt(x, y, startAngle, endAngle) * columns.length
+            )
+          )
+        ];
+      const segmentAt = (x: number, y: number) => {
+        const segments = columnAt(x, y)?.segments;
+        const value = toValue(Math.hypot(x, y));
+        return segments?.find((s) => value <= s.y1) ?? segments?.at(-1);
+      };
+      return {
+        frame: frameRef.current,
+        path: columns
+          .map((column) =>
+            columnPath(column, { arcPath, toRadius, cornerRadius, stackGap })
+          )
+          .join(""),
+        bounds: [-outerRadius, -outerRadius, outerRadius, outerRadius],
+        color: {
+          stops: colors,
+          at: (x, y) =>
+            colors.indexOf(segmentAt(x, y)?.color ?? "") /
+            Math.max(1, colors.length - 1),
+        },
+        opacity: (x, y) => {
+          const segment = segmentAt(x, y);
+          if (!segment) {
+            return 0;
+          }
+          const ramp = Math.min(
+            1,
+            (Math.hypot(x, y) - innerRadius) /
+              ((outerRadius - innerRadius) * rampExtent)
+          );
+          return (
+            segment.opacity *
+            (segment.rampFrom + (1 - segment.rampFrom) * Math.max(0, ramp))
+          );
+        },
+        progressAt: (x, y) =>
+          toValue(Math.hypot(x, y)) /
+          (columnAt(x, y)?.segments.at(-1)?.y1 ?? 1),
+        delayAt: (x, y) => columnAt(x, y)?.delay ?? 0,
+        flow: {
+          type: "polar",
+          center: [0, 0],
+          direction: endAngle >= startAngle ? 1 : -1,
+        },
+      };
+    },
+  });
+  return { frameRef, lead };
+}
+
 const RadialBarSegment = memo(function RadialBarSegment({
   segment,
   column,
@@ -89,7 +275,7 @@ const RadialBarSegment = memo(function RadialBarSegment({
   arcPath,
   cornerRadius,
   stackGap,
-  isTop,
+  inPlace,
   clipPath,
   dimmed,
   seriesFadedOpacity,
@@ -101,25 +287,24 @@ const RadialBarSegment = memo(function RadialBarSegment({
   arcPath: ArcPath;
   cornerRadius: number;
   stackGap: number;
-  isTop: boolean;
+  inPlace: boolean;
   clipPath: string | undefined;
   dimmed: boolean;
   seriesFadedOpacity: number;
 }) {
-  const d = useTransform(progress, (p) => {
-    const inner = toRadius(segment.y0 * p);
-    const outer = Math.max(
-      inner,
-      toRadius(segment.y1 * p) - (isTop ? 0 : stackGap)
-    );
-    return arcPath({
-      inner,
-      outer,
-      start: column.start,
-      end: column.end,
-      corner: stackGap > 0 ? cornerRadius : 0,
-    });
-  });
+  const d = useTransform(progress, (p) =>
+    arcPath(
+      segmentRadii({
+        segment,
+        column,
+        p,
+        inPlace,
+        toRadius,
+        cornerRadius,
+        stackGap,
+      })
+    )
+  );
   return (
     // Opacity lives on a plain group: m.path doesn't re-apply a changed
     // static `style.opacity`, which would break legend dimming.
@@ -140,6 +325,7 @@ const RadialBarColumn = memo(function RadialBarColumn({
   arcPath,
   cornerRadius,
   stackGap,
+  particleLead,
   revealed,
   animate,
   faded,
@@ -152,6 +338,8 @@ const RadialBarColumn = memo(function RadialBarColumn({
   arcPath: ArcPath;
   cornerRadius: number;
   stackGap: number;
+  /** Seconds particles take to form the bars first */
+  particleLead: number;
   revealed: boolean;
   animate: boolean;
   faded: boolean;
@@ -169,12 +357,11 @@ const RadialBarColumn = memo(function RadialBarColumn({
       return;
     }
     const controls = animateValue(progress, 1, {
-      duration: ENTER_DURATION_S,
-      delay: column.delay,
-      ease: ENTER_EASE,
+      ...ENTER_TRANSITION,
+      delay: column.delay + particleLead,
     });
     return () => controls.stop();
-  }, [animate, revealed, progress, column.delay]);
+  }, [animate, revealed, progress, column.delay, particleLead]);
 
   const top = column.segments.at(-1)?.y1 ?? 0;
   const clipId = `radial-bar-clip-${useId().replace(/:/g, "")}`;
@@ -205,7 +392,7 @@ const RadialBarColumn = memo(function RadialBarColumn({
           <m.path d={outline} />
         </clipPath>
       ) : null}
-      {column.segments.map((segment, i) => (
+      {column.segments.map((segment) => (
         <RadialBarSegment
           arcPath={arcPath}
           clipPath={useClip ? `url(#${clipId})` : undefined}
@@ -214,7 +401,7 @@ const RadialBarColumn = memo(function RadialBarColumn({
           dimmed={
             hoveredSeries !== null && hoveredSeries !== segment.seriesIndex
           }
-          isTop={i === column.segments.length - 1}
+          inPlace={particleLead > 0}
           key={segment.key}
           progress={progress}
           segment={segment}
@@ -259,6 +446,7 @@ export function RadialBar({
     binStartAngle,
     binWidth,
     sharedValueScale,
+    valueDomain,
     valueScale,
   } = useRadialChart();
   const gradientPrefix = `radial-bar-ramp-${useId().replace(/:/g, "")}`;
@@ -290,6 +478,25 @@ export function RadialBar({
     maxValueProp,
     sharedValueScale,
     valueScale,
+    maxValue,
+    innerRadius,
+    outerRadius,
+  ]);
+
+  /** Inverse of `toRadius` */
+  const toValue = useMemo(() => {
+    const shared = maxValueProp === undefined && sharedValueScale;
+    const scale = createRadialScale({
+      minValue: shared ? valueDomain[0] : 0,
+      maxValue: shared ? valueDomain[1] : maxValue,
+      innerRadius,
+      outerRadius,
+    });
+    return (r: number) => scale.invert(r);
+  }, [
+    maxValueProp,
+    sharedValueScale,
+    valueDomain,
     maxValue,
     innerRadius,
     outerRadius,
@@ -342,6 +549,8 @@ export function RadialBar({
                       key: "ghost",
                       seriesIndex: -1,
                       fill: ghostColor,
+                      color: ghostColor,
+                      rampFrom: 1,
                       opacity: ghostOpacity,
                       y0: 0,
                       y1: ghost,
@@ -357,10 +566,13 @@ export function RadialBar({
           if (value <= 0) {
             return;
           }
+          const color = radialSeriesColor(s, seriesIndex);
           segments.push({
             key: s.dataKey,
             seriesIndex,
-            fill: rampFills[seriesIndex] ?? radialSeriesColor(s, seriesIndex),
+            fill: rampFills[seriesIndex] ?? color,
+            color,
+            rampFrom: s.rampFrom ?? 1,
             opacity: s.opacity ?? 1,
             y0,
             y1: y0 + value,
@@ -383,6 +595,16 @@ export function RadialBar({
     ]
   );
 
+  const particles = useRadialBarParticles({
+    columns,
+    arcPath,
+    toRadius,
+    toValue,
+    cornerRadius,
+    stackGap,
+    rampExtent,
+  });
+
   if (binCount === 0 || outerRadius <= innerRadius) {
     return null;
   }
@@ -392,7 +614,7 @@ export function RadialBar({
     (innerRadius + (outerRadius - innerRadius) * rampExtent) / outerRadius;
 
   return (
-    <g pointerEvents="none">
+    <g pointerEvents="none" ref={particles.frameRef}>
       <defs>
         {series.map((s, i) =>
           rampFills[i] ? (
@@ -428,6 +650,7 @@ export function RadialBar({
           fadedOpacity={fadedOpacity}
           hoveredSeries={hoveredSeries}
           key={column.index}
+          particleLead={particles.lead}
           revealed={revealed}
           seriesFadedOpacity={seriesFadedOpacity}
           stackGap={stackGap}

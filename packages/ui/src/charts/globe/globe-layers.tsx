@@ -441,7 +441,7 @@ export function GlobeMarker({
     >
       {(pulse === "always" || (pulse === "hover" && active)) && (
         <circle
-          className="origin-center animate-ping [transform-box:fill-box] motion-reduce:hidden"
+          className="origin-center animate-ping [transform-box:fill-box] in-data-[offscreen]:[animation-play-state:paused] motion-reduce:hidden"
           fill={color}
           opacity={0.35}
           r={r}

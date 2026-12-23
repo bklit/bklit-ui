@@ -1,6 +1,7 @@
 "use client";
 
-import { memo, type ReactNode, useId, useMemo } from "react";
+import { memo, type ReactNode, useId, useMemo, useRef } from "react";
+import { useParticleMark } from "./particle-reveal/context";
 import {
   type PatternPresetId,
   patternPresetTileSize,
@@ -20,7 +21,7 @@ import {
   radialDotRowRadius,
   stackRadialRows,
 } from "./radial-dot-bar-layout";
-import { polarToCartesian } from "./radial-geometry";
+import { cartesianToAngle, polarToCartesian, TAU } from "./radial-geometry";
 import { radialSeriesColor } from "./radial-series-color";
 
 /**
@@ -104,6 +105,8 @@ export interface RadialDotBarProps {
 const ENTER_SPREAD_S = 0.75;
 const ENTER_ROW_STEP_S = 0.03;
 const ENTER_DURATION_S = 0.36;
+/** Particles land as their dot pops, not before it. */
+const DOT_LANDING_DELAY_S = 0.1;
 
 interface DotSpec {
   key: string;
@@ -126,6 +129,8 @@ interface DotGroup {
 
 interface ResolvedDotFill {
   fill: string;
+  /** Solid color, also when `fill` is a pattern */
+  color: string;
   stroke?: string;
   strokeWidth?: number;
   /** Ring inset so the outer edge of the ring matches the dot size */
@@ -150,7 +155,7 @@ function resolveDotFill({
   diameter: number;
 }): ResolvedDotFill {
   if (pattern === undefined || pattern === "none") {
-    return { fill: color, inset: 0, defs: null };
+    return { fill: color, color, inset: 0, defs: null };
   }
   const spec: RadialDotPattern =
     typeof pattern === "string" ? { preset: pattern } : pattern;
@@ -158,6 +163,7 @@ function resolveDotFill({
   const stroke = spec.stroke ?? patternColor;
   const ringWidth = stroke === "none" ? 0 : (spec.ringWidth ?? 1);
   const ring = {
+    color: patternColor,
     stroke: ringWidth > 0 ? stroke : undefined,
     strokeWidth: ringWidth > 0 ? ringWidth : undefined,
     inset: ringWidth / 2,
@@ -210,14 +216,87 @@ function resolveDotFill({
   };
 }
 
+/**
+ * Forms the dots out of particles inside `<ParticleReveal>`; see
+ * `useParticleMark`.
+ */
+function useDotParticles({
+  groups,
+  colors,
+  rows,
+  spacing,
+}: {
+  groups: DotGroup[];
+  /** Solid color per group */
+  colors: string[];
+  rows: number;
+  spacing: number;
+}) {
+  const { animate, binCount, innerRadius, outerRadius, revealed } =
+    useRadialChart();
+  const frameRef = useRef<SVGGElement>(null);
+  const lead = useParticleMark({
+    kind: "radial",
+    enabled: animate && revealed,
+    delay: DOT_LANDING_DELAY_S,
+    transition: undefined,
+    spec: () => {
+      const slotAt = (x: number, y: number) => {
+        const angle = cartesianToAngle(x, y);
+        const row = Math.min(
+          rows - 1,
+          Math.max(0, Math.floor((Math.hypot(x, y) - innerRadius) / spacing))
+        );
+        const bin = Math.floor((angle / TAU) * binCount);
+        return { bin, row };
+      };
+      const dots = new Map<string, { group: number; opacity: number }>();
+      let path = "";
+      groups.forEach((group, index) => {
+        for (const dot of group.dots) {
+          const { bin, row } = slotAt(dot.x, dot.y);
+          dots.set(`${bin}-${row}`, { group: index, opacity: dot.opacity });
+          const { r } = dot;
+          path += `M${dot.x - r},${dot.y}a${r},${r},0,1,0,${2 * r},0a${r},${r},0,1,0,${-2 * r},0`;
+        }
+      });
+      const dotAt = (x: number, y: number) => {
+        const { bin, row } = slotAt(x, y);
+        return dots.get(`${bin}-${row}`);
+      };
+      return {
+        frame: frameRef.current,
+        path,
+        bounds: [-outerRadius, -outerRadius, outerRadius, outerRadius],
+        color: {
+          stops: colors,
+          at: (x, y) =>
+            (dotAt(x, y)?.group ?? 0) / Math.max(1, colors.length - 1),
+        },
+        opacity: (x, y) => dotAt(x, y)?.opacity ?? 0,
+        progressAt: () => 0,
+        delayAt: (x, y) => {
+          const { bin, row } = slotAt(x, y);
+          return (bin / binCount) * ENTER_SPREAD_S + row * ENTER_ROW_STEP_S;
+        },
+        flow: { type: "polar", center: [0, 0], direction: 1 },
+      };
+    },
+  });
+  return { frameRef, lead };
+}
+
 const DotGroups = memo(function DotGroups({
   groups,
   revealed,
   animate,
   hoveredSeries,
   fadedOpacity,
+  particleLead,
 }: {
   groups: DotGroup[];
+  /** Seconds particles take to form the dots first */
+  particleLead: number;
   revealed: boolean;
   animate: boolean;
   hoveredSeries: number | null;
@@ -251,7 +330,7 @@ const DotGroups = memo(function DotGroups({
                   transformBox: "fill-box",
                   transformOrigin: "center",
                   transition: animate
-                    ? `opacity ${ENTER_DURATION_S}s ease-out ${dot.delay}s, transform ${ENTER_DURATION_S}s cubic-bezier(0.2, 0.8, 0.2, 1) ${dot.delay}s`
+                    ? `opacity ${ENTER_DURATION_S}s ease-out ${dot.delay + particleLead}s, transform ${ENTER_DURATION_S}s cubic-bezier(0.2, 0.8, 0.2, 1) ${dot.delay + particleLead}s`
                     : undefined,
                 }}
               />
@@ -497,10 +576,17 @@ export function RadialDotBar({
     fills,
   ]);
 
+  const particles = useDotParticles({
+    groups,
+    colors: [fills.ghost.color, ...fills.series.map((f) => f.color)],
+    rows,
+    spacing,
+  });
+
   const fontSize = radialLabelFontSize(radius);
 
   return (
-    <g>
+    <g ref={particles.frameRef}>
       {fills.ghost.defs}
       {fills.series.map((f, i) => (
         <g key={series[i]?.dataKey ?? i}>{f.defs}</g>
@@ -510,6 +596,7 @@ export function RadialDotBar({
         fadedOpacity={fadedOpacity}
         groups={groups}
         hoveredSeries={hoveredSeries}
+        particleLead={particles.lead}
         revealed={revealed}
       />
       {annotations?.map((annotation) => {
@@ -544,7 +631,7 @@ export function RadialDotBar({
             style={{
               opacity: revealed ? 1 : 0,
               transition: animate
-                ? `opacity 0.4s ease-out ${ENTER_SPREAD_S}s`
+                ? `opacity 0.4s ease-out ${ENTER_SPREAD_S + particles.lead}s`
                 : undefined,
             }}
             textAnchor={anchor}
