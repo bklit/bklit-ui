@@ -26,15 +26,21 @@ Bklit UI is supported by our sponsors. [Become a sponsor](https://github.com/spo
 
 **Premium sponsors:** [Vercel](https://vercel.com), [OpenPanel](https://openpanel.dev)
 
-<a href="https://vercel.com"><picture>
-<source media="(prefers-color-scheme: dark)" srcset="apps/web/public/readme/vercel-dark.svg" />
-<img alt="Vercel" src="apps/web/public/readme/vercel-light.svg" height="36" />
-</picture></a>
-&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
-<a href="https://openpanel.dev"><picture>
-<source media="(prefers-color-scheme: dark)" srcset="apps/web/public/readme/openpanel-dark.svg" />
-<img alt="OpenPanel" src="apps/web/public/readme/openpanel-light.svg" height="36" />
-</picture></a>
+<p>
+  <a href="https://vercel.com">
+    <picture>
+      <source media="(prefers-color-scheme: dark)" srcset="apps/web/public/readme/vercel-dark.svg" />
+      <img src="apps/web/public/readme/vercel-light.svg" alt="Vercel" height="36" />
+    </picture>
+  </a>
+  &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+  <a href="https://openpanel.dev">
+    <picture>
+      <source media="(prefers-color-scheme: dark)" srcset="apps/web/public/readme/openpanel-dark.svg" />
+      <img src="apps/web/public/readme/openpanel-light.svg" alt="OpenPanel" height="36" />
+    </picture>
+  </a>
+</p>
 
 **[OpenPanel](https://openpanel.dev)** — OpenPanel is an open source analytics platform that combines web analytics and product analytics in one privacy-first tool. Track pageviews, events, funnels, retention, and user journeys — all without cookies.
 
