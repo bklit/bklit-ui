@@ -124,8 +124,8 @@ export function LineBackdrop({
   });
 
   const reactId = useId();
-  const clipId = `line-backdrop-clip-${dataKey}-${reactId}`;
-  const gradientId = `line-backdrop-gradient-${dataKey}-${reactId}`;
+  const clipId = `line-backdrop-clip-${reactId}`;
+  const gradientId = `line-backdrop-gradient-${reactId}`;
 
   const showContent =
     chartPhase === "revealing" ||

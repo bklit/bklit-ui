@@ -194,22 +194,63 @@ export interface AreaColumnPoint {
   y0: number;
 }
 
+/** A point on one edge of an area, in px. Edges run left to right. */
+export interface AreaEdgePoint {
+  x: number;
+  y: number;
+}
+
+export interface AreaDitherPathOptions {
+  width: number;
+  cell: number;
+  gap?: number;
+  gamma?: number;
+  matrix?: DitherMatrixSize;
+  relative?: number;
+}
+
+/** Highest and lowest y an edge reaches inside each cell-wide column. */
+function edgeExtents(
+  edge: readonly AreaEdgePoint[],
+  cols: number,
+  cell: number
+) {
+  const min = new Float64Array(cols).fill(Number.POSITIVE_INFINITY);
+  const max = new Float64Array(cols).fill(Number.NEGATIVE_INFINITY);
+  for (let i = 1; i < edge.length; i++) {
+    const a = edge[i - 1] as AreaEdgePoint;
+    const b = edge[i] as AreaEdgePoint;
+    const run = b.x - a.x;
+    const first = Math.max(0, Math.floor(a.x / cell));
+    const last = Math.min(
+      cols - 1,
+      Math.max(Math.floor(a.x / cell), Math.ceil(b.x / cell) - 1)
+    );
+    for (let col = first; col <= last; col++) {
+      // The part of this segment inside the column; vertical ones count whole.
+      const t0 = run > 0 ? Math.max(0, (col * cell - a.x) / run) : 0;
+      const t1 = run > 0 ? Math.min(1, ((col + 1) * cell - a.x) / run) : 1;
+      const y0 = a.y + (b.y - a.y) * t0;
+      const y1 = a.y + (b.y - a.y) * t1;
+      min[col] = Math.min(min[col] as number, y0, y1);
+      max[col] = Math.max(max[col] as number, y0, y1);
+    }
+  }
+  return { min, max };
+}
+
 /**
- * Dither cells for an area: dense under the curve, thinning toward the
- * baseline. `relative` mixes two densities — 0 follows absolute height in the
+ * Dither cells between two edges: dense along `curve`, thinning toward `base`,
+ * whichever side of it the curve is on (negative stack layers hang below).
+ * Pass edges as drawn (curves flattened), since every cell they cross is
+ * covered. `relative` mixes two densities — 0 follows absolute height in the
  * area (tall regions dense, the low tail sparse), 1 follows depth under the
  * curve (always solid right under the line). Clip the result to the area.
  */
-export function areaDitherPath(
-  points: readonly AreaColumnPoint[],
-  options: {
-    width: number;
-    cell: number;
-    gap?: number;
-    gamma?: number;
-    matrix?: DitherMatrixSize;
-    relative?: number;
-  }
+export function areaDitherPathBetween(
+  curve: readonly AreaEdgePoint[],
+  base: readonly AreaEdgePoint[],
+  options: AreaDitherPathOptions
 ): string {
   const {
     width,
@@ -219,52 +260,76 @@ export function areaDitherPath(
     matrix = 8,
     relative = 0.35,
   } = options;
-  if (points.length < 2 || width <= 0 || cell <= 0) {
+  if (curve.length < 2 || base.length < 2 || width <= 0 || cell <= 0) {
     return "";
   }
   const size = Math.max(0.5, cell - gap);
-  let top = Number.POSITIVE_INFINITY;
-  let bottom = Number.NEGATIVE_INFINITY;
-  for (const p of points) {
-    top = Math.min(top, p.y);
-    bottom = Math.max(bottom, p.y0);
+  let curveMin = Number.POSITIVE_INFINITY;
+  let curveMax = Number.NEGATIVE_INFINITY;
+  for (const p of curve) {
+    curveMin = Math.min(curveMin, p.y);
+    curveMax = Math.max(curveMax, p.y);
   }
-  const span = Math.max(1, bottom - top);
-  const parts: string[] = [];
-  let seg = 0;
+  let baseMin = Number.POSITIVE_INFINITY;
+  let baseMax = Number.NEGATIVE_INFINITY;
+  for (const p of base) {
+    baseMin = Math.min(baseMin, p.y);
+    baseMax = Math.max(baseMax, p.y);
+  }
+  const spanUp = Math.max(1, baseMax - curveMin);
+  const spanDown = Math.max(1, curveMax - baseMin);
   const cols = Math.ceil(width / cell);
+  const curveExtents = edgeExtents(curve, cols, cell);
+  const baseExtents = edgeExtents(base, cols, cell);
+  const parts: string[] = [];
   for (let col = 0; col < cols; col++) {
-    const x0 = col * cell;
-    const cx = x0 + cell / 2;
-    while (seg < points.length - 2 && (points[seg + 1]?.x ?? 0) < cx) {
-      seg++;
-    }
-    const a = points[seg];
-    const b = points[seg + 1];
-    if (!(a && b) || cx < a.x - cell || cx > b.x + cell) {
+    const top = Math.min(
+      curveExtents.min[col] as number,
+      baseExtents.min[col] as number
+    );
+    const bottom = Math.max(
+      curveExtents.max[col] as number,
+      baseExtents.max[col] as number
+    );
+    if (!(Number.isFinite(top) && Number.isFinite(bottom))) {
       continue;
     }
-    const t =
-      b.x === a.x ? 0 : Math.min(1, Math.max(0, (cx - a.x) / (b.x - a.x)));
-    const curveY = a.y + (b.y - a.y) * t;
-    const baseY = a.y0 + (b.y0 - a.y0) * t;
-    const depth = Math.max(1, baseY - curveY);
-    // Rows anchored to the plot bottom so the grid never shimmers.
-    const rowStart = Math.floor(curveY / cell) - 1;
-    const rowEnd = Math.ceil(baseY / cell);
-    for (let row = rowStart; row <= rowEnd; row++) {
+    const above = (curveExtents.min[col] as number) - top;
+    const below = bottom - (curveExtents.max[col] as number);
+    const hangs = above > below;
+    const depth = Math.max(1, bottom - top);
+    // Rows share one grid across layers so the cells never shimmer.
+    const rowEnd = Math.ceil(bottom / cell);
+    for (let row = Math.floor(top / cell); row < rowEnd; row++) {
       const cy = row * cell + cell / 2;
-      const height = Math.max(0, baseY - cy);
-      const byHeight = (bottom - cy) / span;
-      const byCurve = Math.min(1, height / depth);
+      const byHeight = hangs
+        ? (cy - baseMin) / spanDown
+        : (baseMax - cy) / spanUp;
+      const fromBase = hangs ? cy - top : bottom - cy;
+      const byCurve = Math.min(1, Math.max(0, fromBase) / depth);
       const raw = byHeight + (byCurve - byHeight) * relative;
       const density = shapeDensity(raw, gamma);
       if (density > 0 && density > ditherThreshold(col, row, matrix)) {
-        parts.push(cellPath(x0, row * cell, size));
+        parts.push(cellPath(col * cell, row * cell, size));
       }
     }
   }
   return parts.join("");
+}
+
+/**
+ * {@link areaDitherPathBetween} for edges that share their x positions. Points
+ * are joined with straight lines; flatten curves first.
+ */
+export function areaDitherPath(
+  points: readonly AreaColumnPoint[],
+  options: AreaDitherPathOptions
+): string {
+  return areaDitherPathBetween(
+    points,
+    points.map((p) => ({ x: p.x, y: p.y0 })),
+    options
+  );
 }
 
 export interface BarRect {

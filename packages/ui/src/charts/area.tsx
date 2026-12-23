@@ -12,7 +12,7 @@ import {
 } from "./chart-context";
 import type { ChartPhase, LoadingStyle } from "./chart-phase";
 import {
-  areaDitherPath,
+  areaDitherPathBetween,
   type DitherOptions,
   resolveDither,
 } from "./dither/dither-core";
@@ -33,7 +33,11 @@ import { SeriesDashTailOverlay } from "./series-dash-tail-overlay";
 import { SeriesHighlightLayer } from "./series-highlight-layer";
 import { SeriesHoverDim } from "./series-hover-dim";
 import { SeriesMarkers } from "./series-markers";
-import { seriesPathFromPoints } from "./series-path-utils";
+import {
+  flattenSeriesPath,
+  type SeriesPathPoint,
+  seriesPathFromPoints,
+} from "./series-path-utils";
 import type { SeriesPointMarkerStyle } from "./series-point-marker";
 import {
   type DisplayedSeriesPath,
@@ -71,6 +75,28 @@ function morphAreaD(
     base?.polyline ? curveLinear : curve
   );
   return `${topD}L${baseD.slice(1)}Z`;
+}
+
+/**
+ * One edge of the area as the polyline it is drawn along. Runs between gaps
+ * are flattened on their own, like the fill, since a gap changes the curve.
+ */
+function flattenEdge(
+  { points, polyline }: DisplayedSeriesPath,
+  curve: CurveFactory
+): SeriesPathPoint[] {
+  if (polyline) {
+    return points;
+  }
+  const runs: SeriesPathPoint[][] = [[]];
+  for (const point of points) {
+    if (point.gap) {
+      runs.push([]);
+    } else {
+      runs.at(-1)?.push(point);
+    }
+  }
+  return runs.flatMap((run) => flattenSeriesPath(run, curve));
 }
 
 export interface AreaProps {
@@ -335,18 +361,18 @@ export function Area({
     hasDashTail || showLoadingPulse || chartPhase !== "ready"
   );
 
-  // Unique IDs for this area
+  // Ids go inside `url(#…)`, which breaks on spaces, so leave `dataKey` out.
   const uniqueId = useId();
-  const gradientId = `area-gradient-${dataKey}-${uniqueId}`;
-  const strokeGradientId = `area-stroke-gradient-${dataKey}-${uniqueId}`;
-  const edgeMaskId = `area-edge-mask-${dataKey}-${uniqueId}`;
+  const gradientId = `area-gradient-${uniqueId}`;
+  const strokeGradientId = `area-stroke-gradient-${uniqueId}`;
+  const edgeMaskId = `area-edge-mask-${uniqueId}`;
   const edgeGradientId = `${edgeMaskId}-gradient`;
 
   const isPatternFill = fill.startsWith("url(");
   const ditherConfig = useMemo(() => resolveDither(dither), [dither]);
   const ditherRelative =
     typeof dither === "object" ? (dither.relative ?? 0.35) : 0.35;
-  const ditherClipId = `area-dither-clip-${dataKey}-${uniqueId}`;
+  const ditherClipId = `area-dither-clip-${uniqueId}`;
   const solidFillOpacity = ditherConfig ? ditherConfig.tint : fillOpacity;
   const showSolidFill = isPatternFill || solidFillOpacity > 0;
   const showAreaFill = showSolidFill || ditherConfig !== null;
@@ -426,15 +452,32 @@ export function Area({
     [curve, defined, getX, getY, getY0, pathData, showFill, yScale]
   );
   const floorY = yScale.range()[0] ?? innerHeight;
+  // An edge that isn't tweening stays at its resting points.
+  const restingBase = useMemo<DisplayedSeriesPath | null>(
+    () =>
+      getY0 && showFill
+        ? {
+            points: pathData.map((d) => ({
+              x: getX(d),
+              y: getY0(d),
+              key: "",
+              gap: !isDefined(d),
+            })),
+            polyline: false,
+          }
+        : null,
+    [getX, getY0, isDefined, pathData, showFill]
+  );
+  const drawnBase = animatedBase ?? restingBase;
   const areaPathD = useMemo(
     () =>
       morphFrame && animatedTop && showFill
-        ? morphAreaD(animatedTop, animatedBase, floorY, curve)
+        ? morphAreaD(animatedTop, drawnBase, floorY, curve)
         : restingAreaPathD,
     [
-      animatedBase,
       animatedTop,
       curve,
+      drawnBase,
       floorY,
       morphFrame,
       restingAreaPathD,
@@ -449,13 +492,26 @@ export function Area({
     if (!(ditherConfig && showFill)) {
       return "";
     }
-    const floor = Math.min(innerHeight, yScale(0) ?? innerHeight);
-    const points = pathData.filter(isDefined).map((d) => ({
-      x: getX(d),
-      y: getY(d),
-      y0: getY0 ? getY0(d) : floor,
-    }));
-    return areaDitherPath(points, {
+    // Trace the edges the fill draws, so the cells reach all of it.
+    const top =
+      morphFrame && animatedTop
+        ? animatedTop
+        : {
+            points: pathData.map((d) => ({
+              x: getX(d),
+              y: getY(d),
+              key: "",
+              gap: !isDefined(d),
+            })),
+            polyline: false,
+          };
+    const base = drawnBase
+      ? flattenEdge(drawnBase, curve)
+      : [
+          { x: 0, y: floorY },
+          { x: innerWidth, y: floorY },
+        ];
+    return areaDitherPathBetween(flattenEdge(top, curve), base, {
       width: innerWidth,
       cell: ditherConfig.cell,
       gap: ditherConfig.gap,
@@ -464,17 +520,19 @@ export function Area({
       relative: ditherRelative,
     });
   }, [
+    animatedTop,
+    curve,
     ditherConfig,
     ditherRelative,
+    drawnBase,
+    floorY,
     getX,
     getY,
-    getY0,
-    innerHeight,
     innerWidth,
     isDefined,
+    morphFrame,
     pathData,
     showFill,
-    yScale,
   ]);
   const ditherInk =
     ditherConfig?.color ?? (isPatternFill ? chartCssVars.linePrimary : fill);
