@@ -76,7 +76,13 @@ You can run that command directly and get the same files.
 
 These shadcn options are passed through: `--yes`, `--overwrite`, `--cwd`, `--path` and `--dry-run`.
 
-`@bklit/add` itself has no dependencies and collects no usage data. It needs Node.js 20 or later.
+`@bklit/add` itself has no dependencies. It needs Node.js 20 or later.
+
+## Usage data
+
+After a successful add, the command sends bklit.com the names of the charts you added and its own version, so we know which charts people use. It sends nothing about you or your project. The server counts daily visitors with a hash of the IP address that changes every day, and records the country. It doesn't store the address itself in our analytics.
+
+Set `DO_NOT_TRACK=1` to turn the report off. As with any registry, the shadcn CLI still downloads the chart files from bklit.com, and those downloads are counted the same way.
 
 ## License
 

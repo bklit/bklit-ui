@@ -30,7 +30,7 @@ import { SITE_URL } from "../site-url";
 
 /**
  * Markdown versions of `/compare` and the pages under it, served by the
- * middleware for `Accept: text/markdown`. Built from the same data as the
+ * proxy for `Accept: text/markdown`. Built from the same data as the
  * HTML pages, so the two never drift.
  */
 

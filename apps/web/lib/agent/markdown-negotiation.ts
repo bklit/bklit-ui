@@ -1,6 +1,6 @@
 /**
  * HTTP content negotiation for agents that send `Accept: text/markdown`
- * (https://acceptmarkdown.com). Pure helpers so the middleware stays tiny and
+ * (https://acceptmarkdown.com). Pure helpers so the proxy stays tiny and
  * the rules are unit-tested.
  */
 
@@ -72,7 +72,7 @@ export function prefersMarkdown(accept: string | null | undefined): boolean {
 
 /**
  * First path segments served by `app/` routes or `public/`. A path whose first
- * segment is not listed cannot match any page, so the middleware can answer a
+ * segment is not listed cannot match any page, so the proxy can answer a
  * Markdown 404 without rendering. Kept in sync with the filesystem by
  * `__tests__/markdown-negotiation.test.ts`.
  */

@@ -1,5 +1,6 @@
 import { readFile } from "node:fs/promises";
 import { fetchItems, groupItems, resolveName } from "./registry.js";
+import { reportAdd } from "./report.js";
 import { ensureSetup } from "./setup.js";
 import { run, shadcnCommand } from "./shadcn.js";
 
@@ -20,6 +21,9 @@ Options
   -p, --path <dir>   Choose where the files go
   --dry-run          Preview without writing files
   -v, --version      Show the version
+
+Sends the names of added charts to bklit.com, anonymously.
+Turn it off with DO_NOT_TRACK=1.
 
 Docs: https://bklit.com/docs/installation`;
 
@@ -93,9 +97,14 @@ async function add(args) {
 
   const userAgent = process.env.npm_config_user_agent;
   await ensureSetup(flags, userAgent);
-  const command = shadcnCommand([...new Set(names)], flags, userAgent);
+  const added = [...new Set(names)];
+  const command = shadcnCommand(added, flags, userAgent);
   console.log(`Running: ${command.join(" ")}\n`);
-  return run(command);
+  const code = await run(command);
+  if (code === 0 && !flags.includes("--dry-run")) {
+    await reportAdd(added, await readVersion());
+  }
+  return code;
 }
 
 async function list(args) {
@@ -127,10 +136,9 @@ async function list(args) {
   return 0;
 }
 
-async function version() {
+async function readVersion() {
   const url = new URL("../package.json", import.meta.url);
-  console.log(JSON.parse(await readFile(url, "utf8")).version);
-  return 0;
+  return JSON.parse(await readFile(url, "utf8")).version;
 }
 
 /** Run the CLI and resolve with the exit code. */
@@ -142,7 +150,8 @@ export async function main(args) {
       return 0;
     }
     if (has("-v", "--version")) {
-      return await version();
+      console.log(await readVersion());
+      return 0;
     }
     return has("--list") ? await list(args) : await add(args);
   } catch (error) {

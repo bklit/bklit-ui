@@ -1,4 +1,4 @@
-import { type NextRequest, NextResponse } from "next/server";
+import { after, type NextRequest, NextResponse } from "next/server";
 import { compareMarkdown } from "@/lib/agent/compare-markdown";
 import {
   docsMarkdownRewritePath,
@@ -10,12 +10,13 @@ import {
   markdownResponse,
   notFoundMarkdown,
 } from "@/lib/agent/site-markdown";
+import { registryItemName, trackRegistryFetch } from "@/lib/registry-analytics";
 import { SITE_URL } from "@/lib/site-url";
 
 const canonicalUrl = new URL(SITE_URL);
 const CANONICAL_HOST = canonicalUrl.host;
 
-export function middleware(request: NextRequest) {
+export function proxy(request: NextRequest) {
   const requestHost = (
     request.headers.get("host") ?? request.nextUrl.host
   ).toLowerCase();
@@ -35,6 +36,15 @@ export function middleware(request: NextRequest) {
   }
 
   const { pathname } = request.nextUrl;
+
+  const registryItem = registryItemName(pathname);
+  if (registryItem) {
+    if (request.method === "GET") {
+      after(() => trackRegistryFetch(request.headers, registryItem));
+    }
+    return NextResponse.next();
+  }
+
   const canonicalPageUrl = new URL(pathname, SITE_URL);
 
   // Markdown content negotiation (https://acceptmarkdown.com): agents that
@@ -96,6 +106,7 @@ export function middleware(request: NextRequest) {
 
 export const config = {
   matcher: [
+    "/r/:path*",
     "/((?!api|_next/static|_next/image|favicon.ico|.*\\..*).*)",
     "/robots.txt",
     "/sitemap.xml",

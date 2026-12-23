@@ -5,6 +5,7 @@ import { join } from "node:path";
 import { test } from "node:test";
 import { parseAddArgs } from "../src/cli.js";
 import { groupItems, resolveName } from "../src/registry.js";
+import { reportAdd } from "../src/report.js";
 import { ensureSetup } from "../src/setup.js";
 import { initCommand, run, shadcnCommand } from "../src/shadcn.js";
 
@@ -117,4 +118,20 @@ test("sets up shadcn in the same folder and package manager", () => {
     initCommand("apps/web", "pnpm/9.0.0").join(" "),
     "pnpm dlx shadcn@latest init --yes --defaults --cwd apps/web"
   );
+});
+
+test("reports names and version, unless turned off", async () => {
+  const sent = [];
+  const send = (_url, options) => sent.push(JSON.parse(options.body));
+  await reportAdd(["area-chart"], "1.0.0", { env: {}, send });
+  await reportAdd(["area-chart"], "1.0.0", {
+    env: { DO_NOT_TRACK: "1" },
+    send,
+  });
+  assert.deepEqual(sent, [{ items: ["area-chart"], version: "1.0.0" }]);
+});
+
+test("a failed report never breaks the add", async () => {
+  const send = () => Promise.reject(new Error("offline"));
+  await reportAdd(["area-chart"], "1.0.0", { env: {}, send });
 });
