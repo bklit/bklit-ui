@@ -16,7 +16,10 @@ export const HOME_MOUNT_PRIORITIES = {
   "showcase-radial": 9,
   "showcase-gauge": 10,
   "showcase-particle": 11,
-  studio: 12,
+  "showcase-particle-funnel": 12,
+  "showcase-particle-donut": 13,
+  "showcase-particle-bars": 14,
+  studio: 15,
 } as const;
 
 export type HomeMountKey = keyof typeof HOME_MOUNT_PRIORITIES;

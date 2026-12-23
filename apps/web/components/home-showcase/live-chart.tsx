@@ -4,6 +4,7 @@ import { Icon } from "@bklitui/icons";
 import dynamic from "next/dynamic";
 import { useEffect, useState } from "react";
 import { ChartMountPlaceholder } from "@/components/design/chart-mount-placeholder";
+import type { ParticleChartKind } from "@/components/effects/particle-reveal-chart";
 import type { HomeShowcaseId } from "@/components/home-components";
 import { useDeferredInViewOnce } from "@/lib/use-deferred-in-view-once";
 
@@ -42,14 +43,37 @@ const Particle = dynamic(
   { loading: () => <ChartMountPlaceholder />, ssr: false }
 );
 
+const ParticleReveal = dynamic(
+  () =>
+    import("@/components/effects/particle-reveal-chart").then(
+      (mod) => mod.ParticleRevealChart
+    ),
+  { loading: () => <ChartMountPlaceholder />, ssr: false }
+);
+
+const PARTICLE_REVEAL_PREFIX = "particle-";
+type ParticleRevealFigureId =
+  `${typeof PARTICLE_REVEAL_PREFIX}${ParticleChartKind}`;
+
+const isParticleReveal = (id: FigureId): id is ParticleRevealFigureId =>
+  id.startsWith(PARTICLE_REVEAL_PREFIX);
+
 export type FigureId =
   | HomeShowcaseId
   | "composed"
   | "globe"
   | "radial"
-  | "particle";
+  | "particle"
+  | ParticleRevealFigureId;
 
 function ChartContent({ id }: { id: FigureId }) {
+  if (isParticleReveal(id)) {
+    return (
+      <ParticleReveal
+        kind={id.slice(PARTICLE_REVEAL_PREFIX.length) as ParticleChartKind}
+      />
+    );
+  }
   switch (id) {
     case "line":
       return <Area />;
@@ -78,7 +102,10 @@ function ChartContent({ id }: { id: FigureId }) {
 export function LiveChart({ id, title }: { id: FigureId; title: string }) {
   const { ref, mounted } = useDeferredInViewOnce({
     mountKey: `showcase-${id}`,
-    rootMargin: "120px",
+    // Particles are all entrance: start them in view, not just below it.
+    ...(isParticleReveal(id)
+      ? { rootMargin: "0px", threshold: 0.35 }
+      : { rootMargin: "120px" }),
   });
   useEffect(() => {
     if (id === "line") {

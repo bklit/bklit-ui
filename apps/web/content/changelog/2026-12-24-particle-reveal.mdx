@@ -1,0 +1,36 @@
+---
+title: Particle reveal
+description: Wrap a ring, pie, radial or funnel chart and watch it form out of particles.
+date: 2026-12-24T00:00:00Z
+image: /changelog/2026-12-24-particle-reveal.svg
+imageAlt: A ring, solid for two thirds of its turn, that breaks up into a cloud of small dots
+tags: [particle-reveal, ring-chart, pie-chart, radial-chart, funnel-chart, animation]
+---
+
+Particle Line showed how good a line looks when it assembles itself from a swarm. `ParticleReveal` brings that to the charts that aren't lines. Wrap a ring, pie, radial or funnel chart, and thousands of particles gather into its shape as it enters.
+
+```tsx
+<ParticleReveal>
+  <PieChart data={data} innerRadius={70}>
+    {data.map((item, index) => (
+      <PieSlice index={index} key={item.label} />
+    ))}
+  </PieChart>
+</ParticleReveal>
+```
+
+## In step with the chart
+
+The wrapper doesn't replace the enter animation. It reads the chart's own duration, easing and stagger, and each particle lands at the moment the mark draws past that spot. On round charts the particles turn with the sweep. On a funnel they stream in from the stage before. They sparkle briefly, then fade, and an ordinary SVG chart is left.
+
+## Rings, slices, bars and dots
+
+It works on every ring, on pies, donuts and `PieTicks`, and on each layer of a radial chart, from stacked bars to lines. Particles take the colour of the mark they land on, or fly in with a palette when you pass `colors`.
+
+Each chart has its own preset. `density`, `spread`, `swirl` and `leadIn` change how the swarm looks and how long it gathers, and any prop you leave out keeps the preset's value.
+
+## Made for dashboards
+
+Browsers allow around 16 WebGL contexts per page, so every reveal shares one. Charts outside the viewport aren't drawn, and the canvas is removed when the particles are gone. With reduced motion turned on, there are no particles.
+
+The [effects page](/effects) now shows particles and shaders side by side. See the [Particle Reveal docs](/docs/utility/particle-reveal) for every setting.
