@@ -9,12 +9,13 @@ function getSiteTransitionKey(pathname: string) {
     return "/docs";
   }
 
-  if (pathname === "/charts" || pathname.startsWith("/charts/")) {
-    return "/charts";
+  // Galleries share a header and tab strip that the hub doesn't have.
+  if (pathname.startsWith("/charts/")) {
+    return "/charts/[chart]";
   }
 
-  // The changelog rewrites its URL while scrolling; never remount the feed.
-  if (pathname === "/changelog" || pathname.startsWith("/changelog/")) {
+  // The changelog turns its pages in place; never remount the feed.
+  if (pathname.startsWith("/changelog/page/")) {
     return "/changelog";
   }
 

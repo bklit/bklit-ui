@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useCallback } from "react";
+import { useEffect, useRef } from "react";
 import { HorizontalScrollArea } from "@/components/horizontal-scroll-area";
 import { NavBadge } from "@/components/nav-badge";
 import { getNavBadge } from "@/lib/nav-badges";
@@ -36,16 +36,38 @@ const chartTypes = [
 
 export function ChartNav() {
   const pathname = usePathname();
-  const scrollActiveIntoView = useCallback((node: HTMLAnchorElement | null) => {
-    node?.scrollIntoView({
-      behavior: "instant",
-      block: "nearest",
-      inline: "center",
+  const scrollRef = useRef<HTMLDivElement>(null);
+  const activeRef = useRef<HTMLAnchorElement>(null);
+  const placedRef = useRef(false);
+
+  // Centre the active tab: at once on load, then gliding between charts.
+  useEffect(() => {
+    const strip = scrollRef.current;
+    const tab = activeRef.current;
+    if (!(strip && tab)) {
+      return;
+    }
+    const stripBox = strip.getBoundingClientRect();
+    const tabBox = tab.getBoundingClientRect();
+    const reduced = window.matchMedia(
+      "(prefers-reduced-motion: reduce)"
+    ).matches;
+    strip.scrollTo({
+      behavior: placedRef.current && !reduced ? "smooth" : "instant",
+      left:
+        strip.scrollLeft +
+        tabBox.left +
+        tabBox.width / 2 -
+        (stripBox.left + stripBox.width / 2),
     });
-  }, []);
+    placedRef.current = true;
+  }, [pathname]);
 
   return (
-    <HorizontalScrollArea scrollClassName="snap-x snap-mandatory scroll-px-4">
+    <HorizontalScrollArea
+      scrollClassName="snap-x snap-mandatory scroll-px-4"
+      scrollRef={scrollRef}
+    >
       <nav
         aria-label="Chart types"
         className="flex w-max min-w-full gap-1 rounded-xl bg-muted/72 p-1"
@@ -64,7 +86,7 @@ export function ChartNav() {
               )}
               href={href}
               key={chart.slug}
-              ref={isActive ? scrollActiveIntoView : undefined}
+              ref={isActive ? activeRef : undefined}
             >
               {chart.label}
               <NavBadge kind={getNavBadge(href)} />

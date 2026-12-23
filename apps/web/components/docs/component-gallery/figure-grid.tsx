@@ -3,7 +3,6 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import { getChartIllustration } from "@/components/illustrations/chart-illustrations";
 import { Diagram, getPlate } from "./catalogue";
-import "./ink.css";
 
 export interface Figure {
   slug: string;
