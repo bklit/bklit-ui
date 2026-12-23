@@ -248,8 +248,7 @@ const MIGRATE_DETECT = `Build the inventory with Grep, Glob and Read, from the p
    described in [references/tanstack-charts.md](./references/tanstack-charts.md).
 6. **Target and slugs.** Map each root with
    [references/component-map.md](./references/component-map.md)
-   (\`RadialBarChart\` → \`RingChart\`, or \`Gauge\` for one 0–100 value; \`Treemap\`
-   → none, keep Recharts). Add \`y-axis\` for a visible value \`YAxis\`, \`legend\`
+   (\`RadialBarChart\` → \`RingChart\`, or \`Gauge\` for one 0–100 value). Add \`y-axis\` for a visible value \`YAxis\`, \`legend\`
    for \`Legend\`, \`reference-area\` for \`ReferenceArea\`, \`chart-callout\` for
    \`ReferenceDot\`, \`markers\` or \`deadline\` for \`ReferenceLine x\`. Charts kept
    on Recharts or TanStack Charts install nothing.

@@ -37,4 +37,4 @@ When there is no chart yet (e.g. a route-level fallback), use the wrappers insta
 
 ## Other charts
 
-Pie, ring, radial, radar, gauge, funnel, sankey, sunburst, choropleth, globe, scatter, candlestick, and live line have no `status` prop — render your own placeholder of the same size, or delay mounting until data arrives (their enter animation then plays).
+Pie, ring, radial, radar, gauge, funnel, sankey, sunburst, treemap, choropleth, globe, scatter, candlestick, and live line have no `status` prop — render your own placeholder of the same size, or delay mounting until data arrives (their enter animation then plays).

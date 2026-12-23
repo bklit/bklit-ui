@@ -1,0 +1,34 @@
+---
+title: Treemap Chart
+description: See what a total is made of, as squared cells, convex cells or packed bubbles.
+date: 2026-12-24T12:00:00Z
+image: /changelog/2026-12-24-treemap-chart.svg
+imageAlt: A hexagon cut into twelve straight-edged cells, with lines inside each one like height on a map
+tags: [treemap-chart, sunburst-chart, recharts]
+---
+
+A pie chart runs out of room after five or six slices. The new Treemap Chart shows dozens of parts at once: each cell's area is its share of the total, and there's space inside for its name and value. Use it for spend by team, bundle size by package or disk usage by folder.
+
+## Three layouts
+
+`layout="squared"` is the default: rectangles kept as close to square as the values allow. `layout="convex"` cuts the space with straight lines at any angle, so long, thin cells disappear. It can fill a rectangle, an ellipse, a circle or a hexagon, set with `boundary`. `layout="bubbles"` packs one circle per item and draws an outline around each group.
+
+Change the layout or the data and every cell moves to its new shape and size. Click again halfway through and it turns around from where it is.
+
+## Drill-down
+
+Click a group to open it. Add `TreemapBreadcrumb` and the path above the chart shows where you are, with the total counting up or down to match. Arrow keys, Enter and Escape work too. For deep data, `levels` sets how many levels are drawn at once.
+
+## Contour lines
+
+`TreemapContours` draws lines inside the cells, like height on a map. A larger value gets more lines, so size reads twice.
+
+## Colour, patterns and labels
+
+Colour cells by group, by value or in shades of the text colour with `colorBy`, and fill them solid, outlined or with a pattern per group. Labels pick a dark or light ink for the colour behind them, and a label that doesn't fit is left out. The tooltip still shows it.
+
+## Moving from Recharts
+
+The [migration skill](/docs/skills/migrate) now converts Recharts' `Treemap` too.
+
+See the [Treemap Chart docs](/docs/components/treemap-chart), browse the [examples](/charts/treemap-chart), or start from the [bundle size](/recipes#treemap-bundle-size) and [market map](/recipes#treemap-market-map) recipes.

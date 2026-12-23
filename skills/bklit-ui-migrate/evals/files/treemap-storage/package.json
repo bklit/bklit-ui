@@ -1,5 +1,5 @@
 {
-  "name": "fixture-treemap-keep",
+  "name": "fixture-treemap-storage",
   "private": true,
   "dependencies": {
     "next": "15.5.4",

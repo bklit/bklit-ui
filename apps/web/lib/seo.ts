@@ -17,7 +17,7 @@ export const SITE_NAME = BASE_SITE_NAME;
 export const SITE_TITLE = "Bklit UI – Animated React Charts for shadcn/ui";
 
 export const SITE_DESCRIPTION =
-  "Open-source, animated chart components for React and React Native (Expo, beta). 23 chart types for shadcn/ui, built with d3 and Motion, themed with Tailwind CSS.";
+  "Open-source, animated chart components for React and React Native (Expo, beta). 24 chart types for shadcn/ui, built with d3 and Motion, themed with Tailwind CSS.";
 
 /**
  * Platforms Bklit UI runs on, for structured data. The React Native charts

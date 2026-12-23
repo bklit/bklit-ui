@@ -322,17 +322,41 @@ Correct: keep that chart on Recharts (or redesign with bklit's built-ins: `Bar l
 
 One `PieChart` renders one ring. Two `<Pie>`s (inner/outer) → `SunburstChart` (hierarchical data) or keep Recharts. `label`/`labelLine` on `Pie` → `PieCenter` + `Legend`.
 
-## Treemap — keep-recharts
+## Treemap: data shape and custom `content`
 
-No treemap in bklit. `SunburstChart` shows the same hierarchy radially; only switch if the user agrees to a different chart type.
+`TreemapChart` takes one root node, not an array, and reads `name` and `value`.
 
-Incorrect: `import { Treemap } from "@/components/charts/treemap"` (does not exist).
+Incorrect:
 
-Correct: leave the file untouched, keep `recharts` in `package.json`, and alias imports if the same file also renders bklit charts (`import { Treemap, Tooltip as RechartsTooltip } from "recharts"`).
+```tsx
+<TreemapChart aspectRatio={4 / 3} data={rows} dataKey="size" />
+```
+
+Correct:
+
+```tsx
+const data = {
+  name: "Storage",
+  children: rows.map((group) => ({
+    name: group.name,
+    children: group.children.map(({ name, size }) => ({ name, value: size })),
+  })),
+};
+
+<TreemapChart className="h-80" data={data}>
+  <TreemapBreadcrumb />
+  <TreemapGroups />
+  <TreemapCells />
+  <TreemapLabels />
+  <TreemapTooltip />
+</TreemapChart>
+```
+
+A custom `content` renderer is needs-workaround. When it only prints the name and value, `TreemapLabels` and `TreemapGroups` replace it. When it draws anything else (icons, buttons, images), ask before you drop it. An `onClick` on single cells has no equivalent either; clicking opens the group the cell belongs to.
 
 ## Click handlers — needs-workaround
 
-No `onClick` on `Bar`/`Line`/`Area`/`Scatter`. Use `onHoverChange` + `hoveredIndex` on `PieChart`/`RingChart`/`RadarChart`/`FunnelChart`/`RadialChart`/`SunburstChart` (sunburst also has `focusId` / `onFocusChange` for drill-down), `ChartMarkers` items (`onClick`, `href`), or keep Recharts for drill-down charts.
+No `onClick` on `Bar`/`Line`/`Area`/`Scatter`. Use `onHoverChange` + `hoveredIndex` on `PieChart`/`RingChart`/`RadarChart`/`FunnelChart`/`RadialChart`/`SunburstChart` (sunburst and treemap have `focusId` / `onFocusChange` for drill-down), `ChartMarkers` items (`onClick`, `href`), or keep Recharts for drill-down charts.
 
 ## Sparklines: tooltip, axes, multiple series — needs-workaround
 

@@ -6,7 +6,7 @@ Add [Bklit UI](https://bklit.com) charts to your React project.
 npx @bklit/add area-chart
 ```
 
-The chart's source is copied into your project, so you can change anything. Bklit UI is an open-source set of animated chart components for React and shadcn/ui, with 23 chart types from line and bar to sankey, candlestick and globe.
+The chart's source is copied into your project, so you can change anything. Bklit UI is an open-source set of animated chart components for React and shadcn/ui, with 24 chart types from line and bar to sankey, candlestick and globe.
 
 ## Commands
 

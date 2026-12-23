@@ -237,17 +237,11 @@ export function treemapLegendItems(
     sort?: boolean;
   } = {}
 ): TreemapLegendItem[] {
-  const hierarchy = buildHierarchy(data);
+  const hierarchy = buildHierarchy(data, sort);
   const { nodes } = buildTones(hierarchy, options);
   const root = at(hierarchy.nodes, 0);
-  const groups = root.children.map((index) => ({
-    index,
-    ...at(hierarchy.nodes, index),
-  }));
-  if (!sort) {
-    groups.sort((a, b) => a.position - b.position);
-  }
-  return groups.map(({ index, id, name, value }) => {
+  return root.children.map((index) => {
+    const { id, name, value } = at(hierarchy.nodes, index);
     return {
       id,
       label: name,

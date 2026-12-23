@@ -315,6 +315,19 @@ Bklit UI is supported by our sponsors. [Become a sponsor](https://github.com/spo
       <a href="https://bklit.com/docs/components/sunburst-chart">Docs</a> · <a href="https://bklit.com/studio?chart=sunburst-chart">Studio</a>
     </td>
     <td align="center" valign="top" width="25%">
+      <a href="https://bklit.com/docs/components/treemap-chart">
+        <picture>
+          <source media="(prefers-color-scheme: dark)" srcset="apps/web/public/readme/treemap-chart-dark.svg" />
+          <img src="apps/web/public/readme/treemap-chart-light.svg" alt="Treemap Chart" width="180" />
+        </picture>
+      </a>
+      <br />
+      <strong>Treemap Chart</strong><br />
+      <a href="https://bklit.com/docs/components/treemap-chart">Docs</a> · <a href="https://bklit.com/studio?chart=treemap-chart">Studio</a>
+    </td>
+  </tr>
+  <tr>
+    <td align="center" valign="top" width="25%">
       <a href="https://bklit.com/docs/components/waterfall-chart">
         <picture>
           <source media="(prefers-color-scheme: dark)" srcset="apps/web/public/readme/waterfall-chart-dark.svg" />

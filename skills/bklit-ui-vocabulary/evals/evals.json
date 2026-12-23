@@ -50,13 +50,13 @@
     },
     {
       "id": 5,
-      "prompt": "Can Bklit do a treemap?",
-      "expected_output": "Treemap: no Bklit equivalent; the nearest is SunburstChart for a hierarchy.",
+      "prompt": "Can Bklit do a chord diagram?",
+      "expected_output": "Chord diagram: no Bklit equivalent; the nearest is SankeyChart for flows between groups.",
       "files": [],
       "expectations": [
-        "States plainly that Bklit has no treemap component",
-        "Offers SunburstChart as the nearest hierarchical option",
-        "Does not invent a `TreemapChart` component or a `@bklit/treemap` install"
+        "States plainly that Bklit has no chord diagram component",
+        "Offers SankeyChart as the nearest option for flows",
+        "Does not invent a `ChordChart` component or a `@bklit/chord` install"
       ]
     },
     {
@@ -209,6 +209,17 @@
         "Says Bklit has no tiles / basemap (it draws GeoJSON regions), rather than implying feature parity with Mapbox"
       ],
       "files": []
+    },
+    {
+      "id": 18,
+      "prompt": "What's the chart that looks like stained glass, where bigger pieces mean bigger numbers?",
+      "expected_output": "Convex treemap, also called a Voronoi treemap: TreemapChart with layout=\"convex\".",
+      "files": [],
+      "expectations": [
+        "Names it a convex treemap and mentions Voronoi treemap as the common name",
+        "Points to `TreemapChart layout=\"convex\"` from `@bklit/treemap-chart`",
+        "Does not answer with a Voronoi hover layer or nearest-point hover"
+      ]
     }
   ]
 }
