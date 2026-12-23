@@ -4,7 +4,11 @@ import { usePathname } from "next/navigation";
 import type { ReactNode } from "react";
 import { useEffect } from "react";
 import { ChartNav } from "@/components/charts/chart-nav";
-import { chartLabels, isChartSlug } from "@/components/charts/chart-slugs";
+import {
+  chartLabels,
+  isChartSlug,
+  validChartSlugs,
+} from "@/components/charts/chart-slugs";
 import { drawGallery } from "@/components/design/plotter/fields";
 import { Plotter } from "@/components/design/plotter/plotter";
 import {
@@ -12,6 +16,7 @@ import {
   SitePageHeader,
   siteContainerClassName,
 } from "@/components/design/site-chrome";
+import { chartExampleCount, chartsHubHeading } from "@/lib/chart-gallery-copy";
 
 /**
  * Page heading for the gallery route. Each chart page gets its own H1
@@ -21,9 +26,8 @@ function galleryHeading(pathname: string | null) {
   const slug = pathname?.split("/")[2] ?? "";
   if (!isChartSlug(slug)) {
     return {
-      title: "React Chart Examples",
-      description:
-        "Copy-paste examples for every Bklit UI chart, built for React and shadcn/ui. Preview each one live, copy the code or open it in Studio.",
+      title: chartsHubHeading,
+      description: `${chartExampleCount} animated, interactive examples across ${validChartSlugs.length} chart types. Pick a type, try the variants, then copy the code or install it with the shadcn CLI.`,
     };
   }
   const label = chartLabels[slug];
@@ -45,7 +49,7 @@ export default function ChartsLayout({ children }: { children: ReactNode }) {
   const heading = galleryHeading(pathname);
 
   return (
-    <div className="flex flex-1 flex-col">
+    <main className="flex flex-1 flex-col">
       <SitePageHeader
         description={heading.description}
         illustration={pathname === "/charts" && <Plotter draw={drawGallery} />}
@@ -58,6 +62,6 @@ export default function ChartsLayout({ children }: { children: ReactNode }) {
         </section>
         {children}
       </div>
-    </div>
+    </main>
   );
 }

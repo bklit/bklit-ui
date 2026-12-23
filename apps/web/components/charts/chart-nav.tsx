@@ -23,6 +23,7 @@ const chartTypes = [
   { label: "Line Chart", slug: "line-chart" },
   { label: "Live Line Chart", slug: "live-line-chart" },
   { label: "Pie Chart", slug: "pie-chart" },
+  { label: "Profit/Loss Line", slug: "profit-loss-line" },
   { label: "Radar Chart", slug: "radar-chart" },
   { label: "Radial Chart", slug: "radial-chart" },
   { label: "Ring Chart", slug: "ring-chart" },
@@ -45,7 +46,10 @@ export function ChartNav() {
 
   return (
     <HorizontalScrollArea scrollClassName="snap-x snap-mandatory scroll-px-4">
-      <nav className="flex w-max min-w-full gap-1 rounded-xl bg-muted/72 p-1">
+      <nav
+        aria-label="Chart types"
+        className="flex w-max min-w-full gap-1 rounded-xl bg-muted/72 p-1"
+      >
         {chartTypes.map((chart) => {
           const href = `/charts/${chart.slug}`;
           const isActive = pathname === href;
