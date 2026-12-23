@@ -19,6 +19,7 @@ import {
   useChartDataOverride,
 } from "../chart-data-override";
 import { ParentSize } from "../chart-parent-size";
+import { useResolvedChartChildren } from "../use-resolved-chart-children";
 import { ChoroplethBackground as ChoroplethBackgroundLayer } from "./choropleth-background";
 import {
   ChoroplethCameraContext,
@@ -830,8 +831,9 @@ export function ChoroplethChart({
   zoomTransition,
   perspective,
   className = "",
-  children,
+  children: childrenProp,
 }: ChoroplethChartProps) {
+  const children = useResolvedChartChildren(childrenProp);
   const { data } = useChartDataOverride(
     "ChoroplethChart",
     { data: dataProp },

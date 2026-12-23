@@ -1,3 +1,5 @@
+"use client";
+
 import type { ReactNode, SVGProps } from "react";
 
 /**
@@ -232,3 +234,25 @@ export function GradientTealBlue({
 }: LinearGradientProps) {
   return <LinearGradient from={from} to={to} {...restProps} />;
 }
+
+LinearGradient.displayName = "LinearGradient";
+
+RadialGradient.displayName = "RadialGradient";
+
+GradientDarkgreenGreen.displayName = "GradientDarkgreenGreen";
+
+GradientLightgreenGreen.displayName = "GradientLightgreenGreen";
+
+GradientOrangeRed.displayName = "GradientOrangeRed";
+
+GradientPinkBlue.displayName = "GradientPinkBlue";
+
+GradientPinkRed.displayName = "GradientPinkRed";
+
+GradientPurpleOrange.displayName = "GradientPurpleOrange";
+
+GradientPurpleTeal.displayName = "GradientPurpleTeal";
+
+GradientSteelPurple.displayName = "GradientSteelPurple";
+
+GradientTealBlue.displayName = "GradientTealBlue";

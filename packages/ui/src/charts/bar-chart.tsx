@@ -54,6 +54,7 @@ import { BarLoadingSkeleton } from "./loading-sweep";
 import { localPoint } from "./local-point";
 import { useReferenceAreaConfigs } from "./reference-area-config";
 import { useAnimatedYDomains } from "./use-animated-y-domains";
+import { useResolvedChartChildren } from "./use-resolved-chart-children";
 import { useScheduledTooltip } from "./use-scheduled-tooltip";
 import {
   buildYScalesForLines,
@@ -854,13 +855,14 @@ export function BarChart({
   stacked = false,
   stackGap = 0,
   squareSnap,
-  children,
+  children: childrenProp,
   onPhaseChange,
   status = "ready",
   loadingFill,
   yDomainTween = true,
   yDomainTweenDuration = DEFAULT_Y_DOMAIN_TWEEN_MS,
 }: BarChartProps) {
+  const children = useResolvedChartChildren(childrenProp);
   const { data } = useChartDataOverride("BarChart", {
     data: dataProp,
   });

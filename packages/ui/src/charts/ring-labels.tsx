@@ -1,6 +1,6 @@
 "use client";
 
-import { m, useReducedMotion, useTransform } from "motion/react";
+import { m, useTransform } from "motion/react";
 import { memo } from "react";
 import { arcStartLabelLayout } from "./arc-geometry";
 import {
@@ -10,6 +10,7 @@ import {
   useRingStable,
 } from "./ring-context";
 import { useEnterComplete } from "./use-enter-complete";
+import { useHydratedReducedMotion } from "./use-hydrated-reduced-motion";
 import { useMountProgress } from "./use-mount-progress";
 
 export interface RingLabelsProps {
@@ -111,7 +112,7 @@ export const RingLabels = memo(function RingLabels({
     getColor,
     geometryScrubbing,
   } = useRingStable();
-  const reducedMotion = useReducedMotion() ?? false;
+  const reducedMotion = useHydratedReducedMotion();
 
   const fontSize =
     fontSizeProp ?? Math.min(12, Math.max(9, (strokeWidth + ringGap) * 0.6));

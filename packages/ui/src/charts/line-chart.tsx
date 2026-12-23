@@ -35,6 +35,7 @@ import {
   TimeSeriesChartInner,
   timeSeriesChartHasRoom,
 } from "./time-series-chart-shell";
+import { useResolvedChartChildren } from "./use-resolved-chart-children";
 
 export interface LineChartProps {
   /** Data array - each item should have a date field and numeric values */
@@ -179,8 +180,9 @@ export function LineChart({
   yScaleDomainMax,
   style,
   onPhaseChange,
-  children,
+  children: childrenProp,
 }: LineChartProps) {
+  const children = useResolvedChartChildren(childrenProp);
   const { data } = useChartDataOverride("LineChart", {
     data: dataProp,
   });

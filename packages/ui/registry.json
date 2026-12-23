@@ -1262,6 +1262,11 @@
           "path": "src/charts/dither/dither-core.ts",
           "type": "registry:component",
           "target": "components/charts/dither/dither-core.ts"
+        },
+        {
+          "path": "src/charts/use-resolved-chart-children.ts",
+          "type": "registry:component",
+          "target": "components/charts/use-resolved-chart-children.ts"
         }
       ]
     },
@@ -1457,6 +1462,11 @@
           "path": "src/charts/dither/dither-core.ts",
           "type": "registry:component",
           "target": "components/charts/dither/dither-core.ts"
+        },
+        {
+          "path": "src/charts/use-resolved-chart-children.ts",
+          "type": "registry:component",
+          "target": "components/charts/use-resolved-chart-children.ts"
         }
       ]
     },
@@ -1591,6 +1601,11 @@
           "path": "src/charts/chart-loading-label.tsx",
           "type": "registry:component",
           "target": "components/charts/chart-loading-label.tsx"
+        },
+        {
+          "path": "src/charts/use-resolved-chart-children.ts",
+          "type": "registry:component",
+          "target": "components/charts/use-resolved-chart-children.ts"
         }
       ]
     },
@@ -1890,6 +1905,11 @@
           "path": "src/charts/scatter-jitter.ts",
           "type": "registry:component",
           "target": "components/charts/scatter-jitter.ts"
+        },
+        {
+          "path": "src/charts/use-resolved-chart-children.ts",
+          "type": "registry:component",
+          "target": "components/charts/use-resolved-chart-children.ts"
         }
       ]
     },
@@ -1934,6 +1954,11 @@
           "path": "src/charts/live-y-axis.tsx",
           "type": "registry:component",
           "target": "components/charts/live-y-axis.tsx"
+        },
+        {
+          "path": "src/charts/use-resolved-chart-children.ts",
+          "type": "registry:component",
+          "target": "components/charts/use-resolved-chart-children.ts"
         }
       ]
     },
@@ -1976,6 +2001,11 @@
           "path": "src/charts/candlestick.tsx",
           "type": "registry:component",
           "target": "components/charts/candlestick.tsx"
+        },
+        {
+          "path": "src/charts/use-resolved-chart-children.ts",
+          "type": "registry:component",
+          "target": "components/charts/use-resolved-chart-children.ts"
         }
       ]
     },
@@ -2043,6 +2073,16 @@
           "path": "src/charts/polar-frame-context.ts",
           "type": "registry:component",
           "target": "components/charts/polar-frame-context.ts"
+        },
+        {
+          "path": "src/charts/use-resolved-chart-children.ts",
+          "type": "registry:component",
+          "target": "components/charts/use-resolved-chart-children.ts"
+        },
+        {
+          "path": "src/charts/chart-child-passthrough.ts",
+          "type": "registry:component",
+          "target": "components/charts/chart-child-passthrough.ts"
         }
       ]
     },
@@ -2162,6 +2202,21 @@
           "path": "src/charts/polar-frame-context.ts",
           "type": "registry:component",
           "target": "components/charts/polar-frame-context.ts"
+        },
+        {
+          "path": "src/charts/use-resolved-chart-children.ts",
+          "type": "registry:component",
+          "target": "components/charts/use-resolved-chart-children.ts"
+        },
+        {
+          "path": "src/charts/use-hydrated-reduced-motion.ts",
+          "type": "registry:component",
+          "target": "components/charts/use-hydrated-reduced-motion.ts"
+        },
+        {
+          "path": "src/charts/chart-child-passthrough.ts",
+          "type": "registry:component",
+          "target": "components/charts/chart-child-passthrough.ts"
         }
       ]
     },
@@ -2276,6 +2331,16 @@
           "path": "src/charts/visx-pattern.tsx",
           "type": "registry:component",
           "target": "components/charts/visx-pattern.tsx"
+        },
+        {
+          "path": "src/charts/use-resolved-chart-children.ts",
+          "type": "registry:component",
+          "target": "components/charts/use-resolved-chart-children.ts"
+        },
+        {
+          "path": "src/charts/chart-child-passthrough.ts",
+          "type": "registry:component",
+          "target": "components/charts/chart-child-passthrough.ts"
         }
       ]
     },
@@ -2342,6 +2407,16 @@
           "path": "src/charts/chart-center-typography.ts",
           "type": "registry:component",
           "target": "components/charts/chart-center-typography.ts"
+        },
+        {
+          "path": "src/charts/use-resolved-chart-children.ts",
+          "type": "registry:component",
+          "target": "components/charts/use-resolved-chart-children.ts"
+        },
+        {
+          "path": "src/charts/chart-child-passthrough.ts",
+          "type": "registry:component",
+          "target": "components/charts/chart-child-passthrough.ts"
         }
       ]
     },
@@ -2569,6 +2644,16 @@
           "path": "src/charts/choropleth/index.ts",
           "type": "registry:component",
           "target": "components/charts/choropleth/index.ts"
+        },
+        {
+          "path": "src/charts/use-resolved-chart-children.ts",
+          "type": "registry:component",
+          "target": "components/charts/use-resolved-chart-children.ts"
+        },
+        {
+          "path": "src/charts/chart-child-passthrough.ts",
+          "type": "registry:component",
+          "target": "components/charts/chart-child-passthrough.ts"
         }
       ]
     },
@@ -2635,6 +2720,16 @@
           "path": "src/charts/chart-scale.ts",
           "type": "registry:component",
           "target": "components/charts/chart-scale.ts"
+        },
+        {
+          "path": "src/charts/use-resolved-chart-children.ts",
+          "type": "registry:component",
+          "target": "components/charts/use-resolved-chart-children.ts"
+        },
+        {
+          "path": "src/charts/chart-child-passthrough.ts",
+          "type": "registry:component",
+          "target": "components/charts/chart-child-passthrough.ts"
         }
       ]
     },
@@ -2795,6 +2890,16 @@
           "path": "src/charts/gantt/index.ts",
           "type": "registry:component",
           "target": "components/charts/gantt/index.ts"
+        },
+        {
+          "path": "src/charts/use-resolved-chart-children.ts",
+          "type": "registry:component",
+          "target": "components/charts/use-resolved-chart-children.ts"
+        },
+        {
+          "path": "src/charts/chart-child-passthrough.ts",
+          "type": "registry:component",
+          "target": "components/charts/chart-child-passthrough.ts"
         }
       ]
     },
@@ -2912,6 +3017,16 @@
           "path": "src/charts/sunburst-data.ts",
           "type": "registry:component",
           "target": "components/charts/sunburst-data.ts"
+        },
+        {
+          "path": "src/charts/use-resolved-chart-children.ts",
+          "type": "registry:component",
+          "target": "components/charts/use-resolved-chart-children.ts"
+        },
+        {
+          "path": "src/charts/chart-child-passthrough.ts",
+          "type": "registry:component",
+          "target": "components/charts/chart-child-passthrough.ts"
         }
       ]
     },

@@ -27,6 +27,7 @@ import React, {
 } from "react";
 import { cn } from "@/lib/utils";
 import { useElementSize } from "../chart-parent-size";
+import { useResolvedChartChildren } from "../use-resolved-chart-children";
 import {
   type GlobeApi,
   GlobeApiContext,
@@ -333,8 +334,9 @@ export function GlobeChart({
   zoomMax: zoomMaxProp = 8,
   ariaLabel = "World map",
   className,
-  children,
+  children: childrenProp,
 }: GlobeChartProps) {
+  const children = useResolvedChartChildren(childrenProp);
   const globeSize = globeSizeProp > 0 ? globeSizeProp : 0.9;
   const zoomMin = Math.max(0.1, zoomMinProp);
   const zoomMax = Math.max(zoomMin, zoomMaxProp);

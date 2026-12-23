@@ -1,3 +1,5 @@
+"use client";
+
 /**
  * Ported from @visx/pattern 4.0.0 (https://github.com/airbnb/visx).
  * MIT License — Copyright (c) 2017-2018 Harrison Shoff. See ./LICENSE-visx-pattern.
@@ -84,3 +86,5 @@ export function Circles({
     </Pattern>
   );
 }
+
+Circles.displayName = "PatternCircles";

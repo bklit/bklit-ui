@@ -31,6 +31,7 @@ import {
   SunburstProvider,
 } from "./sunburst-context";
 import type { SunburstNode } from "./sunburst-data";
+import { useResolvedChartChildren } from "./use-resolved-chart-children";
 
 export type { ArcDatum, Focus } from "./sunburst";
 export type { SunburstNode } from "./sunburst-data";
@@ -140,8 +141,9 @@ const SunburstChartCore = memo(function SunburstChartCore({
   padding: paddingProp,
   enterTransition,
   enterStaggerScale = 1,
-  children,
+  children: childrenProp,
 }: SunburstChartProps) {
+  const children = useResolvedChartChildren(childrenProp);
   const fullRadius = size / 2;
   const containerRef = useRef<HTMLDivElement>(null);
   const { arcs, maxDepth, focusById, rootId } = useMemo(

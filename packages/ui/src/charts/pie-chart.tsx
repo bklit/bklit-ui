@@ -27,6 +27,7 @@ import {
   PieProvider,
 } from "./pie-context";
 import { type PolarFrame, PolarFrameContext } from "./polar-frame-context";
+import { useResolvedChartChildren } from "./use-resolved-chart-children";
 
 /** Default hover offset in pixels */
 export const DEFAULT_HOVER_OFFSET = 10;
@@ -470,8 +471,9 @@ export function PieChart({
   enterTransition,
   enterStaggerScale = 1,
   geometryScrubbing = false,
-  children,
+  children: childrenProp,
 }: PieChartProps) {
+  const children = useResolvedChartChildren(childrenProp);
   const { data } = useChartDataOverride("PieChart", {
     data: dataProp,
   });
