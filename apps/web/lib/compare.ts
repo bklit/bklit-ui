@@ -1132,7 +1132,7 @@ export function RevenueChart() {
       {
         question: "Can I use Bklit UI without Material UI?",
         answer:
-          "Yes. Bklit charts need React and Tailwind CSS, not Material UI. See the [installation guide](/docs/installation).",
+          "Yes. Bklit charts only need React. Copy them in with [the CLI](/docs/installation) if you use Tailwind CSS, or install the [npm package](/docs/npm-package) (beta) if you don't.",
       },
     ],
   },

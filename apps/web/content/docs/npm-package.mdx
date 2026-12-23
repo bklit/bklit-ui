@@ -1,0 +1,109 @@
+---
+title: npm package
+seoTitle: React Charts without Tailwind CSS or shadcn/ui
+description: Install @bklit/ui to use Bklit UI's animated React charts with plain CSS, CSS Modules, StyleX or Tailwind CSS. No shadcn/ui needed.
+---
+
+`@bklit/ui` is every Bklit UI web chart as one npm package, with its own stylesheet. Use it in React projects **without Tailwind CSS or shadcn/ui**, or when you'd rather update a dependency than own the chart's source.
+
+It has the same components and props as the charts you copy in. The package is in **beta**, so the API may still change between versions.
+
+## Package or source?
+
+| | [Copied source](/docs/installation) | `@bklit/ui` |
+| --- | --- | --- |
+| Install with | `npx shadcn@latest add` or `npx @bklit/add` | `npm install @bklit/ui@beta` |
+| Needs Tailwind CSS | Yes | No |
+| Edit the chart's code | Yes, it's in your project | No, use props and CSS |
+| Get updates | Run `add` again and review the changes | Update the package |
+| Import from | `@/components/charts/…` | `@bklit/ui` |
+
+If you use Tailwind CSS and want to change how a chart works, copy the source. Otherwise, use the package.
+
+## Install
+
+<PackageManagerTabs name="__deps:@bklit/ui@beta" />
+
+It needs React 18 or 19.
+
+## Add the styles
+
+Import the stylesheet once, before your own styles. In Next.js that's `app/layout.tsx`, and in Vite `src/main.tsx`:
+
+```tsx
+import "@bklit/ui/styles.css";
+```
+
+Its class names start with `bk`, so they can't clash with yours, and it doesn't change the rest of your page.
+
+## Use a chart
+
+Import everything from `@bklit/ui`:
+
+```tsx title="revenue-chart.tsx"
+"use client";
+
+import { Area, AreaChart, ChartTooltip, Grid, XAxis } from "@bklit/ui";
+
+const data = [
+  { date: new Date("2026-01-01T12:00:00Z"), revenue: 12000 },
+  { date: new Date("2026-01-02T12:00:00Z"), revenue: 13500 },
+  { date: new Date("2026-01-03T12:00:00Z"), revenue: 11000 },
+];
+
+export function RevenueChart() {
+  return (
+    <AreaChart data={data}>
+      <Grid horizontal />
+      <Area dataKey="revenue" />
+      <XAxis />
+      <ChartTooltip />
+    </AreaChart>
+  );
+}
+```
+
+The [component docs](/docs/components) and [chart examples](/charts) work with the package too. Change their `@/components/charts/…` imports to `@bklit/ui`.
+
+## Style the charts
+
+Pass `className` or `style` to a chart, from CSS Modules, StyleX or anything else. Colors are CSS variables, so set the ones you want to change:
+
+```css
+:root {
+  --chart-1: #6366f1;
+  --chart-2: #f59e0b;
+  --chart-grid: #e5e7eb;
+  --bklit-foreground: #111827;
+}
+```
+
+| Variables | What they color |
+| --- | --- |
+| `--chart-1` to `--chart-5` | Series |
+| `--chart-grid`, `--chart-label`, `--chart-crosshair` | Grid, axis labels and crosshair |
+| `--chart-tooltip-background`, `--chart-tooltip-foreground` | Tooltip |
+| `--bklit-foreground`, `--bklit-muted-foreground`, `--bklit-border` | Text and borders |
+
+[Theming](/docs/theming) covers the chart variables and ready-made palettes.
+
+## Dark mode
+
+Charts are light by default. They turn dark inside an element with the class `dark` or `data-theme="dark"`, and with the attributes that MUI and Mantine set.
+
+To follow the system setting instead, add the class `bklit-system` to your `<html>` element.
+
+## With Tailwind CSS 4
+
+Use the other stylesheet, so your utility classes can override the chart's defaults:
+
+```css title="globals.css"
+@import "tailwindcss";
+@import "@bklit/ui/tailwind.css";
+```
+
+If your project has shadcn/ui colors such as `--border` and `--popover`, the charts use them. With Tailwind CSS 3, import `styles.css` instead.
+
+## Bundle size
+
+The stylesheet is about 7 KB gzipped. You only ship the charts you import: a line chart adds about 100 KB of JavaScript gzipped and a pie chart about 66 KB, including [Motion](https://motion.dev), which many React apps already use.

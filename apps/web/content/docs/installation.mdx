@@ -1,17 +1,19 @@
 ---
 title: Installation
 seoTitle: Install React Charts with or without shadcn/ui
-description: Add Bklit UI React charts to Next.js, Vite or any React app with Tailwind CSS in one command, with or without shadcn/ui.
+description: Add Bklit UI React charts to Next.js, Vite or any React app in one command, with or without shadcn/ui and Tailwind CSS.
 ---
 
 Add a chart to your React app with one command. You can use the [shadcn CLI](https://ui.shadcn.com/docs/cli) or the Bklit CLI, and **your project doesn't need to use shadcn/ui already**. Each chart is copied into your project as source code, along with the few dependencies it needs (such as d3 and Motion), so there is no chart package to keep up to date.
+
+**Not using Tailwind CSS?** Install the charts as an [npm package](/docs/npm-package) instead (beta). It brings its own CSS.
 
 Building a mobile app? See [React Native](/docs/react-native) for charts that run in Expo.
 
 ## What you need
 
 - **React**, in any setup: Next.js, Vite, React Router, TanStack Start and more.
-- **[Tailwind CSS](https://tailwindcss.com/docs/installation)**, which styles the charts.
+- **[Tailwind CSS](https://tailwindcss.com/docs/installation)**, which styles the charts. Without it, use the [npm package](/docs/npm-package).
 - **The `@/` import alias.** `create-next-app` sets it up by default. In Vite, [add it to your config](https://ui.shadcn.com/docs/installation/vite).
 
 ## Install a chart
@@ -27,7 +29,8 @@ Both CLIs add the same files. They copy the chart into `components/charts`, add 
 | Your project | Use |
 | --- | --- |
 | Already uses shadcn/ui | Either one |
-| Doesn't use shadcn/ui | The Bklit CLI |
+| Uses Tailwind CSS without shadcn/ui | The Bklit CLI |
+| Doesn't use Tailwind CSS | Neither, install the [npm package](/docs/npm-package) |
 
 The Bklit CLI runs the shadcn CLI for you. If your project has no `components.json`, it asks before setting one up, which also adds theme colours to your CSS, `lib/utils.ts` and a button component. You don't have to use any shadcn/ui components.
 

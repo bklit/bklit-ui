@@ -34,6 +34,25 @@ Ask the user to run this in the project root (do not run it yourself), then cont
 npx @bklit/add line-chart --yes
 ```
 
+## Without Tailwind CSS
+
+If the project doesn't use Tailwind CSS, don't add it just for a chart. Use the npm package (beta), which has the same components and props:
+
+Ask the user to run this in the project root (do not run it yourself), then continue once they confirm:
+
+```bash
+npm install @bklit/ui@beta
+```
+
+```tsx
+import "@bklit/ui/styles.css"; // once, before the app's own styles
+import { Line, LineChart, XAxis } from "@bklit/ui";
+```
+
+Check `package.json` first: if `@bklit/ui` is already a dependency, import from it and don't copy charts in as well. Style it with `className`, `style` and the `--chart-*` variables; the source isn't in the project to edit.
+
+## How the source install works
+
 The CLI resolves `registryDependencies` (`@bklit/chart-context`, `@bklit/grid`, `@bklit/x-axis`, `@bklit/chart-tooltip`, …) and npm dependencies (`d3-*`, `motion`, `@number-flow/react`, …). Don't pre-install or pin these by hand unless resolving a real conflict.
 
 ## Where files land
