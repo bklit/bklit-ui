@@ -7,6 +7,22 @@ const RUNNERS = {
   bun: ["bunx"],
 };
 
+const INSTALLERS = {
+  npm: "npm install",
+  pnpm: "pnpm add",
+  yarn: "yarn add",
+  bun: "bun add",
+};
+
+/** The command that installs the charts as a package, for projects without Tailwind. */
+export function packageCommand(userAgent = "") {
+  const [name] = userAgent.split("/");
+  const install = Object.hasOwn(INSTALLERS, name)
+    ? INSTALLERS[name]
+    : INSTALLERS.npm;
+  return `${install} @bklit/ui@beta`;
+}
+
 /** Run shadcn with the package manager that ran us: `pnpm dlx @bklit/add` uses pnpm. */
 export function runnerFor(userAgent = "") {
   const [name, version = ""] = userAgent.split(" ")[0].split("/");

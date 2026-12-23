@@ -7,12 +7,17 @@ import { parseAddArgs } from "../src/cli.js";
 import { groupItems, resolveName } from "../src/registry.js";
 import { reportAdd } from "../src/report.js";
 import { ensureSetup } from "../src/setup.js";
-import { initCommand, run, shadcnCommand } from "../src/shadcn.js";
+import {
+  initCommand,
+  packageCommand,
+  run,
+  shadcnCommand,
+} from "../src/shadcn.js";
 
 const UNKNOWN_ALL = /Unknown option --all/;
 const NEEDS_FOLDER = /needs a folder/;
 const NO_PACKAGE = /No package.json/;
-const NO_TAILWIND = /Tailwind CSS/;
+const NO_TAILWIND = /Tailwind CSS[\s\S]*pnpm add @bklit\/ui@beta/;
 const NEEDS_YES = /--yes/;
 const DRY_RUN = /without --dry-run/;
 const names = ["area-chart", "bar-chart", "sankey-chart", "sparkline"];
@@ -98,7 +103,10 @@ test("explains what's missing instead of adding nothing", async () => {
   await assert.rejects(ensureSetup(["--cwd", empty, "--yes"]), NO_PACKAGE);
 
   const plain = await project({ "package.json": { dependencies: {} } });
-  await assert.rejects(ensureSetup(["-c", plain, "--yes"]), NO_TAILWIND);
+  await assert.rejects(
+    ensureSetup(["-c", plain, "--yes"], "pnpm/9.0.0 npm/?"),
+    NO_TAILWIND
+  );
 
   const tailwind = await project({
     "package.json": { devDependencies: { tailwindcss: "4" } },
@@ -118,6 +126,11 @@ test("sets up shadcn in the same folder and package manager", () => {
     initCommand("apps/web", "pnpm/9.0.0").join(" "),
     "pnpm dlx shadcn@latest init --yes --defaults --cwd apps/web"
   );
+});
+
+test("suggests the package with the package manager in use", () => {
+  assert.equal(packageCommand("bun/1.2.0"), "bun add @bklit/ui@beta");
+  assert.equal(packageCommand(), "npm install @bklit/ui@beta");
 });
 
 test("reports names and version, unless turned off", async () => {

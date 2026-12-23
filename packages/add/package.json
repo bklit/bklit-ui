@@ -1,6 +1,6 @@
 {
   "name": "@bklit/add",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "description": "Add Bklit UI charts to your React project with one command.",
   "keywords": [
     "bklit",

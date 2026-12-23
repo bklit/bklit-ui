@@ -1,0 +1,77 @@
+# Publish @bklit/ui or @bklit/add to npm, from Actions > Publish to npm > Run workflow.
+#
+# Bump the version in the package's package.json and merge that first. There is
+# no npm token: each package trusts this workflow, by file name, under
+# npmjs.com > package > Settings > Trusted publishing. Renaming this file breaks that.
+name: Publish to npm
+
+on:
+  workflow_dispatch:
+    inputs:
+      package:
+        description: "Package to publish"
+        type: choice
+        required: true
+        options:
+          - "@bklit/ui"
+          - "@bklit/add"
+      dry_run:
+        description: "Build, test and show the contents without publishing"
+        type: boolean
+        default: true
+
+concurrency:
+  group: publish-npm
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  publish:
+    name: Publish
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      id-token: write # Lets npm check that this workflow is publishing.
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          # Trusted publishing needs Node 22.14+ and npm 11.5.1+.
+          node-version: 24
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Test
+        env:
+          PACKAGE: ${{ inputs.package }}
+        run: pnpm --filter "$PACKAGE" test
+
+      - name: Publish
+        env:
+          PACKAGE: ${{ inputs.package }}
+          DRY_RUN: ${{ inputs.dry_run && '--dry-run' || '' }}
+        run: |
+          case "$PACKAGE" in
+            @bklit/ui) cd packages/npm-ui ;;
+            @bklit/add) cd packages/add ;;
+          esac
+          version=$(node -p "require('./package.json').version")
+          # 0.2.0-beta.1 goes out as "beta", 0.2.0 as "latest".
+          case "$version" in
+            *-*) tag=beta ;;
+            *) tag=latest ;;
+          esac
+          echo "$PACKAGE@$version as $tag $DRY_RUN" >> "$GITHUB_STEP_SUMMARY"
+          npm publish --tag "$tag" $DRY_RUN
