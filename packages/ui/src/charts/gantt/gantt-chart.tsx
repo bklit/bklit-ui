@@ -35,6 +35,7 @@ import {
 } from "react";
 import { cn } from "@/lib/utils";
 import { toValidDate } from "../date-ranges";
+import { useResolvedChartChildren } from "../use-resolved-chart-children";
 import {
   GanttContext,
   type GanttContextValue,
@@ -870,9 +871,10 @@ export function GanttChart<T extends Record<string, unknown>>({
   groupKey,
   className,
   style,
-  children,
+  children: childrenProp,
   ...rest
 }: GanttChartProps<T>) {
+  const children = useResolvedChartChildren(childrenProp);
   // Only read in effects (viewport tweens). The intro is made hydration-safe
   // by `MotionConfig reducedMotion="user"` below, not by a render-time check.
   const reduceMotion = useReducedMotion() === true;

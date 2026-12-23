@@ -28,6 +28,7 @@ import {
   resolveScatterJitterConfig,
   type ScatterJitter,
 } from "./scatter-jitter";
+import { useResolvedChartChildren } from "./use-resolved-chart-children";
 
 export interface ScatterChartProps {
   /** Data array — each item should have a date field and numeric values */
@@ -197,13 +198,14 @@ export function ScatterChart({
   revealSignature,
   aspectRatio = "2 / 1",
   className = "",
-  children,
+  children: childrenProp,
   jitter: jitterProp,
   formatXLabel,
   onPhaseChange,
   yDomainTween = true,
   yDomainTweenDuration = DEFAULT_Y_DOMAIN_TWEEN_MS,
 }: ScatterChartProps) {
+  const children = useResolvedChartChildren(childrenProp);
   const { data } = useChartDataOverride("ScatterChart", {
     data: dataProp,
   });

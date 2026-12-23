@@ -46,6 +46,7 @@ import {
   TimeSeriesChartInner,
   timeSeriesChartHasRoom,
 } from "./time-series-chart-shell";
+import { useResolvedChartChildren } from "./use-resolved-chart-children";
 import { normalizeYAxisId } from "./y-axis-scales";
 import {
   computeDivergingStackOffsets,
@@ -342,7 +343,7 @@ export function ComposedChart({
   aspectRatio = "2 / 1",
   className = "",
   style,
-  children,
+  children: childrenProp,
   barSize,
   maxBarSize,
   barGap = 4,
@@ -360,6 +361,7 @@ export function ComposedChart({
   yDomains,
   onPhaseChange,
 }: ComposedChartProps) {
+  const children = useResolvedChartChildren(childrenProp);
   const { data } = useChartDataOverride("ComposedChart", {
     data: dataProp,
   });

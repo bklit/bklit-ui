@@ -93,6 +93,8 @@ export type {
   GaugeRulerPosition,
 } from "./gauge-dial";
 
+import { useResolvedChartChildren } from "./use-resolved-chart-children";
+
 /** Arc track drawing: discrete notches, one rounded stroke, or nothing. */
 export type GaugeArcStyle = "notches" | "solid" | "none";
 
@@ -329,9 +331,10 @@ function useGaugeFillState(props: GaugeInnerProps) {
     activeFill,
     inactiveFillOpacity,
     activeFillOpacity,
-    children,
+    children: childrenProp,
     totalNotches = 40,
   } = props;
+  const children = useResolvedChartChildren(childrenProp);
 
   const themeActiveGradientId = `gauge-theme-active-${useId().replace(/:/g, "")}`;
   const defsChildren = useMemo(

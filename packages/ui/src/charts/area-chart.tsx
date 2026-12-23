@@ -41,6 +41,7 @@ import {
   TimeSeriesChartInner,
   timeSeriesChartHasRoom,
 } from "./time-series-chart-shell";
+import { useResolvedChartChildren } from "./use-resolved-chart-children";
 import { normalizeYAxisId } from "./y-axis-scales";
 
 export interface AreaChartProps {
@@ -187,8 +188,9 @@ export function AreaChart({
   stacked = false,
   stackOffset = "none",
   onPhaseChange,
-  children,
+  children: childrenProp,
 }: AreaChartProps) {
+  const children = useResolvedChartChildren(childrenProp);
   const { data } = useChartDataOverride("AreaChart", {
     data: dataProp,
   });

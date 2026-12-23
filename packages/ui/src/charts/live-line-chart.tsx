@@ -35,6 +35,7 @@ import { DEFAULT_CHART_LIFECYCLE } from "./chart-phase";
 import type { LiveLineProps } from "./live-line";
 import { localPoint } from "./local-point";
 import { useReferenceAreaConfigs } from "./reference-area-config";
+import { useResolvedChartChildren } from "./use-resolved-chart-children";
 import { wrapSingleYScale } from "./y-axis-scales";
 
 // ---------------------------------------------------------------------------
@@ -674,10 +675,11 @@ export function LiveLineChart({
   lerpSpeed = LERP_SPEED,
   margin: marginProp,
   paused = false,
-  children,
+  children: childrenProp,
   className,
   style,
 }: LiveLineChartProps) {
+  const children = useResolvedChartChildren(childrenProp);
   const containerRef = useRef<HTMLDivElement>(null);
   const margin = useStableMargin({ ...DEFAULT_MARGIN, ...marginProp });
 

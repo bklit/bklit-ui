@@ -45,6 +45,7 @@ import {
 import { useReferenceAreaConfigs } from "./reference-area-config";
 import { useAnimatedYDomains } from "./use-animated-y-domains";
 import { useChartInteraction } from "./use-chart-interaction";
+import { useResolvedChartChildren } from "./use-resolved-chart-children";
 import { DEFAULT_Y_AXIS_ID, wrapSingleYScale } from "./y-axis-scales";
 import type { YDomain } from "./y-domain-utils";
 
@@ -470,10 +471,11 @@ export function CandlestickChart({
   candleWidth,
   xDomain,
   xDomainSlotCount,
-  children,
+  children: childrenProp,
   yDomainTween = true,
   yDomainTweenDuration = DEFAULT_Y_DOMAIN_TWEEN_MS,
 }: CandlestickChartProps) {
+  const children = useResolvedChartChildren(childrenProp);
   const { data } = useChartDataOverride("CandlestickChart", {
     data: dataProp,
   });

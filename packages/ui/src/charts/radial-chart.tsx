@@ -40,6 +40,7 @@ import {
   radialWedgePath,
   TAU,
 } from "./radial-geometry";
+import { useResolvedChartChildren } from "./use-resolved-chart-children";
 
 // ---------------------------------------------------------------------------
 // Types
@@ -654,8 +655,9 @@ export function RadialChart({
   onHoverChange,
   maxWidth = 640,
   className,
-  children,
+  children: childrenProp,
 }: RadialChartProps) {
+  const children = useResolvedChartChildren(childrenProp);
   const { data } = useChartDataOverride("RadialChart", {
     data: dataProp,
   });

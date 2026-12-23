@@ -26,6 +26,7 @@ import {
   ringCssVars,
 } from "./ring-context";
 import { RING_GRID_PADDING } from "./ring-grid";
+import { useResolvedChartChildren } from "./use-resolved-chart-children";
 
 export interface RingChartProps {
   /** Data array - each item represents a ring */
@@ -477,8 +478,9 @@ export function RingChart({
   enterTransition,
   enterStaggerScale = 1,
   geometryScrubbing = false,
-  children,
+  children: childrenProp,
 }: RingChartProps) {
+  const children = useResolvedChartChildren(childrenProp);
   const { data } = useChartDataOverride("RingChart", {
     data: dataProp,
   });

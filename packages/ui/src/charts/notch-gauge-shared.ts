@@ -41,6 +41,7 @@ function isDefsComponent(child: ReactElement): boolean {
     (child.type as { name?: string })?.name ||
     "";
   return (
+    child.type === "defs" ||
     typeLabel.includes("Gradient") ||
     typeLabel.includes("Pattern") ||
     typeLabel === "LinearGradient" ||
