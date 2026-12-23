@@ -1,11 +1,13 @@
-![hero](https://github.com/bklit/bklit-ui/blob/main/apps/web/app/opengraph-image.png?raw=true)
-
+![Bklit UI charts](https://github.com/bklit/bklit-ui/blob/main/apps/web/app/opengraph-image.png?raw=true)
 
 <br />
 <p align="center">
-<img alt="vercel-oss 2" src="https://github.com/user-attachments/assets/e6cd5d4c-7707-4271-96cb-10122d193048" />
+<picture>
+<source media="(prefers-color-scheme: dark)" srcset="apps/web/public/readme/vercel-oss-dark.svg" />
+<img alt="Vercel OSS Program" src="apps/web/public/readme/vercel-oss-light.svg" />
+</picture>
 </p>
-</br>
+<br />
 <p align="center">
     Open-source, animated chart components for <strong>React</strong> (shadcn/ui) and <strong>React Native</strong> (Expo, beta). Copy them into your app, then customize and extend them.
     <br />
@@ -16,9 +18,7 @@
     <a href="https://x.com/uixmat"><img src="https://www.shieldcn.dev/x/follow/uixmat.svg?variant=branded&size=xs&theme=zinc" alt="X Follow" /></a>
     <a href="https://skills.sh/bklit/bklit-ui"><img src="https://skills.sh/b/bklit/bklit-ui" alt="skills.sh" /></a>
     <a href="https://vercel.com/oss"><img src="https://shieldcn.dev/badge/Vercel_OSS_Program_Member.svg?variant=branded&size=xs&theme=zinc&logo=vercel" alt="Vercel OSS Program Member" /></a>
-  </p>
 </p>
-
 
 ## Sponsors
 
@@ -27,7 +27,10 @@ Bklit UI is supported by our sponsors. [Become a sponsor](https://github.com/spo
 **Premium sponsors:** [OpenPanel](https://openpanel.dev)
 
 <a href="https://openpanel.dev">
-<img alt="OpenPanel" src="https://github.com/user-attachments/assets/279ef3ca-ed28-4a75-bac7-3fb90db4954d" />
+<picture>
+<source media="(prefers-color-scheme: dark)" srcset="apps/web/public/readme/openpanel-dark.svg" />
+<img alt="OpenPanel" src="apps/web/public/readme/openpanel-light.svg" />
+</picture>
 </a>
 
 **[OpenPanel](https://openpanel.dev)** — OpenPanel is an open source analytics platform that combines web analytics and product analytics in one privacy-first tool. Track pageviews, events, funnels, retention, and user journeys — all without cookies.
@@ -38,175 +41,185 @@ Bklit UI is supported by our sponsors. [Become a sponsor](https://github.com/spo
 
 ## Charts
 
+<!-- charts:start (generated: pnpm --filter web readme:charts) -->
 <table>
   <tr>
-    <td align="center" valign="top" width="33%">
+    <td align="center" valign="top" width="25%">
       <a href="https://bklit.com/docs/components/area-chart">
         <picture>
           <source media="(prefers-color-scheme: dark)" srcset="apps/web/public/readme/area-chart-dark.svg" />
-          <img src="apps/web/public/readme/area-chart-light.svg" alt="Area Chart" width="280" />
+          <img src="apps/web/public/readme/area-chart-light.svg" alt="Area Chart" width="180" />
         </picture>
       </a>
       <br />
       <strong>Area Chart</strong><br />
       <a href="https://bklit.com/docs/components/area-chart">Docs</a> · <a href="https://bklit.com/studio?chart=area-chart">Studio</a>
     </td>
-    <td align="center" valign="top" width="33%">
+    <td align="center" valign="top" width="25%">
       <a href="https://bklit.com/docs/components/bar-chart">
         <picture>
           <source media="(prefers-color-scheme: dark)" srcset="apps/web/public/readme/bar-chart-dark.svg" />
-          <img src="apps/web/public/readme/bar-chart-light.svg" alt="Bar Chart" width="280" />
+          <img src="apps/web/public/readme/bar-chart-light.svg" alt="Bar Chart" width="180" />
         </picture>
       </a>
       <br />
       <strong>Bar Chart</strong><br />
       <a href="https://bklit.com/docs/components/bar-chart">Docs</a> · <a href="https://bklit.com/studio?chart=bar-chart">Studio</a>
     </td>
-    <td align="center" valign="top" width="33%">
+    <td align="center" valign="top" width="25%">
       <a href="https://bklit.com/docs/components/box-plot-chart">
         <picture>
           <source media="(prefers-color-scheme: dark)" srcset="apps/web/public/readme/box-plot-chart-dark.svg" />
-          <img src="apps/web/public/readme/box-plot-chart-light.svg" alt="Box Plot Chart" width="280" />
+          <img src="apps/web/public/readme/box-plot-chart-light.svg" alt="Box Plot Chart" width="180" />
         </picture>
       </a>
       <br />
       <strong>Box Plot Chart</strong><br />
       <a href="https://bklit.com/docs/components/box-plot-chart">Docs</a> · <a href="https://bklit.com/studio?chart=box-plot-chart">Studio</a>
     </td>
-  </tr>
-  <tr>
-    <td align="center" valign="top" width="33%">
+    <td align="center" valign="top" width="25%">
       <a href="https://bklit.com/docs/components/candlestick-chart">
         <picture>
           <source media="(prefers-color-scheme: dark)" srcset="apps/web/public/readme/candlestick-chart-dark.svg" />
-          <img src="apps/web/public/readme/candlestick-chart-light.svg" alt="Candlestick Chart" width="280" />
+          <img src="apps/web/public/readme/candlestick-chart-light.svg" alt="Candlestick Chart" width="180" />
         </picture>
       </a>
       <br />
       <strong>Candlestick Chart</strong><br />
       <a href="https://bklit.com/docs/components/candlestick-chart">Docs</a> · <a href="https://bklit.com/studio?chart=candlestick-chart">Studio</a>
     </td>
-    <td align="center" valign="top" width="33%">
+  </tr>
+  <tr>
+    <td align="center" valign="top" width="25%">
       <a href="https://bklit.com/docs/components/choropleth-chart">
         <picture>
           <source media="(prefers-color-scheme: dark)" srcset="apps/web/public/readme/choropleth-chart-dark.svg" />
-          <img src="apps/web/public/readme/choropleth-chart-light.svg" alt="Choropleth Chart" width="280" />
+          <img src="apps/web/public/readme/choropleth-chart-light.svg" alt="Choropleth Chart" width="180" />
         </picture>
       </a>
       <br />
       <strong>Choropleth Chart</strong><br />
       <a href="https://bklit.com/docs/components/choropleth-chart">Docs</a> · <a href="https://bklit.com/studio?chart=choropleth-chart">Studio</a>
     </td>
-    <td align="center" valign="top" width="33%">
+    <td align="center" valign="top" width="25%">
       <a href="https://bklit.com/docs/components/composed-chart">
         <picture>
           <source media="(prefers-color-scheme: dark)" srcset="apps/web/public/readme/composed-chart-dark.svg" />
-          <img src="apps/web/public/readme/composed-chart-light.svg" alt="Composed Chart" width="280" />
+          <img src="apps/web/public/readme/composed-chart-light.svg" alt="Composed Chart" width="180" />
         </picture>
       </a>
       <br />
       <strong>Composed Chart</strong><br />
       <a href="https://bklit.com/docs/components/composed-chart">Docs</a> · <a href="https://bklit.com/studio?chart=composed-chart">Studio</a>
     </td>
-  </tr>
-  <tr>
-    <td align="center" valign="top" width="33%">
+    <td align="center" valign="top" width="25%">
       <a href="https://bklit.com/docs/components/funnel-chart">
         <picture>
           <source media="(prefers-color-scheme: dark)" srcset="apps/web/public/readme/funnel-chart-dark.svg" />
-          <img src="apps/web/public/readme/funnel-chart-light.svg" alt="Funnel Chart" width="280" />
+          <img src="apps/web/public/readme/funnel-chart-light.svg" alt="Funnel Chart" width="180" />
         </picture>
       </a>
       <br />
       <strong>Funnel Chart</strong><br />
       <a href="https://bklit.com/docs/components/funnel-chart">Docs</a> · <a href="https://bklit.com/studio?chart=funnel-chart">Studio</a>
     </td>
-    <td align="center" valign="top" width="33%">
+    <td align="center" valign="top" width="25%">
       <a href="https://bklit.com/docs/components/gantt-chart">
         <picture>
           <source media="(prefers-color-scheme: dark)" srcset="apps/web/public/readme/gantt-chart-dark.svg" />
-          <img src="apps/web/public/readme/gantt-chart-light.svg" alt="Gantt Chart" width="280" />
+          <img src="apps/web/public/readme/gantt-chart-light.svg" alt="Gantt Chart" width="180" />
         </picture>
       </a>
       <br />
       <strong>Gantt Chart</strong><br />
       <a href="https://bklit.com/docs/components/gantt-chart">Docs</a> · <a href="https://bklit.com/studio?chart=gantt-chart">Studio</a>
     </td>
-    <td align="center" valign="top" width="33%">
+  </tr>
+  <tr>
+    <td align="center" valign="top" width="25%">
       <a href="https://bklit.com/docs/components/gauge-chart">
         <picture>
           <source media="(prefers-color-scheme: dark)" srcset="apps/web/public/readme/gauge-chart-dark.svg" />
-          <img src="apps/web/public/readme/gauge-chart-light.svg" alt="Gauge" width="280" />
+          <img src="apps/web/public/readme/gauge-chart-light.svg" alt="Gauge Chart" width="180" />
         </picture>
       </a>
       <br />
-      <strong>Gauge</strong><br />
+      <strong>Gauge Chart</strong><br />
       <a href="https://bklit.com/docs/components/gauge-chart">Docs</a> · <a href="https://bklit.com/studio?chart=gauge-chart">Studio</a>
     </td>
-  </tr>
-  <tr>
-    <td align="center" valign="top" width="33%">
+    <td align="center" valign="top" width="25%">
+      <a href="https://bklit.com/docs/components/globe-chart">
+        <picture>
+          <source media="(prefers-color-scheme: dark)" srcset="apps/web/public/readme/globe-chart-dark.svg" />
+          <img src="apps/web/public/readme/globe-chart-light.svg" alt="Globe Chart" width="180" />
+        </picture>
+      </a>
+      <br />
+      <strong>Globe Chart</strong><br />
+      <a href="https://bklit.com/docs/components/globe-chart">Docs</a>
+    </td>
+    <td align="center" valign="top" width="25%">
       <a href="https://bklit.com/docs/components/heatmap-chart">
         <picture>
           <source media="(prefers-color-scheme: dark)" srcset="apps/web/public/readme/heatmap-chart-dark.svg" />
-          <img src="apps/web/public/readme/heatmap-chart-light.svg" alt="Heatmap Chart" width="280" />
+          <img src="apps/web/public/readme/heatmap-chart-light.svg" alt="Heatmap Chart" width="180" />
         </picture>
       </a>
       <br />
       <strong>Heatmap Chart</strong><br />
       <a href="https://bklit.com/docs/components/heatmap-chart">Docs</a> · <a href="https://bklit.com/studio?chart=heatmap-chart">Studio</a>
     </td>
-    <td align="center" valign="top" width="33%">
+    <td align="center" valign="top" width="25%">
       <a href="https://bklit.com/docs/components/line-chart">
         <picture>
           <source media="(prefers-color-scheme: dark)" srcset="apps/web/public/readme/line-chart-dark.svg" />
-          <img src="apps/web/public/readme/line-chart-light.svg" alt="Line Chart" width="280" />
+          <img src="apps/web/public/readme/line-chart-light.svg" alt="Line Chart" width="180" />
         </picture>
       </a>
       <br />
       <strong>Line Chart</strong><br />
       <a href="https://bklit.com/docs/components/line-chart">Docs</a> · <a href="https://bklit.com/studio?chart=line-chart">Studio</a>
     </td>
-    <td align="center" valign="top" width="33%">
+  </tr>
+  <tr>
+    <td align="center" valign="top" width="25%">
       <a href="https://bklit.com/docs/components/live-line-chart">
         <picture>
           <source media="(prefers-color-scheme: dark)" srcset="apps/web/public/readme/live-line-chart-dark.svg" />
-          <img src="apps/web/public/readme/live-line-chart-light.svg" alt="Live Line Chart" width="280" />
+          <img src="apps/web/public/readme/live-line-chart-light.svg" alt="Live Line Chart" width="180" />
         </picture>
       </a>
       <br />
       <strong>Live Line Chart</strong><br />
       <a href="https://bklit.com/docs/components/live-line-chart">Docs</a> · <a href="https://bklit.com/studio?chart=live-line-chart">Studio</a>
     </td>
-  </tr>
-  <tr>
-    <td align="center" valign="top" width="33%">
+    <td align="center" valign="top" width="25%">
       <a href="https://bklit.com/docs/components/particle-line">
         <picture>
           <source media="(prefers-color-scheme: dark)" srcset="apps/web/public/readme/particle-line-dark.svg" />
-          <img src="apps/web/public/readme/particle-line-light.svg" alt="Particle Line" width="280" />
+          <img src="apps/web/public/readme/particle-line-light.svg" alt="Particle Line" width="180" />
         </picture>
       </a>
       <br />
       <strong>Particle Line</strong><br />
       <a href="https://bklit.com/docs/components/particle-line">Docs</a>
     </td>
-    <td align="center" valign="top" width="33%">
+    <td align="center" valign="top" width="25%">
       <a href="https://bklit.com/docs/components/pie-chart">
         <picture>
           <source media="(prefers-color-scheme: dark)" srcset="apps/web/public/readme/pie-chart-dark.svg" />
-          <img src="apps/web/public/readme/pie-chart-light.svg" alt="Pie Chart" width="280" />
+          <img src="apps/web/public/readme/pie-chart-light.svg" alt="Pie Chart" width="180" />
         </picture>
       </a>
       <br />
       <strong>Pie Chart</strong><br />
       <a href="https://bklit.com/docs/components/pie-chart">Docs</a> · <a href="https://bklit.com/studio?chart=pie-chart">Studio</a>
     </td>
-    <td align="center" valign="top" width="33%">
+    <td align="center" valign="top" width="25%">
       <a href="https://bklit.com/docs/components/profit-loss-line">
         <picture>
           <source media="(prefers-color-scheme: dark)" srcset="apps/web/public/readme/profit-loss-line-dark.svg" />
-          <img src="apps/web/public/readme/profit-loss-line-light.svg" alt="Profit/Loss Line" width="280" />
+          <img src="apps/web/public/readme/profit-loss-line-light.svg" alt="Profit/Loss Line" width="180" />
         </picture>
       </a>
       <br />
@@ -215,101 +228,99 @@ Bklit UI is supported by our sponsors. [Become a sponsor](https://github.com/spo
     </td>
   </tr>
   <tr>
-    <td align="center" valign="top" width="33%">
+    <td align="center" valign="top" width="25%">
       <a href="https://bklit.com/docs/components/radar-chart">
         <picture>
           <source media="(prefers-color-scheme: dark)" srcset="apps/web/public/readme/radar-chart-dark.svg" />
-          <img src="apps/web/public/readme/radar-chart-light.svg" alt="Radar Chart" width="280" />
+          <img src="apps/web/public/readme/radar-chart-light.svg" alt="Radar Chart" width="180" />
         </picture>
       </a>
       <br />
       <strong>Radar Chart</strong><br />
       <a href="https://bklit.com/docs/components/radar-chart">Docs</a> · <a href="https://bklit.com/studio?chart=radar-chart">Studio</a>
     </td>
-    <td align="center" valign="top" width="33%">
+    <td align="center" valign="top" width="25%">
       <a href="https://bklit.com/docs/components/radial-chart">
         <picture>
           <source media="(prefers-color-scheme: dark)" srcset="apps/web/public/readme/radial-chart-dark.svg" />
-          <img src="apps/web/public/readme/radial-chart-light.svg" alt="Radial Chart" width="280" />
+          <img src="apps/web/public/readme/radial-chart-light.svg" alt="Radial Chart" width="180" />
         </picture>
       </a>
       <br />
       <strong>Radial Chart</strong><br />
       <a href="https://bklit.com/docs/components/radial-chart">Docs</a> · <a href="https://bklit.com/studio?chart=radial-chart">Studio</a>
     </td>
-    <td align="center" valign="top" width="33%">
+    <td align="center" valign="top" width="25%">
       <a href="https://bklit.com/docs/components/ring-chart">
         <picture>
           <source media="(prefers-color-scheme: dark)" srcset="apps/web/public/readme/ring-chart-dark.svg" />
-          <img src="apps/web/public/readme/ring-chart-light.svg" alt="Ring Chart" width="280" />
+          <img src="apps/web/public/readme/ring-chart-light.svg" alt="Ring Chart" width="180" />
         </picture>
       </a>
       <br />
       <strong>Ring Chart</strong><br />
       <a href="https://bklit.com/docs/components/ring-chart">Docs</a> · <a href="https://bklit.com/studio?chart=ring-chart">Studio</a>
     </td>
-  </tr>
-  <tr>
-    <td align="center" valign="top" width="33%">
+    <td align="center" valign="top" width="25%">
       <a href="https://bklit.com/docs/components/sankey-chart">
         <picture>
           <source media="(prefers-color-scheme: dark)" srcset="apps/web/public/readme/sankey-chart-dark.svg" />
-          <img src="apps/web/public/readme/sankey-chart-light.svg" alt="Sankey Chart" width="280" />
+          <img src="apps/web/public/readme/sankey-chart-light.svg" alt="Sankey Chart" width="180" />
         </picture>
       </a>
       <br />
       <strong>Sankey Chart</strong><br />
       <a href="https://bklit.com/docs/components/sankey-chart">Docs</a> · <a href="https://bklit.com/studio?chart=sankey-chart">Studio</a>
     </td>
-    <td align="center" valign="top" width="33%">
+  </tr>
+  <tr>
+    <td align="center" valign="top" width="25%">
       <a href="https://bklit.com/docs/components/scatter-chart">
         <picture>
           <source media="(prefers-color-scheme: dark)" srcset="apps/web/public/readme/scatter-chart-dark.svg" />
-          <img src="apps/web/public/readme/scatter-chart-light.svg" alt="Scatter Chart" width="280" />
+          <img src="apps/web/public/readme/scatter-chart-light.svg" alt="Scatter Chart" width="180" />
         </picture>
       </a>
       <br />
       <strong>Scatter Chart</strong><br />
       <a href="https://bklit.com/docs/components/scatter-chart">Docs</a> · <a href="https://bklit.com/studio?chart=scatter-chart">Studio</a>
     </td>
-    <td align="center" valign="top" width="33%">
+    <td align="center" valign="top" width="25%">
       <a href="https://bklit.com/docs/components/sparkline">
         <picture>
           <source media="(prefers-color-scheme: dark)" srcset="apps/web/public/readme/sparkline-dark.svg" />
-          <img src="apps/web/public/readme/sparkline-light.svg" alt="Sparkline" width="280" />
+          <img src="apps/web/public/readme/sparkline-light.svg" alt="Sparkline" width="180" />
         </picture>
       </a>
       <br />
       <strong>Sparkline</strong><br />
       <a href="https://bklit.com/docs/components/sparkline">Docs</a> · <a href="https://bklit.com/studio?chart=sparkline">Studio</a>
     </td>
-  </tr>
-  <tr>
-    <td align="center" valign="top" width="33%">
+    <td align="center" valign="top" width="25%">
       <a href="https://bklit.com/docs/components/sunburst-chart">
         <picture>
           <source media="(prefers-color-scheme: dark)" srcset="apps/web/public/readme/sunburst-chart-dark.svg" />
-          <img src="apps/web/public/readme/sunburst-chart-light.svg" alt="Sunburst Chart" width="280" />
+          <img src="apps/web/public/readme/sunburst-chart-light.svg" alt="Sunburst Chart" width="180" />
         </picture>
       </a>
       <br />
       <strong>Sunburst Chart</strong><br />
       <a href="https://bklit.com/docs/components/sunburst-chart">Docs</a> · <a href="https://bklit.com/studio?chart=sunburst-chart">Studio</a>
     </td>
-    <td align="center" valign="top" width="33%">
+    <td align="center" valign="top" width="25%">
       <a href="https://bklit.com/docs/components/waterfall-chart">
         <picture>
           <source media="(prefers-color-scheme: dark)" srcset="apps/web/public/readme/waterfall-chart-dark.svg" />
-          <img src="apps/web/public/readme/waterfall-chart-light.svg" alt="Waterfall Chart" width="280" />
+          <img src="apps/web/public/readme/waterfall-chart-light.svg" alt="Waterfall Chart" width="180" />
         </picture>
       </a>
       <br />
       <strong>Waterfall Chart</strong><br />
       <a href="https://bklit.com/docs/components/waterfall-chart">Docs</a> · <a href="https://bklit.com/studio?chart=waterfall-chart">Studio</a>
     </td>
-    <td width="33%"></td>
   </tr>
 </table>
+<!-- charts:end -->
 
 ## Studio
 
@@ -341,11 +352,18 @@ Not using Tailwind CSS? Install the charts as a package with its own CSS (beta):
 npm install @bklit/ui@beta
 ```
 
-See [npm package](https://bklit.com/docs/npm-package).
+The [installation guide](https://bklit.com/docs/installation) covers setup for Next.js, Vite and other React apps, and the [npm package guide](https://bklit.com/docs/npm-package) covers projects without Tailwind CSS. To match the charts to your brand, see [Theming](https://bklit.com/docs/theming).
 
-See [Installation](https://bklit.com/docs/installation) for registry setup and all components.
+### Start from an example
 
-Using a coding agent? Give it the [Agent Skills](https://bklit.com/docs/skills) one of these ways:
+- [Chart examples](https://bklit.com/charts): variations of every chart, ready to copy.
+- [Blocks](https://bklit.com/blocks): dashboard sections such as SaaS analytics and finance.
+- [Recipes](https://bklit.com/recipes): chart styles with code and AI prompts.
+- [Effects](https://bklit.com/effects): particle lines, animated data transitions and WebGL shaders.
+
+### Coding agents
+
+Give your agent the [Agent Skills](https://bklit.com/docs/skills) one of these ways:
 
 - **Any agent (skills CLI):** `npx skills add bklit/bklit-ui`
 - **Claude Code plugin:** `/plugin marketplace add bklit/bklit-ui`, then `/plugin install bklit@bklit-ui`
@@ -353,7 +371,9 @@ Using a coding agent? Give it the [Agent Skills](https://bklit.com/docs/skills) 
 
 Or point it at [llms.txt](https://bklit.com/llms.txt).
 
-Choosing a chart library? See how Bklit UI [compares with Recharts, Chart.js, ECharts, TanStack Charts, Nivo, visx, ApexCharts, MUI X Charts, Highcharts, Plotly and Tremor](https://bklit.com/compare), and run the [live benchmark](https://bklit.com/benchmarks) in your own browser or [reproduce it locally](#reproduce-these-numbers).
+### Compare chart libraries
+
+See how Bklit UI [compares with Recharts, Chart.js, ECharts, TanStack Charts, Nivo, visx, ApexCharts, MUI X Charts, Highcharts, Plotly and Tremor](https://bklit.com/compare), and run the [live benchmark](https://bklit.com/benchmarks) in your own browser or [reproduce it locally](#reproduce-these-numbers).
 
 ## Benchmarks
 
