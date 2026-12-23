@@ -29,6 +29,10 @@ Committed building blocks (do not reimplement):
 
 Read `.agents/skills/bklit-ship/SKILL.md` when the chart API is stable in `packages/ui` and Studio.
 
+## The npm package
+
+`packages/npm-ui` builds `@bklit/ui` from `packages/ui/src/charts`, for apps without Tailwind or shadcn/ui. There is no second copy of the charts: edit them in `packages/ui`. The build prefixes Tailwind classes with `bk:` and fails when a chart reads a CSS variable that has no default. When you add a chart color, give it a light and dark default in `packages/npm-ui/styles/tokens.css`.
+
 ## Other contributor skills
 
 | Skill | When |
