@@ -307,16 +307,27 @@ function panelPosition(
     const fitsBelow = below + height <= chart.height - margin.bottom;
     return {
       left: clamp(x - width, 0, maxLeft),
-      top: fitsBelow ? below : center - bandWidth / 2 - GAP - height,
+      top: fitsBelow
+        ? below
+        : Math.max(0, center - bandWidth / 2 - GAP - height),
       flipped: true,
     };
   }
   const reach = bandWidth / 2 + GAP;
-  const flipped = x + reach > maxLeft;
+  // Either side, clear of the value pill. The gap and a sliver of the violin's
+  // slot may go.
+  const right = Math.min(x + reach, maxLeft);
+  const left = Math.max(x - reach - width, margin.left);
+  const lostRight = x + reach - right;
+  const lostLeft = left - (x - reach - width);
+  if (Math.min(lostRight, lostLeft) <= GAP * 2) {
+    const flipped = lostRight > lostLeft;
+    return { left: flipped ? left : right, top: margin.top, flipped };
+  }
   return {
-    left: clamp(flipped ? x - reach - width : x + reach, 0, maxLeft),
+    left: clamp(x - reach - width, 0, maxLeft),
     top: margin.top,
-    flipped,
+    flipped: true,
   };
 }
 

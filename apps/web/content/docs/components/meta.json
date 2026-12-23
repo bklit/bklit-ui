@@ -23,6 +23,7 @@
     "sankey-chart",
     "sparkline",
     "sunburst-chart",
+    "violin-chart",
     "waterfall-chart"
   ]
 }

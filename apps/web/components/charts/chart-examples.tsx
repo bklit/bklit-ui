@@ -234,6 +234,12 @@ import {
   SparklineTableExample,
 } from "@/components/charts/sparkline-gallery-examples";
 import {
+  violinChartExample,
+  violinExamples,
+  violinHero,
+  violinMorphExample,
+} from "@/components/charts/violin/violin-examples";
+import {
   TemperatureRangeChart,
   temperatureRangeCode,
   temperatureRangeSnippet,
@@ -8505,6 +8511,17 @@ function makeBoxPlotExamples(): ChartExample[] {
   ];
 }
 
+function makeViolinHero(): ChartExample {
+  return { ...violinChartExample(violinHero), footer: "" };
+}
+
+function makeViolinExamples(): ChartExample[] {
+  const [raincloud, split, ...rest] = violinExamples.map(violinChartExample);
+  return [raincloud, split, violinMorphExample(), ...rest].filter(
+    (example) => example !== undefined
+  );
+}
+
 function makeGlobeHero(): ChartExample {
   return {
     title: "Globe Chart - Analytics",
@@ -9984,6 +10001,11 @@ const chartExamplesRegistry: Record<string, RegistryEntry> = {
     factory: makeBoxPlotExamples,
     hero: makeBoxPlotHero,
     previewLayout: "time-series",
+  },
+  "violin-chart": {
+    factory: makeViolinExamples,
+    hero: makeViolinHero,
+    previewLayout: "cartesian",
   },
   "waterfall-chart": {
     factory: makeWaterfallExamples,

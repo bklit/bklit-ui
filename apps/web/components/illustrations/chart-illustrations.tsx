@@ -190,6 +190,43 @@ function BoxPlotIllustration() {
   );
 }
 
+/** Half-outlines, mirrored: 20 wide, 64 tall. */
+const VIOLINS = [
+  "M10 18C10 30 18 34 18 42S10 52 10 58",
+  "M10 6C10 14 16 16 16 23S12 31 12 34 19 40 19 46 10 54 10 60",
+  "M10 14C10 24 17 28 17 36S10 48 10 56",
+  "M10 4C10 14 18 18 18 28S10 42 10 50",
+  "M10 20C10 30 16 34 16 42S10 52 10 60",
+];
+
+function ViolinIllustration() {
+  return (
+    <ThumbCard>
+      <ThumbPanel className="flex flex-col gap-4">
+        <ThumbHeader />
+        <div className="flex h-16 gap-2 border-muted-foreground/16 border-b px-1">
+          {VIOLINS.map((half, i) => (
+            <svg
+              aria-hidden
+              className={cn(
+                "h-full min-w-0 flex-1",
+                i === 1 ? "text-(--btn-to)" : "text-muted-foreground/30"
+              )}
+              key={half}
+              viewBox="0 0 20 64"
+            >
+              <g fill="currentColor">
+                <path d={half} />
+                <path d={half} transform="matrix(-1 0 0 1 20 0)" />
+              </g>
+            </svg>
+          ))}
+        </div>
+      </ThumbPanel>
+    </ThumbCard>
+  );
+}
+
 /** [bottom, top] of each waterfall step, in % of the plot height. */
 const WATERFALL_STEPS = [
   [0, 58],
@@ -1331,6 +1368,7 @@ export const chartIllustrations: Record<string, () => ReactNode> = {
   "sunburst-chart": SunburstIllustration,
   "waterfall-chart": WaterfallIllustration,
   "box-plot-chart": BoxPlotIllustration,
+  "violin-chart": ViolinIllustration,
 };
 
 /**

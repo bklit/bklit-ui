@@ -34,6 +34,7 @@ const chartLinks: FooterLink[] = [
   { text: "Line Chart", href: "/docs/components/line-chart" },
   { text: "Pie Chart", href: "/docs/components/pie-chart" },
   { text: "Box Plot", href: "/docs/components/box-plot-chart" },
+  { text: "Violin Chart", href: "/docs/components/violin-chart" },
   { text: "Candlestick Chart", href: "/docs/components/candlestick-chart" },
   { text: "Composed Chart", href: "/docs/components/composed-chart" },
   { text: "Radar Chart", href: "/docs/components/radar-chart" },

@@ -136,6 +136,13 @@ import {
 } from "./studio-series-line-props";
 import { trendLineSeriesOptions } from "./studio-trend-line-props";
 import {
+  violinBoxControlGroups,
+  violinChartControlGroups,
+  violinPointsControlGroups,
+  violinShapeControlGroups,
+  violinTooltipControlGroups,
+} from "./violin-studio";
+import {
   waterfallBarsControlGroups,
   waterfallChartControlGroups,
 } from "./waterfall-studio";
@@ -1059,6 +1066,68 @@ export function resolveBoxPlotComponents(
       "box-plot",
       expandFirstCollapsible(barChartTooltipControlGroups)
     ),
+  ];
+}
+
+/** Violin: `violinData` samples drawn by `<Violin>` and its companions. */
+export function resolveViolinComponents(
+  state: StudioUrlState
+): StudioComponentDefinition[] {
+  const chartId = "violin.chart";
+  const horizontal = state.barOrientation === "horizontal";
+  const yAxisNode = chartYAxisNode("violin", "left", "YAxis", true);
+  const layer = (
+    id: string,
+    label: string,
+    controlGroups: StudioControlGroup[],
+    kind: StudioComponentDefinition["kind"] = "series"
+  ): StudioComponentDefinition => ({
+    id: `violin.${id}`,
+    label,
+    parentId: chartId,
+    kind,
+    controlGroups,
+  });
+  return [
+    {
+      id: chartId,
+      label: "BarChart",
+      kind: "chart",
+      treeIcon: "layers",
+      // The data group sits in the left pane.
+      controlGroups: violinChartControlGroups.filter(
+        ({ title }) => title !== "Data"
+      ),
+    },
+    horizontal ? gridNode("violin") : verticalBarGridNode("violin"),
+    layer("shape", "Violin", violinShapeControlGroups),
+    layer("violin-points", "ViolinPoints", violinPointsControlGroups),
+    layer("box", "ViolinBox", violinBoxControlGroups),
+    horizontal
+      ? layer(
+          "baryaxis",
+          "BarYAxis",
+          expandFirstCollapsible(barYAxisControlGroups),
+          "chart"
+        )
+      : {
+          ...yAxisNode,
+          // Values use the samples' own unit.
+          controlGroups: expandFirstCollapsible(yAxisNode.controlGroups).map(
+            (group) => ({
+              ...group,
+              controls: group.controls.filter(
+                ({ type }) => type !== "lineYAxisFormatLarge"
+              ),
+            })
+          ),
+        },
+    xAxisNode(
+      "violin",
+      horizontal ? [] : expandFirstCollapsible(barXAxisControlGroups),
+      "BarXAxis"
+    ),
+    layer("tooltip", "ViolinTooltip", violinTooltipControlGroups, "chart"),
   ];
 }
 

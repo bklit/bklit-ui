@@ -1,0 +1,29 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "violin-chart-example",
+  "type": "registry:example",
+  "title": "Violin Chart Example",
+  "description": "Composable violin-chart demo for Open in v0",
+  "dependencies": [
+    "motion"
+  ],
+  "registryDependencies": [
+    "@bklit/violin-chart",
+    "@bklit/grid",
+    "@bklit/y-axis"
+  ],
+  "files": [
+    {
+      "path": "registry/examples/violin-chart.tsx",
+      "content": "\"use client\"\n\n// In your app (monorepo/npm): import { BarChart, BarXAxis, Grid, Violin, violinData, ViolinBox, ViolinTooltip, YAxis } from \"@bklitui/ui/charts\"\nimport { BarChart, BarXAxis, Grid, Violin, violinData, ViolinBox, ViolinTooltip, YAxis } from \"@/components/charts\"\n\nconst formatMs = (value: number) => `${Math.round(value)} ms`;\n\nconst data = violinData(\n  [\n    { name: \"Login\", values: [82, 91, 96, 101, 104, 108, 110, 115, 119, 124, 131, 142, 158, 187] },\n    { name: \"Search\", values: [148, 163, 171, 180, 188, 196, 204, 215, 228, 246, 271, 309, 352, 418] },\n    { name: \"Checkout\", values: [172, 190, 198, 207, 213, 224, 301, 338, 352, 361, 370, 384, 402, 431] },\n    { name: \"Profile\", values: [71, 76, 80, 84, 86, 89, 91, 94, 97, 101, 106, 112, 121, 139] },\n  ],\n  { bounds: [0, Number.POSITIVE_INFINITY] }\n);\n\nexport default function Component() {\n  return (\n    <main className=\"flex min-h-svh w-full items-center justify-center p-6 md:p-10\">\n      <div className=\"w-full max-w-3xl\">\n        <BarChart data={data} xDataKey=\"name\" margin={{ top: 16, right: 12, bottom: 40, left: 72 }} barGap={0.3}>\n  <Grid horizontal />\n  <Violin />\n  <ViolinBox />\n  <YAxis formatValue={formatMs} />\n  <BarXAxis />\n  <ViolinTooltip formatValue={formatMs} label=\"Response time by page\" />\n</BarChart>\n      </div>\n    </main>\n  )\n}\n",
+      "type": "registry:page",
+      "target": "app/page.tsx"
+    },
+    {
+      "path": "registry/examples/violin-chart-index.ts",
+      "content": "// biome-ignore-all lint/performance/noBarrelFile: v0 registry example barrel for shadcn install\nexport { BarChart } from \"./bar-chart\";\nexport { BarXAxis } from \"./bar-x-axis\";\nexport { Grid } from \"./grid\";\nexport { Violin } from \"./violin\";\nexport { violinData } from \"./violin-data\";\nexport { ViolinBox } from \"./violin-layers\";\nexport { ViolinTooltip } from \"./violin-tooltip\";\nexport { YAxis } from \"./y-axis\";\n",
+      "type": "registry:lib",
+      "target": "components/charts/index.ts"
+    }
+  ]
+}

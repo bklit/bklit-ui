@@ -37,6 +37,14 @@ export { boxPlotData } from "./box-plot";
 export { Grid } from "./grid";
 export { YAxis } from "./y-axis";
 export { ChartTooltip } from "./tooltip";`,
+  "violin-chart": `export { BarChart } from "./bar-chart";
+export { BarXAxis } from "./bar-x-axis";
+export { Grid } from "./grid";
+export { Violin } from "./violin";
+export { violinData } from "./violin-data";
+export { ViolinBox } from "./violin-layers";
+export { ViolinTooltip } from "./violin-tooltip";
+export { YAxis } from "./y-axis";`,
   "line-chart": `export { LineChart } from "./line-chart";
 export { Line } from "./line";
 export { Grid } from "./grid";
@@ -215,6 +223,35 @@ const EXAMPLES = {
   <YAxis formatValue={(v) => \`\${v} ms\`} />
   <BarXAxis />
   <ChartTooltip />
+</BarChart>`,
+  },
+  "violin-chart": {
+    registryDependencies: [
+      "@bklit/violin-chart",
+      "@bklit/grid",
+      "@bklit/y-axis",
+    ],
+    dependencies: ["motion"],
+    importFrom:
+      "BarChart, BarXAxis, Grid, Violin, violinData, ViolinBox, ViolinTooltip, YAxis",
+    data: `const formatMs = (value: number) => \`\${Math.round(value)} ms\`;
+
+const data = violinData(
+  [
+    { name: "Login", values: [82, 91, 96, 101, 104, 108, 110, 115, 119, 124, 131, 142, 158, 187] },
+    { name: "Search", values: [148, 163, 171, 180, 188, 196, 204, 215, 228, 246, 271, 309, 352, 418] },
+    { name: "Checkout", values: [172, 190, 198, 207, 213, 224, 301, 338, 352, 361, 370, 384, 402, 431] },
+    { name: "Profile", values: [71, 76, 80, 84, 86, 89, 91, 94, 97, 101, 106, 112, 121, 139] },
+  ],
+  { bounds: [0, Number.POSITIVE_INFINITY] }
+);`,
+    body: `<BarChart data={data} xDataKey="name" margin={{ top: 16, right: 12, bottom: 40, left: 72 }} barGap={0.3}>
+  <Grid horizontal />
+  <Violin />
+  <ViolinBox />
+  <YAxis formatValue={formatMs} />
+  <BarXAxis />
+  <ViolinTooltip formatValue={formatMs} label="Response time by page" />
 </BarChart>`,
   },
   "line-chart": {

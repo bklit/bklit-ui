@@ -92,6 +92,62 @@ export function BoxPlot() {
   );
 }
 
+const bump = (distance: number, spread: number) =>
+  Math.exp(-((distance / spread) ** 2) / 2);
+
+/** Peaks per violin: [y, height, spread]. */
+const violins = [
+  [[262, 30, 26]],
+  [
+    [272, 30, 18],
+    [170, 22, 22],
+  ],
+  [[214, 28, 34]],
+  [
+    [236, 31, 20],
+    [128, 13, 26],
+  ],
+  [[160, 29, 30]],
+] as const;
+
+export function Violin() {
+  return (
+    <>
+      <Scale />
+      {violins.map((peaks, i) => {
+        const x = 98 + i * 91;
+        const width = (y: number) =>
+          round(
+            peaks.reduce((sum, [at, h, s]) => sum + h * bump(y - at, s), 0)
+          );
+        const top = Math.min(...peaks.map(([at, , s]) => at - 2.6 * s));
+        const bottom = Math.max(...peaks.map(([at, , s]) => at + 2.6 * s));
+        const count = Math.floor((bottom - top) / 6);
+        const y = (j: number) => round(top + j * 6);
+        const side = (sign: number) =>
+          repeat(
+            count + 1,
+            (j) => `${j ? "L" : "M"}${round(x + sign * width(y(j)))} ${y(j)}`
+          );
+        return (
+          <g key={x}>
+            <Stroke
+              d={repeat(
+                count - 1,
+                (j) =>
+                  `M${round(x - width(y(j + 1)))} ${y(j + 1)}H${round(x + width(y(j + 1)))}`
+              )}
+              tone="secondary"
+            />
+            <Stroke d={`${side(-1)}${side(1)}`} />
+            <Stroke d={dot(x, peaks[0][0], 5)} />
+          </g>
+        );
+      })}
+    </>
+  );
+}
+
 export function Candlestick() {
   const prices = [
     302, 249, 216, 240, 278, 213, 150, 126, 185, 157, 100, 130, 79,

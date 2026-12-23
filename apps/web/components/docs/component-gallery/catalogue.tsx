@@ -12,6 +12,7 @@ import {
   ProfitLoss,
   Scatter,
   Sparkline,
+  Violin,
   Waterfall,
 } from "./cartesian";
 import { Globe, Heatmap, Sankey } from "./fields";
@@ -59,6 +60,7 @@ const plates = {
     Sunburst,
     "Drill into nested categories and their shares.",
   ],
+  "violin-chart": [Violin, "See the shape of a distribution."],
   "waterfall-chart": [
     Waterfall,
     "See how each change adds to a running total.",

@@ -296,7 +296,8 @@ export function ViolinPoints({
       const span = (value: number) =>
         own
           ? [own.from + inset, own.from + own.width - inset]
-          : spanInside(shape, value, full, side, inset && inset + 1.5);
+          : spanInside(shape, value, full, side, inset && inset + 1.5) ??
+            shortSpan(full, side, variant === "sticks" ? BARE_STICK : 0);
       return samples
         .map((value, i) => {
           const at = scale(value).toFixed(2);
@@ -349,6 +350,20 @@ export function ViolinPoints({
 
 ViolinPoints.displayName = "ViolinPoints";
 
+/** Length of a stick on a row with too few samples for an outline, as a share
+ * of the bar's width. */
+const BARE_STICK = 0.3;
+
+function shortSpan(
+  lane: LanePixels,
+  side: ViolinSide,
+  share: number
+): [number, number] {
+  const middle = dotCenter(lane, side);
+  const half = (lane.width * share) / 2;
+  return [middle - half, middle + half];
+}
+
 /** Edges of the violin at a sample, pulled in so points stay inside. */
 function spanInside(
   shape: ViolinPoint[] | null | undefined,
@@ -356,10 +371,9 @@ function spanInside(
   lane: LanePixels,
   side: ViolinSide,
   inset: number
-): [number, number] {
+): [number, number] | null {
   if (!shape) {
-    const middle = dotCenter(lane, side);
-    return [middle, middle];
+    return null;
   }
   const [a, b] = edgesAt(shape, value, lane, side);
   const middle = (a + b) / 2;

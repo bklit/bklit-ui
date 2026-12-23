@@ -53,6 +53,7 @@ import {
 import { StudioReferenceAreaLayer } from "@/components/charts/studio-reference-area-layer";
 import { StudioTrendLineLayer } from "@/components/charts/studio-trend-line-layer";
 import { SunburstStudioPreview } from "@/components/charts/sunburst-studio-preview";
+import { ViolinStudioPreview } from "@/components/charts/violin-studio-preview";
 import { WaterfallStudioPreview } from "@/components/charts/waterfall-studio-preview";
 import { fadeEdgesPropValue } from "@/components/controls/fade-edges-picker";
 import { isBarLollipopVariant, isBarShapeVariant } from "./bar-shape-variant";
@@ -171,6 +172,7 @@ import {
   resolveScatterComponents,
   resolveSparklineComponents,
   resolveSunburstComponents,
+  resolveViolinComponents,
   resolveWaterfallComponents,
 } from "./studio-components";
 import { studioDitherProp } from "./studio-dither-props";
@@ -193,6 +195,7 @@ import {
 import { HORIZONTAL_BAR_TREND_LINE_DATA_KEY } from "./studio-trend-line-props";
 import type { ChartSlug, StudioChartConfig } from "./types";
 import { chartLabels } from "./types";
+import { violinChartControlGroups, violinCodegen } from "./violin-studio";
 import {
   waterfallChartControlGroups,
   waterfallCodegen,
@@ -1061,6 +1064,17 @@ const boxPlotConfig: StudioChartConfig = {
   generateCode: (state) => boxPlotCodegen(state),
 };
 
+const violinConfig: StudioChartConfig = {
+  slug: "violin-chart",
+  label: chartLabels["violin-chart"],
+  motionPanel: true,
+  controls: [],
+  controlGroups: violinChartControlGroups,
+  resolveComponents: resolveViolinComponents,
+  render: (state, ctx) => <ViolinStudioPreview ctx={ctx} state={state} />,
+  generateCode: (state) => violinCodegen(state),
+};
+
 const heatmapConfig: StudioChartConfig = {
   slug: "heatmap-chart",
   label: chartLabels["heatmap-chart"],
@@ -1102,6 +1116,7 @@ export const studioRegistry: Record<ChartSlug, StudioChartConfig> = {
   "gantt-chart": ganttConfig,
   "waterfall-chart": waterfallConfig,
   "box-plot-chart": boxPlotConfig,
+  "violin-chart": violinConfig,
   "sunburst-chart": sunburstConfig,
   "live-line-chart": liveLineConfig,
   "choropleth-chart": choroplethConfig,

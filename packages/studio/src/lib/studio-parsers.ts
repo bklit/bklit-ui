@@ -58,11 +58,15 @@ export const COMPOSED_SERIES_TYPES = [
   "scatter",
 ] as const;
 export type ComposedSeriesType = (typeof COMPOSED_SERIES_TYPES)[number];
+
 /**
  * Pattern preset id. Accepts current ids plus the legacy pre-Nucleo ids from old
  * share URLs (`diagonal` → `diagonal-up`, `cross` → `grid`, `accent` →
  * `diagonal-up`); anything else falls back to the default.
  */
+import { VIOLIN_DEFAULTS, type ViolinSettings } from "./violin-chart-spec";
+import { violinSearchParams } from "./violin-parsers";
+
 const parseAsPatternPreset = createParser<PatternPresetId>({
   parse: (value) => {
     if (value.trim() === "none") {
@@ -1062,9 +1066,11 @@ export const studioSearchParams = {
   boxPlotMedianStrokeWidth: parseAsFloat.withDefault(2),
   boxPlotMedianWidth: parseAsFloat.withDefault(1),
   boxPlotMedianDashed: parseAsBoolean.withDefault(false),
+  ...violinSearchParams,
+  violinPattern: parseAsPatternPreset.withDefault("none"),
 };
 
-export interface StudioUrlState {
+export interface StudioUrlState extends ViolinSettings {
   chart: ChartSlug;
   preset: ColorPresetId;
   chartAccent: string;
@@ -2507,6 +2513,7 @@ export function defaultStudioState(
     boxPlotMedianStrokeWidth: 2,
     boxPlotMedianWidth: 1,
     boxPlotMedianDashed: false,
+    ...VIOLIN_DEFAULTS,
     ...overrides,
   };
 }
