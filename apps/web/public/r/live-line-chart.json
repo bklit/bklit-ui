@@ -13,7 +13,6 @@
   "registryDependencies": [
     "@bklit/chart-context",
     "@bklit/chart-tooltip",
-    "@bklit/utils",
     "@bklit/chart-parent-size"
   ],
   "files": [

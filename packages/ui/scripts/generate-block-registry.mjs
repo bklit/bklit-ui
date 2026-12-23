@@ -285,7 +285,6 @@ const chartStatFlowItem = {
   type: "registry:component",
   title: "Chart Stat Flow",
   description: "Animated stat value and label for chart overlays",
-  registryDependencies: ["@bklit/utils"],
   dependencies: ["@number-flow/react", "motion"],
   files: [
     {

@@ -7,9 +7,6 @@
   "dependencies": [
     "motion"
   ],
-  "registryDependencies": [
-    "@bklit/utils"
-  ],
   "files": [
     {
       "path": "src/shimmering-text.tsx",

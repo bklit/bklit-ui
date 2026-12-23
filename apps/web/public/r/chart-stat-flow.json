@@ -8,9 +8,6 @@
     "@number-flow/react",
     "motion"
   ],
-  "registryDependencies": [
-    "@bklit/utils"
-  ],
   "files": [
     {
       "path": "src/charts/chart-stat-flow.tsx",

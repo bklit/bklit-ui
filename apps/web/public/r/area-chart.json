@@ -16,7 +16,6 @@
     "@bklit/x-axis",
     "@bklit/chart-tooltip",
     "@bklit/shimmering-text",
-    "@bklit/utils",
     "@bklit/chart-parent-size",
     "@bklit/gradients"
   ],

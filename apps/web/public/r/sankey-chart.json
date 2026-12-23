@@ -15,7 +15,6 @@
   ],
   "registryDependencies": [
     "@bklit/chart-animation",
-    "@bklit/utils",
     "@bklit/chart-utils",
     "@bklit/chart-tooltip",
     "@bklit/chart-parent-size"

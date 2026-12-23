@@ -25,9 +25,6 @@
       "type": "registry:component",
       "title": "Shimmering Text",
       "description": "Per-character shimmer animation for loading labels and badges",
-      "registryDependencies": [
-        "@bklit/utils"
-      ],
       "dependencies": [
         "motion"
       ],
@@ -68,7 +65,6 @@
       "title": "Chart Context",
       "description": "Shared context and hooks for Bklit chart components",
       "registryDependencies": [
-        "@bklit/utils",
         "@bklit/chart-utils"
       ],
       "dependencies": [
@@ -701,8 +697,7 @@
       "description": "Time-range brush for zooming area and line charts: a mini-chart strip with a draggable selection and handles (ChartBrush, ChartBrushLayout)",
       "registryDependencies": [
         "@bklit/chart-context",
-        "@bklit/patterns",
-        "@bklit/utils"
+        "@bklit/patterns"
       ],
       "dependencies": [],
       "files": [
@@ -743,9 +738,6 @@
       "type": "registry:component",
       "title": "Patterns",
       "description": "Nucleo-based SVG pattern presets (PatternPreset, PatternTile) plus the legacy primitives vendored from @visx/pattern (MIT).",
-      "registryDependencies": [
-        "@bklit/utils"
-      ],
       "dependencies": [],
       "files": [
         {
@@ -877,8 +869,7 @@
       "title": "X Axis",
       "description": "X-axis component for time-series charts",
       "registryDependencies": [
-        "@bklit/chart-context",
-        "@bklit/utils"
+        "@bklit/chart-context"
       ],
       "files": [
         {
@@ -911,8 +902,7 @@
         "d3-scale"
       ],
       "registryDependencies": [
-        "@bklit/chart-context",
-        "@bklit/utils"
+        "@bklit/chart-context"
       ],
       "files": [
         {
@@ -961,8 +951,7 @@
       "title": "Chart Tooltip",
       "description": "Composable tooltip components for charts",
       "registryDependencies": [
-        "@bklit/chart-context",
-        "@bklit/utils"
+        "@bklit/chart-context"
       ],
       "dependencies": [
         "@number-flow/react",
@@ -1053,7 +1042,6 @@
       "title": "Chart Legend",
       "description": "Composable legend components for charts",
       "registryDependencies": [
-        "@bklit/utils",
         "@bklit/chart-utils"
       ],
       "dependencies": [
@@ -1126,8 +1114,7 @@
       "description": "Marker components for highlighting data points on charts",
       "registryDependencies": [
         "@bklit/chart-context",
-        "@bklit/chart-tooltip",
-        "@bklit/utils"
+        "@bklit/chart-tooltip"
       ],
       "files": [
         {
@@ -1173,7 +1160,6 @@
         "@bklit/x-axis",
         "@bklit/chart-tooltip",
         "@bklit/shimmering-text",
-        "@bklit/utils",
         "@bklit/chart-parent-size",
         "@bklit/gradients"
       ],
@@ -1290,7 +1276,6 @@
         "@bklit/x-axis",
         "@bklit/y-axis",
         "@bklit/chart-tooltip",
-        "@bklit/utils",
         "@bklit/line-chart",
         "@bklit/area-chart",
         "@bklit/chart-parent-size",
@@ -1360,7 +1345,6 @@
         "@bklit/chart-animation",
         "@bklit/grid",
         "@bklit/chart-tooltip",
-        "@bklit/utils",
         "@bklit/patterns",
         "@bklit/chart-parent-size",
         "@bklit/gradients"
@@ -1489,7 +1473,6 @@
         "@bklit/x-axis",
         "@bklit/chart-tooltip",
         "@bklit/shimmering-text",
-        "@bklit/utils",
         "@bklit/chart-parent-size",
         "@bklit/background",
         "@bklit/gradients"
@@ -1621,8 +1604,7 @@
         "@bklit/grid",
         "@bklit/x-axis",
         "@bklit/chart-tooltip",
-        "@bklit/legend",
-        "@bklit/utils"
+        "@bklit/legend"
       ],
       "dependencies": [
         "d3-shape"
@@ -1836,7 +1818,6 @@
         "@bklit/grid",
         "@bklit/x-axis",
         "@bklit/chart-tooltip",
-        "@bklit/utils",
         "@bklit/chart-parent-size"
       ],
       "dependencies": [
@@ -1920,7 +1901,6 @@
       "registryDependencies": [
         "@bklit/chart-context",
         "@bklit/chart-tooltip",
-        "@bklit/utils",
         "@bklit/chart-parent-size"
       ],
       "dependencies": [
@@ -1969,7 +1949,6 @@
         "@bklit/x-axis",
         "@bklit/y-axis",
         "@bklit/chart-tooltip",
-        "@bklit/utils",
         "@bklit/chart-parent-size"
       ],
       "dependencies": [
@@ -2007,7 +1986,6 @@
       "description": "A composable pie chart with animations and customizable slices",
       "registryDependencies": [
         "@bklit/chart-animation",
-        "@bklit/utils",
         "@bklit/chart-parent-size"
       ],
       "dependencies": [
@@ -2075,7 +2053,6 @@
       "description": "A composable radar/spider chart with multiple data series",
       "registryDependencies": [
         "@bklit/chart-animation",
-        "@bklit/utils",
         "@bklit/chart-parent-size"
       ],
       "dependencies": [
@@ -2123,7 +2100,6 @@
       "description": "A composable donut/ring chart with progress indicators",
       "registryDependencies": [
         "@bklit/chart-animation",
-        "@bklit/utils",
         "@bklit/chart-parent-size"
       ],
       "dependencies": [
@@ -2196,7 +2172,6 @@
       "description": "A composable polar chart with radial bars, ring bars, dot bars, lines, areas, axes, scrubber and legend",
       "registryDependencies": [
         "@bklit/chart-animation",
-        "@bklit/utils",
         "@bklit/chart-parent-size",
         "@bklit/patterns",
         "@bklit/legend"
@@ -2310,7 +2285,6 @@
       "title": "Gauge",
       "description": "Radial or linear gauge — notch, solid or sector arcs with ruler, needle, zones, progress ring, dots and glow",
       "registryDependencies": [
-        "@bklit/utils",
         "@bklit/chart-parent-size"
       ],
       "dependencies": [
@@ -2379,7 +2353,6 @@
       "registryDependencies": [
         "@bklit/chart-context",
         "@bklit/chart-animation",
-        "@bklit/utils",
         "@bklit/chart-utils",
         "@bklit/chart-tooltip",
         "@bklit/background",
@@ -2510,7 +2483,6 @@
       "description": "A geographic map chart with click-to-zoom, 3D camera, dot grid, markers, zoom and pan",
       "registryDependencies": [
         "@bklit/chart-animation",
-        "@bklit/utils",
         "@bklit/chart-utils",
         "@bklit/chart-tooltip",
         "@bklit/chart-parent-size",
@@ -2606,7 +2578,6 @@
       "title": "Globe Chart",
       "description": "A 3D globe choropleth that unrolls into a flat world map, with click-to-zoom, zoom controls, city markers and surface-anchored patterns",
       "registryDependencies": [
-        "@bklit/utils",
         "@bklit/chart-utils",
         "@bklit/chart-tooltip",
         "@bklit/chart-parent-size"
@@ -2674,7 +2645,6 @@
       "description": "An animated funnel chart with multi-layer halo rings, hover interactions, and staggered entrance animations",
       "registryDependencies": [
         "@bklit/chart-animation",
-        "@bklit/utils",
         "@bklit/chart-utils"
       ],
       "dependencies": [
@@ -2694,7 +2664,6 @@
       "title": "Gantt Chart",
       "description": "A composable Gantt timeline: configurable bar fills, progress, dependency links you can draw and remove, a Today reveal, week ⇄ month zoom, pinch and pan, weekends, deadlines and bklit hover",
       "registryDependencies": [
-        "@bklit/utils",
         "@bklit/chart-context",
         "@bklit/patterns",
         "@bklit/x-axis",
@@ -2836,7 +2805,6 @@
       "description": "A flow diagram for visualizing data transfers between nodes",
       "registryDependencies": [
         "@bklit/chart-animation",
-        "@bklit/utils",
         "@bklit/chart-utils",
         "@bklit/chart-tooltip",
         "@bklit/chart-parent-size"
@@ -2894,8 +2862,7 @@
       "title": "Sunburst Chart",
       "description": "A composable hierarchical sunburst chart with drill-down zoom and animated segments",
       "registryDependencies": [
-        "@bklit/chart-animation",
-        "@bklit/utils"
+        "@bklit/chart-animation"
       ],
       "dependencies": [
         "motion"
@@ -2955,8 +2922,7 @@
       "description": "Tiny inline line, area, and bar charts for tables, KPI cards, and dense dashboards, with hover sync and a shared resize observer",
       "registryDependencies": [
         "@bklit/chart-context",
-        "@bklit/chart-animation",
-        "@bklit/utils"
+        "@bklit/chart-animation"
       ],
       "dependencies": [
         "d3-shape",
@@ -3948,9 +3914,6 @@
       "type": "registry:component",
       "title": "Chart Stat Flow",
       "description": "Animated stat value and label for chart overlays",
-      "registryDependencies": [
-        "@bklit/utils"
-      ],
       "dependencies": [
         "@number-flow/react",
         "motion"

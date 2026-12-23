@@ -66,7 +66,7 @@ Other files (chart-context.tsx, grid.tsx, tooltip/, legend/, markers/, patterns/
 <runner> shadcn@latest add @bklit/<chart> @bklit/<chart> ... --overwrite --yes
 Then check git diff --stat:
 - Re-apply each customisation from step 3 on top of the new files, translating visx code with the mapping in step 5. If one no longer applies cleanly, leave it out and list it in the report.
-- If the CLI overwrote a file outside <components>/charts/ and removed my code (for example extra helpers in lib/utils.ts), restore my version and keep only the additions the charts need.
+- If the CLI overwrote a file outside <components>/charts/ and removed my code, restore my version and keep only the additions the charts need.
 
 5. Rewrite remaining visx imports everywhere in the project (app/, src/, components/, lib/; not node_modules):
 - @visx/curve -> d3-shape (same names, e.g. curveMonotoneX, curveNatural).
@@ -123,7 +123,7 @@ Use `pnpm dlx shadcn@latest`, `bunx --bun shadcn@latest`, or `npx shadcn@latest`
 
 Don't re-add `*-example` items or `stat-card-*` blocks. They write `app/page.tsx`, sample data and `components/charts/index.ts`, which are your files now. Update their imports by hand (step 3).
 
-Check `git diff --stat`. The CLI also writes `lib/utils.ts` (the `cn` helper). If you keep other helpers there, restore them.
+Check `git diff --stat` to see what changed. Your `lib/utils.ts` is left alone.
 
 ### 3. Re-apply edits and update imports
 

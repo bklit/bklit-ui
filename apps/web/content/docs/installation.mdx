@@ -24,7 +24,7 @@ Add any chart by name. For example, the React area chart:
 
 The CLI copies the chart's files into `components/charts`, adds the other Bklit files it needs, installs its npm dependencies and merges the `--chart-*` variables into your global CSS. Variables you already define are kept.
 
-If it asks to overwrite `lib/utils.ts`, answer no when your file already exports `cn`. The charts only use that function.
+The charts import `cn` from your `lib/utils.ts`, which `shadcn init` creates. If you don't have that file, run `npx shadcn@latest add @bklit/utils`.
 
 ## The @bklit registry
 

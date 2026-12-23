@@ -12,7 +12,6 @@
     "@bklit/chart-animation",
     "@bklit/grid",
     "@bklit/chart-tooltip",
-    "@bklit/utils",
     "@bklit/patterns",
     "@bklit/chart-parent-size",
     "@bklit/gradients"
