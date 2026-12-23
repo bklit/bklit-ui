@@ -1672,6 +1672,90 @@
       ]
     },
     {
+      "name": "particle-reveal",
+      "type": "registry:component",
+      "title": "Particle Reveal",
+      "description": "Wrapper that forms a ring, pie, radial or funnel chart out of WebGL particles as it enters",
+      "registryDependencies": [
+        "@bklit/chart-animation"
+      ],
+      "dependencies": [
+        "motion"
+      ],
+      "files": [
+        {
+          "path": "src/charts/particle-reveal/particle-reveal.tsx",
+          "type": "registry:component",
+          "target": "components/charts/particle-reveal/particle-reveal.tsx"
+        },
+        {
+          "path": "src/charts/particle-reveal/context.ts",
+          "type": "registry:component",
+          "target": "components/charts/particle-reveal/context.ts"
+        },
+        {
+          "path": "src/charts/particle-reveal/engine.ts",
+          "type": "registry:component",
+          "target": "components/charts/particle-reveal/engine.ts"
+        },
+        {
+          "path": "src/charts/particle-reveal/build.ts",
+          "type": "registry:component",
+          "target": "components/charts/particle-reveal/build.ts"
+        },
+        {
+          "path": "src/charts/particle-reveal/shaders.ts",
+          "type": "registry:component",
+          "target": "components/charts/particle-reveal/shaders.ts"
+        },
+        {
+          "path": "src/charts/particle-reveal/enter-clock.ts",
+          "type": "registry:component",
+          "target": "components/charts/particle-reveal/enter-clock.ts"
+        },
+        {
+          "path": "src/charts/particle-reveal/settings.ts",
+          "type": "registry:component",
+          "target": "components/charts/particle-reveal/settings.ts"
+        },
+        {
+          "path": "src/charts/particle-reveal/presets/index.ts",
+          "type": "registry:component",
+          "target": "components/charts/particle-reveal/presets/index.ts"
+        },
+        {
+          "path": "src/charts/particle-reveal/presets/ring.ts",
+          "type": "registry:component",
+          "target": "components/charts/particle-reveal/presets/ring.ts"
+        },
+        {
+          "path": "src/charts/particle-reveal/presets/pie.ts",
+          "type": "registry:component",
+          "target": "components/charts/particle-reveal/presets/pie.ts"
+        },
+        {
+          "path": "src/charts/particle-reveal/presets/radial.ts",
+          "type": "registry:component",
+          "target": "components/charts/particle-reveal/presets/radial.ts"
+        },
+        {
+          "path": "src/charts/particle-reveal/presets/funnel.ts",
+          "type": "registry:component",
+          "target": "components/charts/particle-reveal/presets/funnel.ts"
+        },
+        {
+          "path": "src/charts/particle-reveal/index.ts",
+          "type": "registry:component",
+          "target": "components/charts/particle-reveal/index.ts"
+        },
+        {
+          "path": "src/charts/use-hydrated-reduced-motion.ts",
+          "type": "registry:component",
+          "target": "components/charts/use-hydrated-reduced-motion.ts"
+        }
+      ]
+    },
+    {
       "name": "shader-reveal",
       "type": "registry:component",
       "title": "Shader Reveal",
@@ -2083,6 +2167,26 @@
           "path": "src/charts/chart-child-passthrough.ts",
           "type": "registry:component",
           "target": "components/charts/chart-child-passthrough.ts"
+        },
+        {
+          "path": "src/charts/particle-reveal/context.ts",
+          "type": "registry:component",
+          "target": "components/charts/particle-reveal/context.ts"
+        },
+        {
+          "path": "src/charts/particle-reveal/geometry.ts",
+          "type": "registry:component",
+          "target": "components/charts/particle-reveal/geometry.ts"
+        },
+        {
+          "path": "src/charts/particle-reveal/settings.ts",
+          "type": "registry:component",
+          "target": "components/charts/particle-reveal/settings.ts"
+        },
+        {
+          "path": "src/charts/arc-geometry.ts",
+          "type": "registry:component",
+          "target": "components/charts/arc-geometry.ts"
         }
       ]
     },
@@ -2217,6 +2321,21 @@
           "path": "src/charts/chart-child-passthrough.ts",
           "type": "registry:component",
           "target": "components/charts/chart-child-passthrough.ts"
+        },
+        {
+          "path": "src/charts/particle-reveal/context.ts",
+          "type": "registry:component",
+          "target": "components/charts/particle-reveal/context.ts"
+        },
+        {
+          "path": "src/charts/particle-reveal/geometry.ts",
+          "type": "registry:component",
+          "target": "components/charts/particle-reveal/geometry.ts"
+        },
+        {
+          "path": "src/charts/particle-reveal/settings.ts",
+          "type": "registry:component",
+          "target": "components/charts/particle-reveal/settings.ts"
         }
       ]
     },
@@ -2341,6 +2460,21 @@
           "path": "src/charts/chart-child-passthrough.ts",
           "type": "registry:component",
           "target": "components/charts/chart-child-passthrough.ts"
+        },
+        {
+          "path": "src/charts/particle-reveal/context.ts",
+          "type": "registry:component",
+          "target": "components/charts/particle-reveal/context.ts"
+        },
+        {
+          "path": "src/charts/particle-reveal/geometry.ts",
+          "type": "registry:component",
+          "target": "components/charts/particle-reveal/geometry.ts"
+        },
+        {
+          "path": "src/charts/particle-reveal/settings.ts",
+          "type": "registry:component",
+          "target": "components/charts/particle-reveal/settings.ts"
         }
       ]
     },
@@ -2750,6 +2884,16 @@
           "path": "src/charts/funnel-chart.tsx",
           "type": "registry:component",
           "target": "components/charts/funnel-chart.tsx"
+        },
+        {
+          "path": "src/charts/particle-reveal/context.ts",
+          "type": "registry:component",
+          "target": "components/charts/particle-reveal/context.ts"
+        },
+        {
+          "path": "src/charts/particle-reveal/settings.ts",
+          "type": "registry:component",
+          "target": "components/charts/particle-reveal/settings.ts"
         }
       ]
     },
