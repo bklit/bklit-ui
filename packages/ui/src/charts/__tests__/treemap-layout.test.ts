@@ -1,11 +1,10 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
-import { DATASETS } from "../../../app/(dev)/lab/treemap/datasets";
 import {
   type BoundaryKind,
   boundaryPolygon,
-} from "../../../app/(dev)/lab/treemap/layout/boundary";
-import { layoutBubbles } from "../../../app/(dev)/lab/treemap/layout/bubble-layout";
+} from "../treemap/treemap-boundary";
+import { layoutBubbles } from "../treemap/treemap-bubble-layout";
 import {
   clipHalfPlane,
   distanceInside,
@@ -17,33 +16,75 @@ import {
   rectPolygon,
   roundedCell,
   shapeToPolygon,
-} from "../../../app/(dev)/lab/treemap/layout/geometry";
+} from "../treemap/treemap-geometry";
 import {
   buildHierarchy,
   type Hierarchy,
+  type TreemapItem,
   type TreemapNode,
-} from "../../../app/(dev)/lab/treemap/layout/hierarchy";
-import {
-  fitLabel,
-  labelInside,
-} from "../../../app/(dev)/lab/treemap/layout/label-fit";
-import {
-  areaError,
-  layoutTiled,
-} from "../../../app/(dev)/lab/treemap/layout/tiled-layout";
+} from "../treemap/treemap-hierarchy";
+import { fitLabel, labelInside } from "../treemap/treemap-label-fit";
+import { areaError, layoutTiled } from "../treemap/treemap-tiled-layout";
+
+const group = (name: string, values: number[]): TreemapNode => ({
+  name,
+  children: values.map((value, i) => ({ name: `${name} ${i}`, value })),
+});
+
+/** 150 leaves in six groups, from very large to very small. */
+const LARGE: TreemapNode = {
+  name: "Large",
+  children: Array.from({ length: 6 }, (_, g) =>
+    group(
+      `Group ${g}`,
+      Array.from({ length: 25 }, (__, i) => 1200 / (i + 1) / (g + 1))
+    )
+  ),
+};
+
+const DATA: Record<string, TreemapNode> = {
+  grouped: {
+    name: "Budget",
+    children: [
+      group("Engineering", [14.2, 12.6, 9.8, 6.4, 4.1, 2.2]),
+      group("Sales", [11.4, 7.2, 4.3, 2.9, 1.6]),
+      group("People", [4.8, 2.9, 1.3, 0.9]),
+    ],
+  },
+  flat: group("Flat", [10, 8, 5, 3, 1]),
+  skewed: {
+    name: "Skewed",
+    children: [group("Big", [1840, 74]), group("Small", [3, 1])],
+  },
+  deep: {
+    name: "Deep",
+    children: [
+      {
+        name: "A",
+        children: [group("A1", [84, 46, 22]), group("A2", [27, 14])],
+      },
+      group("B", [41, 34, 23]),
+    ],
+  },
+  large: LARGE,
+};
 
 const FRAME = { x: 0, y: 0, width: 960, height: 600 };
 const TILED = {
   groupGap: 10,
   groupPadding: 4,
-  relaxation: 12,
   levels: 0,
+  nameSize: (node: TreemapItem) => ({
+    width: node.name.length * 7,
+    height: 22,
+  }),
 } as const;
 
-const hierarchies = DATASETS.map(
-  ({ id, data }) => [id, buildHierarchy(data)] as const
+const hierarchies = Object.entries(DATA).map(
+  ([id, data]) => [id, buildHierarchy(data)] as const
 );
-const rootOf = (hierarchy: Hierarchy) => hierarchy.nodes[0] as TreemapNode;
+const grouped = () => buildHierarchy(DATA.grouped as TreemapNode);
+const rootOf = (hierarchy: Hierarchy) => hierarchy.nodes[0] as TreemapItem;
 
 /** Area two convex polygons share. */
 function overlapArea(a: Polygon, b: Polygon): number {
@@ -77,7 +118,7 @@ describe("tiled treemap layouts", () => {
   }
 
   it("convex: cells are convex, inside the boundary and do not overlap", () => {
-    const hierarchy = buildHierarchy(DATASETS[0]?.data ?? { name: "" });
+    const hierarchy = grouped();
     const kinds: BoundaryKind[] = ["rectangle", "ellipse", "circle", "hexagon"];
     for (const kind of kinds) {
       const boundary = boundaryPolygon(kind, FRAME, 40);
@@ -102,7 +143,7 @@ describe("tiled treemap layouts", () => {
 
   it("gives the same layout for the same input", () => {
     const run = () => {
-      const hierarchy = buildHierarchy(DATASETS[1]?.data ?? { name: "" });
+      const hierarchy = grouped();
       return [
         ...layoutTiled(hierarchy, rootOf(hierarchy), rectPolygon(FRAME), {
           ...TILED,
@@ -203,7 +244,7 @@ describe("fitLabel", () => {
           value: "$9.8M",
           size: 12,
           minSize: 12,
-          padding: 6,
+          padding: 4,
           placement: "corner",
           measure: (text, size) => text.length * size * 0.6,
         }
@@ -212,5 +253,36 @@ describe("fitLabel", () => {
     assert.equal(keyFor(80, 80), "wrap+value");
     assert.equal(keyFor(160, 32), "name");
     assert.equal(keyFor(40, 20), null);
+  });
+});
+
+describe("buildHierarchy", () => {
+  it("sorts siblings by value but remembers their place in the data", () => {
+    const data = group("Root", [1, 5, 0, 3]);
+    const order = (sort: boolean) =>
+      buildHierarchy(data, sort)
+        .nodes.slice(1)
+        .map(({ value, position }) => [value, position]);
+    assert.deepEqual(order(true), [
+      [5, 1],
+      [3, 3],
+      [1, 0],
+    ]);
+    assert.deepEqual(order(false), [
+      [1, 0],
+      [5, 1],
+      [3, 3],
+    ]);
+  });
+
+  it("gives siblings with the same name their own ids", () => {
+    const { nodes, byId } = buildHierarchy({
+      name: "Root",
+      children: [
+        { name: "Other", value: 2 },
+        { name: "Other", value: 1 },
+      ],
+    });
+    assert.equal(byId.size, nodes.length);
   });
 });

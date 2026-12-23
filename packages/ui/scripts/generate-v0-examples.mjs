@@ -92,6 +92,16 @@ export { SunburstHint } from "./sunburst-hint";
 export { SunburstLabels } from "./sunburst-labels";
 export { SunburstSegment } from "./sunburst-segment";
 export type { SunburstNode } from "./sunburst-data";`,
+  "treemap-chart": `export {
+  TreemapBreadcrumb,
+  TreemapCells,
+  TreemapChart,
+  TreemapContours,
+  TreemapGroups,
+  TreemapLabels,
+  type TreemapNode,
+  TreemapTooltip,
+} from "./treemap";`,
   "candlestick-chart": `export { CandlestickChart } from "./candlestick-chart";
 export { Candlestick } from "./candlestick";
 export { Grid } from "./grid";
@@ -555,6 +565,53 @@ const { arcs } = buildArcs(data);`,
   <SunburstLabels />
   <SunburstHint />
 </SunburstChart>`,
+  },
+  "treemap-chart": {
+    registryDependencies: ["@bklit/treemap-chart"],
+    dependencies: ["motion"],
+    importFrom:
+      "TreemapBreadcrumb, TreemapCells, TreemapChart, TreemapGroups, TreemapLabels, TreemapTooltip",
+    data: `const data = {
+  name: "Budget",
+  children: [
+    {
+      name: "Engineering",
+      children: [
+        { name: "Platform", value: 14.2 },
+        { name: "Product", value: 12.6 },
+        { name: "Cloud hosting", value: 9.8 },
+        { name: "Security", value: 4.1 },
+      ],
+    },
+    {
+      name: "Sales",
+      children: [
+        { name: "Enterprise", value: 11.4 },
+        { name: "Mid-market", value: 7.2 },
+        { name: "Partnerships", value: 4.3 },
+      ],
+    },
+    {
+      name: "People",
+      children: [
+        { name: "Benefits", value: 4.8 },
+        { name: "Recruiting", value: 2.9 },
+      ],
+    },
+  ],
+};`,
+    body: `<TreemapChart
+  data={data}
+  formatOptions={{ maximumFractionDigits: 1 }}
+  prefix="$"
+  suffix="M"
+>
+  <TreemapBreadcrumb />
+  <TreemapGroups />
+  <TreemapCells />
+  <TreemapLabels />
+  <TreemapTooltip />
+</TreemapChart>`,
   },
   "candlestick-chart": {
     registryDependencies: [

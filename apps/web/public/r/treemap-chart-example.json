@@ -1,0 +1,27 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "treemap-chart-example",
+  "type": "registry:example",
+  "title": "Treemap Chart Example",
+  "description": "Composable treemap-chart demo for Open in v0",
+  "dependencies": [
+    "motion"
+  ],
+  "registryDependencies": [
+    "@bklit/treemap-chart"
+  ],
+  "files": [
+    {
+      "path": "registry/examples/treemap-chart.tsx",
+      "content": "\"use client\"\n\n// In your app (monorepo/npm): import { TreemapBreadcrumb, TreemapCells, TreemapChart, TreemapGroups, TreemapLabels, TreemapTooltip } from \"@bklitui/ui/charts\"\nimport { TreemapBreadcrumb, TreemapCells, TreemapChart, TreemapGroups, TreemapLabels, TreemapTooltip } from \"@/components/charts\"\n\nconst data = {\n  name: \"Budget\",\n  children: [\n    {\n      name: \"Engineering\",\n      children: [\n        { name: \"Platform\", value: 14.2 },\n        { name: \"Product\", value: 12.6 },\n        { name: \"Cloud hosting\", value: 9.8 },\n        { name: \"Security\", value: 4.1 },\n      ],\n    },\n    {\n      name: \"Sales\",\n      children: [\n        { name: \"Enterprise\", value: 11.4 },\n        { name: \"Mid-market\", value: 7.2 },\n        { name: \"Partnerships\", value: 4.3 },\n      ],\n    },\n    {\n      name: \"People\",\n      children: [\n        { name: \"Benefits\", value: 4.8 },\n        { name: \"Recruiting\", value: 2.9 },\n      ],\n    },\n  ],\n};\n\nexport default function Component() {\n  return (\n    <main className=\"flex min-h-svh w-full items-center justify-center p-6 md:p-10\">\n      <div className=\"w-full max-w-3xl\">\n        <TreemapChart\n  data={data}\n  formatOptions={{ maximumFractionDigits: 1 }}\n  prefix=\"$\"\n  suffix=\"M\"\n>\n  <TreemapBreadcrumb />\n  <TreemapGroups />\n  <TreemapCells />\n  <TreemapLabels />\n  <TreemapTooltip />\n</TreemapChart>\n      </div>\n    </main>\n  )\n}\n",
+      "type": "registry:page",
+      "target": "app/page.tsx"
+    },
+    {
+      "path": "registry/examples/treemap-chart-index.ts",
+      "content": "// biome-ignore-all lint/performance/noBarrelFile: v0 registry example barrel for shadcn install\nexport {\n  TreemapBreadcrumb,\n  TreemapCells,\n  TreemapChart,\n  TreemapContours,\n  TreemapGroups,\n  TreemapLabels,\n  type TreemapNode,\n  TreemapTooltip,\n} from \"./treemap\";\n",
+      "type": "registry:lib",
+      "target": "components/charts/index.ts"
+    }
+  ]
+}
