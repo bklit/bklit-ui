@@ -54,8 +54,6 @@ export function ViolinChartCustomizePreview() {
   return (
     <div className="w-full">
       <ViolinDemoChart
-        aspectRatio="auto"
-        className="h-[360px] sm:h-[400px]"
         key={replay}
         options={optionsOf(values)}
       />

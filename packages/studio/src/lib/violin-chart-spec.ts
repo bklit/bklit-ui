@@ -486,6 +486,8 @@ export function violinChartSpec(
     chart: {
       xDataKey: "name",
       orientation: unless(o.orientation, "vertical"),
+      aspectRatio: "auto",
+      className: "h-80 sm:h-[400px]",
       margin: record(marginFor(o.orientation, dataset, rows)),
       barGap: unless(o.violinGap, 0.2),
       valueDomain: domainOf(o, dataset),

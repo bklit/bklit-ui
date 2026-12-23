@@ -71,6 +71,7 @@ import { skyAurora, skySunset } from "./sky-glow";
 import { squircleBars } from "./squircle-bars";
 import { trendLine } from "./trend-line";
 import { valueLabels } from "./value-labels";
+import { passMarkRaincloud, releaseSplit } from "./violin-recipes";
 import { weekendStripes } from "./weekend-stripes";
 import { yearOverYear } from "./year-over-year";
 
@@ -93,6 +94,7 @@ export const recipes: Recipe[] = [
   ditheredDeployments,
   ditherBars,
   squircleBars,
+  passMarkRaincloud,
   lollipopPnl,
   quietSparkline,
   customIndicators,
@@ -106,6 +108,7 @@ export const recipes: Recipe[] = [
   projectionArea,
   trendLine,
   rangeBand,
+  releaseSplit,
   gapFill,
   yearOverYear,
   forecastHandoff,
@@ -176,7 +179,7 @@ export const recipeCategories: {
   {
     id: "forecasts-ranges",
     title: "Forecasts & ranges",
-    description: "Projections, trend lines and range bands.",
+    description: "Projections, trend lines, range bands and distributions.",
   },
   {
     id: "combos",

@@ -296,8 +296,8 @@ export function ViolinPoints({
       const span = (value: number) =>
         own
           ? [own.from + inset, own.from + own.width - inset]
-          : spanInside(shape, value, full, side, inset && inset + 1.5) ??
-            shortSpan(full, side, variant === "sticks" ? BARE_STICK : 0);
+          : (spanInside(shape, value, full, side, inset && inset + 1.5) ??
+            shortSpan(full, side, variant === "sticks" ? BARE_STICK : 0));
       return samples
         .map((value, i) => {
           const at = scale(value).toFixed(2);
@@ -397,9 +397,11 @@ const PointsRow = memo(function PointsRow({
 }) {
   return (
     <m.path
-      animate={{ d, opacity }}
+      // `strokeOpacity`: Chrome tints an oklch stroke when a path's own opacity
+      // meets the faded row's.
+      animate={{ d, strokeOpacity: opacity }}
       fill="none"
-      initial={moves ? { d, opacity: 0 } : false}
+      initial={moves ? { d, strokeOpacity: 0 } : false}
       stroke={color}
       strokeLinecap="round"
       strokeWidth={strokeWidth}
