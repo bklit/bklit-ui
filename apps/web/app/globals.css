@@ -234,8 +234,10 @@
 }
 
 :root {
-  --vt-fade-exit: 150ms;
-  --vt-fade-enter: 200ms;
+  --vt-fade-exit: 120ms;
+  --vt-fade-enter: 220ms;
+  /* Start entering before the exit ends, so the page never goes blank. */
+  --vt-fade-enter-delay: 50ms;
 }
 
 ::view-transition-group(site-header),
@@ -259,7 +261,8 @@
 }
 
 ::view-transition-new(.page-fade) {
-  animation: var(--vt-fade-enter) ease-in var(--vt-fade-exit) both page-fade-in;
+  animation: var(--vt-fade-enter) ease-out var(--vt-fade-enter-delay) both
+    page-fade-in;
 }
 
 @keyframes page-fade-out {
