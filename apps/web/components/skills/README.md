@@ -8,3 +8,6 @@ individual guides for usage.
 Keep all four choices visible together. The original docs index and Manual
 keep the sidebar but give the artwork less space. Atlas shows a larger study
 at the cost of comparing skills one at a time.
+
+`skills-grid.tsx` draws the four choices on both `/skills` and `/docs/skills`
+(`compact`), so the drawings and captions stay the same.

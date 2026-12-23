@@ -69,14 +69,14 @@ export interface CompareLibrary {
 const bklitBundle = `${formatKb(bundleSizes.bklit.gzipBytes)} (${formatKb(bundleSizes.bklit.withoutMotion.gzipBytes)} without Motion)`;
 const rechartsBundle = formatKb(bundleSizes.recharts.gzipBytes);
 
-/** Bklit's side of the shared code sample. */
-export const bklitLineChartCode = `import {
-  ChartTooltip,
-  Grid,
-  Line,
-  LineChart,
-  XAxis,
-} from "@bklitui/ui/charts";
+/**
+ * Bklit's side of the shared code sample. Imports are the files
+ * `shadcn add @bklit/line-chart` creates (`@bklitui/ui` isn't on npm).
+ */
+export const bklitLineChartCode = `import { Grid } from "@/components/charts/grid";
+import { Line, LineChart } from "@/components/charts/line-chart";
+import { ChartTooltip } from "@/components/charts/tooltip";
+import { XAxis } from "@/components/charts/x-axis";
 
 const data = [
   { date: new Date("2026-01-01"), revenue: 12000, costs: 8500 },
@@ -116,6 +116,12 @@ const sharedBklitRows = {
 const rechartsGuide: CompareLink = {
   label: "Recharts migration guide",
   href: "/docs/migrating-from-recharts",
+};
+
+/** Other places to get charts for a shadcn/ui app. */
+const shadcnChartsLink: CompareLink = {
+  label: "Best shadcn charts, compared",
+  href: "/compare/shadcn-charts",
 };
 
 const libraries: Record<CompareSlug, CompareLibrary> = {
@@ -205,6 +211,7 @@ export function RevenueChart() {
     related: [
       rechartsGuide,
       { label: "bklit-ui-migrate skill", href: "/docs/skills" },
+      shadcnChartsLink,
     ],
     sources: [
       {
@@ -234,7 +241,7 @@ export function RevenueChart() {
       {
         question: "shadcn/ui charts use Recharts. Why use Bklit UI?",
         answer:
-          "Bklit UI is a shadcn/ui registry too, so charts install the same way and match the same theme. It adds more chart types, built-in motion, and [React Native support](/docs/react-native).",
+          "Bklit UI is a shadcn/ui registry too, so charts install the same way and match the same theme. It adds more chart types, built-in motion, and [React Native support](/docs/react-native). There are other options too: see [shadcn charts compared](/compare/shadcn-charts).",
       },
     ],
   },
@@ -422,7 +429,7 @@ export function RevenueChart() {
       {
         feature: "Chart types",
         bklit:
-          "20+ charts for product dashboards, including candlestick, sankey, Gantt, heatmap and maps",
+          "23 chart types for product dashboards, including candlestick, sankey, Gantt, heatmap and maps",
         other:
           "Very broad: includes 3D (with `echarts-gl`), graph, chord, parallel and custom series",
       },
@@ -1433,7 +1440,7 @@ export function RevenueChart() {
   );
 }`,
     },
-    related: [rechartsGuide],
+    related: [rechartsGuide, shadcnChartsLink],
     sources: [
       {
         label: "Tremor line chart (copy and paste)",
@@ -1478,6 +1485,50 @@ export function getCompareLibrary(slug: string): CompareLibrary | undefined {
 
 /** `/compare` hub `<title>` (the root template appends `| Bklit UI`). */
 export const compareHubTitle = "Best React Chart Libraries Compared (2026)";
+
+/**
+ * `/compare` "Leaving Recharts?" list: one need per row, and the library that
+ * fits it best, which is often not ours. Claims repeat the sourced
+ * `chooseOther` lists above. Inline markdown in `pick`.
+ */
+export const leavingRecharts: { need: string; pick: string }[] = [
+  {
+    need: "Nothing is broken",
+    pick: "Stay on Recharts. If your charts work and your team knows it, a rewrite buys you little.",
+  },
+  {
+    need: "A shadcn/ui app, motion or React Native",
+    pick: "[Bklit UI](/compare/recharts). Similar component names, source in your repo. Or compare other [sources of shadcn charts](/compare/shadcn-charts).",
+  },
+  {
+    need: "Very dense data, or a wide range of chart types",
+    pick: "[ECharts](/compare/echarts). Canvas by default, with 3D and WebGL through `echarts-gl`.",
+  },
+  {
+    need: "Vue, Svelte, Solid or Angular as well as React",
+    pick: "[TanStack Charts](/compare/tanstack-charts). One typed chart definition across frameworks.",
+  },
+  {
+    need: "Treemap, chord or bump charts in React",
+    pick: "[Nivo](/compare/nivo). One component per chart, some with canvas versions.",
+  },
+  {
+    need: "Full control of a bespoke visualization",
+    pick: "[visx](/compare/visx). Low-level primitives, and you design the interactions.",
+  },
+  {
+    need: "A Material UI app",
+    pick: "[MUI X Charts](/compare/mui-x-charts). Follows your MUI theme, with paid plans for more.",
+  },
+  {
+    need: "Stock charts with commercial support",
+    pick: "[Highcharts](/compare/highcharts). Business use needs a paid licence.",
+  },
+  {
+    need: "Scientific or statistical charts",
+    pick: "[Plotly](/compare/plotly). Contour, surface, violin and ternary, shared with Python and R.",
+  },
+];
 
 /** `/compare` "Why Bklit UI" cards. Inline markdown in `body`. */
 export const whyBklit: { title: string; body: string }[] = [

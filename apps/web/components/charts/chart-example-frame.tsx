@@ -6,7 +6,11 @@ import { Fragment, type ReactNode, useEffect, useState } from "react";
 import type { ChartExamplePreviewLayout } from "@/components/charts/chart-example-preview";
 import { ChartPresentDialog } from "@/components/charts/chart-present-dialog";
 import { ChartPreviewGate } from "@/components/charts/chart-preview-gate";
-import { isStudioChartSlug } from "@/components/charts/chart-slugs";
+import {
+  chartLabels,
+  isChartSlug,
+  isStudioChartSlug,
+} from "@/components/charts/chart-slugs";
 import type { EditableData } from "@/components/charts/editable-data";
 import { ComponentShowcase } from "@/components/docs/component-showcase";
 import { CopyPreviewPrompt } from "@/components/docs/copy-preview-prompt";
@@ -88,6 +92,7 @@ export function ChartExampleFrame({
 
   const showReplay =
     reducedMotion === true || coarsePointer || hovered || focused;
+  const chartName = isChartSlug(chartSlug) ? chartLabels[chartSlug] : chartSlug;
   const fullCode = data ? `${code}\n\n${data}` : code;
 
   return (
@@ -121,7 +126,12 @@ export function ChartExampleFrame({
         </div>
         <div className="flex shrink-0 flex-wrap items-center gap-1">
           <Button
-            render={<Link href={`/docs/components/${chartSlug}`} />}
+            render={
+              <Link
+                aria-label={`${chartName} docs`}
+                href={`/docs/components/${chartSlug}`}
+              />
+            }
             size="compact"
             variant="ghost"
           >

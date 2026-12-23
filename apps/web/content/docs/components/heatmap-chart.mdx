@@ -12,7 +12,15 @@ import {
   <HeatmapChartCustomizePreview />
 </ComponentPreview>
 
-Use the Bklit UI heatmap chart for GitHub-style contribution calendars and other day-by-day activity grids. Cells animate in, colours map to levels you control, and hovering the legend dims the other levels.
+Use the Bklit UI heatmap chart for GitHub-style contribution calendars and other day-by-day activity grids. Cells animate in, colours map to levels you control, and hovering the legend dims the other levels. Browse the [heatmap chart examples](/charts/heatmap-chart) for pattern fills and other layouts.
+
+## When to use a calendar heatmap
+
+A calendar heatmap answers "which days were busy?" and shows weekly habits and gaps across months. It is weak at exact values, because readers only see five color levels.
+
+- To show a trend or compare totals precisely, use a [line chart](/docs/components/line-chart) or [bar chart](/docs/components/bar-chart).
+- To color countries or regions by value, use a [choropleth chart](/docs/components/choropleth-chart).
+- For a correlation matrix or an hour-by-weekday grid, this component is a poor fit: its axes and tooltip are built around dates.
 
 ## Installation
 
@@ -80,7 +88,6 @@ The root component that sizes the grid, builds color scales, and provides contex
 | `margin` | `Partial<Margin>` | `{ top: 28, right: 16, bottom: 0, left: 40 }` | Chart margins |
 | `binSize` | `number` | `0` | Fixed cell size in px; `0` sizes cells to fit |
 | `gap` | `number` | `2` | Gap between cells in pixels |
-| `colorScale` | `(count) => string` | - | Override the default color scale |
 | `levelColors` | `HeatmapLevelColors` | `--chart-scale-01` … `--chart-scale-05` | Five colors for empty + four activity levels |
 | `levelStyles` | `HeatmapLevelStyles` | - | Per-level color and optional pattern; takes precedence over `levelColors` |
 | `aspectRatio` | `string` | - | CSS aspect ratio for the outer container |
@@ -101,7 +108,6 @@ Renders the grid of cells with enter animation and hover dimming.
 | Prop | Type | Default | Description |
 |------|------|---------|-------------|
 | `cornerRadius` | `number` | `2` | Corner radius for each cell |
-| `colorScale` | `(count) => string` | - | Override chart color scale |
 | `inactiveOpacity` | `number` | `0.3` | Opacity for inactive cells while hovering |
 | `inactiveScale` | `number` | `1` | Scale for inactive cells while hovering |
 | `activeScale` | `number` | `1` | Scale for the highlighted cell while hovering |
@@ -245,7 +251,80 @@ interface HeatmapColumn {
 }
 ```
 
-Counts map to five visual levels (0 = empty, 1–4 = increasing activity). Use `getHeatmapContributionLevel(count)` from `@/components/charts/heatmap` to derive the level from a raw count.
+Counts map to five visual levels. `0` is empty, `1`, `2` and `3` each have their own color, and **every count of 4 or more gets the darkest one**. The scale doesn't adapt to your data: with raw daily totals such as 12, 40 and 75, all three days look the same.
+
+### Turn raw values into levels
+
+Sort your values into levels 0 to 4 before they reach the chart, and look the real number up again for the tooltip. This example also builds the week columns from a map of daily totals:
+
+```tsx
+"use client";
+
+import {
+  HeatmapCells,
+  HeatmapChart,
+  type HeatmapColumn,
+  HeatmapInteractionProvider,
+  HeatmapLegend,
+  HeatmapTooltip,
+  HeatmapXAxis,
+  HeatmapYAxis,
+} from "@/components/charts/heatmap";
+
+// Lowest value for levels 1, 2, 3 and 4.
+const thresholds = [1, 5, 10, 20];
+
+const toLevel = (value: number) =>
+  thresholds.filter((threshold) => value >= threshold).length;
+
+const dayKey = (date: Date) =>
+  `${date.getFullYear()}-${date.getMonth() + 1}-${date.getDate()}`;
+
+/** `totals` maps "2026-1-31" style keys to that day's raw value. */
+function toWeeks(
+  totals: Map<string, number>,
+  firstSunday: Date,
+  weekCount: number
+): HeatmapColumn[] {
+  return Array.from({ length: weekCount }, (_, week) => ({
+    bin: week,
+    bins: Array.from({ length: 7 }, (_, day) => {
+      const date = new Date(
+        firstSunday.getFullYear(),
+        firstSunday.getMonth(),
+        firstSunday.getDate() + week * 7 + day
+      );
+      return { bin: day, date, count: toLevel(totals.get(dayKey(date)) ?? 0) };
+    }),
+  }));
+}
+
+export function OrdersHeatmap({ totals }: { totals: Map<string, number> }) {
+  const data = toWeeks(totals, new Date(2026, 0, 4), 52);
+
+  return (
+    <HeatmapInteractionProvider>
+      <div className="overflow-x-auto">
+        <HeatmapChart binSize={14} data={data}>
+          <HeatmapCells />
+          <HeatmapXAxis />
+          <HeatmapYAxis />
+          <HeatmapTooltip
+            formatLabel={(_level, date) =>
+              `${totals.get(dayKey(date)) ?? 0} orders`
+            }
+          />
+        </HeatmapChart>
+      </div>
+      <HeatmapLegend />
+    </HeatmapInteractionProvider>
+  );
+}
+```
+
+Choose thresholds from your own data. Quartiles of the days above zero are a good start, because equal-sized steps let a single record day push everything else into the lightest color.
+
+Every column needs seven bins, starting on Sunday, including days without data. `weekStartDay` changes which day is shown first; the data stays the same.
 
 ### Row opacity
 
@@ -317,6 +396,48 @@ const weekendOpacity = buildHeatmapRowOpacity((row) => row >= 5, 0.35);
 
 Default level colors use **`--chart-scale-01`** … **`--chart-scale-05`**. See [Theming](/docs/theming).
 
-## Gallery
+## Heatmaps on small screens
 
-See the [charts gallery](/charts/heatmap-chart) for pattern fills and layout variants.
+In the default `fluid` layout, all columns share the available width. A full year on a 390px phone leaves cells about 4px wide, too small to tap. Either show fewer weeks with `xDomain`:
+
+```tsx
+<HeatmapChart
+  data={data}
+  xDomain={[new Date(2026, 8, 1), new Date(2026, 11, 31)]}
+>
+  <HeatmapCells />
+  <HeatmapXAxis />
+  <HeatmapYAxis />
+</HeatmapChart>
+```
+
+Or keep the full year at a fixed `binSize` inside an `overflow-x-auto` container, as in [the orders example](#turn-raw-values-into-levels). The weekday labels scroll away with the cells.
+
+## Accessibility
+
+The cells are in an SVG with `aria-hidden="true"`, so screen readers only find the month and weekday labels and the legend's "Less" and "More". Cells can't be reached with the keyboard, and daily values appear only in the pointer tooltip. Summarize the pattern in text ("Busiest day: Tuesday 3 February, 24 orders") or link to a table of the data.
+
+With `prefers-reduced-motion`, the cells appear without the column wave or loading shimmer. If your level colors are close together, add patterns through [`levelStyles`](#level-styles-and-patterns).
+
+## Questions
+
+### How do I make a GitHub contribution graph in React?
+
+Install `heatmap-chart`, build one column per week with seven days in it, and render `HeatmapCells`, `HeatmapXAxis`, `HeatmapYAxis` and `HeatmapLegend`. [Turn raw values into levels](#turn-raw-values-into-levels) has the complete component.
+
+### How do I change the heatmap colors?
+
+Set `--chart-scale-01` to `--chart-scale-05` in your CSS to change every chart that uses the scale, or pass five colors to `levelColors` for one chart. `HeatmapLegend` doesn't read `levelColors`, so use `levelStyles` on both when the legend is visible.
+
+### Can I use more than five levels?
+
+No. The scale has one empty level and four active ones.
+
+### How do I change "contributions" in the tooltip?
+
+Pass `formatLabel` to `HeatmapTooltip`. It receives the count and the date and returns the text.
+
+### Can I use two heatmaps with different patterns on one page?
+
+Not reliably. Pattern ids are numbered by level and repeat between charts, so the second can show the first one's patterns. Solid colors work.
+

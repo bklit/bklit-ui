@@ -7,6 +7,7 @@ import {
   compareHubTitle,
   compareLibraries,
   getCompareLibrary,
+  leavingRecharts,
   whyBklit,
 } from "../compare";
 import { getCompareReference } from "../compare-benchmarks";
@@ -16,10 +17,19 @@ import {
   compareMatrixColumns,
   compareMatrixFootnotes,
 } from "../compare-matrix";
+import {
+  SHADCN_CHARTS_CHECKED_ON,
+  SHADCN_CHARTS_PATH,
+  shadcnChartsFaq,
+  shadcnChartsMethod,
+  shadcnChartsPage,
+  shadcnChartsSources,
+  shadcnChartsTables,
+} from "../shadcn-charts-compare";
 import { SITE_URL } from "../site-url";
 
 /**
- * Markdown versions of `/compare` and `/compare/[library]`, served by the
+ * Markdown versions of `/compare` and the pages under it, served by the
  * middleware for `Accept: text/markdown`. Built from the same data as the
  * HTML pages, so the two never drift.
  */
@@ -99,6 +109,14 @@ ${divider}
 ${rows.join("\n")}
 
 ${footnotes.map((note, index) => `${index + 1}. ${note}`).join("\n")}
+
+## Leaving Recharts? Pick by need
+
+${leavingRecharts.map((item) => `- **${item.need}:** ${absolutize(item.pick)}`).join("\n")}
+
+## shadcn charts
+
+- [${shadcnChartsPage.heading}](${SITE_URL}${SHADCN_CHARTS_PATH}): ${shadcnChartsPage.description}
 
 ## One-on-one comparisons
 
@@ -182,6 +200,53 @@ ${library.sources.map((source) => `- [${source.label}](${source.href})`).join("\
 `;
 }
 
+function shadcnChartsMarkdown(): string {
+  const tables = shadcnChartsTables.map((table) => {
+    const rows = shadcnChartsSources.map(
+      (source) =>
+        `| ${source.name} | ${table.columns.map((column) => tableCell(source.facts[column.key])).join(" | ")} |`
+    );
+    return `### ${table.title}
+
+| Source | ${table.columns.map((column) => column.label).join(" | ")} |
+|${" --- |".repeat(table.columns.length + 1)}
+${rows.join("\n")}`;
+  });
+
+  return `# ${shadcnChartsPage.heading}
+
+> ${shadcnChartsPage.answer}
+
+${shadcnChartsPage.disclosure} Checked on ${SHADCN_CHARTS_CHECKED_ON}.
+
+## Side by side
+
+${tables.join("\n\n")}
+
+${shadcnChartsMethod.map((note) => `- ${note}`).join("\n")}
+
+## Which should you choose?
+
+${shadcnChartsSources.map((source) => `- **Choose ${source.name} when** ${absolutize(source.chooseWhen)}`).join("\n")}
+
+## Questions
+
+${faqMarkdown(shadcnChartsFaq)}
+
+## Also compare
+
+- [All libraries side by side](${SITE_URL}/compare)
+${otherComparisons()}
+
+## Sources
+
+${shadcnChartsSources
+  .flatMap((source) => source.sources)
+  .map((link) => `- [${link.label}](${link.href})`)
+  .join("\n")}
+`;
+}
+
 /**
  * Markdown for a `/compare` path, or `undefined` when the path isn't a
  * comparison page.
@@ -190,6 +255,9 @@ export function compareMarkdown(pathname: string): string | undefined {
   const path = pathname.replace(TRAILING_SLASHES, "");
   if (path === "/compare") {
     return compareHubMarkdown();
+  }
+  if (path === SHADCN_CHARTS_PATH) {
+    return shadcnChartsMarkdown();
   }
   const match = COMPARE_PATH.exec(path);
   const library = match?.[1] ? getCompareLibrary(match[1]) : undefined;

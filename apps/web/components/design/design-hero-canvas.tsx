@@ -78,12 +78,8 @@ export function DesignHeroCanvas() {
           <Button render={<Link href="/docs/installation" />} size="lg">
             Get started
           </Button>
-          <Button
-            render={<Link href="/charts/area-chart" />}
-            size="lg"
-            variant="outline"
-          >
-            Browse {chartVariations.count} charts
+          <Button render={<Link href="/charts" />} size="lg" variant="outline">
+            Browse {chartVariations.count} examples
           </Button>
         </div>
         <WorksWith />

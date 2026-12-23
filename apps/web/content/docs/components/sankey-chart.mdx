@@ -12,7 +12,16 @@ import {
   <SankeyChartCustomizePreview />
 </ComponentPreview>
 
-Use the Bklit UI sankey chart to show how quantities flow between stages, such as traffic sources to pages or budget to spending categories. Link widths are proportional to the value they carry.
+Use the Bklit UI sankey chart to show how quantities flow between stages, such as traffic sources to pages or budget to spending categories. Link widths are proportional to the value they carry. The [sankey chart examples](/charts/sankey-chart) include pattern fills and layouts without labels.
+
+## When to use a sankey diagram
+
+Use one when a total splits, merges or both, and the size of each path matters: budgets, energy, traffic sources, support tickets by outcome.
+
+- Every item follows one fixed sequence: a [funnel chart](/docs/components/funnel-chart) is simpler.
+- You only need the shares of one total: use a [bar chart](/docs/components/bar-chart) or [pie chart](/docs/components/pie-chart).
+- Values nest inside each other, like folders: use a [sunburst chart](/docs/components/sunburst-chart).
+- The flow returns to an earlier step: this chart can't draw it. See [the question about loops](#can-a-sankey-diagram-contain-loops).
 
 ## Installation
 
@@ -23,9 +32,15 @@ Use the Bklit UI sankey chart to show how quantities flow between stages, such a
 The Sankey Chart uses a composable API similar to other charts. Build diagrams by combining components:
 
 ```tsx
-import { SankeyChart, SankeyNode, SankeyLink, SankeyTooltip } from "@/components/charts/sankey";
+import {
+  SankeyChart,
+  type SankeyData,
+  SankeyLink,
+  SankeyNode,
+  SankeyTooltip,
+} from "@/components/charts/sankey";
 
-const data = {
+const data: SankeyData = {
   nodes: [
     { name: "Organic Search", category: "source" },
     { name: "Homepage", category: "landing" },
@@ -63,6 +78,8 @@ The root component that computes the layout and provides context to children.
 | `nodeWidth` | `number` | `16` | Width of nodes in pixels |
 | `nodePadding` | `number` | `24` | Vertical padding between nodes |
 | `className` | `string` | `""` | Additional CSS class |
+| `hoveredNodeIndex` | `number \| null` | - | Controlled hovered node |
+| `onNodeHoverChange` | `(index: number \| null) => void` | - | Called when node hover changes. Only fires when `hoveredNodeIndex` is also set |
 
 ### SankeyNode
 
@@ -74,7 +91,7 @@ Renders the nodes (bars) in the diagram with animated initialization and interna
 | `lineCap` | `number` | `4` | Corner radius for nodes |
 | `fadedOpacity` | `number` | `0.4` | Opacity when another element is hovered |
 | `showLabels` | `boolean` | `true` | Show node name labels |
-| `showValueLabels` | `boolean` | `true` | Show session count under node names |
+| `showValueLabels` | `boolean` | `true` | Show the node's value under its name, always followed by the word "sessions" |
 | `labelOrientation` | `"horizontal" \| "vertical"` | `"horizontal"` | Reading direction for outside labels. Vertical rotates labels 90° along the node edge. |
 | `getNodeColor` | `(node, index) => string` | - | Custom color function |
 
@@ -85,7 +102,7 @@ Renders the links (flows) between nodes with animated path reveal and gradient c
 | Prop | Type | Default | Description |
 |------|------|---------|-------------|
 | `stroke` | `string` | - | Solid stroke color (overrides gradient) |
-| `strokeOpacity` | `number` | `0.7` | Link opacity |
+| `strokeOpacity` | `number` | `0.5` | Link opacity |
 | `fadedOpacity` | `number` | `0.1` | Opacity when another element is hovered |
 | `useGradient` | `boolean` | `true` | Use gradient from source to target node color |
 | `getNodeColor` | `(node, index) => string` | - | Custom node color function for gradients |
@@ -113,7 +130,7 @@ The sankey data follows the d3-sankey format:
 interface SankeyData {
   nodes: Array<{ 
     name: string; 
-    category: "source" | "landing" | "outcome";
+    category?: "source" | "landing" | "outcome";
     [key: string]: unknown; 
   }>;
   links: Array<{
@@ -123,6 +140,120 @@ interface SankeyData {
   }>;
 }
 ```
+
+`source` and `target` are positions in the `nodes` array, not names, so reordering `nodes` changes what the links mean. Node names must be unique. Annotate your data as `SankeyData`, otherwise TypeScript widens `category` to `string` and rejects it.
+
+`category` doesn't place a node; its links do. It only decides what the value label counts: outgoing links for `"source"`, incoming links for everything else.
+
+### A budget example
+
+Value labels end in the word "sessions" and that can't be changed with a prop. The default node tooltip says "Sessions" too. For money, energy or anything else, turn the labels off and pass your own `nodeContent`:
+
+```tsx
+"use client";
+
+import {
+  SankeyChart,
+  type SankeyData,
+  SankeyLink,
+  SankeyNode,
+  SankeyTooltip,
+} from "@/components/charts/sankey";
+
+const budget: SankeyData = {
+  nodes: [
+    { name: "Subscriptions" }, // 0
+    { name: "Services" }, // 1
+    { name: "Revenue" }, // 2
+    { name: "Payroll" }, // 3
+    { name: "Marketing" }, // 4
+    { name: "Hosting" }, // 5
+    { name: "Profit" }, // 6
+  ],
+  links: [
+    { source: 0, target: 2, value: 420 },
+    { source: 1, target: 2, value: 180 },
+    { source: 2, target: 3, value: 330 },
+    { source: 2, target: 4, value: 120 },
+    { source: 2, target: 5, value: 90 },
+    { source: 2, target: 6, value: 60 },
+  ],
+};
+
+const usd = (value: number) => `$${value}k`;
+
+export function BudgetSankey() {
+  return (
+    <div className="overflow-x-auto">
+      <SankeyChart
+        className="min-w-[640px]"
+        data={budget}
+        margin={{ top: 16, right: 110, bottom: 16, left: 110 }}
+      >
+        <SankeyLink />
+        <SankeyNode showValueLabels={false} />
+        <SankeyTooltip
+          formatValue={usd}
+          nodeContent={({ node }) => (
+            <div className="px-3 py-2 text-sm">
+              {node.name}: {usd(node.value ?? 0)}
+            </div>
+          )}
+        />
+      </SankeyChart>
+    </div>
+  );
+}
+```
+
+## Link totals and node values
+
+A node's bar is as tall as the **larger** of its incoming and outgoing totals. If 600 comes in and 540 goes out, the bar stands for 600 and part of its right edge has no link. The chart doesn't warn you, so check the totals first:
+
+```tsx
+function nodeTotals({ nodes, links }: SankeyData) {
+  return nodes.map((node, index) => {
+    const incoming = links
+      .filter((link) => link.target === index)
+      .reduce((sum, link) => sum + link.value, 0);
+    const outgoing = links
+      .filter((link) => link.source === index)
+      .reduce((sum, link) => sum + link.value, 0);
+
+    return { name: node.name, incoming, outgoing, gap: incoming - outgoing };
+  });
+}
+```
+
+For any node in the middle, `gap` should be `0`. If the difference is real, such as users who left, add an "Exited" node and link to it so the loss is visible. In the first column `incoming` is `0`, and in the last column `outgoing` is `0`.
+
+Links with a value of `0` are still drawn, as a one-pixel line. Filter them out if you don't want them.
+
+## Sankey diagrams on small screens
+
+The default side margins are 180px each. On a phone they use up the whole width and the nodes collapse on top of each other, so set `margin` whenever the chart can be narrower than about 600px. You have two options:
+
+- Give the chart a minimum width inside a scrolling container, as the budget example does with `overflow-x-auto` and `min-w-[640px]`.
+- Fit it to the screen with rotated labels, small margins and a taller `aspectRatio`:
+
+```tsx
+<SankeyChart
+  aspectRatio="4 / 5"
+  data={budget}
+  margin={{ top: 16, right: 40, bottom: 16, left: 40 }}
+>
+  <SankeyLink />
+  <SankeyNode labelOrientation="vertical" showValueLabels={false} />
+</SankeyChart>
+```
+
+Columns always run left to right. There is no top-to-bottom layout.
+
+## Accessibility
+
+The whole diagram, including its labels, is one SVG with `aria-hidden="true"`, so screen readers get nothing from it. Nodes and links can't be focused, and the tooltip needs a mouse or a tap. Put the flows in a table near the chart, with source, target and value columns.
+
+The tooltip respects `prefers-reduced-motion`. The node and link entrance doesn't yet.
 
 ## Label orientation
 
@@ -159,8 +290,6 @@ When hovering over a node or link:
 - All other links and nodes fade
 - Tooltip appears showing relevant data
 
-See the [charts gallery](/charts/sankey-chart) for label-free layouts and pattern fills.
-
 ## Dependencies
 
 This component requires:
@@ -168,3 +297,21 @@ This component requires:
 ```bash
 pnpm add d3-sankey motion
 ```
+
+## Questions
+
+### Can a sankey diagram contain loops?
+
+No. The layout comes from d3-sankey, which throws `circular link` when a path leads back to a node it already passed. Split the node in two instead, for example "Cart" and "Cart (returning)".
+
+### Why does the chart throw a "missing" error?
+
+A link's `source` or `target` points to an index that isn't in `nodes`. This often happens after filtering `nodes` without recalculating the indexes.
+
+### How do I color the nodes and links?
+
+Pass the same `getNodeColor` function to `SankeyNode` and `SankeyLink`, so each gradient matches the nodes it connects. By default both cycle through `--chart-1` to `--chart-5`.
+
+### Why are the link colors wrong when I render two sankey charts?
+
+Link gradients use the ids `link-gradient-0`, `link-gradient-1` and so on, which repeat on every sankey chart in the page. The browser uses the first match, so a second chart can take its gradients from the first. Until that changes, give the other charts solid links with `useGradient={false}` or `getLinkColor`.

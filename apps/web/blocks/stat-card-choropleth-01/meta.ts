@@ -5,7 +5,7 @@ export const statCardChoropleth01Meta = {
   description:
     "Visitor map card with trend badge and axis-free choropleth sparkline.",
   registryName: "stat-card-choropleth-01",
-  previewHeight: 720,
+  previewHeight: 640,
 } as const;
 
 export interface BlockDisplayProps {

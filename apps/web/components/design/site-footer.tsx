@@ -33,6 +33,7 @@ const chartLinks: FooterLink[] = [
   { text: "Bar Chart", href: "/docs/components/bar-chart" },
   { text: "Line Chart", href: "/docs/components/line-chart" },
   { text: "Pie Chart", href: "/docs/components/pie-chart" },
+  { text: "Box Plot", href: "/docs/components/box-plot-chart" },
   { text: "Candlestick Chart", href: "/docs/components/candlestick-chart" },
   { text: "Composed Chart", href: "/docs/components/composed-chart" },
   { text: "Radar Chart", href: "/docs/components/radar-chart" },
@@ -41,6 +42,7 @@ const chartLinks: FooterLink[] = [
   { text: "Choropleth Chart", href: "/docs/components/choropleth-chart" },
   { text: "Funnel Chart", href: "/docs/components/funnel-chart" },
   { text: "Gantt Chart", href: "/docs/components/gantt-chart" },
+  { text: "Globe Chart", href: "/docs/components/globe-chart" },
   { text: "Gauge Chart", href: "/docs/components/gauge-chart" },
   { text: "Heatmap Chart", href: "/docs/components/heatmap-chart" },
   { text: "Live Line Chart", href: "/docs/components/live-line-chart" },
@@ -49,10 +51,12 @@ const chartLinks: FooterLink[] = [
   { text: "Sankey Chart", href: "/docs/components/sankey-chart" },
   { text: "Sparkline", href: "/docs/components/sparkline" },
   { text: "Sunburst Chart", href: "/docs/components/sunburst-chart" },
+  { text: "Waterfall Chart", href: "/docs/components/waterfall-chart" },
 ];
 
 const compareLinks: FooterLink[] = [
   { text: "All comparisons", href: "/compare" },
+  { text: "vs shadcn/ui charts", href: "/compare/shadcn-charts" },
   ...compareIndex.map((library) => ({
     text: `vs ${library.name}`,
     href: `/compare/${library.slug}`,
@@ -65,7 +69,7 @@ const footerColumns: FooterColumn[] = [
     links: [
       { text: "Docs", href: "/docs" },
       { text: "Components", href: "/docs/components" },
-      { text: "Chart Examples", href: "/charts/area-chart" },
+      { text: "Chart Examples", href: "/charts" },
       { text: "Recipes", href: "/recipes" },
       { text: "Blocks", href: "/blocks" },
       { text: "Studio", href: "/studio" },

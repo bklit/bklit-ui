@@ -19,7 +19,7 @@ export const homeFaq: HomeFaqItem[] = [
     id: "what-is-bklit-ui",
     question: "What is Bklit UI?",
     answer:
-      "Bklit UI is an open-source library of animated chart components for React and React Native. It gives you area, bar, line, pie and 20+ other charts that install straight into your codebase with the shadcn/ui CLI, so you own the code and can change anything. The same chart API also runs in Expo apps on iOS and Android (beta).",
+      "Bklit UI is an open-source library of animated chart components for React and React Native. It gives you 23 chart types, from area, bar, line and pie to sankey, candlestick and globe, that install straight into your codebase with the shadcn/ui CLI, so you own the code and can change anything. The same chart API also runs in Expo apps on iOS and Android (beta).",
   },
   {
     id: "is-it-free",
@@ -37,7 +37,19 @@ export const homeFaq: HomeFaqItem[] = [
     id: "chart-types",
     question: "Which chart types are included?",
     answer:
-      "[Area](/docs/components/area-chart), [bar](/docs/components/bar-chart), [line](/docs/components/line-chart), [pie and donut](/docs/components/pie-chart), [candlestick](/docs/components/candlestick-chart), [composed](/docs/components/composed-chart), [radar](/docs/components/radar-chart), [ring](/docs/components/ring-chart) and [scatter](/docs/components/scatter-chart) charts, plus funnel, Gantt, gauge, heatmap, live line, radial, sankey, sparkline, sunburst and choropleth map charts, plus building blocks such as tooltips, legends, brushes, markers and trend lines. Browse them all in [Components](/docs/components).",
+      "[Area](/docs/components/area-chart), [bar](/docs/components/bar-chart), [line](/docs/components/line-chart), [pie and donut](/docs/components/pie-chart), [candlestick](/docs/components/candlestick-chart), [composed](/docs/components/composed-chart), [radar](/docs/components/radar-chart), [ring](/docs/components/ring-chart) and [scatter](/docs/components/scatter-chart) charts, plus funnel, Gantt, gauge, heatmap, live line, radial, sankey, sparkline, sunburst, waterfall, box plot, profit/loss, choropleth map and globe charts. There are also building blocks such as tooltips, legends, brushes, markers and trend lines. See examples of every type in the [charts gallery](/charts).",
+  },
+  {
+    id: "vs-shadcn-charts",
+    question: "How is Bklit UI different from the charts in shadcn/ui?",
+    answer:
+      "The charts in shadcn/ui are built on Recharts and cover six chart types. Bklit UI draws its own SVG charts with d3 and Motion, covers 23 types and installs with the same shadcn CLI, so you can use both in one project. [Compare shadcn chart sources](/compare/shadcn-charts) to see where each one fits.",
+  },
+  {
+    id: "dashboards",
+    question: "Can I build a dashboard with Bklit UI?",
+    answer:
+      "Yes. [Blocks](/blocks) has installable dashboard sections, including SaaS analytics and finance dashboards with sample data, and every chart can be added on its own.",
   },
   {
     id: "react-native",

@@ -3,7 +3,7 @@ import { MARKDOWN_CONTENT_TYPE } from "./markdown-negotiation";
 
 /** One-paragraph product summary shared by `/llms.txt` and the Markdown homepage. */
 export const SITE_SUMMARY =
-  "Bklit UI is an open-source, animated chart and data-viz component library for React and React Native. It is not React-web-only: the web charts render SVG with d3, animate with Motion and theme with Tailwind 4 and CSS variables, and the React Native charts (beta) bring the same components and props to Expo apps on iOS and Android, drawn with Skia and animated with Reanimated. Charts are composable primitives (line, area, bar, pie, heatmap, sankey, and more, plus tiny inline Line/Area/Bar sparklines for tables and KPI cards, and utilities like Band, Weekends, Deadline, Trend Line, markers, and tooltips) installed as source via the shadcn registry. Line and area charts downsample long series to about 1.5 points per pixel. The interactive Studio tunes chart props and records animations; public Agent Skills (`npx skills add bklit/bklit-ui`) teach coding agents the API.";
+  "Bklit UI is an open-source (MIT), animated chart and data-viz component library for React, shadcn/ui and React Native, with 23 chart types. Install any chart from the shadcn registry, for example `npx shadcn@latest add @bklit/area-chart`. It is not React-web-only: the web charts render SVG with d3, animate with Motion and theme with Tailwind 4 and CSS variables, and the React Native charts (beta) bring the same components and props to Expo apps on iOS and Android, drawn with Skia and animated with Reanimated. Charts are composable primitives (area, bar, box plot, candlestick, choropleth, composed, funnel, Gantt, gauge, globe, heatmap, line, live line, pie, profit/loss, radar, radial, ring, sankey, scatter, sparkline, sunburst and waterfall, plus tiny inline Line/Area/Bar sparklines for tables and KPI cards, and utilities like Band, Weekends, Deadline, Trend Line, markers, and tooltips) installed as source, styled with gradients, patterns, dither fills or WebGL shader reveals. Line and area charts downsample long series to about 1.5 points per pixel. The interactive Studio tunes chart props and records animations; public Agent Skills (`npx skills add bklit/bklit-ui`) teach coding agents the API.";
 
 const GITHUB_URL = "https://github.com/bklit/bklit-ui";
 
@@ -29,7 +29,7 @@ Every component is a JSON registry item at \`${SITE_URL}/r/{name}.json\`; the fu
 - [Installation](${SITE_URL}/docs/installation): Set up shadcn/ui and the \`@bklit\` registry.
 - [Components](${SITE_URL}/docs/components): Every chart and utility component.
 - [Charts gallery](${SITE_URL}/charts): Copy-paste examples for every chart type and variation.
-- [Blocks](${SITE_URL}/blocks): Dashboard blocks composed from Bklit charts.
+- [Blocks](${SITE_URL}/blocks): Installable SaaS analytics, finance and stat card blocks composed from Bklit charts.
 - [Recipes](${SITE_URL}/recipes): Ready-made chart recipes.
 - [Studio](${SITE_URL}/studio): Interactive editor to tune chart props, palettes, and motion, then copy the code.
 - [Benchmarks](${SITE_URL}/benchmarks): Live in-browser performance benchmarks against other React chart libraries.

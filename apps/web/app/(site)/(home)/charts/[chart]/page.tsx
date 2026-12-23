@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { ChartExamplesGrid } from "@/components/charts/chart-examples";
+import { ChartGalleryIntro } from "@/components/charts/chart-gallery-intro";
 import {
   type ChartSlug,
   chartLabels,
@@ -8,6 +9,7 @@ import {
   validChartSlugs,
 } from "@/components/charts/chart-slugs";
 import { JsonLd } from "@/components/seo/json-ld";
+import { chartsHubHeading } from "@/lib/chart-gallery-copy";
 import { breadcrumbJsonLd, chartOgImages, pageMetadata } from "@/lib/seo";
 import { source } from "@/lib/source";
 
@@ -81,10 +83,11 @@ export default async function ChartPage({ params }: ChartPageProps) {
       <JsonLd
         data={breadcrumbJsonLd([
           { name: "Home", path: "/" },
-          { name: "React Chart Examples", path: "/charts" },
+          { name: chartsHubHeading, path: "/charts" },
           { name: chartTitle(chart), path: `/charts/${chart}` },
         ])}
       />
+      <ChartGalleryIntro slug={chart} />
       <ChartExamplesGrid chartSlug={chart} />
     </>
   );

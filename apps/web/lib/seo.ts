@@ -14,11 +14,10 @@ import { SITE_URL } from "@/lib/site-url";
 
 export const SITE_NAME = BASE_SITE_NAME;
 
-export const SITE_TITLE =
-  "Bklit UI – React Charts for shadcn/ui & React Native";
+export const SITE_TITLE = "Bklit UI – Animated React Charts for shadcn/ui";
 
 export const SITE_DESCRIPTION =
-  "Open-source, animated chart components for React and React Native (Expo, beta). 20+ charts for shadcn/ui, built with d3 and Motion, themed with Tailwind CSS.";
+  "Open-source, animated chart components for React and React Native (Expo, beta). 23 chart types for shadcn/ui, built with d3 and Motion, themed with Tailwind CSS.";
 
 /**
  * Platforms Bklit UI runs on, for structured data. The React Native charts
@@ -184,7 +183,7 @@ export function softwareJsonLd() {
       programmingLanguage: ["TypeScript", "React", "React Native"],
       runtimePlatform: [...SITE_PLATFORMS],
       keywords:
-        "React charts, React chart library, React Native charts, Expo charts, animated charts, shadcn/ui charts, data visualization",
+        "React charts, React chart library, React Native charts, Expo charts, animated charts, shadcn/ui charts, shadcn chart registry, dashboard charts, data visualization",
       license: "https://opensource.org/licenses/MIT",
       isAccessibleForFree: true,
       image: absoluteUrl("/opengraph-image.png"),
