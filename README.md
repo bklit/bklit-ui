@@ -42,8 +42,6 @@ Bklit UI is supported by our sponsors. [Become a sponsor](https://github.com/spo
   </a>
 </p>
 
-**[OpenPanel](https://openpanel.dev)** — OpenPanel is an open source analytics platform that combines web analytics and product analytics in one privacy-first tool. Track pageviews, events, funnels, retention, and user journeys — all without cookies.
-
 **Silver sponsors:** [UI Rules](https://uirules.com), [pug](https://pug.sh)
 
 **Past sponsors:** Chánh Đại, shadcn studio
