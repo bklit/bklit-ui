@@ -30,6 +30,8 @@ bunx @bklit/add area-chart
 
 ## What your project needs
 
+**Not using Tailwind CSS?** Install [`@bklit/ui`](https://www.npmjs.com/package/@bklit/ui) instead: the same charts as a package with its own CSS.
+
 React, [Tailwind CSS](https://tailwindcss.com/docs/installation) and the `@/` import alias (`create-next-app` sets it up by default; [Vite needs it added](https://ui.shadcn.com/docs/installation/vite)). You don't need to use shadcn/ui already: if your project has no `components.json`, the command asks before setting it up. That adds theme colors to your CSS, a `cn` helper and a button component. The [installation guide](https://bklit.com/docs/installation) covers the details.
 
 In CI or with an AI agent, pass `--yes` to skip the questions.

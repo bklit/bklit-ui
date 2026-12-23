@@ -2,7 +2,7 @@ import { existsSync } from "node:fs";
 import { readFile } from "node:fs/promises";
 import { join, resolve } from "node:path";
 import { createInterface } from "node:readline/promises";
-import { initCommand, run } from "./shadcn.js";
+import { initCommand, packageCommand, run } from "./shadcn.js";
 
 const QUESTION = `This project isn't set up for shadcn yet, which is how the charts get copied in.
 Setup adds components.json, theme colors in your CSS, lib/utils and a button.
@@ -60,8 +60,13 @@ export async function ensureSetup(
   }
 
   if (!(await usesTailwind(cwd))) {
-    throw new Error(`Bklit charts are styled with Tailwind CSS, which isn't in this project's package.json.
-Add it first, then run this again: https://tailwindcss.com/docs/installation
+    throw new Error(`This copies in charts styled with Tailwind CSS, which isn't in this project's package.json.
+
+Not using Tailwind? Install the charts as a package with its own CSS (beta):
+  ${packageCommand(userAgent)}
+  https://bklit.com/docs/npm-package
+
+Prefer to copy the source? Add Tailwind, then run this again: https://tailwindcss.com/docs/installation
 In a monorepo, run this in your app's folder or pass --cwd apps/web.`);
   }
   if (flags.includes("--dry-run")) {
