@@ -3,6 +3,7 @@ import { describe, it } from "node:test";
 import {
   arcProgress,
   areaDitherPath,
+  areaDitherPathBetween,
   barDitherPath,
   bayerMatrix,
   d3Angle,
@@ -71,6 +72,60 @@ describe("areaDitherPath", () => {
       { width: 60, cell: 3, relative: 1 }
     );
     assert.ok(cellCount(d) > 0);
+  });
+});
+
+describe("areaDitherPathBetween", () => {
+  // gamma 0 inks every cell the area reaches.
+  const solid = { width: 12, cell: 3, gamma: 0 };
+  const floor = [
+    { x: 0, y: 30 },
+    { x: 12, y: 30 },
+  ];
+  const rowsAt = (d: string, x: number) =>
+    [...d.matchAll(/M(-?[\d.]+) (-?[\d.]+)h/g)]
+      .filter((m) => Number(m[1]) === x)
+      .map((m) => Number(m[2]));
+
+  it("covers a step and a spike narrower than a cell", () => {
+    const step = [
+      { x: 0, y: 24 },
+      { x: 7, y: 24 },
+      { x: 7, y: 6 },
+      { x: 12, y: 6 },
+    ];
+    const d = areaDitherPathBetween(step, floor, solid);
+    assert.equal(rowsAt(d, 3)[0], 24);
+    assert.equal(rowsAt(d, 6)[0], 6);
+    assert.equal(rowsAt(d, 9)[0], 6);
+
+    const spike = [
+      { x: 0, y: 24 },
+      { x: 3.2, y: 24 },
+      { x: 3.6, y: 0 },
+      { x: 4, y: 24 },
+      { x: 12, y: 24 },
+    ];
+    assert.equal(rowsAt(areaDitherPathBetween(spike, floor, solid), 3)[0], 0);
+  });
+
+  it("fills below the base, densest along the curve", () => {
+    const base = [
+      { x: 0, y: 0 },
+      { x: 24, y: 0 },
+    ];
+    const curve = [
+      { x: 0, y: 48 },
+      { x: 24, y: 48 },
+    ];
+    const ys = [
+      ...areaDitherPathBetween(curve, base, { width: 24, cell: 3 }).matchAll(
+        /M(-?[\d.]+) (-?[\d.]+)h/g
+      ),
+    ].map((m) => Number(m[2]));
+    assert.ok(
+      ys.filter((y) => y >= 24).length > ys.filter((y) => y < 24).length * 2
+    );
   });
 });
 

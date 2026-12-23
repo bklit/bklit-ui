@@ -573,9 +573,9 @@ export function Line({
   );
 
   const reactId = useId();
-  const gradientId = `line-gradient-${dataKey}-${reactId}`;
+  const gradientId = `line-gradient-${reactId}`;
   const highlightGradientId = `${gradientId}-highlight`;
-  const glowFilterId = `line-glow-${dataKey}-${reactId}`;
+  const glowFilterId = `line-glow-${reactId}`;
 
   // While the data-transition tween runs, `animatedPathD` (per frame) is drawn
   // on a plain `<path>`; at rest the same hook `pathD` (built from the same

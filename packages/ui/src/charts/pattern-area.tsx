@@ -74,7 +74,7 @@ export function PatternArea({
     return <path d={d} fill={fill} />;
   }
 
-  const baseId = `pattern-area-${dataKey}-${uid}`;
+  const baseId = `pattern-area-${uid}`;
   const verticalMaskId = `${baseId}-v`;
   const edgeMaskId = `${baseId}-e`;
   const verticalStops = areaVerticalFadeStops({

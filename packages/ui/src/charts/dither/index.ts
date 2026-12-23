@@ -1,6 +1,9 @@
 export {
   type AreaColumnPoint,
+  type AreaDitherPathOptions,
+  type AreaEdgePoint,
   areaDitherPath,
+  areaDitherPathBetween,
   type BarRect,
   barDitherPath,
   bayerMatrix,

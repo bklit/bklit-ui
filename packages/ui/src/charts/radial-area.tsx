@@ -628,12 +628,12 @@ export function RadialArea({
           radius={radius}
           startAngle={startAngle}
         />
-        {layers.map((layer) => (
+        {layers.map((layer, index) => (
           <radialGradient
             cx={0}
             cy={0}
             gradientUnits="userSpaceOnUse"
-            id={`radial-area-fill-${uid}-${layer.key}`}
+            id={`radial-area-fill-${uid}-${index}`}
             key={layer.key}
             r={outerRadius}
           >
@@ -651,7 +651,7 @@ export function RadialArea({
         ))}
       </defs>
       <g clipPath={`url(#${clipId})`} strokeWidth={strokeWidth}>
-        {layers.map((layer) => {
+        {layers.map((layer, index) => {
           const dimmed =
             hoveredSeries !== null && hoveredSeries !== layer.seriesIndex;
           return (
@@ -666,7 +666,7 @@ export function RadialArea({
                 base={innerRadius}
                 binCount={binCount}
                 curve={curve}
-                gradientId={`radial-area-fill-${uid}-${layer.key}`}
+                gradientId={`radial-area-fill-${uid}-${index}`}
                 layer={layer}
                 progress={progress}
               />

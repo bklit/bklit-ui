@@ -77,8 +77,8 @@ export function ProfitLossLine({
   const reactId = useId();
   const fadeSides = resolveFadeSides(fadeEdges);
   const fadeStops = fadeSides.any ? fadeGradientStops(fadeSides) : null;
-  const positiveGradientId = `profit-loss-gradient-pos-${dataKey}-${reactId}`;
-  const negativeGradientId = `profit-loss-gradient-neg-${dataKey}-${reactId}`;
+  const positiveGradientId = `profit-loss-gradient-pos-${reactId}`;
+  const negativeGradientId = `profit-loss-gradient-neg-${reactId}`;
 
   const focusedLegendIndex = useMemo(() => {
     if (hoveredIndex !== null) {
@@ -126,7 +126,7 @@ export function ProfitLossLine({
   const sides = [
     {
       isPositive: true,
-      clipId: `profit-loss-clip-pos-${dataKey}-${reactId}`,
+      clipId: `profit-loss-clip-pos-${reactId}`,
       gradientId: positiveGradientId,
       color: positiveColor,
       y: plotTop - bleed,
@@ -134,7 +134,7 @@ export function ProfitLossLine({
     },
     {
       isPositive: false,
-      clipId: `profit-loss-clip-neg-${dataKey}-${reactId}`,
+      clipId: `profit-loss-clip-neg-${reactId}`,
       gradientId: negativeGradientId,
       color: negativeColor,
       y: zeroY,
