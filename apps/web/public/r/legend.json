@@ -9,7 +9,6 @@
     "@number-flow/react"
   ],
   "registryDependencies": [
-    "@bklit/utils",
     "@bklit/chart-utils"
   ],
   "files": [

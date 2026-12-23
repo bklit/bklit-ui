@@ -12,8 +12,7 @@
     "@bklit/grid",
     "@bklit/x-axis",
     "@bklit/chart-tooltip",
-    "@bklit/legend",
-    "@bklit/utils"
+    "@bklit/legend"
   ],
   "files": [
     {

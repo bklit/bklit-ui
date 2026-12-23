@@ -10,8 +10,7 @@
   ],
   "registryDependencies": [
     "@bklit/chart-context",
-    "@bklit/chart-animation",
-    "@bklit/utils"
+    "@bklit/chart-animation"
   ],
   "files": [
     {

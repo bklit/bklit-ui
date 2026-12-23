@@ -16,7 +16,6 @@
     "@bklit/grid",
     "@bklit/x-axis",
     "@bklit/chart-tooltip",
-    "@bklit/utils",
     "@bklit/chart-parent-size"
   ],
   "files": [

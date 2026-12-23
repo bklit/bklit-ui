@@ -8,8 +8,7 @@
     "motion"
   ],
   "registryDependencies": [
-    "@bklit/chart-animation",
-    "@bklit/utils"
+    "@bklit/chart-animation"
   ],
   "files": [
     {

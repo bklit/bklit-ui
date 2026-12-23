@@ -10,7 +10,6 @@
     "d3-shape"
   ],
   "registryDependencies": [
-    "@bklit/utils",
     "@bklit/chart-parent-size"
   ],
   "files": [

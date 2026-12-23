@@ -13,7 +13,6 @@
     "@types/d3-geo"
   ],
   "registryDependencies": [
-    "@bklit/utils",
     "@bklit/chart-utils",
     "@bklit/chart-tooltip",
     "@bklit/chart-parent-size"

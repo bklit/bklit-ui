@@ -8,7 +8,6 @@
     "motion"
   ],
   "registryDependencies": [
-    "@bklit/utils",
     "@bklit/chart-context",
     "@bklit/patterns",
     "@bklit/x-axis",

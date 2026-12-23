@@ -7,8 +7,7 @@
   "dependencies": [],
   "registryDependencies": [
     "@bklit/chart-context",
-    "@bklit/patterns",
-    "@bklit/utils"
+    "@bklit/patterns"
   ],
   "files": [
     {

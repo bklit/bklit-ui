@@ -5,9 +5,6 @@
   "title": "Patterns",
   "description": "Nucleo-based SVG pattern presets (PatternPreset, PatternTile) plus the legacy primitives vendored from @visx/pattern (MIT).",
   "dependencies": [],
-  "registryDependencies": [
-    "@bklit/utils"
-  ],
   "files": [
     {
       "path": "src/charts/pattern-preset.tsx",
