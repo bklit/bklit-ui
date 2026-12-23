@@ -47,6 +47,7 @@ import {
 } from "./treemap-contours";
 import {
   NAME_WEIGHT,
+  parseEasing,
   type Transition,
   TreemapEngine,
   type TreemapEnter,
@@ -118,6 +119,8 @@ export interface TreemapChartProps {
   enter?: TreemapEnter;
   /** Length of every transition, in ms. Default: 800 */
   animationDuration?: number;
+  /** CSS easing for every transition. Default: ease-out to enter, ease-in-out to move */
+  animationEasing?: string;
   /** Delay between the first and last cell to move, in ms. Default: 260 */
   stagger?: number;
   /** CSS aspect ratio of the chart. `"auto"` fills the parent's height. Default: `"16 / 9"` */
@@ -310,6 +313,7 @@ const TreemapChartCore = memo(function TreemapChartCore({
   playKey = 0,
   enter = "unfold",
   animationDuration = 800,
+  animationEasing,
   stagger = 260,
   aspectRatio = "16 / 9",
   className,
@@ -433,6 +437,7 @@ const TreemapChartCore = memo(function TreemapChartCore({
     engine.show(scene, transition, {
       duration: reducedMotion ? 0 : animationDuration,
       stagger,
+      ease: parseEasing(animationEasing),
     });
     markCells(svgRef.current, scene);
   }, [
@@ -442,6 +447,7 @@ const TreemapChartCore = memo(function TreemapChartCore({
     reducedMotion,
     enter,
     animationDuration,
+    animationEasing,
     stagger,
     hover,
   ]);

@@ -8,6 +8,7 @@ import { radialChartDefaults } from "./radial-chart-defaults";
 import { chartDefaultHiddenComponents } from "./studio-component-visibility";
 import { defaultsForChart, type StudioUrlState } from "./studio-parsers";
 import { sunburstChartDefaults } from "./sunburst-chart-defaults";
+import { treemapChartDefaults } from "./treemap-chart-defaults";
 import type { ChartSlug } from "./types";
 
 /** Charts whose layer tree has toggleable Y axes / reference area. */
@@ -36,6 +37,7 @@ export function studioChartDefaultState(slug: ChartSlug): StudioUrlState {
     ...(slug === "heatmap-chart" ? heatmapChartDefaults : {}),
     ...(slug === "sunburst-chart" ? sunburstChartDefaults : {}),
     ...(slug === "radial-chart" ? radialChartDefaults : {}),
+    ...(slug === "treemap-chart" ? treemapChartDefaults : {}),
     ...(slug === "area-chart" || slug === "composed-chart"
       ? { dataSeries: 2 }
       : {}),

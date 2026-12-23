@@ -135,6 +135,7 @@ export const CHART_IMPORT_MODULES: Record<string, readonly string[]> = {
   "sunburst-labels": ["SunburstLabels","SunburstLabelsProps"],
   "sunburst-segment": ["SunburstSegment","SunburstSegmentProps"],
   "tooltip": ["ChartTooltip","ChartTooltipDatePillRenderProps","ChartTooltipProps","DATE_TICKER_GLASS_CLASS","DATE_TICKER_PILL_CLASS","DatePillVelocityConfig","DateTicker","DateTickerAnimation","DateTickerProps","DateTickerVariant","IndicatorWidth","TooltipBox","TooltipBoxProps","TooltipContent","TooltipContentProps","TooltipDot","TooltipDotProps","TooltipHeader","TooltipHeaderProps","TooltipIndicator","TooltipIndicatorProps","TooltipRow"],
+  "treemap": ["TreemapBoundary","TreemapBreadcrumb","TreemapBreadcrumbItem","TreemapBreadcrumbProps","TreemapCells","TreemapCellsProps","TreemapChart","TreemapChartProps","TreemapColorBy","TreemapColorOptions","TreemapContours","TreemapContoursProps","TreemapEnter","TreemapFill","TreemapGroups","TreemapGroupsProps","TreemapHoverInfo","TreemapLabels","TreemapLabelsProps","TreemapLayout","TreemapLegendItem","TreemapNode","TreemapTooltip","TreemapTooltipProps","defaultTreemapColors","defaultTreemapPatterns","treemapCssVars","treemapLegendItems","useTreemap","useTreemapBreadcrumbItems","useTreemapHover"],
   "trend-line": ["TrendLine","TrendLineProps","TrendLineStrokeStyle"],
   "trend-line-utils": ["LinearRegression","TrendPoint","TrendSegment","computeLinearRegression","computeTrendSegment","interpolateTrendSegment"],
   "use-animated-y-domains": ["useAnimatedYDomains"],

@@ -48,6 +48,8 @@ function legendComponentIdForChart(chart: ChartSlug): string | null {
       return "gantt.legend";
     case "heatmap-chart":
       return "heatmap.legend";
+    case "treemap-chart":
+      return "treemap.legend";
     default:
       return null;
   }

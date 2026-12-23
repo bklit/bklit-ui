@@ -32,6 +32,41 @@ export const VALUE_WEIGHT = 450;
 const SVG = "http://www.w3.org/2000/svg";
 const EASE_OUT = cubicBezier(0.22, 1, 0.36, 1);
 const EASE_IN_OUT = cubicBezier(0.65, 0, 0.15, 1);
+
+export type Ease = (t: number) => number;
+
+const CUBIC_BEZIER = /^cubic-bezier\(([^)]+)\)$/;
+const EASE_KEYWORDS: Record<string, Ease> = {
+  linear: (t) => t,
+  ease: cubicBezier(0.25, 0.1, 0.25, 1),
+  "ease-in": cubicBezier(0.42, 0, 1, 1),
+  "ease-out": cubicBezier(0, 0, 0.58, 1),
+  "ease-in-out": cubicBezier(0.42, 0, 0.58, 1),
+};
+
+/**
+ * A CSS easing as a function. Curves that overshoot stop at the target:
+ * shapes pushed past it would overlap their neighbours.
+ */
+export function parseEasing(easing: string | undefined): Ease | undefined {
+  if (!easing) {
+    return;
+  }
+  const css = easing.trim();
+  const numbers = CUBIC_BEZIER.exec(css)?.[1]?.split(",").map(Number) ?? [];
+  const [x1, y1, x2, y2] = numbers;
+  if (
+    x1 === undefined ||
+    y1 === undefined ||
+    x2 === undefined ||
+    y2 === undefined ||
+    numbers.some(Number.isNaN)
+  ) {
+    return EASE_KEYWORDS[css];
+  }
+  const curve = cubicBezier(x1, y1, x2, y2);
+  return (t) => unit(curve(t));
+}
 /** Shapes count as gone below this opacity. */
 const INVISIBLE = 0.004;
 
@@ -96,6 +131,8 @@ export type Transition =
 export interface Timing {
   duration: number;
   stagger: number;
+  /** Replaces the built-in curves. */
+  ease?: Ease;
 }
 
 function zoomToFill(from: Bounds, to: Bounds): Zoom {
@@ -175,7 +212,7 @@ export class TreemapEngine {
   private running = false;
   private total = 0;
   private duration = 0;
-  private ease: (t: number) => number = EASE_IN_OUT;
+  private ease: Ease = EASE_IN_OUT;
   private hot = -1;
 
   constructor(svg: SVGSVGElement) {
@@ -229,11 +266,9 @@ export class TreemapEngine {
     this.duration = instant ? 0 : timing.duration;
     const delays = this.cellTracks.map((track) => track.delay);
     this.total = this.duration + (instant ? 0 : Math.max(0, ...delays));
-    if (transition.kind === "enter" || interrupted) {
-      this.ease = EASE_OUT;
-    } else {
-      this.ease = EASE_IN_OUT;
-    }
+    const usual =
+      transition.kind === "enter" || interrupted ? EASE_OUT : EASE_IN_OUT;
+    this.ease = timing.ease ?? usual;
     if (instant) {
       this.draw(1);
       this.settle();
