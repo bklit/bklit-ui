@@ -11,3 +11,4 @@ into uneven sections.
 
 `/charts` uses the same hero (`gallery-hero.tsx`) and grid (`figure-grid.tsx`)
 at the full page width, linking to the example galleries instead of the docs.
+Each `/charts/[chart]` header shows the same plate as its card on the hub.

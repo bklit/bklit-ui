@@ -1,3 +1,4 @@
+import dynamic from "next/dynamic";
 import {
   Area,
   Bar,
@@ -13,9 +14,14 @@ import {
   Sparkline,
   Waterfall,
 } from "./cartesian";
-import { Choropleth } from "./choropleth";
 import { Globe, Heatmap, Sankey } from "./fields";
 import { Funnel, Gauge, Pie, Radar, Radial, Ring, Sunburst } from "./polar";
+import "./ink.css";
+
+/** Carries the world topology, so only load it where it is drawn. */
+const Choropleth = dynamic(() =>
+  import("./choropleth").then((module) => module.Choropleth)
+);
 
 const plates = {
   "area-chart": [Area, "Show how volume changes over time."],

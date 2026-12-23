@@ -14,6 +14,10 @@ import {
   SitePageHeader,
   siteContainerClassName,
 } from "@/components/design/site-chrome";
+import {
+  Diagram,
+  getPlate,
+} from "@/components/docs/component-gallery/catalogue";
 
 /** Each chart page gets its own H1 rather than one shared "Charts" heading. */
 function galleryHeading(slug: ChartSlug) {
@@ -43,10 +47,21 @@ export default function ChartsLayout({ children }: { children: ReactNode }) {
     return <main className="flex flex-1 flex-col">{children}</main>;
   }
   const heading = galleryHeading(slug);
+  const plate = getPlate(slug);
 
   return (
     <main className="flex flex-1 flex-col">
-      <SitePageHeader description={heading.description} title={heading.title} />
+      <SitePageHeader
+        description={heading.description}
+        illustration={
+          plate ? (
+            <div className="mx-auto hidden w-full max-w-sm py-6 lg:block">
+              <Diagram Drawing={plate[0]} />
+            </div>
+          ) : null
+        }
+        title={heading.title}
+      />
       <SiteDivider />
       <div className="flex flex-col gap-8 pt-8 pb-8 md:gap-12 md:pt-12">
         <section className={siteContainerClassName}>
