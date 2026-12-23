@@ -32,7 +32,7 @@ export default async function ChangelogPaginatedPage({ params }: Props) {
   return (
     <>
       <JsonLd data={changelogBlogJsonLd(page)} />
-      <ChangelogView page={page} />
+      <ChangelogView />
     </>
   );
 }

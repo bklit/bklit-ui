@@ -12,7 +12,7 @@ export default function ChangelogPage() {
   return (
     <>
       <JsonLd data={changelogBlogJsonLd(1)} />
-      <ChangelogView page={1} />
+      <ChangelogView />
     </>
   );
 }

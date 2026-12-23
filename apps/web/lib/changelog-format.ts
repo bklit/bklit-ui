@@ -1,5 +1,5 @@
 /**
- * Changelog date labels. Entry dates are `YYYY-MM-DD` strings formatted in
+ * Changelog date labels and page links, safe to import from the client. Entry dates are `YYYY-MM-DD` strings formatted in
  * UTC so server and client render the same text (no hydration drift).
  */
 const MONTHS = [
@@ -28,8 +28,20 @@ export function formatChangelogDate(date: string): string {
   return `${month} ${day}, ${year}`;
 }
 
-/** `October ’26` — the scroll-spy rail label. */
-export function formatChangelogMonth(date: string): string {
-  const { year, month } = parts(date);
-  return `${month} ’${String(year).slice(-2)}`;
+/** `Oct 22, 2026` */
+export function formatChangelogDateShort(date: string): string {
+  return `${formatChangelogDay(date)}, ${parts(date).year}`;
+}
+
+/** `Oct 22` */
+export function formatChangelogDay(date: string): string {
+  const { month = "", day } = parts(date);
+  return `${month.slice(0, 3)} ${day}`;
+}
+
+/** Entries per paginated changelog page. */
+export const CHANGELOG_PAGE_SIZE = 20;
+
+export function changelogPageHref(page: number): string {
+  return page <= 1 ? "/changelog" : `/changelog/page/${page}`;
 }

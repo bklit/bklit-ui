@@ -8,6 +8,7 @@
     "dev:docs": "pnpm build && pnpm start",
     "build": "pnpm charts:count && next build",
     "charts:count": "node --conditions=import --import tsx scripts/count-chart-variations.tsx",
+    "changelog:covers": "node --conditions=import --import tsx scripts/export-changelog-covers.tsx",
     "start": "next start",
     "lint": "next lint",
     "check-types": "tsc --noEmit",

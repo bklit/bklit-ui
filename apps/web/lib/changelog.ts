@@ -1,5 +1,7 @@
 import type { ComponentType } from "react";
 import { changelog } from "@/.source";
+import type { ChangelogPost } from "@/components/changelog/changelog-scene";
+import { CHANGELOG_PAGE_SIZE } from "@/lib/changelog-format";
 
 export interface ChangelogEntry {
   /** File name without `.mdx`, e.g. `2026-10-22-smart-value-labels`. */
@@ -70,9 +72,6 @@ export function getChangelogEntry(slug: string): ChangelogEntry | undefined {
   return entries.find((entry) => entry.slug === slug);
 }
 
-/** Entries per paginated changelog page. */
-export const CHANGELOG_PAGE_SIZE = 20;
-
 export function getChangelogPageCount(): number {
   return Math.max(1, Math.ceil(entries.length / CHANGELOG_PAGE_SIZE));
 }
@@ -89,21 +88,8 @@ export function getChangelogPageForSlug(slug: string): number {
   return index === -1 ? 1 : Math.floor(index / CHANGELOG_PAGE_SIZE) + 1;
 }
 
-export function changelogPageHref(page: number): string {
-  return page <= 1 ? "/changelog" : `/changelog/page/${page}`;
-}
-
-/**
- * Adjacent posts for an entry's footer: `previous` is the older post,
- * `next` the newer one.
- */
-export function getChangelogNeighbours(slug: string): {
-  previous?: ChangelogEntry;
-  next?: ChangelogEntry;
-} {
-  const index = entries.findIndex((entry) => entry.slug === slug);
-  if (index === -1) {
-    return {};
-  }
-  return { previous: entries[index + 1], next: entries[index - 1] };
+/** The plain fields the changelog's client components need. */
+export function toChangelogPost(entry: ChangelogEntry): ChangelogPost {
+  const { slug, url, title, description, date, tags, image, imageAlt } = entry;
+  return { slug, url, title, description, date, tags, image, imageAlt };
 }
