@@ -230,7 +230,7 @@ function marginFor(
   const roundUp = (size: number) => Math.ceil(size / 4) * 4;
   return orientation === "vertical"
     ? { top: 16, right: 12, bottom: 40, left: roundUp(32 + text) }
-    : { top: 8, right: roundUp(16 + text / 2), bottom: 40, left: 56 };
+    : { top: 8, right: roundUp(20 + text / 2), bottom: 40, left: 56 };
 }
 
 const STATS: Record<ViolinStatsPreset, readonly ViolinStat[] | undefined> = {
