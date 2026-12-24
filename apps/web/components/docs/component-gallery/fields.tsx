@@ -111,3 +111,59 @@ export function Globe() {
     </>
   );
 }
+
+/** [x, y, width, height] per cell, one list per group. */
+const TREEMAP_GROUPS = [
+  [
+    [60, 72, 192, 168],
+    [60, 246, 110, 120],
+    [176, 246, 76, 57],
+    [176, 309, 76, 57],
+  ],
+  [
+    [266, 72, 128, 142],
+    [400, 72, 100, 84],
+    [400, 162, 47, 52],
+    [453, 162, 47, 52],
+  ],
+  [
+    [266, 228, 126, 80],
+    [266, 314, 60, 52],
+    [332, 314, 60, 52],
+  ],
+  [
+    [406, 228, 94, 88],
+    [406, 322, 44, 44],
+    [456, 322, 44, 44],
+  ],
+] as const;
+
+export function Treemap() {
+  return (
+    <>
+      {TREEMAP_GROUPS.flat().map(([x, y, w, h]) => (
+        <g key={`${x} ${y}`}>
+          <Stroke d={box(x, y, w, h)} />
+          <Stroke
+            d={repeat(Math.round(Math.sqrt(w * h) / 22), (i) => {
+              const inset = 6 * (i + 1);
+              return box(x + inset, y + inset, w - 2 * inset, h - 2 * inset);
+            })}
+            tone="secondary"
+          />
+        </g>
+      ))}
+      <Stroke
+        d={
+          repeat(45, (i) => `M${60 + i * 10} 380v${i % 5 ? 6 : 12}`) +
+          repeat(30, (i) => `M46 ${72 + i * 10}h${i % 5 ? -6 : -12}`)
+        }
+        tone="secondary"
+      />
+      <Stroke
+        d={TREEMAP_GROUPS.map(([[x, y]]) => `M${x} ${y - 6}v-14`).join("")}
+        tone="guide"
+      />
+    </>
+  );
+}

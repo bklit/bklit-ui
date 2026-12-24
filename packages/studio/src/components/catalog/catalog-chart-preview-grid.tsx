@@ -24,6 +24,7 @@ import {
 } from "@/lib/studio-series-design";
 import { getSeriesPipeValue } from "@/lib/studio-series-line-props";
 import { sunburstChartDefaults } from "@/lib/sunburst-chart-defaults";
+import { treemapChartDefaults } from "@/lib/treemap-chart-defaults";
 import type { ChartSlug } from "@/lib/types";
 import { chartLabels } from "@/lib/types";
 import { cn } from "@/lib/utils";
@@ -85,6 +86,7 @@ const CATALOG_CHART_LAYOUT: Partial<
     overrides: { scatterRadius: 2.5 },
   },
   sparkline: { tileHeight: 280, frameH: 280 },
+  "treemap-chart": { tileHeight: 280, frameH: 280 },
 };
 
 function catalogLayoutForChart(slug: ChartSlug) {
@@ -109,6 +111,7 @@ function catalogStateForChart(slug: ChartSlug): StudioUrlState {
     ...(slug === "heatmap-chart" ? heatmapChartDefaults : {}),
     ...(slug === "sunburst-chart" ? sunburstChartDefaults : {}),
     ...(slug === "radial-chart" ? radialChartDefaults : {}),
+    ...(slug === "treemap-chart" ? treemapChartDefaults : {}),
     ...(slug === "area-chart" || slug === "composed-chart"
       ? { dataSeries: 2 }
       : {}),

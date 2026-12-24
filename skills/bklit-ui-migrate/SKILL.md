@@ -63,7 +63,7 @@ The script is a heuristic (it cannot see data values or axes built in helper fun
 | File | Recharts / shadcn components | Chart type | bklit target | Class |
 |---|---|---|---|---|
 | `components/chart-area-interactive.tsx:51` | AreaChart, Area, CartesianGrid, XAxis, ChartContainer, ChartTooltip(Content), ChartLegend(Content) | Area (stacked) | `AreaChart stacked` | clean |
-| `components/storage-treemap.tsx:25` | Treemap, Tooltip, ResponsiveContainer | Treemap | — | keep Recharts |
+| `components/latency-errors.tsx:18` | ScatterChart, Scatter, ErrorBar, XAxis, YAxis | Scatter | — | keep Recharts |
 
 Also check `components.json`: confirm the `@bklit` registry (`"registries": { "@bklit": "https://bklit.com/r/{name}.json" }`) and note `aliases.components` — it decides the import prefix (default `@/components` → files land in `components/charts/`).
 
@@ -73,7 +73,7 @@ For every chart, state one of:
 
 - **Clean** — every component and prop maps (see `component-map.md`, `prop-map.md`). Data may still need a reshape (pie, radar, radial, ring).
 - **Needs workaround** — convertible with a compromise. Typical: categorical or numeric x on a time-series chart, multiple bar or area stack groups (or `Area stackId` outside `AreaChart`), fixed `YAxis domain`, negative scatter values, x `tickFormatter`/angled ticks, `LabelList` on lines/scatter (bars and areas have `showValue`), `syncId`, `Brush` (→ `@bklit/brush`; time x only, needs restructuring into `ChartBrushLayout`), `ReferenceLine`/`ReferenceDot`, nested pies, ranged stacked bars, range bars or `Cell` in `ComposedChart`, `ErrorBar` on stacked bars or in `ComposedChart`, a box plot built in `ComposedChart` (rebuild it as a `BarChart`).
-- **Keep on Recharts** — `Treemap`, `ErrorBar` on lines or scatter, `Customized`, custom `shape`/node renderers, `ZAxis` bubbles, `layout="vertical"` on non-bar charts.
+- **Keep on Recharts** — `ErrorBar` on lines or scatter, `Customized`, custom `shape`/node renderers, `ZAxis` bubbles, `layout="vertical"` on non-bar charts.
 - **Keep on TanStack Charts** (`keep-tanstack`) — definitions using marks bklit has no mapping for (`dot`, `cell`, `rect`, `text`, `ruleY`, `hexagon`, `facet`, …). Full `lineY` / `areaY` / `barY` charts are needs-workaround (high-level mapping only); sparkline definitions are clean. See `tanstack-charts.md`.
 - **Sparklines** — a `Tooltip` (or TanStack `tooltip`) on a tiny chart is needs-workaround: sparklines have none, so the value moves next to the chart via `useSparklineHover`.
 
@@ -93,7 +93,7 @@ npx shadcn@latest add @bklit/line-chart @bklit/bar-chart @bklit/y-axis @bklit/le
 | tiny `LineChart` / `AreaChart` / `BarChart`, TanStack `lineY` / `areaY` / `barY` sparklines | `sparkline` (`LineSparkline`, `AreaSparkline`, `BarSparkline`, `useSparklineHover`; no grid/axes/tooltip pulled in) |
 | `LineChart` / `AreaChart` / `BarChart` / `ComposedChart` / `ScatterChart` | `line-chart` / `area-chart` / `bar-chart` / `composed-chart` / `scatter-chart` (each brings `grid`, `chart-tooltip`; time charts bring `x-axis`; bar brings `BarXAxis`/`BarYAxis`) |
 | `PieChart` / `RadarChart` / ring (`RadialBarChart`) / one-value gauge | `pie-chart` / `radar-chart` / `ring-chart` / `gauge-chart` |
-| `FunnelChart` / `Sankey` / `SunburstChart` | `funnel-chart` / `sankey-chart` / `sunburst-chart` |
+| `FunnelChart` / `Sankey` / `SunburstChart` / `Treemap` | `funnel-chart` / `sankey-chart` / `sunburst-chart` / `treemap-chart` |
 | any visible value `YAxis` | `y-axis` (not bundled with line/area/bar) |
 | `Legend` | `legend` |
 | `ReferenceArea` | `reference-area` |
@@ -150,7 +150,7 @@ import { AreaSparkline, BarSparkline, LineSparkline, useSparklineHover } from "@
 Remove the file's `recharts` and `@/components/ui/chart` imports once nothing in it uses them. Names collide across libraries — `ChartTooltip`, `ChartLegend` (shadcn wrapper) and `LineChart`, `Line`, `Area`, `Bar`, `XAxis`, `YAxis`, `Legend`, `ReferenceArea`, `PieChart`, … (Recharts). In a file that still renders a kept Recharts chart, alias one side:
 
 ```tsx
-import { Treemap, Tooltip as RechartsTooltip } from "recharts";
+import { ErrorBar, ScatterChart as RechartsScatterChart, Tooltip as RechartsTooltip } from "recharts";
 import { ChartTooltip as BklitChartTooltip } from "@/components/charts/tooltip";
 ```
 

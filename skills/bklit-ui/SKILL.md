@@ -5,7 +5,7 @@ description: >
   registry) in a React / Next.js app, or a React Native / Expo app (beta). Use when the user wants a chart, graph,
   or data visualization: line, area, bar, live/streaming line, composed,
   scatter, candlestick/OHLC, pie, ring/donut, radial bar/clock, radar, gauge, heatmap, funnel,
-  sankey, sunburst, choropleth/world map, or a 3D globe / spinning earth that
+  sankey, sunburst, treemap, choropleth/world map, or a 3D globe / spinning earth that
   unrolls into a flat map (Globe Chart); a sparkline or tiny inline
   chart (LineSparkline, AreaSparkline, BarSparkline, useSparklineHover) for
   tables, KPI cards, or dense dashboards; a dashboard, analytics page, KPI or
@@ -68,7 +68,7 @@ There is no barrel for component items — import each export from the file that
 | `gauge` | `Gauge` (installed by `@bklit/gauge-chart`) |
 | `funnel-chart` | `FunnelChart` |
 | `sunburst-chart`, `sunburst-segment`, `sunburst-center`, `sunburst` (`buildArcs`) … | sunburst parts |
-| `heatmap` · `choropleth` · `globe` · `sankey` | folder `index.ts` re-exports every part (`globe`: `GlobeChart`, `GlobeSphere`, `GlobeGraticule`, `GlobeFeature`, `GlobeMarker`, `GlobeTooltip`, `GlobeViewToggle`, `GlobeZoomControls`, `useGlobe`, `useGlobeProgress`) |
+| `heatmap` · `choropleth` · `globe` · `sankey` · `treemap` | folder `index.ts` re-exports every part (`globe`: `GlobeChart`, `GlobeSphere`, `GlobeGraticule`, `GlobeFeature`, `GlobeMarker`, `GlobeTooltip`, `GlobeViewToggle`, `GlobeZoomControls`, `useGlobe`, `useGlobeProgress`) |
 | `grid` · `x-axis` · `y-axis` · `background` · `reference-area` · `projection-line` · `trend-line` | `Grid` · `XAxis` · `YAxis` · `Background` · `ReferenceArea` · `ProjectionLine` · `TrendLine` |
 | `band` · `bollinger` | `Band` · `withBollingerBands` (installed by `@bklit/line-chart`, also `@bklit/band`) |
 | `weekends` · `deadline` | `Weekends` · `Deadline` (date-axis shading and due-date marker) |
@@ -166,6 +166,7 @@ All items install with `npx shadcn@latest add @bklit/<item>`. For any `<item>`:
 | `funnel-chart` | Stage-to-stage conversion |
 | `sankey-chart` | Flows between nodes |
 | `sunburst-chart` | Hierarchical part-to-whole with drill-down |
+| `treemap-chart` | Many parts of a nested total by area, with drill-down: squared, convex (Voronoi) or packed bubbles (`layout`), contour lines |
 | `choropleth-chart` | Geo regions colored by value (world/country maps) |
 | `globe-chart` | World data on a 3D globe that morphs into a flat map and back (`view`, `GlobeViewToggle`): spinning earth (`autoRotate`), fly-to on click (`clickToZoom`), zoom buttons / `useGlobe`, hatched no-data regions, city markers. See [Globe Chart](#globe-chart) |
 

@@ -1,0 +1,321 @@
+---
+title: Treemap Chart
+description: A composable React treemap chart with squared, convex and bubble layouts, contour lines, drill-down, patterns and animated data changes
+---
+
+import {
+  TreemapChartCustomize,
+  TreemapChartCustomizePreview,
+} from "@/components/docs/customize/pages/treemap-chart";
+import {
+  TreemapBubblesDemo,
+  TreemapContoursDemo,
+  TreemapConvexDemo,
+} from "@/components/docs/treemap-chart-demo";
+
+<ComponentPreview className="min-h-[360px]" controls={<TreemapChartCustomize />} registryName="treemap-chart">
+  <TreemapChartCustomizePreview />
+</ComponentPreview>
+
+Use a treemap to show what a nested total is made of: spend by team, bundle size by package, disk usage by folder. Each cell's area is its share of the total. Click a group to open it, and use the path above the chart to go back.
+
+## Installation
+
+<InstallationTabs name="treemap-chart" dependencies={["motion", "@number-flow/react"]} />
+
+## Usage
+
+```tsx
+import {
+  TreemapBreadcrumb,
+  TreemapCells,
+  TreemapChart,
+  TreemapGroups,
+  TreemapLabels,
+  TreemapTooltip,
+} from "@/components/charts/treemap";
+
+const data = {
+  name: "Budget",
+  children: [
+    {
+      name: "Engineering",
+      children: [
+        { name: "Platform", value: 14.2 },
+        { name: "Product", value: 12.6 },
+        { name: "Cloud hosting", value: 9.8 },
+      ],
+    },
+    {
+      name: "Sales",
+      children: [
+        { name: "Enterprise", value: 11.4 },
+        { name: "Mid-market", value: 7.2 },
+      ],
+    },
+  ],
+};
+
+export default function BudgetTreemap() {
+  return (
+    <TreemapChart
+      data={data}
+      formatOptions={{ maximumFractionDigits: 1 }}
+      prefix="$"
+      suffix="M"
+    >
+      <TreemapBreadcrumb />
+      <TreemapGroups />
+      <TreemapCells />
+      <TreemapLabels />
+      <TreemapTooltip />
+    </TreemapChart>
+  );
+}
+```
+
+Leave out any part you don't need. Only `TreemapCells` draws the cells.
+
+## Treemap or sunburst?
+
+Both take the same data, so you can switch between them.
+
+- **Treemap**: when size is the question. It uses the whole rectangle, fits more parts and has room for labels.
+- **[Sunburst](/docs/components/sunburst-chart)**: when the levels are the question. Each ring is one level, so the path from the whole to a part is easy to follow.
+
+For one level with a few parts, a [pie chart](/docs/components/pie-chart) is enough. When readers need to tell close values apart, use a [bar chart](/docs/components/bar-chart).
+
+## Layouts
+
+Set `layout` on `TreemapChart`. Changing it moves every cell to its new shape.
+
+### Squared
+
+The default. Rows of rectangles, kept as close to square as the values allow.
+
+### Convex
+
+`layout="convex"` cuts the space with straight lines at any angle. Long, thin cells disappear, and areas stay exact.
+
+<ComponentShowcase code={`<TreemapChart
+  data={data}
+  formatOptions={{ notation: "compact", maximumSignificantDigits: 3 }}
+  layout="convex"
+  prefix="$"
+>
+  <TreemapBreadcrumb />
+  <TreemapGroups />
+  <TreemapCells />
+  <TreemapLabels />
+  <TreemapTooltip />
+</TreemapChart>`}>
+  <TreemapConvexDemo />
+</ComponentShowcase>
+
+The outline can be a `"rectangle"`, `"ellipse"`, `"circle"` or `"hexagon"`:
+
+```tsx
+<TreemapChart boundary="hexagon" data={data} layout="convex">
+```
+
+### Bubbles
+
+`layout="bubbles"` packs one circle per leaf and draws an outline around each group. Circles leave gaps, so use it when the grouping matters more than filling the space.
+
+<ComponentShowcase code={`<TreemapChart
+  data={data}
+  formatOptions={{ maximumFractionDigits: 1 }}
+  layout="bubbles"
+  prefix="$"
+  suffix="M"
+>
+  <TreemapBreadcrumb />
+  <TreemapGroups />
+  <TreemapCells />
+  <TreemapLabels />
+  <TreemapTooltip />
+</TreemapChart>`}>
+  <TreemapBubblesDemo />
+</ComponentShowcase>
+
+## Contours
+
+Add `TreemapContours` to draw lines inside the cells, like height on a map. By default a larger value gets more lines, so size reads twice: as area and as height.
+
+<ComponentShowcase code={`<TreemapChart boundary="ellipse" data={data} layout="convex" suffix=" TWh">
+  <TreemapBreadcrumb />
+  <TreemapGroups />
+  <TreemapCells />
+  <TreemapContours lines={8} />
+  <TreemapLabels maxSize={20} />
+  <TreemapTooltip />
+</TreemapChart>`}>
+  <TreemapContoursDemo />
+</ComponentShowcase>
+
+## Size
+
+The chart is as wide as its parent and keeps `aspectRatio`. To set the height yourself, for example to make it taller on phones, give it a height class:
+
+```tsx
+<TreemapChart className="h-[26rem] sm:h-[30rem]" data={data}>
+```
+
+`aspectRatio="auto"` with `className="h-full"` fills a parent that has a height.
+
+## Drill-down
+
+Clicking a cell opens the group it belongs to, one level at a time. `levels` limits how many levels are drawn below the open group, which keeps deep trees readable.
+
+To control it, pass `focusId` and `onFocusChange`. An id is the path of names from the root, joined with `" / "`:
+
+```tsx
+const [focusId, setFocusId] = useState("Budget");
+
+<TreemapChart data={data} focusId={focusId} onFocusChange={setFocusId}>
+```
+
+`TreemapBreadcrumb` shows the path and the total of the open group. Pass `children` to draw your own with `useTreemapBreadcrumbItems()`:
+
+```tsx
+function Path() {
+  const { items, zoomTo } = useTreemapBreadcrumbItems();
+  return items.map((item) => (
+    <button
+      disabled={item.isCurrent}
+      key={item.id}
+      onClick={() => zoomTo(item.id)}
+      type="button"
+    >
+      {item.label}
+    </button>
+  ));
+}
+
+<TreemapBreadcrumb>
+  <Path />
+</TreemapBreadcrumb>;
+```
+
+## Legend
+
+`treemapLegendItems` returns the top-level groups with their colours for a [Legend](/docs/utility/legend). Pass it the same `sort`, `colorBy`, `colors` and `fade` as the chart, and share `hoveredId` to highlight both. The [legend example](/charts/treemap-chart#legend) has the full code.
+
+```tsx
+const items = treemapLegendItems(data);
+```
+
+## Changing data
+
+Pass new `data` and the cells move, resize and count to their new values. Cells are matched by their path of names. The largest siblings come first, so a changed ranking moves cells around. With live data, set `sort={false}` to keep each cell in place.
+
+## Components
+
+### TreemapChart
+
+| Prop | Type | Default | Description |
+|------|------|---------|-------------|
+| `data` | `TreemapNode` | required | One root node with nested `children` |
+| `layout` | `TreemapLayout` | `"squared"` | How cells are arranged, or `"convex"`, `"bubbles"` |
+| `boundary` | `TreemapBoundary` | `"rectangle"` | Outline of the convex layout, or `"ellipse"`, `"circle"`, `"hexagon"` |
+| `boundaryRadius` | `number` | `16` | Corner radius of a rectangle or hexagon boundary, in px |
+| `levels` | `number` | `0` | Levels to draw below the open group. `0` draws all |
+| `sort` | `boolean` | `true` | Put larger siblings first |
+| `gap` | `number` | `3` | Space between cells, in px |
+| `groupGap` | `number` | `10` | Space between groups, in px |
+| `groupPadding` | `number` | `8` for bubbles, otherwise `0` | Space inside each group's edge, in px |
+| `colorBy` | `"group" \| "value" \| "mono"` | `"group"` | What colour stands for |
+| `colors` | `string[]` | `--chart-1` to `--chart-5` | One colour per group, or the first one for `"value"` |
+| `fade` | `number` | `0.5` | How far smaller siblings fade into the background, `0` to `1` |
+| `formatOptions` | `ChartStatFlowFormat` | whole numbers | `Intl.NumberFormat` options for every value |
+| `prefix`, `suffix` | `string` | - | Text around every value |
+| `focusId` | `string` | - | Controlled open group |
+| `onFocusChange` | `(focusId: string) => void` | - | Called when a group opens or closes |
+| `hoveredId` | `string \| null` | - | Highlights a cell or group from outside |
+| `onHoverChange` | `(id: string \| null) => void` | - | Called when the hovered cell or group changes |
+| `enter` | `TreemapEnter` | `"unfold"` | Entrance animation, or `"grow"`, `"fade"`, `"none"` |
+| `animationDuration` | `number` | `800` | Length of every transition, in ms |
+| `animationEasing` | `string` | ease-out to enter, ease-in-out to move | CSS easing, such as `"cubic-bezier(0.65, 0, 0.15, 1)"` |
+| `stagger` | `number` | `260` | Delay between the first and last cell to move, in ms |
+| `playKey` | `number` | `0` | Bump to replay the entrance |
+| `aspectRatio` | `string` | `"16 / 9"` | CSS aspect ratio of the drawing |
+| `className`, `style` | - | - | For the wrapper around the chart and breadcrumb |
+
+### TreemapCells
+
+| Prop | Type | Default | Description |
+|------|------|---------|-------------|
+| `fill` | `"solid" \| "outline" \| "pattern"` | `"solid"` | How cells are painted |
+| `radius` | `number` | `6` | Corner radius in px. Small cells get less |
+| `strokeWidth` | `number` | `1.25` | Outline width in px, for `fill="outline"` |
+| `patterns` | `PatternPresetKey[]` | a mixed set | One [pattern preset](/docs/utility/patterns) per group, for `fill="pattern"` |
+
+### TreemapGroups
+
+Names, and optionally an outline and background, for each group.
+
+| Prop | Type | Default | Description |
+|------|------|---------|-------------|
+| `labels` | `boolean` | `true` | Group names, where there is room. Click one to open the group |
+| `outline` | `boolean` | on for bubbles | Outline around each group |
+| `background` | `boolean` | on for bubbles | Tinted area behind each group |
+| `smoothing` | `number` | `16` | Radius of the hollows in a bubble outline, in px |
+
+### TreemapContours
+
+| Prop | Type | Default | Description |
+|------|------|---------|-------------|
+| `lines` | `number` | `6` | Lines in the largest cell |
+| `by` | `"value" \| "size"` | `"value"` | `"value"` gives larger values more lines. `"size"` spaces lines evenly, so wider cells get more |
+
+### TreemapLabels
+
+Names and values inside the cells. Text wraps, shrinks or drops its value to fit, and a cell that is too small stays empty.
+
+| Prop | Type | Default | Description |
+|------|------|---------|-------------|
+| `showValue` | `boolean` | `true` | Value under the name, where it fits |
+| `minSize` | `number` | `11` | Smallest text size, in px |
+| `maxSize` | `number` | `17` | Text size of the largest cells, in px |
+
+### TreemapBreadcrumb
+
+| Prop | Type | Default | Description |
+|------|------|---------|-------------|
+| `showValue` | `boolean` | `true` | Total of the open group |
+| `className` | `string` | - | Class for the row |
+| `children` | `ReactNode` | - | Replaces the built-in path |
+
+### TreemapTooltip
+
+| Prop | Type | Default | Description |
+|------|------|---------|-------------|
+| `content` | `(info: TreemapHoverInfo) => ReactNode` | - | Replaces the panel's content |
+| `className` | `string` | - | Class for the panel |
+| `panelStyle` | `CSSProperties` | - | Inline styles for the panel |
+| `exit` | `boolean` | `true` | Fade the panel out when hover ends |
+
+## Data shape
+
+```ts
+interface TreemapNode {
+  name: string;
+  value?: number; // leaves only; parents add up their children
+  color?: string; // for this node and everything in it
+  fill?: string; // a pattern or gradient, such as "url(#my-pattern)"
+  children?: TreemapNode[];
+}
+```
+
+Nodes without a positive value are left out.
+
+## Accessibility
+
+- Cells can be reached with Tab. Arrow keys move between them, Enter opens a group and Escape goes back up.
+- Each cell is announced with its name, value and share.
+- Labels are drawn light or dark to keep a contrast of at least 4.5:1 on their cell.
+- With `prefers-reduced-motion`, cells jump to their new place.
+
+## Examples
+
+See the [treemap chart examples](/charts/treemap-chart) for every layout, fill and boundary, and the [bundle size](/recipes#treemap-bundle-size) and [market map](/recipes#treemap-market-map) recipes for complete cards.

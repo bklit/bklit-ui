@@ -8,6 +8,7 @@
  * reader's GitHub theme, while a media query inside one SVG would follow their
  * operating system instead.
  */
+import "./ignore-css";
 import { readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import React from "react";

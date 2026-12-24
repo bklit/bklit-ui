@@ -53,6 +53,7 @@ import {
 import { StudioReferenceAreaLayer } from "@/components/charts/studio-reference-area-layer";
 import { StudioTrendLineLayer } from "@/components/charts/studio-trend-line-layer";
 import { SunburstStudioPreview } from "@/components/charts/sunburst-studio-preview";
+import { TreemapStudioPreview } from "@/components/charts/treemap-studio-preview";
 import { WaterfallStudioPreview } from "@/components/charts/waterfall-studio-preview";
 import { fadeEdgesPropValue } from "@/components/controls/fade-edges-picker";
 import { isBarLollipopVariant, isBarShapeVariant } from "./bar-shape-variant";
@@ -171,6 +172,7 @@ import {
   resolveScatterComponents,
   resolveSparklineComponents,
   resolveSunburstComponents,
+  resolveTreemapComponents,
   resolveWaterfallComponents,
 } from "./studio-components";
 import { studioDitherProp } from "./studio-dither-props";
@@ -191,6 +193,7 @@ import {
   getSeriesStrokeWidth,
 } from "./studio-series-line-props";
 import { HORIZONTAL_BAR_TREND_LINE_DATA_KEY } from "./studio-trend-line-props";
+import { treemapChartControlGroups, treemapCodegen } from "./treemap-studio";
 import type { ChartSlug, StudioChartConfig } from "./types";
 import { chartLabels } from "./types";
 import {
@@ -1061,6 +1064,18 @@ const boxPlotConfig: StudioChartConfig = {
   generateCode: (state) => boxPlotCodegen(state),
 };
 
+const treemapConfig: StudioChartConfig = {
+  slug: "treemap-chart",
+  label: chartLabels["treemap-chart"],
+  motionPanel: true,
+  motionStagger: true,
+  controls: [],
+  controlGroups: treemapChartControlGroups,
+  resolveComponents: resolveTreemapComponents,
+  render: (state, ctx) => <TreemapStudioPreview ctx={ctx} state={state} />,
+  generateCode: (state) => treemapCodegen(state),
+};
+
 const heatmapConfig: StudioChartConfig = {
   slug: "heatmap-chart",
   label: chartLabels["heatmap-chart"],
@@ -1102,6 +1117,7 @@ export const studioRegistry: Record<ChartSlug, StudioChartConfig> = {
   "gantt-chart": ganttConfig,
   "waterfall-chart": waterfallConfig,
   "box-plot-chart": boxPlotConfig,
+  "treemap-chart": treemapConfig,
   "sunburst-chart": sunburstConfig,
   "live-line-chart": liveLineConfig,
   "choropleth-chart": choroplethConfig,

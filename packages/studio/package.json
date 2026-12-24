@@ -15,6 +15,7 @@
     "./chart-palettes": "./src/lib/chart-palettes.ts",
     "./docs-controls": "./src/lib/docs-controls.ts",
     "./public-chart-imports": "./src/lib/public-chart-imports.ts",
+    "./treemap-demo-data": "./src/lib/treemap-demo-data.ts",
     "./chart-palette-editor": "./src/components/chart-palette/chart-palette-editor.tsx",
     "./ui/dialog": "./src/ui/dialog.tsx",
     "./dev/ui-demos": "./src/dev/studio-ui-demos.tsx",

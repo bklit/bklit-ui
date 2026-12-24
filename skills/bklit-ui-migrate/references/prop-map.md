@@ -149,6 +149,29 @@ Passing `rows`/`content` functions requires the file to be a client component (`
 | `<Sankey data nodePadding nodeWidth>` | `<SankeyChart data nodePadding nodeWidth>` + `<SankeyLink /> <SankeyNode /> <SankeyTooltip />` (defaults 24 / 16) |
 | `node` / `link` custom renderers | — keep Recharts |
 
+## Treemap → TreemapChart
+
+Everything comes from `@/components/charts/treemap` (`@bklit/treemap-chart`).
+
+| Recharts | bklit |
+|---|---|
+| `data={rows}` (an array) | `data={{ name: "Storage", children: rows }}`: one root node. Its name is the first step of `TreemapBreadcrumb` |
+| `dataKey="size"` (default `"value"`), `nameKey` (default `"name"`) | rename the fields in the data: every leaf is `{ name, value }`, every parent `{ name, children }` |
+| `type="flat"` (default) | the default; all levels are drawn. `levels={1}` draws one level at a time |
+| `type="nest"`, `nestIndexContent` | built in: click a group to open it, plus `<TreemapBreadcrumb />` to go back. Controlled with `focusId` / `onFocusChange` |
+| `aspectRatio={4 / 3}` | drop it. In Recharts it is the shape of a **cell**; `aspectRatio` on `TreemapChart` is the shape of the **chart** (`"16 / 9"`) |
+| `width`, `height`, `<ResponsiveContainer height={320}>` | `className="h-80"`, or `aspectRatio` for a chart that scales with its width |
+| `fill="#8884d8"` | `colors={["#8884d8"]}`, with `fade={0}` to keep every cell the same colour. Without `colors`, each group takes one of `--chart-1…5` |
+| `colorPanel={[…]}` | `colors={[…]}` |
+| `fill` on a row | `color` on that node (a parent passes it down) |
+| `stroke="#fff"` | drop it: cells are separated by `gap` (3) and groups by `groupGap` (10). `<TreemapCells fill="outline" />` draws outlines |
+| `content={…}` that prints name and value | `<TreemapGroups />` (group names) + `<TreemapLabels />` (cell names and values) |
+| `content={…}` that draws anything else | needs a redesign: there is no custom cell renderer |
+| `<Tooltip />` | `<TreemapTooltip />`; `formatter` → `formatOptions` / `prefix` / `suffix` on the root, or `content` |
+| `onClick` | `onFocusChange` for opening a group. There is no click on a single cell |
+| `onMouseEnter` / `onMouseLeave` | `onHoverChange` |
+| `isAnimationActive={false}` | `enter="none"` and `animationDuration={0}` |
+
 ## Tiny charts → sparklines (`LineSparkline`, `AreaSparkline`, `BarSparkline` from `@/components/charts/sparkline`)
 
 Sparklines are single elements: no children, no `Grid`/axes/`ChartTooltip`. Props go on the one component. TanStack Charts equivalents: `tanstack-charts.md`.

@@ -19,6 +19,7 @@ import {
 } from "@/lib/pattern-presets";
 import type { StudioUrlState } from "@/lib/studio-parsers";
 import { CHART_PALETTE_DERIVED_VARS } from "@/lib/svg-export/chart-var-aliases";
+import { TREEMAP_DATASETS } from "@/lib/treemap-demo-data";
 
 const CHARTS_WITH_DATA_SERIES = new Set<ChartSlug>([
   "area-chart",
@@ -55,6 +56,9 @@ export function getDesignSeriesCount(
   }
   if (chart === "sunburst-chart") {
     return getSunburstArcCount();
+  }
+  if (chart === "treemap-chart") {
+    return TREEMAP_DATASETS[state.treemapDataset].data.children?.length ?? 1;
   }
   const fixed = CHART_FIXED_SERIES_COUNTS[chart];
   if (fixed !== undefined) {

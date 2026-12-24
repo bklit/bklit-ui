@@ -56,6 +56,7 @@ import { XAxis } from "@/components/charts/x-axis";
 | `ChoroplethChart` | `ChoroplethFeatureComponent` | — | `ChoroplethGraticule`, `ChoroplethTooltip` |
 | `GlobeChart` | `GlobeFeature`, `GlobeMarker` | — | `GlobeSphere` first, `GlobeGraticule`, `GlobeTooltip`, `GlobeViewToggle`, `GlobeZoomControls` — see [Globe Chart](#globe-chart) |
 | `SunburstChart` | `SunburstSegment` per arc (`buildArcs`) | — | `SunburstCenter`, `SunburstBreadcrumb`, `SunburstLabels`, `SunburstHint` |
+| `TreemapChart` | `TreemapCells` | — | `TreemapBreadcrumb` first, then `TreemapGroups`, `TreemapCells`, `TreemapContours`, `TreemapLabels`, `TreemapTooltip`; `treemapLegendItems(data)` for a `Legend` |
 | `Gauge`, `FunnelChart` | standalone | — | configured by props |
 
 Mixing line and bar? Use **one** `ComposedChart`, not two stacked roots.
@@ -72,7 +73,7 @@ Mixing line and bar? Use **one** `ComposedChart`, not two stacked roots.
 - **Sankey:** `{ nodes: { name, category? }[], links: { source, target, value }[] }` (indices).
 - **Choropleth / globe:** a GeoJSON `FeatureCollection` (e.g. `topojson.feature(...)`). Globe markers take `[longitude, latitude]`.
 - **Heatmap:** columns `{ bin, bins: { bin, count, date }[] }[]` (one column per week).
-- **Sunburst:** a tree `{ name, value?, children? }`.
+- **Sunburst / treemap:** a tree `{ name, value?, children? }` with one root node.
 
 When unsure, read the installed root component's `Props` interface — it is authoritative.
 
