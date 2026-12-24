@@ -1,144 +1,20 @@
 "use client";
 
 import { m, type Transition, useReducedMotion } from "motion/react";
-import { useMemo } from "react";
 import {
-  chartCssVars,
-  useChartHoverSelector,
-  useChartStable,
-  useSettledYScale,
-} from "./chart-context";
-import { useChartLegendHover } from "./chart-legend-hover";
+  type BarLane,
+  crossbar,
+  finite,
+  HOVER_TRANSITION,
+  segment,
+  useBarSlots,
+  useRowFade,
+} from "./bar-slots";
+import { chartCssVars, useChartStable } from "./chart-context";
 import { dataMorphTransition, transitionWithDelay } from "./motion-utils";
 
-const HOVER_TRANSITION = "opacity 0.15s ease-in-out";
-
-interface BarSlot {
-  index: number;
-  /** Category-axis centre of the bar. */
-  center: number;
-  /** Bar thickness along the category axis. */
-  width: number;
-  datum: Record<string, unknown>;
-}
-
-interface BarSlotLayout {
-  slots: BarSlot[];
-  isHorizontal: boolean;
-  valueScale: (value: number) => number | undefined;
-  seriesIndex: number;
-  /** Seconds between rows, matching `Bar`'s enter stagger. */
-  staggerSeconds: number;
-}
-
-/**
- * Where `Bar dataKey={barKey}` sits in each row, so overlays line up with it
- * in grouped charts. `groupGap` must match the Bar's. `null` on stacked charts
- * and outside `BarChart`.
- */
-function useBarSlots(
-  barKey: string | undefined,
-  groupGap: number,
-  yAxisId: string | number | undefined
-): BarSlotLayout | null {
-  const {
-    data,
-    lines,
-    stacked,
-    orientation,
-    barScale,
-    bandWidth = 0,
-    barXAccessor,
-    animationDuration,
-  } = useChartStable();
-  const lineIndex = barKey
-    ? lines.findIndex((line) => line.dataKey === barKey)
-    : 0;
-  const seriesIndex = Math.max(lineIndex, 0);
-  // Settled scale: whiskers morph to their final pixels with the bars.
-  const valueScale = useSettledYScale(yAxisId ?? lines[seriesIndex]?.yAxisId);
-  const seriesCount = Math.max(lines.length, 1);
-
-  const slots = useMemo(() => {
-    if (!(barScale && barXAccessor) || stacked) {
-      return null;
-    }
-    const gap = seriesCount > 1 ? groupGap : 0;
-    const width = (bandWidth - gap * (seriesCount - 1)) / seriesCount;
-    return data.map((datum, index) => ({
-      index,
-      center:
-        (barScale(barXAccessor(datum)) ?? 0) +
-        seriesIndex * (width + gap) +
-        width / 2,
-      width,
-      datum,
-    }));
-  }, [
-    data,
-    barScale,
-    barXAccessor,
-    bandWidth,
-    stacked,
-    groupGap,
-    seriesCount,
-    seriesIndex,
-  ]);
-
-  if (!slots) {
-    return null;
-  }
-  const spread = (animationDuration || 1100) * 0.4;
-  return {
-    slots,
-    isHorizontal: orientation === "horizontal",
-    valueScale,
-    seriesIndex,
-    staggerSeconds: data.length > 1 ? spread / 1000 / data.length : 0,
-  };
-}
-
-function finite(value: unknown): number | undefined {
-  return typeof value === "number" && Number.isFinite(value)
-    ? value
-    : undefined;
-}
-
-/** Fade rows that aren't hovered, like `Bar` does. */
-function useRowFade(seriesIndex: number) {
-  const hoveredBarIndex = useChartHoverSelector(
-    (hover) => hover.hoveredBarIndex ?? null
-  );
-  const { hoveredIndex: legendHoveredIndex } = useChartLegendHover();
-  const legendDimmed =
-    legendHoveredIndex !== null && legendHoveredIndex !== seriesIndex;
-  return (index: number) =>
-    legendDimmed || (hoveredBarIndex !== null && hoveredBarIndex !== index);
-}
-
-/** A segment along the value axis at `center` on the category axis. */
-function segment(
-  isHorizontal: boolean,
-  center: number,
-  from: number,
-  to: number
-) {
-  return isHorizontal
-    ? { x1: from, x2: to, y1: center, y2: center }
-    : { x1: center, x2: center, y1: from, y2: to };
-}
-
-/** A segment across the category axis at value position `at`. */
-function crossbar(
-  isHorizontal: boolean,
-  center: number,
-  halfWidth: number,
-  at: number
-) {
-  return isHorizontal
-    ? { x1: at, x2: at, y1: center - halfWidth, y2: center + halfWidth }
-    : { x1: center - halfWidth, x2: center + halfWidth, y1: at, y2: at };
-}
+/** Data changes with motion off. */
+const SNAP: Transition = { duration: 0 };
 
 interface WhiskerPartProps {
   animate: boolean;
@@ -264,6 +140,8 @@ export interface BarWhiskerProps {
   fadedOpacity?: number;
   /** Must match the Bar's `groupGap` in grouped charts. Default: 4 */
   groupGap?: number;
+  /** Part of the bar to draw in, as fractions of its width. Default: `[0, 1]` */
+  lane?: BarLane;
   /** Grow the whiskers out from the middle on enter. Default: true */
   animate?: boolean;
 }
@@ -290,6 +168,7 @@ export function BarWhisker({
   outlierFill = chartCssVars.background,
   fadedOpacity = 0.3,
   groupGap = 4,
+  lane,
   animate = true,
 }: BarWhiskerProps) {
   const {
@@ -299,15 +178,17 @@ export function BarWhisker({
     yDomainTweenDuration,
   } = useChartStable();
   const reducedMotion = useReducedMotion();
-  const layout = useBarSlots(barKey, groupGap, yAxisId);
+  const layout = useBarSlots(barKey, groupGap, yAxisId, lane);
   const isFaded = useRowFade(layout?.seriesIndex ?? 0);
   if (!layout) {
     return null;
   }
   const { slots, isHorizontal, valueScale, staggerSeconds } = layout;
-  // After the reveal, data changes morph with the bars (no stagger).
+  // After the reveal, data changes morph with the bars (no stagger), or snap
+  // when motion is off.
   const morphTransition = isLoaded
-    ? dataMorphTransition(yDomainTweenDuration, animate && !reducedMotion)
+    ? (dataMorphTransition(yDomainTweenDuration, animate && !reducedMotion) ??
+      SNAP)
     : null;
 
   return (
@@ -399,6 +280,8 @@ export interface BarTickProps {
   fadedOpacity?: number;
   /** Must match the Bar's `groupGap` in grouped charts. Default: 4 */
   groupGap?: number;
+  /** Part of the bar to draw in, as fractions of its width. Default: `[0, 1]` */
+  lane?: BarLane;
   /** Fade in on enter. Default: true */
   animate?: boolean;
 }
@@ -418,6 +301,7 @@ export function BarTick({
   width: widthFraction = 1,
   fadedOpacity = 0.3,
   groupGap = 4,
+  lane,
   animate = true,
 }: BarTickProps) {
   const {
@@ -427,14 +311,15 @@ export function BarTick({
     yDomainTweenDuration,
   } = useChartStable();
   const reducedMotion = useReducedMotion();
-  const layout = useBarSlots(barKey, groupGap, yAxisId);
+  const layout = useBarSlots(barKey, groupGap, yAxisId, lane);
   const isFaded = useRowFade(layout?.seriesIndex ?? 0);
   if (!layout) {
     return null;
   }
   const { slots, isHorizontal, valueScale, staggerSeconds } = layout;
   const morphTransition = isLoaded
-    ? dataMorphTransition(yDomainTweenDuration, animate && !reducedMotion)
+    ? (dataMorphTransition(yDomainTweenDuration, animate && !reducedMotion) ??
+      SNAP)
     : null;
 
   return (

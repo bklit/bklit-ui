@@ -12,6 +12,7 @@ import {
   ProfitLoss,
   Scatter,
   Sparkline,
+  Violin,
   Waterfall,
 } from "./cartesian";
 import { Globe, Heatmap, Sankey, Treemap } from "./fields";
@@ -60,6 +61,7 @@ const plates = {
     "Drill into nested categories and their shares.",
   ],
   "treemap-chart": [Treemap, "Compare the parts of nested totals by area."],
+  "violin-chart": [Violin, "See the shape of a distribution."],
   "waterfall-chart": [
     Waterfall,
     "See how each change adds to a running total.",

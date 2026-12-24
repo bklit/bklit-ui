@@ -328,6 +328,17 @@ Bklit UI is supported by our sponsors. [Become a sponsor](https://github.com/spo
   </tr>
   <tr>
     <td align="center" valign="top" width="25%">
+      <a href="https://bklit.com/docs/components/violin-chart">
+        <picture>
+          <source media="(prefers-color-scheme: dark)" srcset="apps/web/public/readme/violin-chart-dark.svg" />
+          <img src="apps/web/public/readme/violin-chart-light.svg" alt="Violin Chart" width="180" />
+        </picture>
+      </a>
+      <br />
+      <strong>Violin Chart</strong><br />
+      <a href="https://bklit.com/docs/components/violin-chart">Docs</a> · <a href="https://bklit.com/studio?chart=violin-chart">Studio</a>
+    </td>
+    <td align="center" valign="top" width="25%">
       <a href="https://bklit.com/docs/components/waterfall-chart">
         <picture>
           <source media="(prefers-color-scheme: dark)" srcset="apps/web/public/readme/waterfall-chart-dark.svg" />

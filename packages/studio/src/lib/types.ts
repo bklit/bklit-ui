@@ -293,6 +293,7 @@ export const chartLabels = {
   "waterfall-chart": "Waterfall Chart",
   "box-plot-chart": "Box Plot",
   "treemap-chart": "Treemap Chart",
+  "violin-chart": "Violin Chart",
 } satisfies Record<ChartSlug, string>;
 
 export const ASPECT_RATIO_OPTIONS = [

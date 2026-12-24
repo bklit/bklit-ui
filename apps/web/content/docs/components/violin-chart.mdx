@@ -1,0 +1,242 @@
+---
+title: Violin Chart
+description: A React violin plot built on the bar chart, with split, half, grouped and raincloud variants, box plots inside and an optional crosshair
+---
+
+import {
+  ViolinChartCustomize,
+  ViolinChartCustomizePreview,
+} from "@/components/docs/customize/pages/violin-chart";
+
+<ComponentPreview controls={<ViolinChartCustomize />} registryName="violin-chart">
+  <ViolinChartCustomizePreview />
+</ComponentPreview>
+
+Use a violin chart to see the shape of each group, not only its summary. Each outline is as wide as the samples are common at that value, so two peaks show up as two bulges. A [box plot](/docs/components/box-plot-chart) of the same data would hide them. With fewer than about 20 samples per group, a box plot or the raw points are more honest.
+
+A violin chart is a `BarChart` with a `Violin` layer. The `violinData` helper works out the outlines and the box plot numbers from your raw samples.
+
+## Installation
+
+<InstallationTabs name="violin-chart" dependencies={["motion", "@number-flow/react"]} />
+
+This installs the [bar chart](/docs/components/bar-chart) too, and adds a starter `components/charts/violin-chart-example.tsx` like the usage below.
+
+## Usage
+
+```tsx
+import { BarChart } from "@/components/charts/bar-chart";
+import { BarXAxis } from "@/components/charts/bar-x-axis";
+import { Grid } from "@/components/charts/grid";
+import { Violin } from "@/components/charts/violin";
+import { violinData } from "@/components/charts/violin-data";
+import { ViolinBox } from "@/components/charts/violin-layers";
+import { ViolinTooltip } from "@/components/charts/violin-tooltip";
+import { YAxis } from "@/components/charts/y-axis";
+
+const rows = [
+  { name: "Login", values: [82, 91, 96, 101, 104, 108, 110, 115, 124, 142] },
+  { name: "Search", values: [148, 163, 171, 180, 188, 196, 215, 246, 309, 418] },
+  // one row per violin, with every sample in `values`
+];
+
+// Response times can't go below zero, so neither do the outlines.
+const data = violinData(rows, { bounds: [0, Number.POSITIVE_INFINITY] });
+
+const ms = (value: number) => `${Math.round(value)} ms`;
+
+export default function ResponseTimes() {
+  return (
+    <BarChart
+      barGap={0.3}
+      data={data}
+      margin={{ top: 16, right: 8, bottom: 40, left: 56 }}
+      xDataKey="name"
+    >
+      <Grid horizontal />
+      <Violin />
+      <ViolinBox />
+      <YAxis formatValue={ms} />
+      <BarXAxis />
+      <ViolinTooltip formatValue={ms} label="Response time by page" />
+    </BarChart>
+  );
+}
+```
+
+## violinData
+
+`violinData(rows, options)` returns your rows with these fields added, plus everything [`boxPlotData`](/docs/components/box-plot-chart#boxplotdata) adds:
+
+| Field | Type | Description |
+|-------|------|-------------|
+| `violinShape` | `{ value, density, width }[] \| null` | The outline from low to high. `null` with fewer than `minSamples` samples |
+| `violinLow` | `number \| null` | Bottom end of the outline |
+| `violinHigh` | `number \| null` | Top end of the outline |
+| `violinBandwidth` | `number` | Bandwidth used, in the data's unit. `0` when every sample is the same |
+| `violinSamples` | `number[]` | The finite samples, sorted |
+
+| Option | Type | Default | Description |
+|--------|------|---------|-------------|
+| `valuesKey` | `string \| string[]` | `"values"` | Key holding each row's samples, or one key per series for split and grouped violins |
+| `bandwidth` | `"silverman" \| "scott" \| number` | `"silverman"` | How wide a stretch each sample is spread over. A number is in the data's unit |
+| `adjust` | `number` | `1` | Multiplies the bandwidth. Lower shows more detail, higher is smoother |
+| `kernel` | `"gaussian" \| "epanechnikov"` | `"gaussian"` | Shape each sample is spread with |
+| `cut` | `number` | `2` | How far the tails run past the smallest and largest sample, in bandwidths. `0` stops at the data |
+| `bounds` | `[number, number]` | - | Values the data can't leave, e.g. `[0, 100]` for a score. The outline stops there |
+| `scale` | `"width" \| "area" \| "count"` | `"width"` | How widths compare: every violin as wide, every violin the same area, or wider for more samples |
+| `minSamples` | `number` | `5` | Rows with fewer samples are drawn as dots |
+| `resolution` | `number` | `128` | Points along the outline |
+| `whisker` | `number \| "minmax"` | `1.5` | Whisker reach of `ViolinBox`, as in `boxPlotData` |
+
+The bandwidth decides what you see. Too smooth and two peaks merge into one; too fine and every violin looks bumpy. Try **Smoothing** in the panel above before you trust a bump.
+
+Compute `data` outside the component or in `useMemo`, so it isn't redone on every render.
+
+## Violin
+
+Draws one outline per row. It takes a bar's place in the chart, so slots, axes, hover and data changes work as they do for `Bar`.
+
+| Prop | Type | Default | Description |
+|------|------|---------|-------------|
+| `series` | `string` | - | Series to draw, when `violinData` got several `valuesKey`s |
+| `side` | `"both" \| "start" \| "end"` | `"both"` | Which way the shape bulges. `"start"` is left, or up on horizontal charts |
+| `lane` | `[number, number]` | `[0, 1]` | Part of the bar's width to draw in. Leaves room beside a half violin |
+| `groupGap` | `number` | `4` | Gap in px between series. Use the same on every layer |
+| `form` | `"violin" \| "box"` | `"violin"` | `"box"` folds the outline into a box plot |
+| `fill` | `string` | `var(--chart-line-primary)` | Fill colour |
+| `fillOpacity` | `number` | `0.2` | Opacity of the fill |
+| `stroke` | `string` | `fill` | Outline colour, and the tooltip's swatch |
+| `strokeWidth` | `number` | `1.5` | Outline width in px |
+| `colorKey` | `string` | - | Key holding a colour per row. Replaces `fill` and `stroke` |
+| `pattern` | `string` | - | Pattern drawn over the fill, e.g. `url(#violin-pattern)` |
+| `quartiles` | `boolean` | `false` | Quartile lines cut to the violin's width. The median is solid |
+| `medianDot` | `boolean` | `false` | Dot at the median |
+| `markColor` | `string` | the outline's | Colour of the quartile lines and median dot |
+| `sparseDots` | `boolean` | `true` | Draw rows with too few samples as dots |
+| `animationType` | `"swell" \| "draw" \| "bloom" \| "fade"` | `"swell"` | Entrance: grow from the centre line, draw the outline first, grow from the median, or fade |
+| `fadedOpacity` | `number` | `0.3` | Opacity of the rows that aren't hovered |
+| `animate` | `boolean` | `true` | Animate the entrance and data changes |
+
+## ViolinBox
+
+A box, whiskers and median, inside the violin or beside it.
+
+| Prop | Type | Default | Description |
+|------|------|---------|-------------|
+| `series` | `string` | - | Series to draw |
+| `lane` | `[number, number]` | `[0.44, 0.56]` | Part of the bar's width the box fills |
+| `groupGap` | `number` | `4` | Same as the `Violin`'s |
+| `form` | `"violin" \| "box"` | `"violin"` | `"box"` fills the whole width and shows the outliers |
+| `fill` | `string` | `var(--chart-line-primary)` | Box colour |
+| `colorKey` | `string` | - | Key holding a colour per row |
+| `stroke` | `string` | `var(--chart-foreground)` | Whisker colour |
+| `median` | `"tick" \| "dot"` | `"tick"` | How the median is marked |
+| `outlined` | `boolean` | `false` | Ring the box in the chart background, to stand out on a solid violin |
+| `outliers` | `boolean` | with `form="box"` | Dots beyond the whiskers |
+| `fadedOpacity` | `number` | `0.3` | Opacity of the rows that aren't hovered |
+| `animate` | `boolean` | `true` | Animate the entrance and data changes |
+
+## ViolinPoints
+
+Every sample, inside the violin or in a lane beside it.
+
+| Prop | Type | Default | Description |
+|------|------|---------|-------------|
+| `series` | `string` | - | Series to draw |
+| `variant` | `"points" \| "sticks"` | `"points"` | A scatter of dots, or a line at each sample |
+| `lane` | `[number, number]` | - | Part of the bar's width to spread over. Without it, samples stay inside the violin |
+| `side` | `"both" \| "start" \| "end"` | `"both"` | The `Violin`'s `side`, for samples drawn inside it |
+| `groupGap` | `number` | `4` | Same as the `Violin`'s |
+| `fill` | `string` | `var(--chart-line-primary)` | Colour |
+| `colorKey` | `string` | - | Key holding a colour per row |
+| `radius` | `number` | `1.75` | Point radius in px |
+| `opacity` | `number` | `0.55` | Opacity |
+| `fadedOpacity` | `number` | `0.3` | Opacity of the rows that aren't hovered |
+| `animate` | `boolean` | `true` | Animate the entrance and data changes |
+
+## ViolinTooltip
+
+Shows the stats of the hovered violin, dims the others and marks the category on the axis. It works with a mouse, a finger and the arrow keys. For a crosshair on the value axis, see [Crosshair](#crosshair).
+
+| Prop | Type | Default | Description |
+|------|------|---------|-------------|
+| `formatValue` | `(value: number) => string` | up to 2 decimals | Format for the panel, the crosshair's pill and screen readers |
+| `labels` | `Record<string, string>` | the keys | Names for the series, by `valuesKey` |
+| `stats` | `("median" \| "mean" \| "quartiles" \| "range" \| "count")[]` | all but `"mean"` | What the panel lists. Two series leave out the range |
+| `showCrosshair` | `boolean` | `false` | Crosshair on the value axis, with the share of samples near it |
+| `showDatePill` | `boolean` | `true` | Category pill on the x-axis of vertical charts |
+| `label` | `string` | `"Violin plot"` | Accessible name of the chart |
+| `content` | `(props) => ReactNode` | - | Replaces the panel's content. Gets `point`, `index`, `value` and `readings`. `value` and each reading's `share` are `null` without `showCrosshair` |
+
+## Variants
+
+### Split violins
+
+Compare two series back to back. Pass both keys to `violinData` and draw a half for each. Add the left half first.
+
+```tsx
+const data = violinData(rows, { valuesKey: ["before", "after"] });
+
+<BarChart data={data} xDataKey="name">
+  <Violin quartiles series="before" side="start" fill="var(--chart-4)" />
+  <Violin quartiles series="after" side="end" />
+  <BarXAxis />
+  <ViolinTooltip labels={{ before: "Before", after: "After" }} />
+</BarChart>
+```
+
+Leave `side` out to draw grouped violins, next to each other.
+
+### Rainclouds
+
+Half a violin, a box and every sample, each in its own lane. Lanes are fractions of the bar's width.
+
+```tsx
+<Violin lane={[0, 0.52]} side="start" />
+<ViolinBox lane={[0.58, 0.69]} />
+<ViolinPoints lane={[0.75, 1]} />
+```
+
+### Violin to box plot
+
+Set `form="box"` on `Violin` and `ViolinBox` together and the violins fold into box plots.
+
+```tsx
+const [form, setForm] = useState<ViolinForm>("violin");
+
+<Violin form={form} />
+<ViolinBox form={form} />
+```
+
+### Horizontal
+
+Set `orientation="horizontal"` on `BarChart` and swap `YAxis` for `BarYAxis`. `BarXAxis` then shows the values, so it takes `formatValue`. This is the better layout for long category names.
+
+Violins don't stack: leave `stacked` off.
+
+### Crosshair
+
+Set `showCrosshair` to let people read any value, not only the summary. A line crosses the plot at the pointer, a pill shows the value on the axis, and the tooltip adds the share of samples near it. The up and down arrows move the crosshair (left and right on horizontal charts).
+
+```tsx
+<BarChart margin={{ top: 16, right: 12, bottom: 40, left: 80 }} data={data} xDataKey="name">
+  <Violin />
+  <YAxis formatValue={ms} />
+  <ViolinTooltip formatValue={ms} showCrosshair />
+</BarChart>
+```
+
+The pill's text lines up with the axis labels, so the pill needs more room than they do. Raise `margin.left` as above (`margin.right` on horizontal charts).
+
+## Axis range
+
+The value axis starts at zero and fits every outline. Set `valueDomain` on `BarChart` to change it: `[0, 100]` for a score, or `["auto", "auto"]` to fit the data. A violin has no baseline to read from, so cutting the axis is fine here.
+
+## Accessibility
+
+The chart is one tab stop. The left and right arrows move between violins (up and down on horizontal charts), and the name and median are read out. With `showCrosshair`, the other two arrows move along the values, and the value and the share of samples nearby are read out. With `prefers-reduced-motion`, everything appears in place.
+
+## Gallery
+
+More examples are in the [violin chart gallery](/charts/violin-chart). You can also build one in [Studio](/studio?chart=violin-chart).

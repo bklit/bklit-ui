@@ -105,6 +105,7 @@ The root component that provides context to all children.
 | `stacked`           | `boolean`                    | `false`                                        | Stack bars instead of grouping them                 |
 | `stackGap`          | `number`                     | `0`                                            | Gap between stacked bar segments in pixels          |
 | `squareSnap`        | `{ squareGap: number; groupGap?: number; fit?: boolean }` | — | Enables square-column tooltip snapping when using `<BarSquares>` |
+| `valueDomain`       | `[number \| "auto", number \| "auto"]` | -                                     | Fixed ends for the value axis. `"auto"` fits that end to the data. By default it runs from zero to the largest value |
 | `className`         | `string`                     | `""`                                           | Additional CSS class                                |
 
 ### Bar
@@ -667,7 +668,7 @@ Children draw in order, so put `BarWhisker` after the `Bar` to draw over it, or 
 
 Recharts `ErrorBar` takes an error size or a `[low, high]` pair. Work out `low` and `high` keys in your data first (`rate - error`, `rate + error`) and pass them to `BarWhisker`.
 
-For box plots, see the [Box Plot Chart](/docs/components/box-plot-chart).
+For box plots, see the [Box Plot Chart](/docs/components/box-plot-chart). For the shape of a distribution, see the [Violin Chart](/docs/components/violin-chart).
 
 ### BarWhisker
 
@@ -686,6 +687,7 @@ For box plots, see the [Box Plot Chart](/docs/components/box-plot-chart).
 | `outlierFill` | `string` | chart background | Outlier dot fill. The default draws hollow dots. `"currentColor"` fills each dot with its row's line color |
 | `fadedOpacity` | `number` | `0.3` | Opacity of rows that aren't hovered |
 | `groupGap` | `number` | `4` | Must match the `Bar`'s `groupGap` in grouped charts |
+| `lane` | `[number, number]` | `[0, 1]` | Part of the bar to draw in, as fractions of its width |
 | `animate` | `boolean` | `true` | Grow the line out from its middle on enter |
 
 ### BarTick
@@ -722,6 +724,7 @@ For box plots, see the [Box Plot Chart](/docs/components/box-plot-chart).
 | `width` | `number` | `1` | Length as a share of the bar width. Above `1` it reaches past the bar |
 | `fadedOpacity` | `number` | `0.3` | Opacity of rows that aren't hovered |
 | `groupGap` | `number` | `4` | Must match the `Bar`'s `groupGap` in grouped charts |
+| `lane` | `[number, number]` | `[0, 1]` | Part of the bar to draw in, as fractions of its width |
 | `animate` | `boolean` | `true` | Fade in on enter |
 
 ## Patterns

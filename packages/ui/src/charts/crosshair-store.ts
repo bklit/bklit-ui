@@ -6,7 +6,15 @@ export interface CrosshairYState {
   y: number;
   /** Normalised `yAxisId` the value pill sits on. */
   axisId: string;
+  /** Half the pill's length along the axis, when it isn't the pill height. */
+  halfSize?: number;
 }
+
+/**
+ * `axisId` of the value axis along the bottom of a horizontal bar chart. Its
+ * `y` is the distance along that axis.
+ */
+export const VALUE_X_AXIS_ID = "value-x";
 
 interface CrosshairStore {
   state: CrosshairYState | null;
@@ -34,7 +42,11 @@ export function setCrosshairY(
   const prev = store.state;
   if (
     prev === state ||
-    (prev && state && prev.y === state.y && prev.axisId === state.axisId)
+    (prev &&
+      state &&
+      prev.y === state.y &&
+      prev.axisId === state.axisId &&
+      prev.halfSize === state.halfSize)
   ) {
     return;
   }

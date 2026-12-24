@@ -22,6 +22,7 @@ export const validChartSlugs = [
   "waterfall-chart",
   "box-plot-chart",
   "treemap-chart",
+  "violin-chart",
 ] as const;
 
 export type ChartSlug = (typeof validChartSlugs)[number];

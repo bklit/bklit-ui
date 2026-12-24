@@ -429,7 +429,7 @@ export function RevenueChart() {
       {
         feature: "Chart types",
         bklit:
-          "24 chart types for product dashboards, including candlestick, sankey, Gantt, heatmap and maps",
+          "25 chart types for product dashboards, including candlestick, sankey, Gantt, heatmap and maps",
         other:
           "Very broad: includes 3D (with `echarts-gl`), graph, chord, parallel and custom series",
       },
@@ -1308,7 +1308,7 @@ export function RevenueChart() {
       "You want the same charts in React Native.",
     ],
     chooseOther: [
-      "You need scientific, statistical or 3D charts: contour, surface, violin, ternary and more.",
+      "You need scientific, statistical or 3D charts: contour, surface, ternary and more.",
       "You share charts with Python or R teams using Plotly there too.",
       "You plot very large scatter data and want WebGL traces.",
     ],
@@ -1526,7 +1526,7 @@ export const leavingRecharts: { need: string; pick: string }[] = [
   },
   {
     need: "Scientific or statistical charts",
-    pick: "[Plotly](/compare/plotly). Contour, surface, violin and ternary, shared with Python and R.",
+    pick: "[Plotly](/compare/plotly). Contour, surface and ternary, shared with Python and R.",
   },
 ];
 

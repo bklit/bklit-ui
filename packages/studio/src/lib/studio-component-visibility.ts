@@ -75,6 +75,7 @@ const OPT_IN_COMPONENT_SUFFIXES = [
   ".callout",
   ".funnel-grid",
   ".contours",
+  ".violin-points",
 ] as const;
 const SHOWN_TOKEN_PREFIX = "+";
 

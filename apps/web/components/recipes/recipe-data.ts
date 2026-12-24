@@ -452,3 +452,57 @@ export const recipeRadarData = [
     },
   },
 ];
+
+/** `count` samples around `mean`, roughly bell shaped. */
+function bell(
+  noise: () => number,
+  count: number,
+  mean: number,
+  spread: number
+): number[] {
+  return Array.from({ length: count }, () =>
+    Math.round(mean + (noise() + noise() + noise() + noise()) * spread * 1.7)
+  );
+}
+
+/** Exam scores per class. Class 8A splits into two groups. */
+export const recipeExamData = (() => {
+  const noise = seededNoise(5);
+  const scores = (...groups: [count: number, mean: number, spread: number][]) =>
+    groups
+      .flatMap(([count, mean, spread]) => bell(noise, count, mean, spread))
+      .map((score) => Math.max(0, Math.min(100, score)));
+  return [
+    { name: "7A", scores: scores([64, 68, 12]) },
+    { name: "7B", scores: scores([58, 57, 14]) },
+    { name: "8A", scores: scores([28, 41, 8], [34, 77, 8]) },
+    { name: "8B", scores: scores([60, 74, 10]) },
+  ];
+})();
+
+/** Page load times before and after a release. Checkout still has a slow path. */
+export const recipeReleaseData = (() => {
+  const noise = seededNoise(9);
+  return [
+    {
+      name: "Home",
+      before: bell(noise, 90, 620, 130),
+      after: bell(noise, 90, 410, 80),
+    },
+    {
+      name: "Pricing",
+      before: bell(noise, 90, 480, 90),
+      after: bell(noise, 90, 390, 75),
+    },
+    {
+      name: "Docs",
+      before: bell(noise, 90, 330, 60),
+      after: bell(noise, 90, 345, 70),
+    },
+    {
+      name: "Checkout",
+      before: bell(noise, 90, 760, 150),
+      after: [...bell(noise, 58, 480, 70), ...bell(noise, 32, 840, 70)],
+    },
+  ];
+})();

@@ -20,6 +20,8 @@ interface CustomizeControlBase {
   /** Key in the values object. */
   key: string;
   label: string;
+  /** Section the control sits in. Panels with groups fold them. */
+  group?: string;
   /** Greyed out and not interactive (e.g. a radius while hover is off). */
   disabled?: boolean;
   /** Shown only while every rule matches. */

@@ -32,6 +32,7 @@ const chartTypes = [
   { label: "Sparkline", slug: "sparkline" },
   { label: "Sunburst Chart", slug: "sunburst-chart" },
   { label: "Treemap Chart", slug: "treemap-chart" },
+  { label: "Violin Chart", slug: "violin-chart" },
   { label: "Waterfall Chart", slug: "waterfall-chart" },
 ] as const;
 

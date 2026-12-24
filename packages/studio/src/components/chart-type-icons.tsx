@@ -28,6 +28,7 @@ export const CHART_TYPE_ICONS: Record<ChartSlug, IconName> = {
   "waterfall-chart": "IconChartWaterfall",
   "box-plot-chart": "IconTradingViewCandles",
   "treemap-chart": "IconLayoutDashboard",
+  "violin-chart": "IconVoiceMid",
 };
 
 export function getChartTypeIcon(slug: ChartSlug): IconName {

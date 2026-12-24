@@ -1,6 +1,12 @@
 "use client";
 
+import { Icon } from "@bklitui/icons";
 import { type ReactNode, useId } from "react";
+import {
+  Collapsible,
+  CollapsiblePanel,
+  CollapsibleTrigger,
+} from "@/components/ui/collapsible";
 import {
   RadioGroupPrimitive,
   RadioPrimitive,
@@ -337,6 +343,44 @@ function ControlField({
   }
 }
 
+/** Controls per `group`, in the order the groups first appear. */
+function byGroup(controls: readonly CustomizeControl[], fallback: string) {
+  const groups = new Map<string, CustomizeControl[]>();
+  for (const control of controls) {
+    const name = control.group ?? fallback;
+    groups.set(name, [...(groups.get(name) ?? []), control]);
+  }
+  return [...groups];
+}
+
+/** Groups that start open; the rest fold until needed. */
+const OPEN_GROUPS = 2;
+
+function ControlGroup({
+  title,
+  defaultOpen,
+  children,
+}: {
+  title: string;
+  defaultOpen: boolean;
+  children: ReactNode;
+}) {
+  return (
+    <Collapsible defaultOpen={defaultOpen}>
+      <CollapsibleTrigger className="group flex min-h-11 w-full cursor-pointer items-center justify-between gap-3 rounded-sm font-medium text-foreground text-xs outline-none focus-visible:ring-2 focus-visible:ring-ring">
+        {title}
+        <Icon
+          className="size-4 text-muted-foreground transition-transform duration-200 group-data-[panel-open]:rotate-180 motion-reduce:transition-none"
+          name="IconChevronDownSmall"
+        />
+      </CollapsibleTrigger>
+      <CollapsiblePanel>
+        <div className="px-1 pt-1 pb-5">{children}</div>
+      </CollapsiblePanel>
+    </Collapsible>
+  );
+}
+
 export interface CustomizeFieldsProps {
   /** The controls to show, in order. */
   controls: readonly CustomizeControl[];
@@ -362,6 +406,28 @@ export function CustomizeFields({
   actions,
   className,
 }: CustomizeFieldsProps) {
+  const shown = controls.filter((control) =>
+    rulesMatch(control.visibleWhen, values)
+  );
+  const grouped = controls.some(({ group }) => group)
+    ? byGroup(shown, title)
+    : null;
+  const grid = (fields: readonly CustomizeControl[]) => (
+    <div className="grid @3xl:grid-cols-3 @md:grid-cols-2 grid-cols-1 gap-x-6 gap-y-5">
+      {fields.map((control) => (
+        <ControlField
+          control={
+            control.disabledWhen && rulesMatch(control.disabledWhen, values)
+              ? { ...control, disabled: true }
+              : control
+          }
+          key={control.key}
+          onChange={(value) => onChange(control.key, value)}
+          value={values[control.key]}
+        />
+      ))}
+    </div>
+  );
   return (
     <section
       aria-label={title}
@@ -373,22 +439,21 @@ export function CustomizeFields({
           <div className="flex flex-wrap items-center gap-1.5">{actions}</div>
         ) : null}
       </div>
-      <div className="grid @3xl:grid-cols-3 @md:grid-cols-2 grid-cols-1 gap-x-6 gap-y-5">
-        {controls
-          .filter((control) => rulesMatch(control.visibleWhen, values))
-          .map((control) => (
-            <ControlField
-              control={
-                control.disabledWhen && rulesMatch(control.disabledWhen, values)
-                  ? { ...control, disabled: true }
-                  : control
-              }
-              key={control.key}
-              onChange={(value) => onChange(control.key, value)}
-              value={values[control.key]}
-            />
+      {grouped ? (
+        <div className="flex flex-col divide-y divide-border border-border border-y">
+          {grouped.map(([name, group], index) => (
+            <ControlGroup
+              defaultOpen={index < OPEN_GROUPS}
+              key={name}
+              title={name}
+            >
+              {grid(group)}
+            </ControlGroup>
           ))}
-      </div>
+        </div>
+      ) : (
+        grid(shown)
+      )}
     </section>
   );
 }

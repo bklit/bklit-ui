@@ -53,6 +53,7 @@ import {
   resolveSparklineComponents,
   resolveSunburstComponents,
   resolveTreemapComponents,
+  resolveViolinComponents,
   resolveWaterfallComponents,
 } from "./studio-components";
 import { defaultStudioState, type StudioUrlState } from "./studio-parsers";
@@ -62,6 +63,7 @@ import type {
   StudioControl,
   StudioControlGroup,
 } from "./types";
+import { violinChartControlGroups } from "./violin-studio";
 import { waterfallChartControlGroups } from "./waterfall-studio";
 
 interface DocsChartSource {
@@ -155,6 +157,10 @@ const SOURCES: Record<ChartSlug, DocsChartSource> = {
   "sunburst-chart": {
     groups: () => sunburstChartControlGroups,
     components: resolveSunburstComponents,
+  },
+  "violin-chart": {
+    groups: () => violinChartControlGroups,
+    components: resolveViolinComponents,
   },
   "waterfall-chart": {
     groups: () => waterfallChartControlGroups,

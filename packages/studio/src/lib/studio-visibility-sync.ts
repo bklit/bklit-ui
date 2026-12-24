@@ -9,6 +9,7 @@ import {
   getProjectionCount,
   isLineChartBrushAvailable,
 } from "@/lib/studio-projection-props";
+import { expandViolinUpdate } from "@/lib/violin-studio";
 
 function legendComponentIdForChart(chart: ChartSlug): string | null {
   switch (chart) {
@@ -306,6 +307,10 @@ export function expandStudioParamUpdate(
 
   if (update.gaugeLinear === true && !("uniformWidth" in update)) {
     merged.uniformWidth = true;
+  }
+
+  if (prev.chart === "violin-chart") {
+    Object.assign(merged, expandViolinUpdate(prev, update));
   }
 
   return merged;

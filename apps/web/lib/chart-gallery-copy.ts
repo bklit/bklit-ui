@@ -129,6 +129,13 @@ export const chartGalleryCopy: Record<ChartSlug, ChartGalleryCopy> = {
     variants:
       "The examples start with hatched latency boxes and a five-number summary in the tooltip. Others give each row its own colour across box, whiskers and outliers, turn the plot horizontal with rounded boxes, and group two boxes per category to compare a release before and after.",
   },
+  "violin-chart": {
+    summary: "The shape of each group's distribution.",
+    usage:
+      "Use a violin chart when the shape of a distribution matters: response times with a fast and a slow path, pay bands or exam scores. It shows peaks and gaps that a [box plot](/charts/box-plot-chart) hides. The outline is an estimate, so it can suggest detail that isn't there. With fewer than about 20 samples per group, plot the points in a [scatter chart](/charts/scatter-chart) instead.",
+    variants:
+      "The examples start with response times and a box plot inside each violin. Others include a raincloud with every sample, split violins for before and after, grouped and half violins, patterns, a colour per row and a solid monochrome version. One folds the violins into box plots, one adds a crosshair for reading any value, one shows a year of temperatures on a fitted axis, and one covers very small samples.",
+  },
   "heatmap-chart": {
     summary: "Daily activity as a calendar of coloured cells.",
     usage:

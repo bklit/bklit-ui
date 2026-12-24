@@ -9,6 +9,7 @@ import {
   niceYDomain,
   resolveBarValueDomain,
   resolveComposedBarValueDomain,
+  resolveFixedBarValueDomain,
   shouldTweenYDomain,
   stackSegmentPosition,
 } from "../y-domain-utils";
@@ -219,5 +220,27 @@ describe("resolveComposedBarValueDomain", () => {
     );
     assert.equal(min, -26);
     assert.equal(max, 106);
+  });
+});
+
+describe("resolveFixedBarValueDomain", () => {
+  const extents = { minValue: 42, maxValue: 97 };
+
+  it("keeps fixed ends exactly as given", () => {
+    assert.deepEqual(resolveFixedBarValueDomain(extents, [0, 95]), [0, 95]);
+  });
+
+  it("fits an auto end to the data on a round number", () => {
+    const [min, max] = resolveFixedBarValueDomain(extents, ["auto", "auto"]);
+    assert.ok(min > 0 && min < 42);
+    assert.ok(max >= 97 && max <= 110);
+    assert.equal(min % 5, 0);
+    assert.equal(max % 5, 0);
+  });
+
+  it("mixes a fixed end with an auto one", () => {
+    const [min, max] = resolveFixedBarValueDomain(extents, [0, "auto"]);
+    assert.equal(min, 0);
+    assert.ok(max >= 97);
   });
 });

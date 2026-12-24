@@ -546,7 +546,12 @@ function classifyChart(root, inner) {
     if (yAxes.some((t) => t.attrs.tickFormatter)) {
       notes.push("YAxis tickFormatter -> YAxis formatValue");
     }
-    if (yAxes.some((t) => t.attrs.domain)) {
+    if (
+      root.component === "BarChart" &&
+      [...xAxes, ...yAxes].some((t) => t.attrs.domain)
+    ) {
+      notes.push("axis domain -> BarChart valueDomain={[min, max]}");
+    } else if (yAxes.some((t) => t.attrs.domain)) {
       raise(
         WORKAROUND,
         "YAxis domain: bklit has no y-domain prop (auto [0, max*1.1] niced for non-negative data)"

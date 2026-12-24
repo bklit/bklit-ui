@@ -1,9 +1,15 @@
 "use client";
 
-import NumberFlow from "@number-flow/react";
 import { m, useReducedMotion, useSpring } from "motion/react";
 import { memo, useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
+import {
+  AxisPill,
+  createNumberThrottle,
+  driveSpring,
+  PILL_TEXT_INSET,
+  PillNumber,
+} from "./axis-value-pill";
 import { type SpringConfig, useChartConfig } from "./chart-config-context";
 import {
   chartCssVars,
@@ -57,38 +63,7 @@ export interface ChartCrosshairProps {
   springConfig?: SpringConfig;
 }
 
-type Spring = ReturnType<typeof useSpring>;
-
 const DEFAULT_FORMAT: ChartStatFlowFormat = { maximumFractionDigits: 2 };
-
-/**
- * Pill offset from the plot edge: its text lines up with the `YAxis` labels
- * (8px gutter) and the 16px padding overlaps the plot.
- */
-const PILL_TEXT_INSET = 8 - 16;
-
-/**
- * Minimum gap (ms) between NumberFlow value updates. Each update starts a
- * digit animation; updating on every pointer move restarts them every frame.
- */
-const NUMBER_FLOW_UPDATE_MS = 120;
-
-/**
- * Shorter than NumberFlow's default (~900ms): a crosshair value changes many
- * times a second, and long spins pile up overlapping digit animations.
- */
-const NUMBER_FLOW_TIMING: EffectTiming = {
-  duration: 350,
-  easing: "cubic-bezier(0.23, 1, 0.32, 1)",
-};
-
-function drive(value: Spring, target: number, instant: boolean) {
-  if (instant) {
-    value.jump(target);
-  } else {
-    value.set(target);
-  }
-}
 
 /**
  * Finance-style crosshair: a horizontal line that tracks the cursor's y, with
@@ -177,20 +152,9 @@ const ChartCrosshairInner = memo(function ChartCrosshairInner({
     let rect: DOMRect | null = null;
     let visible = false;
     let lastLabel = "";
-    let lastFlowAt = 0;
-    let flowTimer: ReturnType<typeof setTimeout> | undefined;
-    let pendingFlow: number | null = null;
+    const flow = createNumberThrottle(setFlowValue);
 
     const snappedX = () => hoverStore?.getSnapshot().tooltipData?.x ?? null;
-
-    const flushFlow = () => {
-      flowTimer = undefined;
-      if (pendingFlow !== null) {
-        lastFlowAt = performance.now();
-        setFlowValue(pendingFlow);
-        pendingFlow = null;
-      }
-    };
 
     const setVisible = (next: boolean) => {
       if (visible === next) {
@@ -221,13 +185,7 @@ const ChartCrosshairInner = memo(function ChartCrosshairInner({
         }
         return;
       }
-      pendingFlow = value;
-      const wait = NUMBER_FLOW_UPDATE_MS - (performance.now() - lastFlowAt);
-      if (wait <= 0) {
-        flushFlow();
-      } else {
-        flowTimer ??= setTimeout(flushFlow, wait);
-      }
+      flow.push(value);
     };
 
     const onMove = (event: PointerEvent) => {
@@ -241,8 +199,8 @@ const ChartCrosshairInner = memo(function ChartCrosshairInner({
       }
       // First frame on entry jumps, so the lines don't sweep in from 0.
       const instant = !visible || s.reduceMotion;
-      drive(springY, y, instant);
-      drive(springX, s.snap ? (snappedX() ?? x) : x, instant);
+      driveSpring(springY, y, instant);
+      driveSpring(springX, s.snap ? (snappedX() ?? x) : x, instant);
       setVisible(true);
       if (s.showPill) {
         updateLabel(y);
@@ -265,7 +223,7 @@ const ChartCrosshairInner = memo(function ChartCrosshairInner({
       }
       const x = snappedX();
       if (x !== null) {
-        drive(springX, x, live.current.reduceMotion);
+        driveSpring(springX, x, live.current.reduceMotion);
       }
     });
 
@@ -282,7 +240,7 @@ const ChartCrosshairInner = memo(function ChartCrosshairInner({
       window.removeEventListener("scroll", invalidate, { capture: true });
       window.removeEventListener("resize", invalidate);
       unsubscribe?.();
-      clearTimeout(flowTimer);
+      flow.cancel();
       setCrosshairY(container, null);
     };
   }, [container, hoverStore, springX, springY]);
@@ -326,23 +284,18 @@ const ChartCrosshairInner = memo(function ChartCrosshairInner({
               : { right: `calc(100% - ${margin.left - PILL_TEXT_INSET}px)` }),
           }}
         >
-          <div className="-translate-y-1/2 overflow-hidden rounded-full bg-zinc-900 px-4 py-1 text-white shadow-[0_1px_2px_rgb(0_0_0/0.08),0_2px_6px_-2px_rgb(0_0_0/0.08)] dark:bg-zinc-100 dark:text-zinc-900">
-            <div className="flex h-6 items-center whitespace-nowrap font-medium text-sm tabular-nums">
-              {useFlow ? (
-                <NumberFlow
-                  format={format}
-                  isolate
-                  prefix={prefix}
-                  spinTiming={NUMBER_FLOW_TIMING}
-                  suffix={suffix}
-                  transformTiming={NUMBER_FLOW_TIMING}
-                  value={flowValue}
-                />
-              ) : (
-                <span ref={labelRef} />
-              )}
-            </div>
-          </div>
+          <AxisPill className="-translate-y-1/2">
+            {useFlow ? (
+              <PillNumber
+                format={format}
+                prefix={prefix}
+                suffix={suffix}
+                value={flowValue}
+              />
+            ) : (
+              <span ref={labelRef} />
+            )}
+          </AxisPill>
         </m.div>
       )}
     </div>,

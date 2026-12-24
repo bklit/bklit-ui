@@ -24,6 +24,7 @@
     "sparkline",
     "sunburst-chart",
     "treemap-chart",
+    "violin-chart",
     "waterfall-chart"
   ]
 }

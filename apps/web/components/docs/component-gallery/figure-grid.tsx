@@ -2,6 +2,7 @@ import { Icon } from "@bklitui/icons";
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { getChartIllustration } from "@/components/illustrations/chart-illustrations";
+import { cn } from "@/lib/utils";
 import { Diagram, getPlate } from "./catalogue";
 
 export interface Figure {
@@ -12,10 +13,26 @@ export interface Figure {
   description?: string;
 }
 
+/** Blank cells that finish the last row at two, three and four columns. */
+function Blanks({ count }: { count: number }) {
+  const missing = (columns: number) => (columns - (count % columns)) % columns;
+  return [0, 1, 2].map((i) => (
+    <div
+      aria-hidden
+      className={cn(
+        "hidden bg-sidebar",
+        i < missing(2) ? "@xl:block" : "@xl:hidden",
+        i < missing(3) ? "@min-[44rem]:block" : "@min-[44rem]:hidden",
+        i < missing(4) ? "@min-[60rem]:block" : "@min-[60rem]:hidden"
+      )}
+      key={i}
+    />
+  ));
+}
+
 /**
  * Numbered line drawings in a hairline grid, shared by `/docs/components` and
- * `/charts`. Needs an `@container` ancestor. Use a multiple of 12 figures, so
- * the last row is full at two, three and four columns.
+ * `/charts`. Needs an `@container` ancestor. Blank cells finish the last row.
  */
 export function FigureGrid({ figures }: { figures: readonly Figure[] }) {
   return (
@@ -52,6 +69,7 @@ export function FigureGrid({ figures }: { figures: readonly Figure[] }) {
           </Link>
         );
       })}
+      <Blanks count={figures.length} />
     </div>
   );
 }

@@ -60,7 +60,7 @@ Map the marks to a bklit root and series, then read `component-map.md` / `prop-m
 | `colorLegend(...)` | `Legend` (`@bklit/legend`) | Rendered outside the chart. |
 | `scales.y.axis` | `YAxis` (`@bklit/y-axis`) | `axis.label` → heading text; tick format → `formatValue`. |
 | `scales.y.grid: true` | `<Grid horizontal />` | |
-| `scales.y` domain | — | No y-domain prop on full charts (see `rules/gaps.md`). |
+| `scales.y` domain | `BarChart valueDomain`, `ComposedChart yDomains` | No y-domain prop on the other full charts (see `rules/gaps.md`). |
 | `tooltip` | `ChartTooltip` | `rows` / `content` for formatting. |
 | `ruleY` at a value | `Grid highlightRowValues={[v]}` | Workaround; see `rules/gaps.md`. |
 | `<Chart height>` | `className="h-[…px]"` or `aspectRatio` | |

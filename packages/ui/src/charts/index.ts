@@ -64,6 +64,7 @@ export {
   useBarDepthEntries,
 } from "./bar-depth";
 export { BarLollipop, type BarLollipopProps } from "./bar-lollipop";
+export type { BarLane } from "./bar-slots";
 export {
   BarColumnTrack,
   type BarColumnTrackProps,
@@ -1127,6 +1128,36 @@ export {
   type ChartSelection,
   useChartInteraction,
 } from "./use-chart-interaction";
+export {
+  Violin,
+  type ViolinAnimationType,
+  type ViolinForm,
+  type ViolinProps,
+} from "./violin";
+export {
+  type ViolinBandwidthRule,
+  type ViolinDataOptions,
+  type ViolinFields,
+  type ViolinKernel,
+  type ViolinPoint,
+  type ViolinRow,
+  type ViolinScale,
+  type ViolinSeriesRow,
+  violinData,
+} from "./violin-data";
+export type { ViolinSide } from "./violin-geometry";
+export {
+  ViolinBox,
+  type ViolinBoxProps,
+  ViolinPoints,
+  type ViolinPointsProps,
+} from "./violin-layers";
+export {
+  type ViolinReading,
+  type ViolinStat,
+  ViolinTooltip,
+  type ViolinTooltipProps,
+} from "./violin-tooltip";
 export {
   PatternCircles,
   PatternHexagons,

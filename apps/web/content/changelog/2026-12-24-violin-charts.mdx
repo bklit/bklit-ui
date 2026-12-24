@@ -1,0 +1,37 @@
+---
+title: Violin charts
+description: See the shape of each group, with split, half, grouped and raincloud violins.
+date: 2026-12-24T14:00:00Z
+image: /changelog/2026-12-24-violin-charts.svg
+imageAlt: Small hills over a row of dots, adding up to one mirrored outline around a thin box
+tags: [violin-chart, bar-chart, distribution]
+---
+
+Two groups can share the same median and still look nothing alike. Checkout might be fast for most people and slow for everyone who pays by card. A bar or a box hides that second group. A violin shows it as a second bulge.
+
+## From samples to a shape
+
+Give `violinData` your rows with every sample in `values`. It works out the outline, and the box plot numbers too, so you can put a box, quartile lines, a median dot or every point inside. Then add `<Violin />` to a `BarChart`.
+
+If your values can't go below zero, pass `bounds` and the outline stops there instead of tapering past it. Groups with fewer than five samples get no outline.
+
+## Split, half and raincloud
+
+- **Split** puts two groups in one violin, one on each side, such as before and after a release.
+- **Half** draws one side, so shapes sit on a flat edge.
+- **Raincloud** adds a box and the raw points next to a half violin.
+- **Grouped** places several violins side by side in each category.
+
+They all work horizontally, which suits long labels.
+
+## Read any value
+
+The tooltip lists the median, quartiles and range. For a closer look, add `showCrosshair` to `ViolinTooltip`. A line then follows the pointer across the plot, and the tooltip shows what share of the samples are near that value. It's off by default.
+
+You can move between violins with the arrow keys either way.
+
+## Smoother axes on bar charts
+
+Value labels and grid lines on horizontal bar charts now glide when the data changes, instead of jumping.
+
+Try every option in the editor on the [violin chart docs](/docs/components/violin-chart), or start from an [example](/charts/violin-chart).

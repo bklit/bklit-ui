@@ -942,6 +942,16 @@
           "path": "src/charts/chart-crosshair.tsx",
           "type": "registry:component",
           "target": "components/charts/chart-crosshair.tsx"
+        },
+        {
+          "path": "src/charts/axis-value-pill.tsx",
+          "type": "registry:component",
+          "target": "components/charts/axis-value-pill.tsx"
+        },
+        {
+          "path": "src/charts/number-label.ts",
+          "type": "registry:lib",
+          "target": "components/charts/number-label.ts"
         }
       ]
     },
@@ -1397,6 +1407,16 @@
           "path": "src/charts/bar-whisker.tsx",
           "type": "registry:component",
           "target": "components/charts/bar-whisker.tsx"
+        },
+        {
+          "path": "src/charts/bar-slots.ts",
+          "type": "registry:lib",
+          "target": "components/charts/bar-slots.ts"
+        },
+        {
+          "path": "src/charts/crosshair-store.ts",
+          "type": "registry:lib",
+          "target": "components/charts/crosshair-store.ts"
         },
         {
           "path": "src/charts/bar-squares.tsx",
@@ -1902,6 +1922,71 @@
           "path": "src/charts/box-plot-chart-example.tsx",
           "type": "registry:component",
           "target": "components/charts/box-plot-chart-example.tsx"
+        }
+      ]
+    },
+    {
+      "name": "violin-chart",
+      "type": "registry:component",
+      "title": "Violin Chart",
+      "description": "Violin plot built on BarChart (violinData, Violin, ViolinBox, ViolinPoints, ViolinTooltip), with a starter example component",
+      "registryDependencies": [
+        "@bklit/bar-chart",
+        "@bklit/chart-animation",
+        "@bklit/chart-context",
+        "@bklit/chart-crosshair",
+        "@bklit/chart-tooltip",
+        "@bklit/grid",
+        "@bklit/y-axis"
+      ],
+      "dependencies": [
+        "motion"
+      ],
+      "files": [
+        {
+          "path": "src/charts/violin-chart-example.tsx",
+          "type": "registry:component",
+          "target": "components/charts/violin-chart-example.tsx"
+        },
+        {
+          "path": "src/charts/violin.tsx",
+          "type": "registry:component",
+          "target": "components/charts/violin.tsx"
+        },
+        {
+          "path": "src/charts/violin-layers.tsx",
+          "type": "registry:component",
+          "target": "components/charts/violin-layers.tsx"
+        },
+        {
+          "path": "src/charts/violin-tooltip.tsx",
+          "type": "registry:component",
+          "target": "components/charts/violin-tooltip.tsx"
+        },
+        {
+          "path": "src/charts/violin-data.ts",
+          "type": "registry:lib",
+          "target": "components/charts/violin-data.ts"
+        },
+        {
+          "path": "src/charts/violin-geometry.ts",
+          "type": "registry:lib",
+          "target": "components/charts/violin-geometry.ts"
+        },
+        {
+          "path": "src/charts/use-violin-motion.ts",
+          "type": "registry:lib",
+          "target": "components/charts/use-violin-motion.ts"
+        },
+        {
+          "path": "src/charts/use-violin-pointer.ts",
+          "type": "registry:lib",
+          "target": "components/charts/use-violin-pointer.ts"
+        },
+        {
+          "path": "src/charts/bar-value-pointer.ts",
+          "type": "registry:lib",
+          "target": "components/charts/bar-value-pointer.ts"
         }
       ]
     },
@@ -3877,6 +3962,32 @@
         },
         {
           "path": "registry/examples/box-plot-chart-index.ts",
+          "type": "registry:lib",
+          "target": "components/charts/index.ts"
+        }
+      ]
+    },
+    {
+      "name": "violin-chart-example",
+      "type": "registry:example",
+      "title": "Violin Chart Example",
+      "description": "Composable violin-chart demo for Open in v0",
+      "registryDependencies": [
+        "@bklit/violin-chart",
+        "@bklit/grid",
+        "@bklit/y-axis"
+      ],
+      "dependencies": [
+        "motion"
+      ],
+      "files": [
+        {
+          "path": "registry/examples/violin-chart.tsx",
+          "type": "registry:page",
+          "target": "app/page.tsx"
+        },
+        {
+          "path": "registry/examples/violin-chart-index.ts",
           "type": "registry:lib",
           "target": "components/charts/index.ts"
         }
