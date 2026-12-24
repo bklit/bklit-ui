@@ -48,7 +48,7 @@ export function ViolinChartExample() {
     <BarChart
       barGap={0.3}
       data={data}
-      margin={{ top: 16, right: 12, bottom: 40, left: 80 }}
+      margin={{ top: 16, right: 8, bottom: 40, left: 56 }}
       xDataKey="name"
     >
       <Grid horizontal />

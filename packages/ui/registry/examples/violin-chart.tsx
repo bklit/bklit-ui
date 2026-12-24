@@ -19,7 +19,7 @@ export default function Component() {
   return (
     <main className="flex min-h-svh w-full items-center justify-center p-6 md:p-10">
       <div className="w-full max-w-3xl">
-        <BarChart data={data} xDataKey="name" margin={{ top: 16, right: 12, bottom: 40, left: 80 }} barGap={0.3}>
+        <BarChart data={data} xDataKey="name" margin={{ top: 16, right: 8, bottom: 40, left: 56 }} barGap={0.3}>
   <Grid horizontal />
   <Violin />
   <ViolinBox />

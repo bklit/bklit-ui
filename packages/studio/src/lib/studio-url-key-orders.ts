@@ -711,7 +711,7 @@ export const STUDIO_STATE_KEY_ORDER = [
   "violinPointColor",
   "violinPointRadius",
   "violinPointOpacity",
-  "violinCrossSection",
+  "violinCrosshair",
   "violinCategoryPill",
   "violinStats",
 ] as const satisfies readonly (keyof StudioUrlState)[];

@@ -37,7 +37,7 @@ function PassMarkRaincloudPreview() {
       barGap={0.2}
       className="h-80"
       data={examRows}
-      margin={{ top: 8, right: 28, bottom: 40, left: 48 }}
+      margin={{ top: 8, right: 16, bottom: 40, left: 40 }}
       orientation="horizontal"
       valueDomain={[0, 100]}
       xDataKey="name"
@@ -140,7 +140,7 @@ export function ExamScores({
       barGap={0.2}
       className="h-80"
       data={rows}
-      margin={{ top: 8, right: 28, bottom: 40, left: 48 }}
+      margin={{ top: 8, right: 16, bottom: 40, left: 40 }}
       orientation="horizontal"
       valueDomain={[0, 100]}
       xDataKey="name"
@@ -201,7 +201,7 @@ function ReleaseSplitPreview() {
       barGap={0.25}
       className="h-80"
       data={releaseRows}
-      margin={{ top: 16, right: 12, bottom: 40, left: 88 }}
+      margin={{ top: 16, right: 8, bottom: 40, left: 60 }}
       xDataKey="name"
     >
       <Grid horizontal />
@@ -305,7 +305,7 @@ export function ReleaseLatency({
       barGap={0.25}
       className="h-80"
       data={rows}
-      margin={{ top: 16, right: 12, bottom: 40, left: 88 }}
+      margin={{ top: 16, right: 8, bottom: 40, left: 60 }}
       xDataKey="name"
     >
       <Grid horizontal />

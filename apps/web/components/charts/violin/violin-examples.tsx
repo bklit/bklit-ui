@@ -35,8 +35,7 @@ const PRIMARY: Options = { violinFill: "var(--chart-line-primary)" };
 
 export const violinHero: ViolinExample = {
   title: "Violin Chart - Response times",
-  description:
-    "Search has two peaks that a box plot alone would hide. Hover to read the share of requests near any value",
+  description: "Search has two peaks that a box plot alone would hide",
   options: { violinDataset: "latency" },
 };
 
@@ -92,6 +91,12 @@ export const violinExamples: ViolinExample[] = [
       violinMedianDot: true,
       violinMarkColor: "foreground",
     },
+  },
+  {
+    title: "Violin Chart - Crosshair",
+    description:
+      "Two peaks per area, and an optional crosshair that reads the share of deliveries near any value",
+    options: { violinDataset: "delivery", violinCrosshair: true },
   },
   {
     title: "Violin Chart - Row colours",

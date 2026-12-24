@@ -61,6 +61,20 @@ describe("violin chart demo", () => {
     assert.ok(!code.includes("fillOpacity"));
     assert.ok(!code.includes("undefined"));
   });
+
+  it("keeps the crosshair opt-in, and makes room for its pill", () => {
+    for (const orientation of ["vertical", "horizontal"] as const) {
+      const off = violinChartSpec({ orientation });
+      const on = violinChartSpec({ orientation, violinCrosshair: true });
+      assert.ok(!printViolinChart(off).includes("showCrosshair"));
+      assert.ok(printViolinChart(on).includes("showCrosshair"));
+      assert.notDeepEqual(on.chart.margin, off.chart.margin);
+    }
+    const box = { violinCrosshair: true, violinForm: "box" } as const;
+    assert.ok(
+      !printViolinChart(violinChartSpec(box)).includes("showCrosshair")
+    );
+  });
 });
 
 describe("violin chart in Studio", () => {

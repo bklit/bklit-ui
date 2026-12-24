@@ -9,6 +9,8 @@ import { ViolinChartCustomizeControls } from "./violin-chart.client";
 // biome-ignore lint/performance/noBarrelFile: MDX imports the preview and panel from one place
 export { ViolinChartCustomizePreview } from "./violin-chart.client";
 
+/** A box plot has no shape to read a density from. */
+const AS_VIOLIN = [{ key: "violinForm", equals: "violin" }];
 const WITH_BOX = [{ key: "violinShowBox", truthy: true }];
 const WITH_POINTS = [{ key: "violinShowPoints", truthy: true }];
 
@@ -80,7 +82,7 @@ const GROUPS: Record<string, CustomizePick[]> = {
     { studio: "violinPointOpacity", visibleWhen: WITH_POINTS },
   ],
   Tooltip: [
-    "violinCrossSection",
+    { studio: "violinCrosshair", visibleWhen: AS_VIOLIN },
     "violinCategoryPill",
     "violinStats",
     "violinFadedOpacity",

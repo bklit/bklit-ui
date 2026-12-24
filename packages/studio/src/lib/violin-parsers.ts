@@ -79,7 +79,7 @@ export const violinSearchParams = {
   violinPointColor: parseAsStringLiteral(INK).withDefault(D.violinPointColor),
   violinPointRadius: parseAsFloat.withDefault(D.violinPointRadius),
   violinPointOpacity: parseAsFloat.withDefault(D.violinPointOpacity),
-  violinCrossSection: parseAsBoolean.withDefault(D.violinCrossSection),
+  violinCrosshair: parseAsBoolean.withDefault(D.violinCrosshair),
   violinCategoryPill: parseAsBoolean.withDefault(D.violinCategoryPill),
   violinStats: parseAsStringLiteral(["default", "all", "median"]).withDefault(
     D.violinStats

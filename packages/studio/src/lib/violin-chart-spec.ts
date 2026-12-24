@@ -70,7 +70,7 @@ export interface ViolinSettings {
   violinPointColor: ViolinInk;
   violinPointRadius: number;
   violinPointOpacity: number;
-  violinCrossSection: boolean;
+  violinCrosshair: boolean;
   violinCategoryPill: boolean;
   violinStats: ViolinStatsPreset;
 }
@@ -117,7 +117,7 @@ export const VIOLIN_DEFAULTS: ViolinSettings = {
   violinPointColor: "auto",
   violinPointRadius: 1.75,
   violinPointOpacity: 0.55,
-  violinCrossSection: true,
+  violinCrosshair: false,
   violinCategoryPill: true,
   violinStats: "default",
 };
@@ -212,12 +212,14 @@ const INKS: Record<ViolinInk, string | undefined> = {
 
 const ROW_COLORS = [1, 2, 3, 4, 5].map((n) => `var(--chart-${n})`);
 
-/** Room for the value pill, whose text lines up with the axis labels: 16px of
- * padding on each side, the 8px gutter to the plot, and 8px to spare. */
+/** The box plot's margins, wider with a crosshair. Its pill lines its text up
+ * with the axis labels: 16px of padding on each side, the 8px gutter to the
+ * plot, and 8px to spare. */
 function marginFor(
   orientation: "vertical" | "horizontal",
   dataset: ViolinDataset,
-  rows: readonly Record<string, unknown>[]
+  rows: readonly Record<string, unknown>[],
+  hasCrosshair: boolean
 ) {
   const samples = rows.flatMap((row) =>
     Object.values(row).flatMap((v) => (Array.isArray(v) ? (v as number[]) : []))
@@ -228,6 +230,11 @@ function marginFor(
   );
   const text = characters * 7.6;
   const roundUp = (size: number) => Math.ceil(size / 4) * 4;
+  if (!hasCrosshair) {
+    return orientation === "vertical"
+      ? { top: 16, right: 8, bottom: 40, left: Math.max(56, roundUp(6 + text)) }
+      : { top: 8, right: 16, bottom: 40, left: 56 };
+  }
   return orientation === "vertical"
     ? { top: 16, right: 12, bottom: 40, left: roundUp(32 + text) }
     : { top: 8, right: roundUp(20 + text / 2), bottom: 40, left: 56 };
@@ -390,6 +397,7 @@ export function violinChartSpec(
     show ? series.map((s) => layer(name, `${name}-${s.key}`, props(s))) : [];
 
   const rows = violinRows(dataset, o.seed, isTwo, byRow);
+  const hasCrosshair = o.violinCrosshair && !isBox;
   const layers: ViolinLayer[] = [
     ...perSeries(hasPattern, "PatternPreset", (s) => ({
       id: s.patternId,
@@ -466,7 +474,7 @@ export function violinChartSpec(
           })
         : undefined,
       stats: STATS[o.violinStats] && list(STATS[o.violinStats] ?? []),
-      crossSection: unless(o.violinCrossSection && !isBox, true),
+      showCrosshair: unless(hasCrosshair, false),
       showDatePill: isHorizontal
         ? undefined
         : unless(o.violinCategoryPill, true),
@@ -493,7 +501,7 @@ export function violinChartSpec(
       orientation: unless(o.orientation, "vertical"),
       aspectRatio: "auto",
       className: "h-80 sm:h-[400px]",
-      margin: record(marginFor(o.orientation, dataset, rows)),
+      margin: record(marginFor(o.orientation, dataset, rows, hasCrosshair)),
       barGap: unless(o.violinGap, 0.2),
       valueDomain: domainOf(o, dataset),
       animationDuration: unless(o.animationDuration, 1100),

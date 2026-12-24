@@ -27,8 +27,8 @@ const KEY_STEPS = 40;
  * Pointer, touch and keyboard for violins. `BarChart` reports the hovered row
  * for the mouse; this adds the position along the value axis, lets a finger
  * drag across the plot, and makes the chart focusable: arrows along the
- * category axis change row, arrows along the value axis move the read-out,
- * Escape clears it.
+ * category axis change row, arrows along the value axis move the crosshair if
+ * there is one, Escape clears it.
  */
 export function useViolinPointer(
   container: HTMLElement,
@@ -155,7 +155,7 @@ export function useViolinPointer(
         return;
       }
       const move = keyMove(event.key, c.orientation === "horizontal");
-      if (!move) {
+      if (!move || (move.row === 0 && !tracksValue)) {
         return;
       }
       event.preventDefault();

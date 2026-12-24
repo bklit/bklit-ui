@@ -36,7 +36,7 @@ export interface ViolinReading {
   label: string;
   color: string;
   /** Share (0–1) of the row's samples within one bandwidth of the pointer;
-   * `null` past the ends of the violin. */
+   * `null` past the ends of the violin and without `showCrosshair`. */
   share: number | null;
 }
 
@@ -49,9 +49,9 @@ export interface ViolinTooltipProps {
   /** What the panel lists. Default: median, quartiles, range and count (no
    * range with two series) */
   stats?: readonly ViolinStat[];
-  /** Read the violin at the pointer: a line across it, a pill on the value
-   * axis and the share of samples nearby. Default: true */
-  crossSection?: boolean;
+  /** Crosshair on the value axis: a line across the plot, a pill with the
+   * value under the pointer and the share of samples near it. Default: false */
+  showCrosshair?: boolean;
   /** Category pill on the x-axis of vertical charts. Default: true */
   showDatePill?: boolean;
   /** Accessible name of the chart. Default: `"Violin plot"` */
@@ -60,7 +60,7 @@ export interface ViolinTooltipProps {
   content?: (props: {
     point: Record<string, unknown>;
     index: number;
-    /** Value under the pointer. */
+    /** Value under the pointer, with `showCrosshair`. */
     value: number | null;
     readings: ViolinReading[];
   }) => ReactNode;
@@ -121,9 +121,9 @@ function shareAt(
 }
 
 /**
- * Tooltip for violins: summary stats beside the hovered one, plus a read-out
- * of the density wherever the pointer is. Works with a mouse, a finger and the
- * arrow keys.
+ * Tooltip for violins: summary stats beside the hovered one, and with
+ * `showCrosshair` a read-out of the density wherever the pointer is. Works with
+ * a mouse, a finger and the arrow keys.
  */
 export function ViolinTooltip(props: ViolinTooltipProps) {
   const { containerRef } = useChartStable();
@@ -140,7 +140,7 @@ function ViolinTooltipInner({
   formatValue = defaultFormat,
   labels,
   stats,
-  crossSection = true,
+  showCrosshair = false,
   showDatePill = true,
   label = "Violin plot",
   content,
@@ -150,7 +150,7 @@ function ViolinTooltipInner({
   const { tooltipData } = useChartHover();
   const series = useViolinSeries(labels);
   const names = useMemo(() => series.map((s) => s.series), [series]);
-  useViolinPointer(container, label, names, crossSection);
+  useViolinPointer(container, label, names, showCrosshair);
   const pointer = useBarValuePointer(container);
   const reduceMotion = useReducedMotion() === true;
   const isFocused = useFocusVisible(container);
@@ -161,25 +161,32 @@ function ViolinTooltipInner({
     ...s,
     share: point && value !== null ? shareAt(point, s.series, value) : null,
   }));
-  const spoken =
-    pointer?.source === "keyboard" && point && value !== null
-      ? [
-          barXAccessor?.(point),
-          formatValue(value),
-          ...readings.flatMap((r) =>
-            r.share === null
-              ? []
-              : [`${r.label} ${percent(r.share)} of samples nearby`.trim()]
-          ),
-        ].join(", ")
-      : "";
+  const spoken = point ? [barXAccessor?.(point)] : [];
+  if (point && pointer?.source === "keyboard" && value !== null) {
+    spoken.push(
+      formatValue(value),
+      ...readings.flatMap((r) =>
+        r.share === null
+          ? []
+          : [`${r.label} ${percent(r.share)} of samples nearby`.trim()]
+      )
+    );
+  } else if (point) {
+    spoken.push(
+      ...series.map((s) =>
+        `${s.label} median ${statValue("median", point, s.series, formatValue)}`.trim()
+      )
+    );
+  }
+  // The pointer has the panel; only keyboard moves are read out.
+  const isSpoken = isFocused && pointer?.source !== "pointer";
 
   return (
     <>
       {createPortal(
         <>
           <span aria-live="polite" className="sr-only">
-            {spoken}
+            {isSpoken ? spoken.join(", ") : null}
           </span>
           {isFocused ? (
             <span className="pointer-events-none absolute inset-0 rounded-lg ring-2 ring-ring/50" />

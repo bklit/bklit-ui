@@ -377,7 +377,12 @@ export const violinTooltipControlGroups: StudioControlGroup[] = [
   barCollapsibleGroup(
     "Tooltip",
     [
-      toggle("violinCrossSection", "Cross-section"),
+      {
+        type: "boolean",
+        key: "violinCrosshair",
+        label: "Crosshair",
+        visibleWhen: { key: "violinForm", equals: "violin" },
+      },
       {
         type: "boolean",
         key: "violinCategoryPill",

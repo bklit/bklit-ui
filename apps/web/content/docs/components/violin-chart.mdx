@@ -1,6 +1,6 @@
 ---
 title: Violin Chart
-description: A React violin plot built on the bar chart, with split, half, grouped and raincloud variants, box plots inside and a density read-out on hover
+description: A React violin plot built on the bar chart, with split, half, grouped and raincloud variants, box plots inside and an optional crosshair
 ---
 
 import {
@@ -50,7 +50,7 @@ export default function ResponseTimes() {
     <BarChart
       barGap={0.3}
       data={data}
-      margin={{ top: 16, right: 12, bottom: 40, left: 80 }}
+      margin={{ top: 16, right: 8, bottom: 40, left: 56 }}
       xDataKey="name"
     >
       <Grid horizontal />
@@ -63,8 +63,6 @@ export default function ResponseTimes() {
   );
 }
 ```
-
-The value pill lines up with the axis labels and needs a little more room than they do. If it gets close to the edge, raise `margin.left` (`margin.right` on horizontal charts).
 
 ## violinData
 
@@ -159,17 +157,17 @@ Every sample, inside the violin or in a lane beside it.
 
 ## ViolinTooltip
 
-Shows the stats of the hovered violin and reads its shape at the pointer: a crosshair with a value pill on the axis, a line across the violin, and the share of samples nearby. It works with a mouse, a finger and the arrow keys.
+Shows the stats of the hovered violin, dims the others and marks the category on the axis. It works with a mouse, a finger and the arrow keys. For a crosshair on the value axis, see [Crosshair](#crosshair).
 
 | Prop | Type | Default | Description |
 |------|------|---------|-------------|
-| `formatValue` | `(value: number) => string` | up to 2 decimals | Format for the panel, the value pill and screen readers |
+| `formatValue` | `(value: number) => string` | up to 2 decimals | Format for the panel, the crosshair's pill and screen readers |
 | `labels` | `Record<string, string>` | the keys | Names for the series, by `valuesKey` |
 | `stats` | `("median" \| "mean" \| "quartiles" \| "range" \| "count")[]` | all but `"mean"` | What the panel lists. Two series leave out the range |
-| `crossSection` | `boolean` | `true` | Read the shape at the pointer |
+| `showCrosshair` | `boolean` | `false` | Crosshair on the value axis, with the share of samples near it |
 | `showDatePill` | `boolean` | `true` | Category pill on the x-axis of vertical charts |
 | `label` | `string` | `"Violin plot"` | Accessible name of the chart |
-| `content` | `(props) => ReactNode` | - | Replaces the panel's content. Gets `point`, `index`, `value` and `readings` |
+| `content` | `(props) => ReactNode` | - | Replaces the panel's content. Gets `point`, `index`, `value` and `readings`. `value` and each reading's `share` are `null` without `showCrosshair` |
 
 ## Variants
 
@@ -217,13 +215,27 @@ Set `orientation="horizontal"` on `BarChart` and swap `YAxis` for `BarYAxis`. `B
 
 Violins don't stack: leave `stacked` off.
 
+### Crosshair
+
+Set `showCrosshair` to let people read any value, not only the summary. A line crosses the plot at the pointer, a pill shows the value on the axis, and the tooltip adds the share of samples near it. The up and down arrows move the crosshair (left and right on horizontal charts).
+
+```tsx
+<BarChart margin={{ top: 16, right: 12, bottom: 40, left: 80 }} data={data} xDataKey="name">
+  <Violin />
+  <YAxis formatValue={ms} />
+  <ViolinTooltip formatValue={ms} showCrosshair />
+</BarChart>
+```
+
+The pill's text lines up with the axis labels, so the pill needs more room than they do. Raise `margin.left` as above (`margin.right` on horizontal charts).
+
 ## Axis range
 
 The value axis starts at zero and fits every outline. Set `valueDomain` on `BarChart` to change it: `[0, 100]` for a score, or `["auto", "auto"]` to fit the data. A violin has no baseline to read from, so cutting the axis is fine here.
 
 ## Accessibility
 
-The chart is one tab stop. The left and right arrows move between violins, up and down move along the values, and each move is read out. On horizontal charts the pairs swap. With `prefers-reduced-motion`, everything appears in place.
+The chart is one tab stop. The left and right arrows move between violins (up and down on horizontal charts), and the name and median are read out. With `showCrosshair`, the other two arrows move along the values, and the value and the share of samples nearby are read out. With `prefers-reduced-motion`, everything appears in place.
 
 ## Gallery
 
