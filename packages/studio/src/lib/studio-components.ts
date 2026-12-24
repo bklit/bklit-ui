@@ -136,6 +136,16 @@ import {
 } from "./studio-series-line-props";
 import { trendLineSeriesOptions } from "./studio-trend-line-props";
 import {
+  treemapBreadcrumbControlGroups,
+  treemapCellsControlGroups,
+  treemapChartControlGroups,
+  treemapContoursControlGroups,
+  treemapGroupsControlGroups,
+  treemapLabelsControlGroups,
+  treemapStudioGroups,
+  treemapStudioLegendItems,
+} from "./treemap-studio";
+import {
   violinBoxControlGroups,
   violinChartControlGroups,
   violinPointsControlGroups,
@@ -1066,6 +1076,62 @@ export function resolveBoxPlotComponents(
       "box-plot",
       expandFirstCollapsible(barChartTooltipControlGroups)
     ),
+  ];
+}
+
+/** Treemap: a layer per top-level group, then the parts drawn over them. */
+export function resolveTreemapComponents(
+  state: StudioUrlState
+): StudioComponentDefinition[] {
+  const chartId = "treemap.chart";
+  const layer = (
+    id: string,
+    label: string,
+    controlGroups: StudioControlGroup[] = []
+  ): StudioComponentDefinition => ({
+    id: `treemap.${id}`,
+    label,
+    parentId: chartId,
+    kind: "chart",
+    controlGroups,
+  });
+  const colors = new Map(
+    treemapStudioLegendItems(state).map(({ label, color }) => [label, color])
+  );
+  return [
+    {
+      id: chartId,
+      label: "TreemapChart",
+      kind: "chart",
+      treeIcon: "layers",
+      // "Data" has its own section on the left.
+      controlGroups: treemapChartControlGroups.filter(
+        ({ title }) => title !== "Data"
+      ),
+    },
+    ...treemapStudioGroups(state).map(
+      ({ name }, seriesIndex): StudioComponentDefinition => ({
+        id: `treemap.group.${seriesIndex}`,
+        label: name,
+        parentId: chartId,
+        kind: "series",
+        listMarker: "color-dot",
+        swatchColor:
+          colors.get(name) ?? getEffectiveSeriesColor(state, seriesIndex),
+        controlGroups: [],
+        design: {
+          seriesIndex,
+          supportsPattern: state.treemapFill === "pattern",
+        },
+      })
+    ),
+    layer("groups", "TreemapGroups", treemapGroupsControlGroups),
+    layer("cells", "TreemapCells", treemapCellsControlGroups),
+    layer("contours", "TreemapContours", treemapContoursControlGroups),
+    layer("labels", "TreemapLabels", treemapLabelsControlGroups),
+    layer("breadcrumb", "TreemapBreadcrumb", treemapBreadcrumbControlGroups),
+    layer("tooltip", "TreemapTooltip"),
+    legendNode("treemap"),
   ];
 }
 

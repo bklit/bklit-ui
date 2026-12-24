@@ -52,10 +52,12 @@ import {
   resolveScatterComponents,
   resolveSparklineComponents,
   resolveSunburstComponents,
+  resolveTreemapComponents,
   resolveViolinComponents,
   resolveWaterfallComponents,
 } from "./studio-components";
 import { defaultStudioState, type StudioUrlState } from "./studio-parsers";
+import { treemapChartControlGroups } from "./treemap-studio";
 import type {
   StudioComponentDefinition,
   StudioControl,
@@ -163,6 +165,10 @@ const SOURCES: Record<ChartSlug, DocsChartSource> = {
   "waterfall-chart": {
     groups: () => waterfallChartControlGroups,
     components: () => resolveWaterfallComponents(),
+  },
+  "treemap-chart": {
+    groups: () => treemapChartControlGroups,
+    components: resolveTreemapComponents,
   },
 };
 

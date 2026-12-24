@@ -53,7 +53,7 @@ so prefer the user's installed version if it disagrees.
 | Funnel | `FunnelChart` + `Funnel` | `Funnel` | — | — | — | `FunnelChart` |
 | Sankey | `Sankey` | `Sankey` | — | `sankey` | `d3-sankey` | `SankeyChart` |
 | Sunburst | `SunburstChart` | `Sunburst` | — | `sunburst` | `d3.partition()` + `arc` | `SunburstChart` |
-| Treemap | `Treemap` | `TreeMap` | — | `treemap` | `d3.treemap()` | — |
+| Treemap | `Treemap` | `TreeMap` | — | `treemap` | `d3.treemap()` | `TreemapChart` |
 | Chord | — | `Chord` | — | — | `d3.chord()` + `ribbon()` | — |
 | Choropleth | — | `Choropleth` | — | `geoShape` | `d3.geoPath()` | `ChoroplethChart` |
 | Sparkline | tiny `LineChart` | `Line` without axes | — | `lineY` `guides: false` | — | `LineSparkline` / `AreaSparkline` / `BarSparkline` |

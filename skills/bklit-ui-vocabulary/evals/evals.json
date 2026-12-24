@@ -50,13 +50,13 @@
     },
     {
       "id": 5,
-      "prompt": "Can Bklit do a treemap?",
-      "expected_output": "Treemap: no Bklit equivalent; the nearest is SunburstChart for a hierarchy.",
+      "prompt": "Can Bklit do a chord diagram?",
+      "expected_output": "Chord diagram: no Bklit equivalent; the nearest is SankeyChart for flows between groups.",
       "files": [],
       "expectations": [
-        "States plainly that Bklit has no treemap component",
-        "Offers SunburstChart as the nearest hierarchical option",
-        "Does not invent a `TreemapChart` component or a `@bklit/treemap` install"
+        "States plainly that Bklit has no chord diagram component",
+        "Offers SankeyChart as the nearest option for flows",
+        "Does not invent a `ChordChart` component or a `@bklit/chord` install"
       ]
     },
     {
@@ -223,6 +223,17 @@
     },
     {
       "id": 19,
+      "prompt": "What's the chart that looks like stained glass, where bigger pieces mean bigger numbers?",
+      "expected_output": "Convex treemap, also called a Voronoi treemap: TreemapChart with layout=\"convex\".",
+      "files": [],
+      "expectations": [
+        "Names it a convex treemap and mentions Voronoi treemap as the common name",
+        "Points to `TreemapChart layout=\"convex\"` from `@bklit/treemap-chart`",
+        "Does not answer with a Voronoi hover layer or nearest-point hover"
+      ]
+    },
+    {
+      "id": 20,
       "prompt": "What's that chart that looks like a vase, fat where most of the values are? I want one with last month on the left half and this month on the right half.",
       "expected_output": "Names the Violin plot and its split variant, and maps it to violinData(rows, { valuesKey: [\"before\", \"after\"] }) + <Violin series=\"before\" side=\"start\" /> + <Violin series=\"after\" side=\"end\" /> in a BarChart.",
       "expectations": [

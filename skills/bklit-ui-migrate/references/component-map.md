@@ -26,7 +26,7 @@ Docs: `https://bklit.com/docs/components/<slug>`.
 | Tiny `LineChart` (one `Line`, no axes/grid, small) | `LineSparkline` | `@bklit/sparkline` | `@/components/charts/sparkline` | Single element: `data` + `dataKey`. Height 32 by default; omit `width` to fill the parent. Recharts "Tiny Line Chart". |
 | Tiny `AreaChart` (one `Area`, no axes/grid, small) | `AreaSparkline` | `@bklit/sparkline` | `@/components/charts/sparkline` | Line over a `fill="gradient"` (default) or `"solid"` fill. |
 | Tiny `BarChart` (one `Bar`, no axes/grid, small) | `BarSparkline` | `@bklit/sparkline` | `@/components/charts/sparkline` | All bars in one path; includes zero, negatives render below the baseline. |
-| `Treemap` | — | — | — | No equivalent. Keep Recharts (see `rules/gaps.md`). |
+| `Treemap` | `TreemapChart` | `@bklit/treemap-chart` | `@/components/charts/treemap` | One root node: `{ name, children: data }`, leaves with `value`. Children: `TreemapBreadcrumb`, `TreemapGroups`, `TreemapCells`, `TreemapLabels`, `TreemapTooltip`. See `prop-map.md`. |
 | `ResponsiveContainer` | — (remove) | — | — | Every bklit root measures its parent (`ParentSize`). Use `aspectRatio` or a sized wrapper. |
 
 ## Series

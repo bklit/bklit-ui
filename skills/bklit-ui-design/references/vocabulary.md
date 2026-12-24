@@ -49,6 +49,7 @@ private to the bklit monorepo).
 | `RingChart` / `Ring` / `RingCenter` | `@/components/charts/ring-chart` / `ring` / `ring-center` | `@bklit/ring-chart` |
 | `HeatmapChart`, `HeatmapCells`, `HeatmapLegend`, `HeatmapTooltip`, `HeatmapXAxis`, `HeatmapYAxis`, `HeatmapChartLoading` | `@/components/charts/heatmap` | `@bklit/heatmap-chart` |
 | `GlobeChart`, `GlobeSphere`, `GlobeGraticule`, `GlobeFeature`, `GlobeMarker`, `GlobeTooltip`, `GlobeViewToggle`, `GlobeZoomControls`, `useGlobe`, `useGlobeProgress` | `@/components/charts/globe` | `@bklit/globe-chart` |
+| `TreemapChart`, `TreemapCells`, `TreemapGroups`, `TreemapContours`, `TreemapLabels`, `TreemapBreadcrumb`, `TreemapTooltip`, `treemapLegendItems` | `@/components/charts/treemap` | `@bklit/treemap-chart` |
 | `CHART_SCALE_VARS`, `chartScaleCssVars` | `@/components/charts/chart-scale` | `@bklit/globe-chart`, `@bklit/choropleth-chart`, `@bklit/heatmap-chart` |
 | `chartCssVars`, `useChart`, `useChartStable` | `@/components/charts/chart-context` | `@bklit/chart-context` (pulled in by every chart) |
 | `LinearGradient`, `RadialGradient` | `components/charts/gradients.tsx` | `@bklit/gradients`, installed by `@bklit/area-chart`, `@bklit/bar-chart`, `@bklit/line-chart` (pie/ring: `npx shadcn add @bklit/gradients`) |

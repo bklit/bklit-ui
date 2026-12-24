@@ -9,6 +9,8 @@ export type NavBadgeKind = "beta" | "featured" | "new";
 const navBadgesByUrl: Record<string, NavBadgeKind> = {
   "/charts/globe-chart": "new",
   "/docs/components/globe-chart": "new",
+  "/charts/treemap-chart": "new",
+  "/docs/components/treemap-chart": "new",
   "/docs/components/violin-chart": "new",
   "/charts/violin-chart": "new",
   "/docs/react-native": "beta",

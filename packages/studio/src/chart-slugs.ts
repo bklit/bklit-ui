@@ -21,6 +21,7 @@ export const validChartSlugs = [
   "sunburst-chart",
   "waterfall-chart",
   "box-plot-chart",
+  "treemap-chart",
   "violin-chart",
 ] as const;
 

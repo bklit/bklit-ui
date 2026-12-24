@@ -69,7 +69,7 @@ const ROOTS = {
     slug: "sunburst-chart",
     file: "sunburst-chart",
   },
-  Treemap: { bklit: null, slug: null, file: null },
+  Treemap: { bklit: "TreemapChart", slug: "treemap-chart", file: "treemap" },
 };
 
 const TIME_SERIES_ROOTS = new Set([
@@ -447,7 +447,7 @@ function classifyChart(root, inner) {
   const target = ROOTS[root.component];
   const reasons = [];
   const notes = [];
-  const slugs = new Set(target.slug ? [target.slug] : []);
+  const slugs = new Set([target.slug]);
   let level = CLEAN;
   const raise = (to, why) => {
     if (RANK[to] > RANK[level]) {
@@ -461,13 +461,6 @@ function classifyChart(root, inner) {
   const byName = (name) => inner.filter((t) => t.component === name);
   const has = (name) => byName(name).length > 0;
   const rootAttrs = root.attrs;
-
-  if (!target.slug) {
-    raise(
-      KEEP,
-      "Treemap has no bklit equivalent (SunburstChart is the closest hierarchy chart)"
-    );
-  }
 
   const xAxes = byName("XAxis");
   const yAxes = byName("YAxis");
@@ -930,6 +923,23 @@ function classifyChart(root, inner) {
     }
     notes.push(
       "Sankey { nodes: [{name}], links: [{source,target,value}] } is the same shape"
+    );
+  }
+  if (root.component === "Treemap") {
+    if (rootAttrs.content) {
+      raise(
+        WORKAROUND,
+        "custom Treemap content: use TreemapLabels + TreemapGroups for names and values; there is no custom cell renderer"
+      );
+    }
+    if (rootAttrs.onClick) {
+      raise(
+        WORKAROUND,
+        "Treemap onClick: clicking opens a group (onFocusChange); single cells have no click handler"
+      );
+    }
+    notes.push(
+      "Treemap rows -> TreemapChart data: { name, children: rows } with `value` on every leaf (rename dataKey / nameKey)"
     );
   }
   if (root.component === "FunnelChart") {

@@ -15,7 +15,7 @@ import {
   Violin,
   Waterfall,
 } from "./cartesian";
-import { Globe, Heatmap, Sankey } from "./fields";
+import { Globe, Heatmap, Sankey, Treemap } from "./fields";
 import { Funnel, Gauge, Pie, Radar, Radial, Ring, Sunburst } from "./polar";
 import "./ink.css";
 
@@ -60,6 +60,7 @@ const plates = {
     Sunburst,
     "Drill into nested categories and their shares.",
   ],
+  "treemap-chart": [Treemap, "Compare the parts of nested totals by area."],
   "violin-chart": [Violin, "See the shape of a distribution."],
   "waterfall-chart": [
     Waterfall,

@@ -292,6 +292,7 @@ export const chartLabels = {
   "sunburst-chart": "Sunburst Chart",
   "waterfall-chart": "Waterfall Chart",
   "box-plot-chart": "Box Plot",
+  "treemap-chart": "Treemap Chart",
   "violin-chart": "Violin Chart",
 } satisfies Record<ChartSlug, string>;
 

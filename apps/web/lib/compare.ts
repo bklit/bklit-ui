@@ -177,7 +177,7 @@ const libraries: Record<CompareSlug, CompareLibrary> = {
     ],
     chooseOther: [
       "You want a dependency you update from npm rather than code you own.",
-      "You rely on a Recharts chart type Bklit doesn't have, such as a treemap.",
+      "You rely on a Recharts feature Bklit doesn't have, such as bubble charts or custom shapes for single marks.",
       "Your team already knows Recharts well and the charts you have work.",
     ],
     otherCode: {
@@ -429,7 +429,7 @@ export function RevenueChart() {
       {
         feature: "Chart types",
         bklit:
-          "24 chart types for product dashboards, including candlestick, sankey, Gantt, heatmap and maps",
+          "25 chart types for product dashboards, including candlestick, sankey, Gantt, heatmap and maps",
         other:
           "Very broad: includes 3D (with `echarts-gl`), graph, chord, parallel and custom series",
       },
@@ -720,7 +720,7 @@ export function RevenueChart() {
       "You want the same charts in React Native.",
     ],
     chooseOther: [
-      "You need a Nivo chart type Bklit doesn't have, such as treemap, chord, bump or swarm plot.",
+      "You need a Nivo chart type Bklit doesn't have, such as chord, bump, stream or swarm plot.",
       "You want canvas variants of the same chart for dense data.",
       "You want server-side rendering of charts to images through Nivo's HTTP API.",
     ],
@@ -977,7 +977,7 @@ export function RevenueChart() {
     ],
     chooseOther: [
       "You need the same charts across React, Vue, Angular and plain JavaScript.",
-      "You need an ApexCharts chart type Bklit doesn't have, such as a treemap.",
+      "You need an ApexCharts chart type Bklit doesn't have, such as a bubble or slope chart.",
       "You're happy configuring charts through one options object.",
     ],
     otherCode: {
@@ -1410,7 +1410,7 @@ export function RevenueChart() {
       { feature: "License", bklit: "MIT", other: "Apache-2.0" },
     ],
     chooseBklit: [
-      "You need chart types beyond the dashboard basics: candlestick, sankey, Gantt, heatmap, radar, sunburst or maps.",
+      "You need chart types beyond the dashboard basics: candlestick, sankey, Gantt, heatmap, radar, sunburst, treemap or maps.",
       "You want to compose a chart from parts and change any of them, rather than configure one component.",
       "You want built-in motion and rich interaction, or the same charts in React Native.",
     ],
@@ -1509,7 +1509,7 @@ export const leavingRecharts: { need: string; pick: string }[] = [
     pick: "[TanStack Charts](/compare/tanstack-charts). One typed chart definition across frameworks.",
   },
   {
-    need: "Treemap, chord or bump charts in React",
+    need: "Chord, bump or stream charts in React",
     pick: "[Nivo](/compare/nivo). One component per chart, some with canvas versions.",
   },
   {

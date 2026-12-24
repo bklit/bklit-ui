@@ -188,6 +188,7 @@ Close alternate:
 - **Funnel chart** — Shrinking stages that show drop-off between steps. Bklit: `FunnelChart` (`edges`, `layers`, `showPercentage`).
 - **Sankey diagram** — Flows between nodes, where link width is the quantity. Bklit: `SankeyChart` + `SankeyNode` + `SankeyLink`.
 - **Sunburst chart** — A hierarchy drawn as nested rings of arcs; click to drill down. Bklit: `SunburstChart` (`focusId`, `SunburstBreadcrumb`).
+- **Treemap** — A hierarchy as nested cells, where each cell's area is its share of the total. Bklit: `TreemapChart` + `TreemapCells`, `TreemapGroups`, `TreemapLabels`, `TreemapBreadcrumb`, `TreemapTooltip`. See **Treemaps**.
 - **Choropleth map** — A map with regions shaded by value. Bklit: `ChoroplethChart` (`zoomEnabled`, `clickToZoom`, `ChoroplethMarker`). On a 3D globe that can flatten, use a globe chart.
 - **Globe chart** — A choropleth drawn on a 3D globe that can unroll into a flat world map and back. Also called a 3D world map, spinning earth, interactive globe or orthographic map. Bklit: `GlobeChart` (`@bklit/globe-chart`) + `GlobeSphere`, `GlobeFeature`, `GlobeMarker`, `GlobeTooltip`, `GlobeViewToggle`, `GlobeZoomControls`. See **Maps and globes**.
 - **Range area chart** — A filled band between a low and a high value at each point, with no line of its own. Bklit: `Band upperKey lowerKey` alone in a `LineChart`.
@@ -285,7 +286,7 @@ Close alternate:
 - **Hover highlight** — The hovered series or segment is emphasized while the rest dims. Also called focus + context. Bklit: `Line showHighlight` + `highlight={{ span, dimOpacity, glow }}`; `Bar fadedOpacity`; `Scatter inactiveMode`.
 - **Linked hover** — Hovering one element (a legend row, a ring) highlights the matching part of another. Bklit: share `hoveredIndex` / `onHoverChange` between `Legend` and `PieChart` / `RingChart` / `RadialChart` / `FunnelChart`.
 - **Scrubber** — A handle you drag around a radial chart to read values. Bklit: `RadialScrubber`.
-- **Drill-down** — Clicking a segment to zoom into its children. Bklit: `SunburstChart focusId` / `onFocusChange`; `ChoroplethChart clickToZoom`; on a globe this is a **Fly-to** (`GlobeChart clickToZoom`).
+- **Drill-down** — Clicking a segment to zoom into its children. Bklit: `SunburstChart` or `TreemapChart` with `focusId` / `onFocusChange`; `ChoroplethChart clickToZoom`; on a globe this is a **Fly-to** (`GlobeChart clickToZoom`).
 - **Zoom / pan** — Wheel or drag to change the visible area. Bklit: maps only — `ChoroplethChart zoomEnabled`, `GlobeChart zoomEnabled` (Ctrl/⌘ + wheel and pinch, cooperative so the page still scrolls) or **Zoom controls**. Cartesian charts zoom through a **Brush** instead.
 - **Segment** — Drag across a line or area chart to select an x range in place (no mini chart, no zoom). Also called a drag selection or range highlight. Bklit: `SegmentBackground`, `SegmentLineFrom` / `SegmentLineTo`, read via `useChart().selection`; `ParticleLine segment={{ mode: "swarm" | "fill" }}` turns the line inside it into particles. Not a **Brush** and not a **Hover highlight**.
 - **Brush** — A draggable selection on a mini chart that sets the main chart's x range. Bklit: `ChartBrushLayout` + `ChartBrush` (`@bklit/brush`), for area and line charts with a date x axis.
@@ -320,6 +321,17 @@ Close alternate:
 - **Sphere** — The ocean behind the countries: a disc on the globe, the map's frame when flat. Bklit: `GlobeSphere` (`fill`, `fillOpacity`, `stroke` for an outline).
 - **Graticule** — The grid of latitude and longitude lines on a map or globe. Bklit: `GlobeGraticule` (`step={[10, 10]}`, `hideOnFocus`); `ChoroplethGraticule` on flat maps.
 
+### Treemaps
+
+- **Cell** — One shape in a treemap, for one leaf of the data. Also called a tile, box or node. Bklit: `TreemapCells` (`fill="solid" | "outline" | "pattern"`, `radius`).
+- **Group** — A parent and the cells inside it, with its name above them. Bklit: `TreemapGroups` (`labels`, `outline`, `background`); spacing with `gap` between cells and `groupGap` between groups.
+- **Squared treemap** — Rectangles kept as close to square as the values allow. Also called squarified. Bklit: `TreemapChart layout="squared"` (default).
+- **Convex treemap** — Cells with straight edges at any angle that fit together like stained glass or cracked mud. Also called a Voronoi treemap, polygon or organic treemap. Bklit: `TreemapChart layout="convex"`.
+- **Boundary** — The outline a convex treemap fills. Bklit: `TreemapChart boundary="rectangle" | "ellipse" | "circle" | "hexagon"` with `boundaryRadius` for the corners.
+- **Packed bubbles** — One circle per leaf, packed together, with an outline around each group. Also called circle packing. Not a bubble chart, which has axes. Bklit: `TreemapChart layout="bubbles"`.
+- **Contour lines** — Lines inside each cell, like height on a map. Also called a topographic or relief look. Bklit: `TreemapContours` (`lines`, `by="value" | "size"`).
+- **Breadcrumb** — The path above the chart from the whole to the open group, used to go back. Bklit: `TreemapBreadcrumb`, `SunburstBreadcrumb`.
+
 ### Radial geometry
 
 - **Inner radius** — The radius of the hole in a donut or ring. Bklit: `PieChart innerRadius` (px); `RingChart baseInnerRadius`.
@@ -336,6 +348,5 @@ it, and offer the nearest option listed.
 - **Streamgraph** — Stacked areas centered on a wiggling baseline so they flow. Bklit: **No Bklit equivalent.** Nearest: `AreaChart stacked` (zero baseline).
 - **Bubble chart** — A scatter where dot size encodes a third value. Bklit: **No Bklit equivalent.** `Scatter radius` is fixed per series.
 - **Bullet chart** — One bar against shaded qualitative ranges and a target tick. Bklit: **No Bklit equivalent.** Nearest: `Bar` + `BarTick valueKey="target" strokeDasharray="3 2"` for the target tick, `Gauge orientation="linear"` for a single-value meter, or a `ReferenceArea` behind bars.
-- **Treemap** — A hierarchy as nested rectangles sized by value. Bklit: **No Bklit equivalent.** Nearest: `SunburstChart`.
 - **Chord diagram** — Flows between groups drawn as ribbons inside a circle. Bklit: **No Bklit equivalent.** Nearest: `SankeyChart`.
 - **Bump chart** — Lines tracking rank position over time. Bklit: **No Bklit equivalent.** Nearest: a `LineChart` of ranks.

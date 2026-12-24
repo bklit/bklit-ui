@@ -38,6 +38,68 @@ const pill = (x: number, y: number, w: number, h: number, r = h / 2) =>
   `M${x + r} ${y}h${w - 2 * r}a${r} ${r} 0 0 1 ${r} ${r}v${h - 2 * r}a${r} ${r} 0 0 1 ${-r} ${r}h${-(w - 2 * r)}a${r} ${r} 0 0 1 ${-r} ${-r}v${-(h - 2 * r)}a${r} ${r} 0 0 1 ${r} ${-r}Z`;
 const ruler = repeat(45, (i) => `M${60 + i * 10} 364v${i % 5 ? 6 : 14}`);
 
+/** A hexagon cut into convex cells by value, with contour lines up to each summit. */
+const TERRAIN = [
+  "170,40 225,40 280,166 248,227 84,249 60,212",
+  "248,227 290,283 250,384 170,384 84,249",
+  "280,166 225,40 390,40 411,73 333,171",
+  "416,227 359,214 333,171 411,73 476,174",
+  "248,227 280,166 333,171 359,214 338,261 296,283 290,283",
+  "290,283 296,283 352,325 344,384 250,384",
+  "378,303 338,261 359,214 416,227 427,253 403,295",
+  "427,253 416,227 476,174 500,212 463,270",
+  "352,325 374,312 414,346 390,384 344,384",
+  "296,283 338,261 378,303 374,312 352,325",
+  "403,295 427,253 463,270 432,319",
+  "374,312 378,303 403,295 432,319 414,346",
+].map((cell) => {
+  const corners = cell.split(" ").map((c) => c.split(",").map(Number));
+  const mean = (axis: 0 | 1) =>
+    corners.reduce((sum, corner) => sum + (corner[axis] ?? 0), 0) /
+    corners.length;
+  const [cx, cy] = [mean(0), mean(1)];
+  const radius =
+    corners.reduce(
+      (sum, [x = 0, y = 0]) => sum + Math.hypot(x - cx, y - cy),
+      0
+    ) / corners.length;
+  /** The cell's outline, moved `by` units towards its middle. */
+  const inset = (by: number) => {
+    const k = 1 - by / radius;
+    return `${corners
+      .map(
+        ([x = 0, y = 0], i) =>
+          `${i ? "L" : "M"}${round(cx + (x - cx) * k)} ${round(cy + (y - cy) * k)}`
+      )
+      .join("")}Z`;
+  };
+  return { cx: round(cx), cy: round(cy), radius, inset };
+});
+
+function Terrain() {
+  return (
+    <>
+      {TERRAIN.map(({ cx, cy, radius, inset }) => (
+        <g key={`${cx} ${cy}`}>
+          <Stroke d={inset(5)} />
+          <Stroke
+            d={repeat(Math.round((radius - 16) / 9), (i) => inset(14 + i * 9))}
+            tone="secondary"
+          />
+        </g>
+      ))}
+      <Stroke
+        d={repeat(45, (i) => `M${60 + i * 10} 400v${i % 5 ? 6 : 14}`)}
+        tone="secondary"
+      />
+      <Stroke
+        d="M170 40L60 212L170 384M390 40L500 212L390 384M60 212V414M500 212V414"
+        tone="guide"
+      />
+    </>
+  );
+}
+
 /** Nine charts share one frame: equal cells, equal gaps. */
 function Package() {
   const at = (i: number) =>
@@ -988,6 +1050,7 @@ export const changelogDrawings: Record<
   string,
   ComponentType<{ turn?: number }>
 > = {
+  "2026-12-24-treemap-chart": Terrain,
   "2026-12-24-violin-charts": ViolinShape,
   "2026-12-24-particle-reveal": Gather,
   "2026-12-23-npm-package": Package,

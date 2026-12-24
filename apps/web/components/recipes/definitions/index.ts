@@ -69,6 +69,7 @@ import {
 } from "./shader-reveal-recipes";
 import { skyAurora, skySunset } from "./sky-glow";
 import { squircleBars } from "./squircle-bars";
+import { treemapBundleSize, treemapMarketMap } from "./treemap-recipes";
 import { trendLine } from "./trend-line";
 import { valueLabels } from "./value-labels";
 import { passMarkRaincloud, releaseSplit } from "./violin-recipes";
@@ -142,6 +143,8 @@ export const recipes: Recipe[] = [
   ganttGradientRoadmap,
   ganttPatternedSchedule,
   ganttLargeTimeline,
+  treemapBundleSize,
+  treemapMarketMap,
 ];
 
 /** Gallery sections, in display order. */
@@ -220,5 +223,10 @@ export const recipeCategories: {
     title: "Timelines",
     description:
       "Gantt charts — subscription phases, gradient roadmaps and patterned schedules.",
+  },
+  {
+    id: "treemaps",
+    title: "Treemaps",
+    description: "Nested totals by area, with a switch that moves every cell.",
   },
 ];

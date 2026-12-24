@@ -52,7 +52,7 @@ On ordinary charts the two agree. On horizontal bars they don't. Recharts
 | `<FunnelChart>` | Funnel | `FunnelChart data` | Direct |
 | `<Sankey>` | Sankey | `SankeyChart` (same nodes/links shape) | Direct |
 | `<SunburstChart>` | Sunburst | `SunburstChart` | Direct |
-| `<Treemap>` | Treemap | — | None. Nearest: `SunburstChart` |
+| `<Treemap>` | Treemap | `TreemapChart` (one root node; leaves use `value`) | Direct |
 | "Tiny" line / area / bar chart | Sparkline | `LineSparkline`, `AreaSparkline`, `BarSparkline` | Direct |
 | `<ResponsiveContainer>` | Responsive container | Built in: size the parent or set `aspectRatio` | Direct |
 
@@ -173,4 +173,4 @@ People often point at a gallery example. Map the name:
 | Straight Angle Pie | `startAngle` / `endAngle` |
 | Pie With Needle | `Gauge needle` |
 | Pie with padding / rounded corners | `padAngle`, `cornerRadius` |
-| Treemap (any) | None. Nearest: `SunburstChart` |
+| Treemap (any) | `TreemapChart` + `TreemapBreadcrumb` for the nested one |

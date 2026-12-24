@@ -234,6 +234,10 @@ import {
   SparklineTableExample,
 } from "@/components/charts/sparkline-gallery-examples";
 import {
+  treemapExamples,
+  treemapHero,
+} from "@/components/charts/treemap/treemap-examples";
+import {
   violinChartExample,
   violinExamples,
   violinHero,
@@ -10067,6 +10071,11 @@ const chartExamplesRegistry: Record<string, RegistryEntry> = {
     factory: makeSunburstExamples,
     hero: makeSunburstHero,
     previewLayout: "compact",
+  },
+  "treemap-chart": {
+    factory: () => treemapExamples,
+    hero: () => treemapHero,
+    previewLayout: "wide",
   },
 };
 

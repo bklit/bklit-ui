@@ -53,6 +53,7 @@ import {
 import { StudioReferenceAreaLayer } from "@/components/charts/studio-reference-area-layer";
 import { StudioTrendLineLayer } from "@/components/charts/studio-trend-line-layer";
 import { SunburstStudioPreview } from "@/components/charts/sunburst-studio-preview";
+import { TreemapStudioPreview } from "@/components/charts/treemap-studio-preview";
 import { ViolinStudioPreview } from "@/components/charts/violin-studio-preview";
 import { WaterfallStudioPreview } from "@/components/charts/waterfall-studio-preview";
 import { fadeEdgesPropValue } from "@/components/controls/fade-edges-picker";
@@ -172,6 +173,7 @@ import {
   resolveScatterComponents,
   resolveSparklineComponents,
   resolveSunburstComponents,
+  resolveTreemapComponents,
   resolveViolinComponents,
   resolveWaterfallComponents,
 } from "./studio-components";
@@ -193,6 +195,7 @@ import {
   getSeriesStrokeWidth,
 } from "./studio-series-line-props";
 import { HORIZONTAL_BAR_TREND_LINE_DATA_KEY } from "./studio-trend-line-props";
+import { treemapChartControlGroups, treemapCodegen } from "./treemap-studio";
 import type { ChartSlug, StudioChartConfig } from "./types";
 import { chartLabels } from "./types";
 import { violinChartControlGroups, violinCodegen } from "./violin-studio";
@@ -1064,6 +1067,18 @@ const boxPlotConfig: StudioChartConfig = {
   generateCode: (state) => boxPlotCodegen(state),
 };
 
+const treemapConfig: StudioChartConfig = {
+  slug: "treemap-chart",
+  label: chartLabels["treemap-chart"],
+  motionPanel: true,
+  motionStagger: true,
+  controls: [],
+  controlGroups: treemapChartControlGroups,
+  resolveComponents: resolveTreemapComponents,
+  render: (state, ctx) => <TreemapStudioPreview ctx={ctx} state={state} />,
+  generateCode: (state) => treemapCodegen(state),
+};
+
 const violinConfig: StudioChartConfig = {
   slug: "violin-chart",
   label: chartLabels["violin-chart"],
@@ -1116,6 +1131,7 @@ export const studioRegistry: Record<ChartSlug, StudioChartConfig> = {
   "gantt-chart": ganttConfig,
   "waterfall-chart": waterfallConfig,
   "box-plot-chart": boxPlotConfig,
+  "treemap-chart": treemapConfig,
   "violin-chart": violinConfig,
   "sunburst-chart": sunburstConfig,
   "live-line-chart": liveLineConfig,

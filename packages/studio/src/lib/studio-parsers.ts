@@ -1,4 +1,11 @@
-import type { ProjectionCurveKind } from "@bklitui/ui/charts";
+import type {
+  ProjectionCurveKind,
+  TreemapBoundary,
+  TreemapColorBy,
+  TreemapEnter,
+  TreemapFill,
+  TreemapLayout,
+} from "@bklitui/ui/charts";
 import { HEATMAP_DEFAULT_LEVEL_COLORS } from "@bklitui/ui/charts";
 import {
   createParser,
@@ -28,6 +35,10 @@ import {
   type PatternPresetId,
   parsePatternPresetId,
 } from "./pattern-presets";
+import {
+  TREEMAP_DATASET_IDS,
+  type TreemapDatasetId,
+} from "./treemap-demo-data";
 import type { ChartSlug } from "./types";
 
 /** How a series renders inside the Studio composed chart. */
@@ -1066,6 +1077,63 @@ export const studioSearchParams = {
   boxPlotMedianStrokeWidth: parseAsFloat.withDefault(2),
   boxPlotMedianWidth: parseAsFloat.withDefault(1),
   boxPlotMedianDashed: parseAsBoolean.withDefault(false),
+  treemapDataset:
+    parseAsStringLiteral(TREEMAP_DATASET_IDS).withDefault("budget"),
+  treemapLayout: parseAsStringLiteral([
+    "squared",
+    "convex",
+    "bubbles",
+  ]).withDefault("squared"),
+  treemapBoundary: parseAsStringLiteral([
+    "rectangle",
+    "ellipse",
+    "circle",
+    "hexagon",
+  ]).withDefault("rectangle"),
+  treemapBoundaryRadius: parseAsFloat.withDefault(16),
+  treemapSort: parseAsBoolean.withDefault(true),
+  treemapLevels: parseAsInteger.withDefault(0),
+  treemapGap: parseAsFloat.withDefault(3),
+  treemapGroupGap: parseAsFloat.withDefault(10),
+  treemapGroupPadding: parseAsFloat.withDefault(0),
+  treemapBubblePadding: parseAsFloat.withDefault(8),
+  treemapColorBy: parseAsStringLiteral(["group", "value", "mono"]).withDefault(
+    "group"
+  ),
+  treemapFade: parseAsFloat.withDefault(0.5),
+  treemapEnter: parseAsStringLiteral([
+    "unfold",
+    "grow",
+    "fade",
+    "none",
+  ]).withDefault("unfold"),
+  treemapFill: parseAsStringLiteral([
+    "solid",
+    "outline",
+    "pattern",
+  ]).withDefault("solid"),
+  treemapRadius: parseAsFloat.withDefault(6),
+  treemapStrokeWidth: parseAsFloat.withDefault(1.25),
+  treemapGroupLabels: parseAsBoolean.withDefault(true),
+  treemapGroupOutline: parseAsStringLiteral([
+    "auto",
+    "show",
+    "hide",
+  ]).withDefault("auto"),
+  treemapGroupBackground: parseAsStringLiteral([
+    "auto",
+    "show",
+    "hide",
+  ]).withDefault("auto"),
+  treemapGroupSmoothing: parseAsFloat.withDefault(16),
+  treemapContourLines: parseAsInteger.withDefault(6),
+  treemapContourBy: parseAsStringLiteral(["value", "size"]).withDefault(
+    "value"
+  ),
+  treemapShowValue: parseAsBoolean.withDefault(true),
+  treemapLabelMinSize: parseAsInteger.withDefault(11),
+  treemapLabelMaxSize: parseAsInteger.withDefault(17),
+  treemapBreadcrumbValue: parseAsBoolean.withDefault(true),
   ...violinSearchParams,
   violinPattern: parseAsPatternPreset.withDefault("none"),
 };
@@ -1838,6 +1906,58 @@ export interface StudioUrlState extends ViolinSettings {
   boxPlotMedianWidth: number;
   /** Box plot dashed median tick. */
   boxPlotMedianDashed: boolean;
+  /** Demo tree a treemap draws. */
+  treemapDataset: TreemapDatasetId;
+  /** `TreemapChart layout`. */
+  treemapLayout: TreemapLayout;
+  /** `TreemapChart boundary` (convex only). */
+  treemapBoundary: TreemapBoundary;
+  /** `TreemapChart boundaryRadius`. */
+  treemapBoundaryRadius: number;
+  /** `TreemapChart sort`. */
+  treemapSort: boolean;
+  /** `TreemapChart levels` (0 = all). */
+  treemapLevels: number;
+  /** `TreemapChart gap`. */
+  treemapGap: number;
+  /** `TreemapChart groupGap`. */
+  treemapGroupGap: number;
+  /** `TreemapChart groupPadding` for the squared and convex layouts. */
+  treemapGroupPadding: number;
+  /** `TreemapChart groupPadding` for the bubble layout. */
+  treemapBubblePadding: number;
+  /** `TreemapChart colorBy`. */
+  treemapColorBy: TreemapColorBy;
+  /** `TreemapChart fade`. */
+  treemapFade: number;
+  /** `TreemapChart enter`. */
+  treemapEnter: TreemapEnter;
+  /** `TreemapCells fill`. */
+  treemapFill: TreemapFill;
+  /** `TreemapCells radius`. */
+  treemapRadius: number;
+  /** `TreemapCells strokeWidth`. */
+  treemapStrokeWidth: number;
+  /** `TreemapGroups labels`. */
+  treemapGroupLabels: boolean;
+  /** `TreemapGroups outline`; `auto` leaves the prop out. */
+  treemapGroupOutline: "auto" | "show" | "hide";
+  /** `TreemapGroups background`; `auto` leaves the prop out. */
+  treemapGroupBackground: "auto" | "show" | "hide";
+  /** `TreemapGroups smoothing`. */
+  treemapGroupSmoothing: number;
+  /** `TreemapContours lines`. */
+  treemapContourLines: number;
+  /** `TreemapContours by`. */
+  treemapContourBy: "value" | "size";
+  /** `TreemapLabels showValue`. */
+  treemapShowValue: boolean;
+  /** `TreemapLabels minSize`. */
+  treemapLabelMinSize: number;
+  /** `TreemapLabels maxSize`. */
+  treemapLabelMaxSize: number;
+  /** `TreemapBreadcrumb showValue`. */
+  treemapBreadcrumbValue: boolean;
 }
 
 /** Full default state for chart switches (nuqs used `null` to clear keys; in-memory state needs real defaults). */
@@ -2513,6 +2633,32 @@ export function defaultStudioState(
     boxPlotMedianStrokeWidth: 2,
     boxPlotMedianWidth: 1,
     boxPlotMedianDashed: false,
+    treemapDataset: "budget",
+    treemapLayout: "squared",
+    treemapBoundary: "rectangle",
+    treemapBoundaryRadius: 16,
+    treemapSort: true,
+    treemapLevels: 0,
+    treemapGap: 3,
+    treemapGroupGap: 10,
+    treemapGroupPadding: 0,
+    treemapBubblePadding: 8,
+    treemapColorBy: "group",
+    treemapFade: 0.5,
+    treemapEnter: "unfold",
+    treemapFill: "solid",
+    treemapRadius: 6,
+    treemapStrokeWidth: 1.25,
+    treemapGroupLabels: true,
+    treemapGroupOutline: "auto",
+    treemapGroupBackground: "auto",
+    treemapGroupSmoothing: 16,
+    treemapContourLines: 6,
+    treemapContourBy: "value",
+    treemapShowValue: true,
+    treemapLabelMinSize: 11,
+    treemapLabelMaxSize: 17,
+    treemapBreadcrumbValue: true,
     ...VIOLIN_DEFAULTS,
     ...overrides,
   };

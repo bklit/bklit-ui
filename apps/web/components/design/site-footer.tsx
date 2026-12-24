@@ -52,6 +52,7 @@ const chartLinks: FooterLink[] = [
   { text: "Sankey Chart", href: "/docs/components/sankey-chart" },
   { text: "Sparkline", href: "/docs/components/sparkline" },
   { text: "Sunburst Chart", href: "/docs/components/sunburst-chart" },
+  { text: "Treemap Chart", href: "/docs/components/treemap-chart" },
   { text: "Waterfall Chart", href: "/docs/components/waterfall-chart" },
 ];
 
