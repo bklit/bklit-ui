@@ -133,6 +133,8 @@ export interface Timing {
   stagger: number;
   /** Replaces the built-in curves. */
   ease?: Ease;
+  /** Runs when the transition has ended, and not when another replaces it. */
+  onSettle?: () => void;
 }
 
 function zoomToFill(from: Bounds, to: Bounds): Zoom {
@@ -272,6 +274,7 @@ export class TreemapEngine {
     if (instant) {
       this.draw(1);
       this.settle();
+      timing.onSettle?.();
       return;
     }
     this.markCrossings();
@@ -281,7 +284,10 @@ export class TreemapEngine {
       duration: this.total / 1000,
       ease: linear,
       onUpdate: (t) => this.draw(t),
-      onComplete: () => this.settle(),
+      onComplete: () => {
+        this.settle();
+        timing.onSettle?.();
+      },
     });
   }
 

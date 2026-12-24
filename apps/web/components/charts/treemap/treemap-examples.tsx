@@ -32,9 +32,12 @@ import {
   treemapNodeSource,
 } from "@/components/charts/treemap/treemap-snippet";
 import { snippet } from "@/components/docs/customize/snippet";
+import { cn } from "@/lib/utils";
 
 /** Taller than wide on a phone, where a wide treemap would lose its labels. */
 const HEIGHT = "h-[26rem] sm:h-[30rem]";
+/** Keeps the total clear of the gallery's buttons in the top-right corner. */
+const CLEAR_ACTIONS = "w-full pt-6";
 
 const { budget } = TREEMAP_DATASETS;
 
@@ -67,7 +70,11 @@ function example(
     description,
     code: treemapSource(all),
     data: treemapDataSource(all.chart.data),
-    render: () => <TreemapDemo {...all} />,
+    render: () => (
+      <div className={CLEAR_ACTIONS}>
+        <TreemapDemo {...all} />
+      </div>
+    ),
   };
 }
 
@@ -225,7 +232,7 @@ function TreemapLegendChart() {
     ({ id }) => hoveredId === id || hoveredId?.startsWith(`${id} / `)
   );
   return (
-    <div className="flex w-full flex-col gap-4">
+    <div className={cn("flex flex-col gap-4", CLEAR_ACTIONS)}>
       <TreemapDemo
         {...legendParts}
         chart={{

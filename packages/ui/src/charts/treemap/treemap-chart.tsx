@@ -434,7 +434,9 @@ const TreemapChartCore = memo(function TreemapChartCore({
       dim(svgRef.current, null);
       engine.outline(-1);
     }
+    const heir = holdFocus(svgRef.current, scene);
     engine.show(scene, transition, {
+      onSettle: heir,
       duration: reducedMotion ? 0 : animationDuration,
       stagger,
       ease: parseEasing(animationEasing),
@@ -595,7 +597,7 @@ const TreemapChartCore = memo(function TreemapChartCore({
           <svg
             aria-label={`Treemap of ${root.name}`}
             // Out of flow, so the drawing never decides the size it is drawn at.
-            className="absolute inset-0 block size-full touch-manipulation select-none overflow-visible"
+            className="absolute inset-0 block size-full touch-manipulation select-none overflow-visible outline-none"
             onBlur={() => pointTo(null)}
             onClick={(event) => {
               const index = nodeAt(event.target);
@@ -613,9 +615,13 @@ const TreemapChartCore = memo(function TreemapChartCore({
             onFocus={(event) => {
               const target = event.target as Element;
               const index = nodeAt(target);
-              if (index !== null && target.matches(":focus-visible")) {
-                const box = target.getBoundingClientRect();
-                pointAt(index, box.x + box.width / 2, box.y + box.height / 2);
+              const box = index === null ? null : scene?.bounds.get(index);
+              if (index !== null && box && target.matches(":focus-visible")) {
+                pointTo({
+                  index,
+                  x: box.x + box.width / 2,
+                  y: box.y + box.height / 2,
+                });
               }
             }}
             onKeyDown={onKeyDown}
@@ -635,6 +641,7 @@ const TreemapChartCore = memo(function TreemapChartCore({
             ref={svgRef}
             role="group"
             style={{ WebkitTapHighlightColor: "transparent" }}
+            tabIndex={-1}
           >
             {layers.defs.length > 0 ? <defs>{layers.defs}</defs> : null}
             {layers.groups}
@@ -731,6 +738,38 @@ function markCells(svg: SVGSVGElement | null, scene: Scene) {
   for (const name of svg?.querySelectorAll<SVGElement>("[data-name]") ?? []) {
     name.style.cursor = "pointer";
   }
+}
+
+/**
+ * Opening a group can remove the focused cell. The chart holds the focus until
+ * the returned function hands it to that cell's closest relative.
+ */
+function holdFocus(svg: SVGSVGElement | null, scene: Scene) {
+  const active = svg?.ownerDocument.activeElement;
+  if (!(svg && active && svg.contains(active))) {
+    return;
+  }
+  const index = nodeAt(active);
+  if (index !== null && scene.cells.has(index)) {
+    return;
+  }
+  svg.focus({ preventScroll: true });
+  return () => {
+    if (svg.ownerDocument.activeElement !== svg) {
+      return;
+    }
+    const cells = [...scene.cells.keys()];
+    const { hierarchy } = scene;
+    const next =
+      cells.find(
+        (cell) =>
+          index !== null &&
+          (isWithin(hierarchy, cell, index) || isWithin(hierarchy, index, cell))
+      ) ?? cells[0];
+    svg
+      .querySelector<SVGGElement>(`[data-cell="${next}"]`)
+      ?.focus({ preventScroll: true });
+  };
 }
 
 /** Fades everything outside one branch; null brings it all back. */
