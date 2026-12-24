@@ -223,25 +223,13 @@ export const VIOLIN_DATASETS: readonly ViolinDataset[] = [
           second: skewed(208, 0.23),
         },
         {
-          name: "Upload",
+          name: "Save",
           count: 120,
           first: skewed(338, 0.24),
           second: skewed(352, 0.22),
         },
         {
-          name: "Export",
-          count: 110,
-          first: mixture([
-            [0.7, gaussian(262, 42)],
-            [0.3, gaussian(418, 52)],
-          ]),
-          second: mixture([
-            [0.5, gaussian(270, 44)],
-            [0.5, gaussian(436, 50)],
-          ]),
-        },
-        {
-          name: "Billing",
+          name: "Pay",
           count: 140,
           first: skewed(150, 0.28),
           second: skewed(158, 0.3),
@@ -262,7 +250,7 @@ export const VIOLIN_DATASETS: readonly ViolinDataset[] = [
     build: buildRows(
       (
         [
-          ["Centre", 0.8, 19, 43],
+          ["City", 0.8, 19, 43],
           ["North", 0.55, 22, 49],
           ["East", 0.45, 24, 51],
           ["South", 0.65, 21, 46],
@@ -364,7 +352,7 @@ export const VIOLIN_DATASETS: readonly ViolinDataset[] = [
           second: skewed(330, 0.2),
         },
         {
-          name: "Checkout",
+          name: "Cart",
           count: 120,
           first: skewed(520, 0.17),
           second: mixture([
@@ -429,7 +417,7 @@ export const VIOLIN_DATASETS: readonly ViolinDataset[] = [
     bounds: POSITIVE,
     format: minutes,
     build: buildRows(
-      [0, 1, 2, 4, 6, 10, 16].map((count) => ({
+      [0, 3, 6, 10, 16].map((count) => ({
         name: `n=${count}`,
         count,
         secondCount: count,
@@ -510,7 +498,7 @@ export const VIOLIN_DATASETS: readonly ViolinDataset[] = [
           ["Email", 58, 0.4],
           ["Social", 31, 0.32],
           ["Direct", 64, 0.38],
-          ["Partner", 77, 0.42],
+          ["Ads", 77, 0.42],
         ] as const
       ).map(([name, median, sigma]) => ({
         name,

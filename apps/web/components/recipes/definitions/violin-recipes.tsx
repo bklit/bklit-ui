@@ -201,7 +201,7 @@ function ReleaseSplitPreview() {
       barGap={0.25}
       className="h-80"
       data={releaseRows}
-      margin={{ top: 16, right: 12, bottom: 40, left: 80 }}
+      margin={{ top: 16, right: 12, bottom: 40, left: 88 }}
       xDataKey="name"
     >
       <Grid horizontal />
@@ -305,7 +305,7 @@ export function ReleaseLatency({
       barGap={0.25}
       className="h-80"
       data={rows}
-      margin={{ top: 16, right: 12, bottom: 40, left: 80 }}
+      margin={{ top: 16, right: 12, bottom: 40, left: 88 }}
       xDataKey="name"
     >
       <Grid horizontal />

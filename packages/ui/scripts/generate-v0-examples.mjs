@@ -245,7 +245,7 @@ const data = violinData(
   ],
   { bounds: [0, Number.POSITIVE_INFINITY] }
 );`,
-    body: `<BarChart data={data} xDataKey="name" margin={{ top: 16, right: 12, bottom: 40, left: 72 }} barGap={0.3}>
+    body: `<BarChart data={data} xDataKey="name" margin={{ top: 16, right: 12, bottom: 40, left: 80 }} barGap={0.3}>
   <Grid horizontal />
   <Violin />
   <ViolinBox />

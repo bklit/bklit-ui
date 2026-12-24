@@ -213,7 +213,7 @@ const INKS: Record<ViolinInk, string | undefined> = {
 const ROW_COLORS = [1, 2, 3, 4, 5].map((n) => `var(--chart-${n})`);
 
 /** Room for the value pill, whose text lines up with the axis labels: 16px of
- * padding on each side of it, and the 8px gutter to the plot. */
+ * padding on each side, the 8px gutter to the plot, and 8px to spare. */
 function marginFor(
   orientation: "vertical" | "horizontal",
   dataset: ViolinDataset,
@@ -229,8 +229,8 @@ function marginFor(
   const text = characters * 7.6;
   const roundUp = (size: number) => Math.ceil(size / 4) * 4;
   return orientation === "vertical"
-    ? { top: 16, right: 12, bottom: 40, left: roundUp(24 + text) }
-    : { top: 8, right: roundUp(16 + text / 2), bottom: 40, left: 72 };
+    ? { top: 16, right: 12, bottom: 40, left: roundUp(32 + text) }
+    : { top: 8, right: roundUp(16 + text / 2), bottom: 40, left: 56 };
 }
 
 const STATS: Record<ViolinStatsPreset, readonly ViolinStat[] | undefined> = {
@@ -389,6 +389,7 @@ export function violinChartSpec(
   ) =>
     show ? series.map((s) => layer(name, `${name}-${s.key}`, props(s))) : [];
 
+  const rows = violinRows(dataset, o.seed, isTwo, byRow);
   const layers: ViolinLayer[] = [
     ...perSeries(hasPattern, "PatternPreset", (s) => ({
       id: s.patternId,
@@ -449,6 +450,11 @@ export function violinChartSpec(
       : layer("YAxis", "y-axis", { formatValue: format }),
     layer("BarXAxis", "x-axis", {
       formatValue: isHorizontal ? format : undefined,
+      // Twelve names don't fit side by side on a phone.
+      maxLabels:
+        !isHorizontal && rows.length > 8
+          ? record({ base: 6, sm: 12 })
+          : undefined,
     }),
     layer("ViolinTooltip", "tooltip", {
       formatValue: format,
@@ -467,7 +473,6 @@ export function violinChartSpec(
     }),
   ];
 
-  const rows = violinRows(dataset, o.seed, isTwo, byRow);
   return {
     dataset,
     rows,

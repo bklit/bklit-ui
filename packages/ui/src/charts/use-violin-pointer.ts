@@ -1,6 +1,11 @@
 "use client";
 
-import { useReducedMotion, useSpring } from "motion/react";
+import {
+  useMotionValue,
+  useMotionValueEvent,
+  useReducedMotion,
+  useSpring,
+} from "motion/react";
 import { useEffect, useRef } from "react";
 import { driveSpring } from "./axis-value-pill";
 import { type BarValuePointer, setBarValuePointer } from "./bar-value-pointer";
@@ -35,7 +40,12 @@ export function useViolinPointer(
   const chart = useChartStable();
   const hoverStore = useChartHoverStore();
   const reducedMotion = useReducedMotion() === true;
-  const eased = useSpring(0, useChartConfig().tooltipSpring);
+  const spring = useSpring(0, useChartConfig().tooltipSpring);
+  // A plain copy to draw with. An element that mounts bound to a spring resets
+  // the spring's target, which would strand it when a cross-section appears
+  // mid-move.
+  const eased = useMotionValue(0);
+  useMotionValueEvent(spring, "change", (position) => eased.set(position));
   const latest = useRef({ chart, hoverStore, series, reducedMotion });
   useEffect(() => {
     latest.current = { chart, hoverStore, series, reducedMotion };
@@ -78,7 +88,7 @@ export function useViolinPointer(
       }
       // It starts where the pointer enters, then springs.
       const instant = !isShown || latest.current.reducedMotion;
-      driveSpring(eased, pointer.along, instant);
+      driveSpring(spring, pointer.along, instant);
       isShown = true;
       setBarValuePointer(container, { ...pointer, eased });
     };
@@ -184,7 +194,7 @@ export function useViolinPointer(
       document.removeEventListener("pointerdown", onOutsideTap);
       setBarValuePointer(container, null);
     };
-  }, [container, tracksValue, eased]);
+  }, [container, tracksValue, spring, eased]);
 }
 
 /** The pointer in plot pixels, or `null` outside the plot. */

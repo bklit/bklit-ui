@@ -66,7 +66,7 @@ export const violinExamples: ViolinExample[] = [
   },
   {
     title: "Violin Chart - Grouped",
-    description: "Weekday and weekend deliveries side by side for each city",
+    description: "Weekday and weekend deliveries side by side for each area",
     options: { violinDataset: "delivery", violinLayout: "grouped" },
   },
   {
