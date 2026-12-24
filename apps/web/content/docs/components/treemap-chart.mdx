@@ -216,8 +216,8 @@ Pass new `data` and the cells move, resize and count to their new values. Cells 
 | Prop | Type | Default | Description |
 |------|------|---------|-------------|
 | `data` | `TreemapNode` | required | One root node with nested `children` |
-| `layout` | `"squared" \| "convex" \| "bubbles"` | `"squared"` | How cells are arranged |
-| `boundary` | `"rectangle" \| "ellipse" \| "circle" \| "hexagon"` | `"rectangle"` | Outline of the convex layout |
+| `layout` | `TreemapLayout` | `"squared"` | How cells are arranged, or `"convex"`, `"bubbles"` |
+| `boundary` | `TreemapBoundary` | `"rectangle"` | Outline of the convex layout, or `"ellipse"`, `"circle"`, `"hexagon"` |
 | `boundaryRadius` | `number` | `16` | Corner radius of a rectangle or hexagon boundary, in px |
 | `levels` | `number` | `0` | Levels to draw below the open group. `0` draws all |
 | `sort` | `boolean` | `true` | Put larger siblings first |
@@ -233,7 +233,7 @@ Pass new `data` and the cells move, resize and count to their new values. Cells 
 | `onFocusChange` | `(focusId: string) => void` | - | Called when a group opens or closes |
 | `hoveredId` | `string \| null` | - | Highlights a cell or group from outside |
 | `onHoverChange` | `(id: string \| null) => void` | - | Called when the hovered cell or group changes |
-| `enter` | `"unfold" \| "grow" \| "fade" \| "none"` | `"unfold"` | Entrance animation |
+| `enter` | `TreemapEnter` | `"unfold"` | Entrance animation, or `"grow"`, `"fade"`, `"none"` |
 | `animationDuration` | `number` | `800` | Length of every transition, in ms |
 | `animationEasing` | `string` | ease-out to enter, ease-in-out to move | CSS easing, such as `"cubic-bezier(0.65, 0, 0.15, 1)"` |
 | `stagger` | `number` | `260` | Delay between the first and last cell to move, in ms |
