@@ -988,7 +988,7 @@ export const changelogDrawings: Record<
   string,
   ComponentType<{ turn?: number }>
 > = {
-  "2026-12-23-violin-charts": ViolinShape,
+  "2026-12-24-violin-charts": ViolinShape,
   "2026-12-24-particle-reveal": Gather,
   "2026-12-23-npm-package": Package,
   "2026-12-23-bklit-cli": Command,
