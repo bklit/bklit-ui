@@ -7,7 +7,7 @@ import { breadcrumbJsonLd, effectsOgImages, pageMetadata } from "@/lib/seo";
 export const metadata: Metadata = pageMetadata({
   title: "React Chart Effects",
   description:
-    "Explore interactive particle lines, animated data transitions and WebGL shader effects for React charts, including aurora, strings, glitch, matrix and electric.",
+    "Particle and WebGL shader effects for React charts: lines, rings, pies, radials and funnels that form from particles, plus aurora, strings, glitch, matrix and electric.",
   path: "/effects",
   images: effectsOgImages("Effects | Bklit UI"),
 });

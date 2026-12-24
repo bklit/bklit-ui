@@ -9,4 +9,6 @@ Globe links to its Minimal example while it isn't in Studio.
 Heatmap spans two desktop columns. Price & volume is the full-width feature
 above Globe, Seasonal temperature and Gauge. The temperature reading moves
 inside the dial to leave room for all three charts.
+Particle line closes the grid with three charts that use `ParticleReveal`. They
+mount once they are in view, so the reveal isn't over before anyone sees it.
 On narrow screens the figures follow reading order in one column.

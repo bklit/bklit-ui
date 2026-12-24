@@ -3,6 +3,7 @@ title: Ring Chart
 description: A composable React ring chart for multi-ring progress with animated arcs, hover interactions, and a reusable legend component
 ---
 
+import { ParticleRevealExample } from "@/components/docs/particle-reveal-demo";
 import { RingChartGridDemo } from "@/components/docs/ring-chart-demo";
 import {
   RingChartCustomize,
@@ -257,6 +258,27 @@ The ring chart features a multi-phase animation on mount:
 5. **Legend** - Items slide in from the right with progress bars filling
 
 All animations use spring physics for natural motion. With `prefers-reduced-motion`, rings, grid and labels render in their final state.
+
+## Particle reveal
+
+Wrap the chart in `ParticleReveal` and each progress arc forms out of particles. They circle in with the sweep while the tracks expand, and land as the arc reaches them.
+
+<ComponentShowcase
+  code={`<ParticleReveal>
+  <RingChart data={data}>
+    {data.map((item, index) => (
+      <Ring index={index} key={item.label} />
+    ))}
+    <RingCenter defaultLabel="Sessions" />
+  </RingChart>
+</ParticleReveal>`}
+  liveChartPreview
+  previewMinHeight={360}
+>
+  <ParticleRevealExample kind="ring" />
+</ComponentShowcase>
+
+See [Particle Reveal](/docs/utility/particle-reveal) for installation and every setting.
 
 ## Dependencies
 

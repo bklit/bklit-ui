@@ -1,8 +1,10 @@
 "use client";
 
 import { type MotionValue, m, useTransform } from "motion/react";
-import { memo, useCallback } from "react";
+import { memo, useCallback, useId, useRef } from "react";
 import { arcPath } from "./arc-path";
+import { useParticleMark } from "./particle-reveal/context";
+import { arcProgressAt } from "./particle-reveal/geometry";
 import {
   getRingHitRadii,
   ringCssVars,
@@ -41,17 +43,38 @@ function RingProgressPath({
   progressPath,
   animatedProgressPath,
   color,
+  clipped,
 }: {
   progressComplete: boolean;
   progressPath: string;
   animatedProgressPath: MotionValue<string>;
   color: string;
+  /**
+   * Keep the sweep inside the finished arc. A short arc has no room for round
+   * caps, so without this it starts as a slab wider than the particles it meets.
+   */
+  clipped: boolean;
 }) {
+  const clipId = useId();
   if (progressComplete) {
     if (!progressPath) {
       return null;
     }
     return <path d={progressPath} fill={color} />;
+  }
+  if (clipped) {
+    return (
+      <>
+        <clipPath id={clipId}>
+          <path d={progressPath} />
+        </clipPath>
+        <m.path
+          clipPath={`url(#${clipId})`}
+          d={animatedProgressPath}
+          fill={color}
+        />
+      </>
+    );
   }
   return <m.path d={animatedProgressPath} fill={color} />;
 }
@@ -105,6 +128,61 @@ function RingRestingProgress({
   return progressPath ? <path d={progressPath} fill={fill} /> : null;
 }
 
+/** Forms the progress arc out of particles inside `<ParticleReveal>`; see `useParticleMark`. */
+function useRingParticles({
+  animate,
+  color,
+  delay,
+  index,
+  lineCap,
+  progress,
+}: {
+  animate: boolean;
+  color: string;
+  delay: number;
+  index: number;
+  lineCap: RingLineCap;
+  progress: number;
+}) {
+  const { animationKey, endAngle, enterTransition, getRingRadii, startAngle } =
+    useRingStable();
+  const frameRef = useRef<SVGGElement>(null);
+  const lead = useParticleMark({
+    kind: "ring",
+    enabled: animate,
+    delay,
+    transition: enterTransition,
+    replayKey: animationKey,
+    spec: () => {
+      const progressEndAngle = startAngle + (endAngle - startAngle) * progress;
+      // Same cut-off as the solid arc below, which draws nothing under it.
+      if (progressEndAngle <= startAngle + 0.01) {
+        return null;
+      }
+      const { innerRadius, outerRadius } = getRingRadii(index);
+      return {
+        frame: frameRef.current,
+        path: arcPath(
+          innerRadius,
+          outerRadius,
+          startAngle,
+          progressEndAngle,
+          lineCap === "round" ? (outerRadius - innerRadius) / 2 : 0
+        ),
+        bounds: [-outerRadius, -outerRadius, outerRadius, outerRadius],
+        color,
+        progressAt: (x, y) => arcProgressAt(x, y, startAngle, progressEndAngle),
+        flow: {
+          type: "polar",
+          center: [0, 0],
+          direction: endAngle >= startAngle ? 1 : -1,
+        },
+      };
+    },
+  });
+  return { frameRef, lead };
+}
+
 export const Ring = memo(function Ring({
   index,
   color: colorProp,
@@ -137,16 +215,28 @@ export const Ring = memo(function Ring({
   );
   const expandComplete = useEnterComplete(expandProgress);
 
+  const ringData = data[index];
+  const progress = ringData ? ringData.value / ringData.maxValue : 0;
+  const color = colorProp || getColor(index);
+  const progressFill = fillProp ?? ringData?.fill ?? color;
+
   const progressDelay = (0.6 + index * 0.1) * enterStaggerScale;
+  const particles = useRingParticles({
+    animate,
+    // A pattern or gradient has no single colour to give the particles.
+    color: progressFill.startsWith("url(") ? color : progressFill,
+    delay: progressDelay,
+    index,
+    lineCap,
+    progress,
+  });
   const progressMount = useMountProgress(
     enterTransition,
-    progressDelay,
+    progressDelay + particles.lead,
     `${animationKey}-progress-${index}`
   );
   const progressComplete = useEnterComplete(progressMount);
 
-  const ringData = data[index];
-  const progress = ringData ? ringData.value / ringData.maxValue : 0;
   const arcRange = endAngle - startAngle;
 
   const animatedProgressPath = useTransform(progressMount, (v) => {
@@ -194,8 +284,6 @@ export const Ring = memo(function Ring({
   }
 
   const { innerRadius, outerRadius } = getRingRadii(index);
-  const color = colorProp || getColor(index);
-  const progressFill = fillProp ?? ringData.fill ?? color;
 
   const isHovered = hoveredIndex === index;
   const isFaded = hoveredIndex !== null && hoveredIndex !== index;
@@ -260,7 +348,7 @@ export const Ring = memo(function Ring({
 
   if (enterDone) {
     return (
-      <g>
+      <g ref={particles.frameRef}>
         {hitbox}
         <m.g
           animate={{ scale: hoverScale, opacity: layerOpacity }}
@@ -285,7 +373,7 @@ export const Ring = memo(function Ring({
 
   if (!expandComplete) {
     return (
-      <g>
+      <g ref={particles.frameRef}>
         {hitbox}
         <m.g
           pointerEvents="none"
@@ -297,12 +385,25 @@ export const Ring = memo(function Ring({
         >
           <path d={bgPath} fill={ringCssVars.ringBackground} />
         </m.g>
+        {/* Particles land at the ring's final size and fade on schedule, so
+            the solid arc can't wait for the track to finish growing. */}
+        {particles.lead > 0 ? (
+          <g opacity={layerOpacity} pointerEvents="none">
+            <RingProgressPath
+              animatedProgressPath={animatedProgressPath}
+              clipped
+              color={progressFill}
+              progressComplete={progressComplete}
+              progressPath={progressPath}
+            />
+          </g>
+        ) : null}
       </g>
     );
   }
 
   return (
-    <g>
+    <g ref={particles.frameRef}>
       {hitbox}
       <m.g
         animate={{ scale: hoverScale, opacity: layerOpacity }}
@@ -317,6 +418,7 @@ export const Ring = memo(function Ring({
         <path d={bgPath} fill={ringCssVars.ringBackground} />
         <RingProgressPath
           animatedProgressPath={animatedProgressPath}
+          clipped={particles.lead > 0}
           color={progressFill}
           progressComplete={progressComplete}
           progressPath={progressPath}

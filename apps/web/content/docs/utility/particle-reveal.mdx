@@ -1,0 +1,114 @@
+---
+title: Particle Reveal
+seoTitle: Particle animation for React pie, ring, radial and funnel charts
+description: Wrap a ring, pie, radial or funnel chart and it forms out of particles as it enters
+---
+
+import {
+  ParticleRevealControls,
+  ParticleRevealDemo,
+} from "@/components/docs/particle-reveal-demo";
+
+<ComponentPreview
+  controls={<ParticleRevealControls />}
+  registryName="particle-reveal"
+>
+  <ParticleRevealDemo />
+</ComponentPreview>
+
+Particle reveal extends a chart you already have. Wrap the chart in `ParticleReveal`, and thousands of particles swirl in ahead of its enter animation, land as each mark draws, sparkle for a moment and fade. Remove the wrapper and the chart enters as it did before.
+
+## Which charts it works with
+
+| Chart | What forms from particles | Example |
+|-------|---------------------------|---------|
+| [Ring](/docs/components/ring-chart#particle-reveal) | Each ring's progress arc | `RingChart` |
+| [Pie and donut](/docs/components/pie-chart#particle-reveal) | Slices, or the ticks of `PieTicks` | `PieChart` |
+| [Radial](/docs/components/radial-chart#particle-reveal) | Bars, ring bars, dots, areas and lines | `RadialChart` |
+| [Funnel](/docs/components/funnel-chart#particle-reveal) | Every segment, with its halo layers | `FunnelChart` |
+
+For a line, use [Particle Line](/docs/components/particle-line). It replaces `Line` instead of wrapping the chart, and it also turns into particles when the data changes. For a light that follows the marks of an area, bar or radar chart, use [Shader Reveal](/docs/utility/shader-reveal). See them all on [Effects](/effects).
+
+## Installation
+
+<InstallationTabs name="particle-reveal" dependencies={["motion"]} />
+
+Charts you installed earlier need updating too: add `ring-chart`, `pie-chart`, `radial-chart` or `funnel-chart` again to get the version that supports particles. A chart without that support still renders inside `ParticleReveal`, just without particles.
+
+## Usage
+
+Wrap one chart per `ParticleReveal`:
+
+```tsx
+import { ParticleReveal } from "@/components/charts/particle-reveal";
+import { PieChart } from "@/components/charts/pie-chart";
+import { PieSlice } from "@/components/charts/pie-slice";
+
+export default function TrafficDonut({ data }) {
+  return (
+    <ParticleReveal>
+      <PieChart data={data} innerRadius={70}>
+        {data.map((item, index) => (
+          <PieSlice index={index} key={item.label} />
+        ))}
+      </PieChart>
+    </ParticleReveal>
+  );
+}
+```
+
+The wrapper fills the width of its parent, so size the chart from outside, or with `className`.
+
+### Timing
+
+Particles follow the chart's own enter animation, whatever its duration, easing, spring or stagger. Each one lands at the moment the mark reaches that point, and particles turn the same way as the sweep.
+
+`leadIn` holds the chart back so there is time to see the particles gather. It is 300ms for pie, radial and funnel charts. Rings already wait for their tracks to expand, so theirs is 0.
+
+### Colours
+
+Particles take the colour of the mark they land on. Pass `colors` to fly in with a palette of up to four colours instead; each particle still changes to the mark's colour as it lands:
+
+```tsx
+<ParticleReveal colors={["#ff4d1a", "#ff9a3d", "#ffcf6b", "#fff1c9"]}>
+  <FunnelChart data={data} />
+</ParticleReveal>
+```
+
+Marks filled with a gradient or pattern use the slice or series `color` for their particles.
+
+### Presets
+
+Each chart type starts from its own preset, exported as `PARTICLE_REVEAL_PRESETS` with the keys `ring`, `pie`, `radial` and `funnel`. Any prop you pass overrides that one setting.
+
+## Many charts on a page
+
+Every `ParticleReveal` on the page shares one WebGL context and one animation loop, so a dashboard full of them stays inside the browser's limit of about 16 contexts. Charts outside the viewport aren't drawn, and the resolution drops if frames run long. The particles are gone once the charts have entered, and what remains is plain SVG.
+
+A chart plays its reveal when it mounts. To save it for when someone scrolls to the chart, mount the chart when it comes into view.
+
+With `prefers-reduced-motion`, or without WebGL2, there are no particles and no lead-in.
+
+## Settings
+
+All of these are optional props on `ParticleReveal`. Where the table lists one value, all four charts share it.
+
+| Prop | Type | Default | Description |
+|------|------|---------|-------------|
+| `density` | `number` | ring `1`, pie `0.5`, radial `0.8`, funnel `0.4` | Particles per px² of the mark |
+| `maxParticles` | `number` | `14000` | Cap per chart, spread evenly over its marks |
+| `leadIn` | `number` | ring `0`, others `300` | How long particles gather before the chart starts to draw, in ms |
+| `flight` | `[number, number]` | `[550, 1500]` | Shortest and longest time a particle is in the air, in ms |
+| `life` | `[number, number]` | `[100, 700]` | How long particles sparkle on the mark after landing, in ms |
+| `spread` | `number` | `150` | How far out particles start, in px |
+| `swirl` | `number` | funnel `2.2`, others `0.9` | Radians particles travel round the centre with the sweep; negative goes against it. On a funnel, how much they curl |
+| `turbulence` | `number` | `7` | Wobble in the air, in px |
+| `landing` | `number` | `3` | `1` is constant speed. Higher rushes in, then eases down |
+| `size` | `[number, number]` | `[1.2, 3.6]` | Smallest and largest particle, in px |
+| `twinkle` | `number` | `0.45` | Shimmer, 0–1 |
+| `heat` | `number` | `1` | How white-hot particles get on dark surfaces, 0–1. On light surfaces they darken instead |
+| `trail` | `number` | `0` | Length of a glow behind the drawing edge, in px. Suits thin marks; on filled shapes it hides the colour |
+| `colors` | `string[] \| null` | `null` | Up to four colours for particles in the air. `null` uses each mark's own colour |
+| `bleed` | `number` | `48` | How far particles may fly past the chart's edges, in px |
+| `disabled` | `boolean` | `false` | Render the chart with its normal enter animation |
+| `className` | `string` | — | Class on the wrapper |

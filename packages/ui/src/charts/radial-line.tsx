@@ -7,7 +7,9 @@ import {
   lineRadial,
 } from "d3-shape";
 import { m, type SpringOptions } from "motion/react";
-import { memo, useId, useMemo } from "react";
+import { memo, useId, useMemo, useRef } from "react";
+import { useParticleMark } from "./particle-reveal/context";
+import { arcProgressAt } from "./particle-reveal/geometry";
 import {
   createRadialEdgeLookup,
   type RadialDotMotion,
@@ -73,11 +75,34 @@ export interface RadialLineProps {
 }
 
 const DRAW_DURATION_S = 1.2;
-const DRAW_EASE = "cubic-bezier(0.65, 0, 0.35, 1)";
+const DRAW_BEZIER = [0.65, 0, 0.35, 1] as const;
+const DRAW_EASE = `cubic-bezier(${DRAW_BEZIER.join(", ")})`;
+const DRAW_TRANSITION = { duration: DRAW_DURATION_S, ease: DRAW_BEZIER };
 
 interface Point {
   x: number;
   y: number;
+}
+
+/**
+ * How far along the line's length (0–1) a bin position is. The line draws at
+ * an even pace along its length, which spiky values make uneven round the arc.
+ */
+function lineLengthLookup(points: (Point | null)[], closed: boolean) {
+  const reached = [0];
+  points.forEach((point, i) => {
+    const next = points[i + 1] ?? (closed ? points[0] : null);
+    const step =
+      point && next ? Math.hypot(next.x - point.x, next.y - point.y) : 0;
+    reached.push((reached[i] ?? 0) + step);
+  });
+  const total = reached.at(-1) || 1;
+  return (position: number) => {
+    const at = Math.min(points.length, Math.max(0, position));
+    const from = reached[Math.floor(at)] ?? 0;
+    const to = reached[Math.ceil(at)] ?? from;
+    return (from + (to - from) * (at % 1)) / total;
+  };
 }
 
 const NowMarker = memo(function NowMarker({
@@ -169,6 +194,62 @@ function resolveDashArray(
     return `${strokeWidth} ${strokeWidth * 3}`;
   }
   return typeof dash === "string" ? dash : undefined;
+}
+
+/** Forms the line out of particles inside `<ParticleReveal>`; see `useParticleMark`. */
+function useLineParticles({
+  closed,
+  color,
+  delay,
+  opacity,
+  path,
+  points,
+  width,
+}: {
+  closed: boolean;
+  color: string;
+  delay: number;
+  opacity: number;
+  path: string | null;
+  /** One per bin, null where there is no value */
+  points: () => (Point | null)[];
+  width: number;
+}) {
+  const { animate, binCount, endAngle, radius, revealed, startAngle } =
+    useRadialChart();
+  const frameRef = useRef<SVGGElement>(null);
+  const lead = useParticleMark({
+    kind: "radial",
+    enabled: animate && revealed,
+    delay,
+    transition: DRAW_TRANSITION,
+    spec: () => {
+      if (!path) {
+        return null;
+      }
+      const lengthAt = lineLengthLookup(points(), closed);
+      return {
+        frame: frameRef.current,
+        path,
+        stroke: width,
+        bounds: [-radius, -radius, radius, radius],
+        color,
+        opacity,
+        progressAt: (x, y) => {
+          // Bins sit half a slot in; a closed line ends back at the first one.
+          const slot =
+            arcProgressAt(x, y, startAngle, endAngle) * binCount - 0.5;
+          return lengthAt(closed && slot < 0 ? slot + binCount : slot);
+        },
+        flow: {
+          type: "polar",
+          center: [0, 0],
+          direction: endAngle >= startAngle ? 1 : -1,
+        },
+      };
+    },
+  });
+  return { frameRef, lead };
 }
 
 /**
@@ -290,6 +371,17 @@ export function RadialLine({
     return polarToCartesian(binAngle(index), scale(value));
   };
 
+  const particles = useLineParticles({
+    closed,
+    color: stroke,
+    delay: enterDelay,
+    opacity: strokeOpacity,
+    path: pathD,
+    points: () => values.map((_, i) => pointAt(i)),
+    width: strokeWidth,
+  });
+  const drawDelay = enterDelay + particles.lead;
+
   const lastIndex = useMemo(() => {
     for (let i = values.length - 1; i >= 0; i--) {
       if (values[i] !== null) {
@@ -308,7 +400,7 @@ export function RadialLine({
   const dashArray = resolveDashArray(dash, strokeWidth);
 
   const dimmed = hoveredSeries !== null && hoveredSeries !== seriesIndex;
-  const drawEnd = enterDelay + DRAW_DURATION_S;
+  const drawEnd = drawDelay + DRAW_DURATION_S;
 
   if (!pathD) {
     return null;
@@ -317,6 +409,7 @@ export function RadialLine({
   return (
     <g
       pointerEvents="none"
+      ref={particles.frameRef}
       style={{
         opacity: dimmed ? fadedOpacity : 1,
         transition: "opacity 0.15s ease-out",
@@ -342,7 +435,7 @@ export function RadialLine({
               strokeWidth={strokeWidth + 6}
               style={{
                 strokeDashoffset: revealed ? 0 : 1,
-                transition: `stroke-dashoffset ${DRAW_DURATION_S}s ${DRAW_EASE} ${enterDelay}s`,
+                transition: `stroke-dashoffset ${DRAW_DURATION_S}s ${DRAW_EASE} ${drawDelay}s`,
               }}
             />
           </mask>

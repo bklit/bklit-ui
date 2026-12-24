@@ -11,6 +11,7 @@ const navBadgesByUrl: Record<string, NavBadgeKind> = {
   "/docs/components/globe-chart": "new",
   "/docs/react-native": "beta",
   "/docs/utility/callout": "new",
+  "/docs/utility/particle-reveal": "new",
   "/docs/utility/shader-reveal": "new",
   "/effects": "new",
 };

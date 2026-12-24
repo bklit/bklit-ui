@@ -36,6 +36,11 @@ const utilityPathPrefix = "/docs/utility/";
  * opens, so its enter animation plays every time.
  */
 const utilityPreviews: Record<string, LazyExoticComponent<ComponentType>> = {
+  "particle-reveal": lazy(() =>
+    import("@/components/effects/particle-reveal-chart").then((m) => ({
+      default: m.ParticleRevealSidebarPreview,
+    }))
+  ),
   "shader-reveal": lazy(() =>
     import("@/components/effects/shader-reveal-snapshots").then((m) => ({
       default: m.ShaderRevealSidebarPreview,

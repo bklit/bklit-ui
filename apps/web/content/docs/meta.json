@@ -13,6 +13,10 @@
     "[llms.txt](/llms.txt)",
     "---Components---",
     "...components",
+    "---Effects---",
+    "utility/shader-reveal",
+    "utility/particle-reveal",
+    "components/particle-line",
     "---Utility---",
     "...utility"
   ]

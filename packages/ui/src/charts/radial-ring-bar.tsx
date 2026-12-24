@@ -8,8 +8,10 @@ import {
   useMotionValue,
   useTransform,
 } from "motion/react";
-import { memo, useEffect, useMemo } from "react";
+import { memo, useEffect, useMemo, useRef } from "react";
 import { DEFAULT_CHART_ENTER_TRANSITION } from "./animation";
+import { useParticleMark } from "./particle-reveal/context";
+import { arcProgressAt } from "./particle-reveal/geometry";
 import { radialNumberAt, useRadialChart } from "./radial-chart";
 import { radialSeriesColor } from "./radial-series-color";
 import { useEnterComplete } from "./use-enter-complete";
@@ -61,6 +63,13 @@ interface RingSegment {
   padEnd: boolean;
 }
 
+interface RingSpec {
+  index: number;
+  band: { inner: number; outer: number };
+  segments: RingSegment[];
+  pad: number;
+}
+
 interface ArcDatum {
   inner: number;
   outer: number;
@@ -93,6 +102,11 @@ function useEnterProgress(
   return progress;
 }
 
+/**
+ * A segment at enter progress `p`. Normally the stack stretches along the arc.
+ * With `sweepTo` (the end of the stack), once particles have laid the finished
+ * ring out, the sweep instead uncovers segments where they end up.
+ */
 function segmentArc(
   segment: RingSegment,
   p: number,
@@ -100,16 +114,108 @@ function segmentArc(
   outer: number,
   pad: number,
   direction: number,
-  toAngle: (value: number) => number
+  toAngle: (value: number) => number,
+  sweepTo?: number
 ): ArcDatum {
+  const at = (value: number) =>
+    toAngle(sweepTo === undefined ? value * p : Math.min(value, sweepTo * p));
   const half = (pad / 2) * direction;
   return {
     inner,
     outer,
-    start: toAngle(segment.y0 * p) - (segment.padStart ? half : 0),
-    end: toAngle(segment.y1 * p) + (segment.padEnd ? half : 0),
+    start: at(segment.y0) - (segment.padStart ? half : 0),
+    end: at(segment.y1) + (segment.padEnd ? half : 0),
     pad,
   };
+}
+
+/** Forms every ring's values out of particles inside `<ParticleReveal>`; see `useParticleMark`. */
+function useRingBarParticles({
+  rings,
+  arcPath,
+  toAngle,
+  maxValue,
+}: {
+  rings: RingSpec[];
+  arcPath: (d: ArcDatum) => string;
+  toAngle: (value: number) => number;
+  /** Value at the end of the arc */
+  maxValue: number;
+}) {
+  const {
+    animate,
+    endAngle,
+    innerRadius,
+    outerRadius,
+    revealed,
+    startAngle,
+    valueDomain,
+  } = useRadialChart();
+  const frameRef = useRef<SVGGElement>(null);
+  const lead = useParticleMark({
+    kind: "radial",
+    enabled: animate && revealed,
+    delay: SWEEP_DELAY_S,
+    transition: DEFAULT_CHART_ENTER_TRANSITION,
+    spec: () => {
+      const colors = [
+        ...new Set(rings.flatMap((ring) => ring.segments.map((s) => s.fill))),
+      ];
+      if (colors.length === 0) {
+        return null;
+      }
+      const direction = endAngle >= startAngle ? 1 : -1;
+      const step = (outerRadius - innerRadius) / rings.length;
+      const ringAt = (x: number, y: number) =>
+        rings[
+          Math.min(
+            rings.length - 1,
+            Math.max(0, Math.floor((Math.hypot(x, y) - innerRadius) / step))
+          )
+        ];
+      const valueAt = (x: number, y: number) =>
+        valueDomain[0] +
+        arcProgressAt(x, y, startAngle, endAngle) * (maxValue - valueDomain[0]);
+      const segmentAt = (x: number, y: number) => {
+        const segments = ringAt(x, y)?.segments;
+        const value = valueAt(x, y);
+        return segments?.find((s) => value <= s.y1) ?? segments?.at(-1);
+      };
+      return {
+        frame: frameRef.current,
+        path: rings
+          .flatMap(({ band, pad, segments }) =>
+            segments.map((segment) =>
+              arcPath(
+                segmentArc(
+                  segment,
+                  1,
+                  band.inner,
+                  band.outer,
+                  pad,
+                  direction,
+                  toAngle
+                )
+              )
+            )
+          )
+          .join(""),
+        bounds: [-outerRadius, -outerRadius, outerRadius, outerRadius],
+        color: {
+          stops: colors,
+          at: (x, y) =>
+            colors.indexOf(segmentAt(x, y)?.fill ?? "") /
+            Math.max(1, colors.length - 1),
+        },
+        opacity: (x, y) => segmentAt(x, y)?.opacity ?? 0,
+        progressAt: (x, y) =>
+          valueAt(x, y) / (ringAt(x, y)?.segments.at(-1)?.y1 ?? 1),
+        delayAt: (x, y) => (ringAt(x, y)?.index ?? 0) * SWEEP_STAGGER_S,
+        flow: { type: "polar", center: [0, 0], direction },
+      };
+    },
+  });
+  return { frameRef, lead };
 }
 
 const RingSegmentPath = memo(function RingSegmentPath({
@@ -122,6 +228,7 @@ const RingSegmentPath = memo(function RingSegmentPath({
   pad,
   direction,
   toAngle,
+  sweepTo,
   dimmed,
   seriesFadedOpacity,
 }: {
@@ -134,11 +241,14 @@ const RingSegmentPath = memo(function RingSegmentPath({
   pad: number;
   direction: number;
   toAngle: (value: number) => number;
+  sweepTo?: number;
   dimmed: boolean;
   seriesFadedOpacity: number;
 }) {
   const d = useTransform(progress, (p) =>
-    arcPath(segmentArc(segment, p, inner, outer, pad, direction, toAngle))
+    arcPath(
+      segmentArc(segment, p, inner, outer, pad, direction, toAngle, sweepTo)
+    )
   );
   return (
     <g
@@ -173,6 +283,7 @@ const RingRow = memo(function RingRow({
   trackPath,
   trackColor,
   trackOpacity,
+  particleLead,
   revealed,
   animate,
   faded,
@@ -191,6 +302,8 @@ const RingRow = memo(function RingRow({
   trackPath: string | null;
   trackColor: string;
   trackOpacity: number;
+  /** Seconds particles take to form the values first */
+  particleLead: number;
   revealed: boolean;
   animate: boolean;
   faded: boolean;
@@ -202,36 +315,34 @@ const RingRow = memo(function RingRow({
   const sweep = useEnterProgress(
     animate,
     revealed,
-    SWEEP_DELAY_S + index * SWEEP_STAGGER_S
+    SWEEP_DELAY_S + index * SWEEP_STAGGER_S + particleLead
   );
   const expandDone = useEnterComplete(expand);
   const sweepDone = useEnterComplete(sweep);
 
-  const content = (
-    <>
-      {trackPath ? (
-        <path d={trackPath} fill={trackColor} fillOpacity={trackOpacity} />
-      ) : null}
-      {segments.map((segment) => (
-        <RingSegmentPath
-          arcPath={arcPath}
-          dimmed={
-            hoveredSeries !== null && hoveredSeries !== segment.seriesIndex
-          }
-          direction={direction}
-          inner={inner}
-          key={segment.key}
-          outer={outer}
-          pad={pad}
-          progress={sweep}
-          segment={segment}
-          seriesFadedOpacity={seriesFadedOpacity}
-          static={!animate || sweepDone}
-          toAngle={toAngle}
-        />
-      ))}
-    </>
-  );
+  const trackElement = trackPath ? (
+    <path d={trackPath} fill={trackColor} fillOpacity={trackOpacity} />
+  ) : null;
+  const values = segments.map((segment) => (
+    <RingSegmentPath
+      arcPath={arcPath}
+      dimmed={hoveredSeries !== null && hoveredSeries !== segment.seriesIndex}
+      direction={direction}
+      inner={inner}
+      key={segment.key}
+      outer={outer}
+      pad={pad}
+      progress={sweep}
+      segment={segment}
+      seriesFadedOpacity={seriesFadedOpacity}
+      static={!animate || sweepDone}
+      sweepTo={particleLead > 0 ? segments.at(-1)?.y1 : undefined}
+      toAngle={toAngle}
+    />
+  ));
+  const expanded = !animate || expandDone;
+  // Particles land at the ring's final size, so the values can't scale with it.
+  const valuesScale = !expanded && particleLead <= 0;
 
   return (
     <g
@@ -240,13 +351,15 @@ const RingRow = memo(function RingRow({
         transition: "opacity 0.15s ease-out",
       }}
     >
-      {!animate || expandDone ? (
-        content
+      {expanded ? (
+        trackElement
       ) : (
         <m.g style={{ scale: expand, transformOrigin: "0px 0px" }}>
-          {content}
+          {trackElement}
+          {valuesScale ? values : null}
         </m.g>
       )}
+      {valuesScale ? null : values}
     </g>
   );
 });
@@ -318,7 +431,7 @@ export function RadialRingBar({
   }, [cornerRadius]);
 
   const rings = useMemo(
-    () =>
+    (): RingSpec[] =>
       data.map((d, index) => {
         const band = ringBand(index);
         const segments: RingSegment[] = [];
@@ -360,12 +473,19 @@ export function RadialRingBar({
     [data, series, ringBand, segmentGap, isFullCircle]
   );
 
+  const particles = useRingBarParticles({
+    rings,
+    arcPath,
+    toAngle,
+    maxValue: maxValueProp ?? valueDomain[1],
+  });
+
   if (binCount === 0) {
     return null;
   }
 
   return (
-    <g pointerEvents="none">
+    <g pointerEvents="none" ref={particles.frameRef}>
       {rings.map((ring) => (
         <RingRow
           animate={animate}
@@ -379,6 +499,7 @@ export function RadialRingBar({
           key={ring.index}
           outer={ring.band.outer}
           pad={ring.pad}
+          particleLead={particles.lead}
           revealed={revealed}
           segments={ring.segments}
           seriesFadedOpacity={seriesFadedOpacity}
