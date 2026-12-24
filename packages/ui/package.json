@@ -6,6 +6,7 @@
   "sideEffects": false,
   "exports": {
     "./charts": "./src/charts/index.ts",
+    "./charts/particle-reveal/unstable": "./src/charts/particle-reveal/unstable.ts",
     "./charts/shader-reveal/unstable": "./src/charts/shader-reveal/unstable.ts",
     "./charts/use-highlight-segment": "./src/charts/use-highlight-segment.ts",
     "./charts/scatter-jitter": "./src/charts/scatter-jitter.ts",

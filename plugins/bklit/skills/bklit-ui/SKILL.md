@@ -83,6 +83,8 @@ There is no barrel for component items — import each export from the file that
 | `tooltip` · `legend` · `markers` · `patterns` | folder `index.ts` (`ChartTooltip`, `Legend*`, `ChartMarkers`, deprecated `PatternLines` etc.) |
 | `pattern-preset` · `pattern-tile` | `PatternPreset`, `renderPatternPreset`, `PATTERN_PRESETS` · `PatternTile` (installed by `@bklit/patterns`) |
 | `dither` | `DitherPattern` (ordered-dither fill for `fill="url(#id)"`). `Area dither` and `Bar dither` ship with `area-chart` / `bar-chart` |
+| `particle-line` · `particle-reveal` | `ParticleLine` (replaces `Line` in a `LineChart`) · `ParticleReveal` (wraps one ring, pie, radial or funnel chart so it forms out of particles) |
+| `shader-reveal` | `ChartShaderReveal` (child of `AreaChart` / `LineChart`), `ShaderReveal` (child of `BarChart` / `PieChart` / `RadarChart`), `ShaderStage` |
 | `chart-context` | `chartCssVars`, `useChart`, `TooltipData` |
 
 ```tsx
@@ -176,7 +178,7 @@ All items install with `npx shadcn@latest add @bklit/<item>` (for the user to ru
 
 ### Add-ons (most install automatically as dependencies)
 
-`grid`, `x-axis`, `y-axis` (not pulled in by line/area — add it for a value axis), `chart-tooltip`, `legend`, `markers`, `background`, `patterns`, `dither` (`DitherPattern`: pixel-fade fills for pies, rings and any `fill="url(#id)"`), `reference-area`, `projection-line`, `trend-line` (least-squares trend overlay for line/area/bar/composed), `weekends` (shade weekend spans on a date axis), `deadline` (due-date line + shaded region after it), `chart-crosshair` (free crosshair with a y-axis pill), `brush` (time-range zoom strip for area / line), `band` (range / Bollinger band on `LineChart`; already in `line-chart`), `bar-depth` (3D/extruded bars on `BarChart`), `chart-stat-flow` (animated stat number used by pie/ring/gauge centers and stat cards). Internal plumbing items (`chart-context`, `chart-animation`, `chart-series`, `chart-utils`, `chart-parent-size`, `utils`, `shimmering-text`) come in automatically.
+`grid`, `x-axis`, `y-axis` (not pulled in by line/area — add it for a value axis), `chart-tooltip`, `legend`, `markers`, `background`, `patterns`, `dither` (`DitherPattern`: pixel-fade fills for pies, rings and any `fill="url(#id)"`), `particle-reveal` (`ParticleReveal`: wrap a ring, pie, radial or funnel chart so it forms out of particles as it enters, docs: `/docs/utility/particle-reveal`), `shader-reveal` (a WebGL light on the marks as they draw and on hover, docs: `/docs/utility/shader-reveal`), `reference-area`, `projection-line`, `trend-line` (least-squares trend overlay for line/area/bar/composed), `weekends` (shade weekend spans on a date axis), `deadline` (due-date line + shaded region after it), `chart-crosshair` (free crosshair with a y-axis pill), `brush` (time-range zoom strip for area / line), `band` (range / Bollinger band on `LineChart`; already in `line-chart`), `bar-depth` (3D/extruded bars on `BarChart`), `chart-stat-flow` (animated stat number used by pie/ring/gauge centers and stat cards). Internal plumbing items (`chart-context`, `chart-animation`, `chart-series`, `chart-utils`, `chart-parent-size`, `utils`, `shimmering-text`) come in automatically.
 
 **Brush:** `@bklit/brush` installs `ChartBrush` / `ChartBrushLayout` (time-range zoom strip for area and line charts, docs: `/docs/utility/brush`). See [overlays.md](./rules/overlays.md#brush--bklitbrush).
 

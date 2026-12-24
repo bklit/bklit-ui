@@ -1,8 +1,11 @@
 "use client";
 
 import { m, useSpring, useTransform } from "motion/react";
-import { memo, useEffect } from "react";
+import { memo, type RefObject, useEffect, useRef } from "react";
+import { polarToCartesian } from "./arc-geometry";
 import { arcPath } from "./arc-path";
+import { useParticleMark } from "./particle-reveal/context";
+import { arcProgressAt } from "./particle-reveal/geometry";
 import { usePieHover, usePieStable } from "./pie-context";
 import { useEnterComplete } from "./use-enter-complete";
 import { useMountProgress } from "./use-mount-progress";
@@ -55,7 +58,145 @@ export interface PieSliceProps {
   className?: string;
 }
 
+/** Box around an annular sector centred on the origin, before padding. */
+function sectorBounds(
+  innerRadius: number,
+  outerRadius: number,
+  startAngle: number,
+  endAngle: number
+): [number, number, number, number] {
+  const from = Math.min(startAngle, endAngle);
+  const to = Math.max(startAngle, endAngle);
+  // The arc is widest at its ends and wherever it crosses an axis.
+  const angles = [from, to];
+  const quarter = Math.PI / 2;
+  for (let k = Math.ceil(from / quarter); k * quarter < to; k++) {
+    angles.push(k * quarter);
+  }
+  const points = angles.flatMap((angle) => [
+    polarToCartesian(angle, innerRadius),
+    polarToCartesian(angle, outerRadius),
+  ]);
+  const xs = points.map(({ x }) => x);
+  const ys = points.map(({ y }) => y);
+  return [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)];
+}
+
+interface SliceGeometry {
+  innerRadius: number;
+  outerRadius: number;
+  startAngle: number;
+  endAngle: number;
+  cornerRadius: number;
+  padAngle: number;
+}
+
+/** Entry progress at which the sweeping slice first covers a point. */
+function sliceProgressAt(x: number, y: number, slice: SliceGeometry): number {
+  const { innerRadius, outerRadius, startAngle, endAngle, padAngle } = slice;
+  const span = Math.abs(endAngle - startAngle);
+  if (span <= 0) {
+    return 0;
+  }
+  // Padding insets the moving edge too, by the same distance at every radius
+  // (d3's default `padRadius`), so it trails the unpadded angle.
+  const inset =
+    Math.hypot(innerRadius, outerRadius) * Math.sin(Math.abs(padAngle) / 2);
+  const trail = Math.asin(Math.min(1, inset / Math.max(Math.hypot(x, y), 1)));
+  return Math.min(1, arcProgressAt(x, y, startAngle, endAngle) + trail / span);
+}
+
+/**
+ * Drives the slice's entry. Inside `<ParticleReveal>` the sweep waits while
+ * the slice forms out of particles; see `useParticleMark`.
+ */
+function useSliceEnter({
+  color,
+  fill,
+  frameRef,
+  index,
+  ...slice
+}: SliceGeometry & {
+  color: string;
+  fill: string;
+  frameRef: RefObject<SVGGElement | null>;
+  index: number;
+}) {
+  const { animationKey, enterStaggerScale, enterTransition } = usePieStable();
+  const animationDelay = (0.1 + index * 0.08) * enterStaggerScale;
+  const enteredRef = useRef(false);
+  const { innerRadius, outerRadius, startAngle, endAngle } = slice;
+
+  const particleLead = useParticleMark({
+    kind: "pie",
+    enabled: true,
+    delay: animationDelay,
+    transition: enterTransition,
+    replayKey: animationKey,
+    spec: () =>
+      // A settled slice stays put when the motion settings change.
+      enteredRef.current
+        ? null
+        : {
+            frame: frameRef.current,
+            path: arcPath(
+              innerRadius,
+              outerRadius,
+              startAngle,
+              endAngle,
+              slice.cornerRadius,
+              slice.padAngle
+            ),
+            bounds: sectorBounds(
+              innerRadius,
+              outerRadius,
+              startAngle,
+              endAngle
+            ),
+            // Particles can't sample a gradient or pattern: use the slice's color.
+            color: fill.startsWith("url(") ? color : fill,
+            progressAt: (x, y) => sliceProgressAt(x, y, slice),
+            flow: {
+              type: "polar",
+              center: [0, 0],
+              direction: endAngle >= startAngle ? 1 : -1,
+            },
+          },
+  });
+
+  const mountProgress = useMountProgress(
+    enterTransition,
+    animationDelay + particleLead,
+    animationKey
+  );
+  const enterComplete = useEnterComplete(mountProgress);
+  useEffect(() => {
+    enteredRef.current = enterComplete;
+  }, [enterComplete]);
+
+  return {
+    enterComplete,
+    formsFromParticles: particleLead > 0,
+    mountProgress,
+  };
+}
+
+/**
+ * Whether the sweep is far enough along to draw. A counter-clockwise slice
+ * (`endAngle < startAngle`) normally appears once its entry ends; behind
+ * particles it has to sweep, or they would fade to nothing first.
+ */
+function hasSweptArea(
+  startAngle: number,
+  currentEndAngle: number,
+  formsFromParticles: boolean
+): boolean {
+  const swept = currentEndAngle - startAngle;
+  return (formsFromParticles ? Math.abs(swept) : swept) > 0.01;
+}
+
 interface AnimatedSliceTranslateProps {
+  frameRef: RefObject<SVGGElement | null>;
   index: number;
   innerRadius: number;
   outerRadius: number;
@@ -87,23 +228,24 @@ function AnimatedSliceTranslate({
   animationKey,
   showGlow,
   hoverOffset,
+  frameRef,
 }: AnimatedSliceTranslateProps) {
-  const {
-    enterTransition,
-    enterStaggerScale,
-    animationKey: pieAnimationKey,
-  } = usePieStable();
-  const animationDelay = (0.1 + index * 0.08) * enterStaggerScale;
-  const mountProgress = useMountProgress(
-    enterTransition,
-    animationDelay,
-    pieAnimationKey
-  );
-  const enterComplete = useEnterComplete(mountProgress);
+  const { enterComplete, formsFromParticles, mountProgress } = useSliceEnter({
+    color,
+    cornerRadius,
+    endAngle,
+    fill,
+    frameRef,
+    index,
+    innerRadius,
+    outerRadius,
+    padAngle,
+    startAngle,
+  });
 
   const animatedPath = useTransform(mountProgress, (mount) => {
     const currentEndAngle = startAngle + (endAngle - startAngle) * mount;
-    if (currentEndAngle <= startAngle + 0.01) {
+    if (!hasSweptArea(startAngle, currentEndAngle, formsFromParticles)) {
       return "";
     }
     return arcPath(
@@ -203,6 +345,7 @@ function AnimatedSliceTranslate({
 }
 
 interface AnimatedSliceGrowProps {
+  frameRef: RefObject<SVGGElement | null>;
   index: number;
   innerRadius: number;
   outerRadius: number;
@@ -234,19 +377,20 @@ function AnimatedSliceGrow({
   animationKey,
   showGlow,
   hoverOffset,
+  frameRef,
 }: AnimatedSliceGrowProps) {
-  const {
-    enterTransition,
-    enterStaggerScale,
-    animationKey: pieAnimationKey,
-  } = usePieStable();
-  const animationDelay = (0.1 + index * 0.08) * enterStaggerScale;
-  const mountProgress = useMountProgress(
-    enterTransition,
-    animationDelay,
-    pieAnimationKey
-  );
-  const enterComplete = useEnterComplete(mountProgress);
+  const { enterComplete, formsFromParticles, mountProgress } = useSliceEnter({
+    color,
+    cornerRadius,
+    endAngle,
+    fill,
+    frameRef,
+    index,
+    innerRadius,
+    outerRadius,
+    padAngle,
+    startAngle,
+  });
 
   const growSpring = useSpring(outerRadius, {
     stiffness: 400,
@@ -262,7 +406,7 @@ function AnimatedSliceGrow({
     ([mount, currentOuterRadius]) => {
       const currentEndAngle =
         startAngle + (endAngle - startAngle) * (mount as number);
-      if (currentEndAngle <= startAngle + 0.01) {
+      if (!hasSweptArea(startAngle, currentEndAngle, formsFromParticles)) {
         return "";
       }
       return arcPath(
@@ -355,6 +499,7 @@ export const PieSlice = memo(function PieSlice({
     getFill,
   } = usePieStable();
   const { hoveredIndex, setHoveredIndex } = usePieHover();
+  const frameRef = useRef<SVGGElement>(null);
 
   // Use prop if provided, otherwise use context value
   const hoverOffset = hoverOffsetProp ?? contextHoverOffset;
@@ -416,6 +561,7 @@ export const PieSlice = memo(function PieSlice({
           cornerRadius={cornerRadius}
           endAngle={arcData.endAngle}
           fill={fill}
+          frameRef={frameRef}
           hoverOffset={hoverOffset}
           index={index}
           innerRadius={innerRadius}
@@ -437,6 +583,7 @@ export const PieSlice = memo(function PieSlice({
         cornerRadius={cornerRadius}
         endAngle={arcData.endAngle}
         fill={fill}
+        frameRef={frameRef}
         hoverOffset={hoverEffect === "none" ? 0 : hoverOffset}
         index={index}
         innerRadius={innerRadius}
@@ -505,7 +652,7 @@ export const PieSlice = memo(function PieSlice({
   };
 
   return (
-    <g style={{ cursor: "pointer" }}>
+    <g ref={frameRef} style={{ cursor: "pointer" }}>
       {/* Invisible hitbox - stays in place, handles hover events */}
       {/* biome-ignore lint/a11y/noStaticElementInteractions: SVG path used as hover hitbox for visualization */}
       <path

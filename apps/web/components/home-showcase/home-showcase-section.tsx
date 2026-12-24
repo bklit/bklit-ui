@@ -9,9 +9,20 @@ import {
 import { cn } from "@/lib/utils";
 import { type FigureId, LiveChart } from "./live-chart";
 
-interface Figure {
+interface FigureLink {
+  label: string;
+  href: string;
+  /** Accessible name; the visible label alone repeats on every figure. */
+  name: string;
+}
+
+export interface Figure {
   id: FigureId;
   chart: ChartSlug | "particle-line";
+  /** Defaults to the chart's docs page. */
+  docs?: string;
+  /** Defaults to Studio, or an example for charts that aren't in it. */
+  action?: FigureLink;
   title?: string;
   description?: string;
   wide?: boolean;
@@ -47,6 +58,37 @@ const figures: Figure[] = [
   { id: "gauge", chart: "gauge-chart" },
 ];
 
+const effectsLink = (name: string): FigureLink => ({
+  label: "Effects",
+  href: "/effects#particles",
+  name: `See ${name} with the other particle effects`,
+});
+
+/** Under Particle Line: charts that form out of particles. */
+const particleRevealFigures: Figure[] = [
+  {
+    id: "particle-funnel",
+    chart: "funnel-chart",
+    title: "Particle funnel",
+    docs: "/docs/components/funnel-chart#particle-reveal",
+    action: effectsLink("the funnel"),
+  },
+  {
+    id: "particle-donut",
+    chart: "pie-chart",
+    title: "Particle donut",
+    docs: "/docs/components/pie-chart#particle-reveal",
+    action: effectsLink("the donut"),
+  },
+  {
+    id: "particle-bars",
+    chart: "radial-chart",
+    title: "Particle radial",
+    docs: "/docs/components/radial-chart#particle-reveal",
+    action: effectsLink("the radial chart"),
+  },
+];
+
 const particleFigure: Figure = {
   id: "particle",
   chart: "particle-line",
@@ -58,7 +100,31 @@ export function ParticleLineFigure({ number }: { number: number }) {
   return <ChartFigure figure={particleFigure} number={number} />;
 }
 
-function ChartFigure({ figure, number }: { figure: Figure; number: number }) {
+function figureAction(chart: Figure["chart"], title: string): FigureLink {
+  if (isStudioChartSlug(chart)) {
+    return {
+      label: "Studio",
+      href: studioChartHref(chart),
+      name: `Open ${title} in Studio`,
+    };
+  }
+  return {
+    label: "Example",
+    href:
+      chart === "particle-line"
+        ? "/charts/line-chart#particle-transition"
+        : "/charts/globe-chart#minimal",
+    name: `Open ${title} example`,
+  };
+}
+
+export function ChartFigure({
+  figure,
+  number,
+}: {
+  figure: Figure;
+  number: number;
+}) {
   const { chart, id, description, wide } = figure;
   const title =
     figure.title ??
@@ -68,23 +134,19 @@ function ChartFigure({ figure, number }: { figure: Figure; number: number }) {
       Fig. {String(number).padStart(2, "0")}
     </span>
   );
-  const inStudio = isStudioChartSlug(chart);
-  const docs = inStudio
-    ? studioChartDocsHref(chart)
-    : `/docs/components/${chart}`;
-  const example =
-    chart === "particle-line"
-      ? "/charts/line-chart#particle-transition"
-      : "/charts/globe-chart#minimal";
+  const docs =
+    figure.docs ??
+    (isStudioChartSlug(chart)
+      ? studioChartDocsHref(chart)
+      : `/docs/components/${chart}`);
+  const link = figure.action ?? figureAction(chart, title);
   const action = (
     <Link
-      aria-label={
-        inStudio ? `Open ${title} in Studio` : `Open ${title} example`
-      }
+      aria-label={link.name}
       className="group/action inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-sm font-medium text-muted-foreground text-sm transition-colors hover:text-foreground focus-visible:outline-2"
-      href={inStudio ? studioChartHref(chart) : example}
+      href={link.href}
     >
-      {inStudio ? "Studio" : "Example"}
+      {link.label}
       <Icon
         className="motion-safe:transition-transform motion-safe:group-hover/action:translate-x-0.5 motion-safe:group-hover/action:-translate-y-0.5"
         name="IconArrowUpRight"
@@ -98,7 +160,7 @@ function ChartFigure({ figure, number }: { figure: Figure; number: number }) {
     return (
       <article
         className="col-span-full flex min-w-0 scroll-mt-(--site-header-height) flex-col justify-between gap-x-10 bg-sidebar px-5 py-7 md:flex-row md:items-center md:px-8 lg:px-12 lg:py-12"
-        id={chart}
+        id={id.startsWith("particle-") ? id : chart}
       >
         <div className="md:w-[30%]">
           {caption}
@@ -170,6 +232,13 @@ export function HomeShowcaseSection() {
         <ChartFigure figure={figure} key={figure.id} number={i + 1} />
       ))}
       <ParticleLineFigure number={figures.length + 1} />
+      {particleRevealFigures.map((figure, i) => (
+        <ChartFigure
+          figure={figure}
+          key={figure.id}
+          number={figures.length + 2 + i}
+        />
+      ))}
     </section>
   );
 }

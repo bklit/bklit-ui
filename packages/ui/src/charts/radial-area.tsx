@@ -17,7 +17,20 @@ import {
   type SpringOptions,
   useMotionValue,
 } from "motion/react";
-import { memo, useEffect, useId, useMemo, useRef } from "react";
+import {
+  memo,
+  type RefObject,
+  useContext,
+  useEffect,
+  useId,
+  useMemo,
+  useRef,
+} from "react";
+import {
+  ParticleRevealContext,
+  useParticleMark,
+} from "./particle-reveal/context";
+import { arcProgressAt } from "./particle-reveal/geometry";
 import {
   createRadialEdgeLookup,
   type RadialDotMotion,
@@ -108,6 +121,7 @@ const ENTER_SPREAD_S = 0.75;
 /** Rise time of each bin from the band base. */
 const ENTER_DURATION_S = 0.5;
 const ENTER_TOTAL_S = ENTER_SPREAD_S + ENTER_DURATION_S;
+const ENTER_TRANSITION = { duration: ENTER_TOTAL_S, ease: "linear" } as const;
 
 interface AreaPoint {
   angle: number;
@@ -115,6 +129,8 @@ interface AreaPoint {
   index: number;
   inner: number;
   outer: number;
+  /** Outermost edge of any layer in this bin */
+  top: number;
 }
 
 interface AreaLayer {
@@ -130,6 +146,8 @@ interface AreaLayer {
   strokeDasharray?: string;
   /** Contiguous runs of points; `closed` runs wrap the full turn */
   runs: { points: AreaPoint[]; closed: boolean }[];
+  /** The same points per bin (null where there is no value) */
+  points: (AreaPoint | null)[];
   /** Runs the edge strokes follow (stacked series skip zero-height bins) */
   strokeRuns: { points: AreaPoint[]; closed: boolean }[];
   /** Stroked point per bin (null where there is no edge) for the active dot */
@@ -183,22 +201,40 @@ function toRuns(
   return runs;
 }
 
-/** Points at enter progress `p` (0–1): each bin rises from the base after a clockwise delay. */
+/** How far bin `index` has risen (0–1), `seconds` into the enter. */
+function riseAt(seconds: number, index: number, binCount: number): number {
+  const delay = (index / Math.max(1, binCount)) * ENTER_SPREAD_S;
+  return easeOutCubic(
+    Math.min(1, Math.max(0, (seconds - delay) / ENTER_DURATION_S))
+  );
+}
+
+/**
+ * Points at enter progress `p` (0–1): each bin rises from the base after a
+ * clockwise delay. `inPlace`, once particles have laid the finished areas out,
+ * the rising edge instead uncovers every layer where it ends up.
+ */
 function grow(
   points: AreaPoint[],
   p: number,
   base: number,
-  binCount: number
+  binCount: number,
+  inPlace: boolean
 ): AreaPoint[] {
   if (p >= 1) {
     return points;
   }
   const t = p * ENTER_TOTAL_S;
   return points.map((point) => {
-    const delay = (point.index / Math.max(1, binCount)) * ENTER_SPREAD_S;
-    const e = easeOutCubic(
-      Math.min(1, Math.max(0, (t - delay) / ENTER_DURATION_S))
-    );
+    const e = riseAt(t, point.index, binCount);
+    if (inPlace) {
+      const edge = base + (point.top - base) * e;
+      return {
+        ...point,
+        inner: Math.min(point.inner, edge),
+        outer: Math.min(point.outer, edge),
+      };
+    }
     return {
       ...point,
       inner: base + (point.inner - base) * e,
@@ -242,6 +278,122 @@ function useProgressAttribute<T extends SVGElement>(
   return ref;
 }
 
+/**
+ * Enter progress at which `radius` is first covered, a fraction `along` the
+ * arc: the wedge must have swept past and the outermost edge, which runs
+ * between two neighbouring bins, must have risen that far.
+ */
+function areaCoveredAt({
+  points,
+  along,
+  radius,
+  base,
+  isFullCircle,
+}: {
+  points: (AreaPoint | null)[];
+  along: number;
+  radius: number;
+  base: number;
+  isFullCircle: boolean;
+}): number {
+  const count = points.length;
+  const position = along * count - 0.5;
+  const before = Math.floor(position);
+  const pointAt = (index: number) =>
+    points[
+      isFullCircle
+        ? (index + count) % count
+        : Math.min(count - 1, Math.max(0, index))
+    ];
+  const a = pointAt(before) ?? pointAt(before + 1);
+  const b = pointAt(before + 1) ?? a;
+  if (!(a && b)) {
+    return 1;
+  }
+  const share = position - before;
+  const target = radius - base;
+  let lo = along * ENTER_SPREAD_S;
+  let hi = ENTER_TOTAL_S;
+  for (let step = 0; step < 10; step++) {
+    const mid = (lo + hi) / 2;
+    const edge =
+      (a.top - base) * riseAt(mid, a.index, count) * (1 - share) +
+      (b.top - base) * riseAt(mid, b.index, count) * share;
+    if (edge < target) {
+      lo = mid;
+    } else {
+      hi = mid;
+    }
+  }
+  return hi / ENTER_TOTAL_S;
+}
+
+/** Forms a layer out of particles inside `<ParticleReveal>`; see `useParticleMark`. */
+function useAreaParticles({
+  layer,
+  paths,
+  frameRef,
+  strokeWidth,
+}: {
+  layer: AreaLayer;
+  paths: Record<"area" | "outer", (p: number) => string>;
+  frameRef: RefObject<SVGGElement | null>;
+  strokeWidth: number;
+}) {
+  const {
+    animate,
+    endAngle,
+    innerRadius,
+    isFullCircle,
+    outerRadius,
+    revealed,
+    startAngle,
+  } = useRadialChart();
+  useParticleMark({
+    kind: "radial",
+    enabled: animate && revealed && (layer.fill || layer.stroke !== "none"),
+    delay: 0,
+    transition: ENTER_TRANSITION,
+    spec: () => {
+      // The curve may bulge a little past its points.
+      const reach =
+        Math.max(0, ...layer.points.map((point) => point?.outer ?? 0)) * 1.05;
+      return {
+        frame: frameRef.current,
+        path: layer.fill ? paths.area(1) : paths.outer(1),
+        stroke: layer.fill ? undefined : strokeWidth,
+        bounds: [-reach, -reach, reach, reach],
+        color: layer.color,
+        opacity: (x, y) => {
+          if (!layer.fill) {
+            return layer.strokeOpacity;
+          }
+          const ramp =
+            (Math.hypot(x, y) - innerRadius) / (outerRadius - innerRadius);
+          return (
+            layer.fillOpacity *
+            (layer.rampFrom +
+              (1 - layer.rampFrom) * Math.min(1, Math.max(0, ramp)))
+          );
+        },
+        progressAt: (x, y) =>
+          areaCoveredAt({
+            points: layer.points,
+            along: arcProgressAt(x, y, startAngle, endAngle),
+            radius: Math.hypot(x, y),
+            base: innerRadius,
+            isFullCircle,
+          }),
+        flow: {
+          type: "polar",
+          center: [0, 0],
+          direction: endAngle >= startAngle ? 1 : -1,
+        },
+      };
+    },
+  });
+}
+
 const AreaLayerPaths = memo(function AreaLayerPaths({
   layer,
   progress,
@@ -249,6 +401,9 @@ const AreaLayerPaths = memo(function AreaLayerPaths({
   base,
   binCount,
   gradientId,
+  frameRef,
+  inPlace,
+  strokeWidth,
 }: {
   layer: AreaLayer;
   progress: MotionValue<number>;
@@ -256,6 +411,9 @@ const AreaLayerPaths = memo(function AreaLayerPaths({
   base: number;
   binCount: number;
   gradientId: string;
+  frameRef: RefObject<SVGGElement | null>;
+  inPlace: boolean;
+  strokeWidth: number;
 }) {
   const paths = useMemo(() => {
     const factories = CURVES[curve];
@@ -263,7 +421,7 @@ const AreaLayerPaths = memo(function AreaLayerPaths({
       (kind === "area" ? layer.runs : layer.strokeRuns)
         .map(({ points, closed }) => {
           const factory = closed ? factories.closed : factories.open;
-          const grown = grow(points, p, base, binCount);
+          const grown = grow(points, p, base, binCount, inPlace);
           if (kind === "area") {
             return (
               areaRadial<AreaPoint>()
@@ -286,7 +444,9 @@ const AreaLayerPaths = memo(function AreaLayerPaths({
       outer: (p: number) => build("outer", p),
       inner: (p: number) => build("inner", p),
     };
-  }, [layer, curve, base, binCount]);
+  }, [layer, curve, base, binCount, inPlace]);
+
+  useAreaParticles({ layer, paths, frameRef, strokeWidth });
 
   const areaRef = useProgressAttribute<SVGPathElement>(
     progress,
@@ -490,6 +650,16 @@ export function RadialArea({
       maxValueProp === undefined && sharedValueScale
         ? valueScale
         : (value: number) => own(value) ?? innerRadius;
+    const tops = data.map((_, index) =>
+      scale(
+        Math.max(
+          0,
+          ...[...raw.layers.map((layer) => layer.values), raw.ghost ?? []].map(
+            (values) => values[index]?.hi ?? 0
+          )
+        )
+      )
+    );
     const toPoints = (values: ({ lo: number; hi: number } | null)[]) =>
       values.map((v, index): AreaPoint | null =>
         v
@@ -498,6 +668,7 @@ export function RadialArea({
               angle: binAngle(index),
               inner: scale(v.lo),
               outer: scale(v.hi),
+              top: tops[index] ?? innerRadius,
             }
           : null
       );
@@ -515,6 +686,7 @@ export function RadialArea({
         stroke: "outer",
         strokeOpacity: Math.min(1, ghostOpacity * 2.5),
         strokeDasharray: "3 4",
+        points: byBin,
         runs: toRuns(byBin, binStartAngle, isFullCircle),
         strokeRuns: toRuns(byBin, binStartAngle, isFullCircle),
         byBin,
@@ -540,6 +712,7 @@ export function RadialArea({
         stroke,
         strokeOpacity: strokeOpacity * (s?.opacity ?? 1),
         strokeDasharray,
+        points,
         runs: toRuns(points, binStartAngle, isFullCircle),
         strokeRuns: toRuns(byBin, binStartAngle, isFullCircle),
         byBin,
@@ -547,6 +720,7 @@ export function RadialArea({
     }
     return result;
   }, [
+    data,
     raw,
     series,
     maxValue,
@@ -572,6 +746,9 @@ export function RadialArea({
   ]);
 
   // Enter progress -----------------------------------------------------------
+  const frameRef = useRef<SVGGElement>(null);
+  const particleLead =
+    useContext(ParticleRevealContext)?.leadFor("radial") ?? 0;
   const progress = useMotionValue(animate ? 0 : 1);
   useEffect(() => {
     if (!animate) {
@@ -582,11 +759,11 @@ export function RadialArea({
       return;
     }
     const controls = animateValue(progress, 1, {
-      duration: ENTER_TOTAL_S,
-      ease: "linear",
+      ...ENTER_TRANSITION,
+      delay: particleLead,
     });
     return () => controls.stop();
-  }, [animate, revealed, progress]);
+  }, [animate, revealed, progress, particleLead]);
 
   // Outer edge per layer, for the active dot to ride.
   const edges = useMemo(() => {
@@ -619,7 +796,7 @@ export function RadialArea({
   const dotR = Math.max(2.5, radius * 0.009);
 
   return (
-    <g pointerEvents="none">
+    <g pointerEvents="none" ref={frameRef}>
       <defs>
         <EnterClip
           endAngle={endAngle}
@@ -666,9 +843,12 @@ export function RadialArea({
                 base={innerRadius}
                 binCount={binCount}
                 curve={curve}
+                frameRef={frameRef}
                 gradientId={`radial-area-fill-${uid}-${index}`}
+                inPlace={particleLead > 0}
                 layer={layer}
                 progress={progress}
+                strokeWidth={strokeWidth}
               />
             </g>
           );

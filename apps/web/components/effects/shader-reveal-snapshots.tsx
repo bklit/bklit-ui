@@ -12,9 +12,9 @@ import {
 } from "@bklitui/ui/charts";
 import {
   SHADER_DEMO_SERIES,
-  SHADER_EFFECT_PRESETS,
   useShaderRevealBlend,
 } from "@/components/effects/shader-reveal-chart";
+import { SHADER_EFFECT_PRESETS } from "@/components/effects/shader-reveal-options";
 
 /**
  * Small, non-interactive shader reveal charts: the docs sidebar preview card

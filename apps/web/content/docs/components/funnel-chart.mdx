@@ -3,6 +3,7 @@ title: Funnel Chart
 description: An animated React funnel chart with multi-layer halo rings, hover interactions, and staggered entrance animations
 ---
 
+import { ParticleRevealExample } from "@/components/docs/particle-reveal-demo";
 import {
   FunnelChartCustomize,
   FunnelChartCustomizePreview,
@@ -149,6 +150,24 @@ The chart fills its container at a 2.2:1 aspect ratio, or 1:1.8 when vertical. L
 ```
 
 The default `spread` labels give the value and name only 16% of the width each when vertical, which is too narrow for most stage names on a phone.
+
+## Particle reveal
+
+Wrap the chart in `ParticleReveal` and the segments form out of particles that stream in from the stage before. Labels appear with their segment.
+
+<ComponentShowcase
+  code={`<ParticleReveal>
+  <FunnelChart data={data} />
+</ParticleReveal>`}
+  liveChartPreview
+  previewMinHeight={360}
+>
+  <ParticleRevealExample kind="funnel" />
+</ComponentShowcase>
+
+Particles are skipped with `prefers-reduced-motion`, but the segments still animate. See [Accessibility](#accessibility) to turn that off too.
+
+See [Particle Reveal](/docs/utility/particle-reveal) for installation and every setting.
 
 ## Accessibility
 

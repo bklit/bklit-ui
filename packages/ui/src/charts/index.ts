@@ -666,6 +666,13 @@ export {
   type ParticleLineTransitionOrder,
   type ParticleLineTransitionSettings,
 } from "./particle-line";
+export {
+  PARTICLE_REVEAL_PRESETS,
+  ParticleReveal,
+  type ParticleRevealKind,
+  type ParticleRevealProps,
+  type ParticleRevealSettings,
+} from "./particle-reveal";
 export { PatternArea, type PatternAreaProps } from "./pattern-area";
 export {
   isCirclePattern,

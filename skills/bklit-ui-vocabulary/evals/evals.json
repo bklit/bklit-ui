@@ -212,6 +212,17 @@
     },
     {
       "id": 18,
+      "prompt": "I saw a donut chart where loads of tiny glowing dots swirl in and then turn into the slices. What is that called and how do I do it?",
+      "expected_output": "Particle reveal. Wrap the chart: <ParticleReveal><PieChart …/></ParticleReveal> (@bklit/particle-reveal). It follows the chart's own enter animation; tune with leadIn, spread, swirl, density. For a line use ParticleLine instead.",
+      "expectations": [
+        "Names the effect a **particle reveal**",
+        "Wraps `PieChart` in `ParticleReveal`, rather than adding it as a child",
+        "Doesn't suggest `ParticleLine` or `ShaderReveal` for the donut"
+      ],
+      "files": []
+    },
+    {
+      "id": 19,
       "prompt": "What's the chart that looks like stained glass, where bigger pieces mean bigger numbers?",
       "expected_output": "Convex treemap, also called a Voronoi treemap: TreemapChart with layout=\"convex\".",
       "files": [],

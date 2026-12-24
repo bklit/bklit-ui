@@ -5,12 +5,19 @@ import { domAnimation, LazyMotion, m, useTransform } from "motion/react";
 import {
   type CSSProperties,
   type ReactNode,
+  type RefObject,
   useCallback,
+  useContext,
   useEffect,
   useRef,
   useState,
 } from "react";
 import { cn } from "@/lib/utils";
+import {
+  type ParticleMarkSpec,
+  ParticleRevealContext,
+  useParticleMark,
+} from "./particle-reveal/context";
 import { useEnterComplete } from "./use-enter-complete";
 import { useMountProgress } from "./use-mount-progress";
 
@@ -167,6 +174,224 @@ function vSegmentPath(
   return `${left} ${right} Z`;
 }
 
+/** Size (relative to the outermost) and opacity of each stacked layer, outermost first. */
+function segmentLayers(layers: number) {
+  return Array.from({ length: layers }, (_, l) => ({
+    scale: 1 - (l / layers) * 0.35,
+    opacity: 0.18 + (l / (layers - 1 || 1)) * 0.65,
+  }));
+}
+
+// ─── Particle reveal ────────────────────────────────────────────────
+
+/** Points the curved edge is sampled at to find where a ray leaves it. */
+const EDGE_SAMPLES = 24;
+
+/**
+ * One edge of the outermost layer, seen from the entry anchor (the middle of
+ * the segment's near side): how far along the flow, and how far out from the
+ * axis. The other edge mirrors it.
+ */
+function createSegmentEdge(
+  halfStart: number,
+  halfEnd: number,
+  length: number,
+  straight: boolean
+) {
+  const steps = straight ? 1 : EDGE_SAMPLES;
+  const along: number[] = [];
+  const half: number[] = [];
+  for (let i = 0; i <= steps; i++) {
+    const t = i / steps;
+    const u = 1 - t;
+    // The same cubic as `hSegmentPath` / `vSegmentPath`.
+    along.push(
+      straight
+        ? t * length
+        : (3 * u * u * t * 0.55 + 3 * u * t * t * 0.45 + t * t * t) * length
+    );
+    half.push(
+      halfStart + (halfEnd - halfStart) * (straight ? t : t * t * (3 * u + t))
+    );
+  }
+  // Steepest ray from the anchor still inside at or beyond each sample.
+  const steepest = half.map((h, i) => h / Math.max(along[i] ?? 0, 1e-6));
+  for (let i = steps - 1; i >= 0; i--) {
+    steepest[i] = Math.max(steepest[i] ?? 0, steepest[i + 1] ?? 0);
+  }
+
+  /** Last sample index for which `inside(index)` holds. It must hold up to some index, then stop. */
+  const lastWhere = (inside: (index: number) => boolean) => {
+    let lo = 0;
+    let hi = steps;
+    while (lo < hi) {
+      const mid = Math.ceil((lo + hi) / 2);
+      if (inside(mid)) {
+        lo = mid;
+      } else {
+        hi = mid - 1;
+      }
+    }
+    return lo;
+  };
+
+  return {
+    /** Smallest entry scale at which the segment, grown from its anchor, covers a point. */
+    progressAt: (a: number, out: number) => {
+      const slope = out / Math.max(a, 1e-6);
+      const i = lastWhere((index) => (steepest[index] ?? 0) >= slope);
+      if (i === steps) {
+        // Leaves through the far side.
+        return a / length;
+      }
+      // Where the ray from the anchor crosses the edge between samples i and i + 1.
+      const a0 = along[i] ?? 0;
+      const h0 = half[i] ?? 0;
+      const da = (along[i + 1] ?? length) - a0;
+      const dh = (half[i + 1] ?? halfEnd) - h0;
+      const reach = a0 * dh - h0 * da;
+      return reach === 0 ? 1 : (a * dh - out * da) / reach;
+    },
+    /** Distance from the axis to the edge at a distance along the flow. */
+    halfAt: (a: number) => {
+      const i = Math.min(
+        lastWhere((index) => (along[index] ?? 0) <= a),
+        steps - 1
+      );
+      const a0 = along[i] ?? 0;
+      const h0 = half[i] ?? 0;
+      const span = (along[i + 1] ?? length) - a0;
+      const t = span > 0 ? Math.min(1, Math.max(0, (a - a0) / span)) : 0;
+      return h0 + ((half[i + 1] ?? halfEnd) - h0) * t;
+    },
+  };
+}
+
+function stopOffset({ offset }: FunnelGradientStop): number {
+  if (typeof offset === "number") {
+    return offset;
+  }
+  return Number.parseFloat(offset) / (offset.endsWith("%") ? 100 : 1);
+}
+
+/** Position of `t` along the gradient, 0–1 over evenly spaced stops. */
+function gradientPosition(offsets: readonly number[], t: number): number {
+  const next = offsets.findIndex((offset) => offset > t);
+  if (next === 0 || offsets.length < 2) {
+    return 0;
+  }
+  if (next === -1) {
+    return 1;
+  }
+  const from = offsets[next - 1] ?? 0;
+  const to = offsets[next] ?? 1;
+  return (next - 1 + (t - from) / (to - from)) / (offsets.length - 1);
+}
+
+interface SegmentParticles {
+  color: string;
+  enterTransition?: Transition;
+  frameRef: RefObject<HTMLDivElement | null>;
+  gradientStops?: FunnelGradientStop[];
+  index: number;
+  layers: number;
+  /** Size along the flow, and across it. */
+  length: number;
+  breadth: number;
+  normEnd: number;
+  normStart: number;
+  orientation: "horizontal" | "vertical";
+  patterned: boolean;
+  staggerDelay: number;
+  straight: boolean;
+}
+
+function segmentParticleSpec({
+  breadth,
+  color,
+  frameRef,
+  gradientStops,
+  layers,
+  length,
+  normEnd,
+  normStart,
+  orientation,
+  patterned,
+  straight,
+}: SegmentParticles): ParticleMarkSpec {
+  const horizontal = orientation === "horizontal";
+  const axis = breadth / 2;
+  const halfStart = normStart * breadth * 0.44;
+  const halfEnd = normEnd * breadth * 0.44;
+  const halfMax = Math.max(halfStart, halfEnd);
+  const edge = createSegmentEdge(halfStart, halfEnd, length, straight);
+
+  // Opacity with the first n + 1 layers stacked up.
+  const stack = segmentLayers(layers);
+  let light = 1;
+  const stacked = stack.map(({ scale, opacity }, l) => {
+    // A pattern leaves about half of the innermost layer open.
+    light *= 1 - opacity * (patterned && l === layers - 1 ? 0.5 : 1);
+    return { scale, opacity: 1 - light };
+  });
+  const innerFirst = [...stacked].reverse();
+  const innermost = innerFirst[0] ?? { scale: 1, opacity: 1 };
+
+  const alongOf = (x: number, y: number) => (horizontal ? x : y);
+  const outOf = (x: number, y: number) => Math.abs((horizontal ? y : x) - axis);
+  /** How far out of the axis a point is, as a share of the outermost layer. */
+  const shareOf = (x: number, y: number) =>
+    outOf(x, y) / Math.max(edge.halfAt(alongOf(x, y)), 1e-6);
+
+  let paint: ParticleMarkSpec["color"] = color;
+  if (gradientStops && gradientStops.length > 1 && !patterned) {
+    // The layers below the gradient show through it in its first colour.
+    const own = (stack.at(-1)?.opacity ?? 1) / innermost.opacity;
+    const offsets = gradientStops.map(stopOffset);
+    paint = {
+      stops: gradientStops.map(
+        (stop) =>
+          `color-mix(in srgb, ${stop.color} ${(own * 100).toFixed(1)}%, ${color})`
+      ),
+      at: (x, y) =>
+        shareOf(x, y) <= innermost.scale
+          ? gradientPosition(offsets, alongOf(x, y) / length)
+          : 0,
+    };
+  }
+
+  const path = horizontal ? hSegmentPath : vSegmentPath;
+  return {
+    frame: frameRef.current,
+    path: path(normStart, normEnd, length, breadth, 1, straight),
+    bounds: horizontal
+      ? [0, axis - halfMax, length, axis + halfMax]
+      : [axis - halfMax, 0, axis + halfMax, length],
+    color: paint,
+    opacity: (x, y) => {
+      const share = shareOf(x, y);
+      return (
+        (innerFirst.find(({ scale }) => share <= scale) ?? stacked[0])
+          ?.opacity ?? 1
+      );
+    },
+    progressAt: (x, y) => edge.progressAt(alongOf(x, y), outOf(x, y)),
+    // Particles come from upstream, over the stages that already formed.
+    flow: { type: "linear", direction: horizontal ? [-1, 0] : [0, -1] },
+  };
+}
+
+/** Forms a segment out of particles first, inside `<ParticleReveal>`. Returns the lead. */
+function useSegmentParticles(segment: SegmentParticles) {
+  return useParticleMark({
+    kind: "funnel",
+    enabled: true,
+    delay: segment.index * segment.staggerDelay,
+    transition: segment.enterTransition,
+    spec: () => segmentParticleSpec(segment),
+  });
+}
+
 // ─── Animated Segment ───────────────────────────────────────────────
 
 function HRing({
@@ -237,28 +462,42 @@ function HSegment({
 }) {
   const patternId = `funnel-h-pattern-${index}`;
   const gradientId = `funnel-h-grad-${index}`;
+  const frameRef = useRef<HTMLDivElement>(null);
+  const particleLead = useSegmentParticles({
+    breadth: fullH,
+    color,
+    enterTransition,
+    frameRef,
+    gradientStops,
+    index,
+    layers,
+    length: segW,
+    normEnd,
+    normStart,
+    orientation: "horizontal",
+    patterned: renderPattern !== undefined,
+    staggerDelay,
+    straight,
+  });
   const mountProgress = useMountProgress(
     enterTransition,
-    index * staggerDelay,
+    index * staggerDelay + particleLead,
     index
   );
   const enterComplete = useEnterComplete(mountProgress);
   const entranceScaleX = useTransform(mountProgress, [0, 1], [0, 1]);
   const entranceScaleY = useTransform(mountProgress, [0, 1], [0, 1]);
 
-  const rings = Array.from({ length: layers }, (_, l) => {
-    const scale = 1 - (l / layers) * 0.35;
-    const opacity = 0.18 + (l / (layers - 1 || 1)) * 0.65;
-    return {
-      d: hSegmentPath(normStart, normEnd, segW, fullH, scale, straight),
-      opacity,
-    };
-  });
+  const rings = segmentLayers(layers).map(({ scale, opacity }) => ({
+    d: hSegmentPath(normStart, normEnd, segW, fullH, scale, straight),
+    opacity,
+  }));
 
   return (
     <m.div
       animate={{ opacity: dimmed ? 0.4 : 1 }}
       className="pointer-events-none relative shrink-0 overflow-visible"
+      ref={frameRef}
       style={{
         width: segW,
         height: fullH,
@@ -448,28 +687,42 @@ function VSegment({
 }) {
   const patternId = `funnel-v-pattern-${index}`;
   const gradientId = `funnel-v-grad-${index}`;
+  const frameRef = useRef<HTMLDivElement>(null);
+  const particleLead = useSegmentParticles({
+    breadth: fullW,
+    color,
+    enterTransition,
+    frameRef,
+    gradientStops,
+    index,
+    layers,
+    length: segH,
+    normEnd,
+    normStart,
+    orientation: "vertical",
+    patterned: renderPattern !== undefined,
+    staggerDelay,
+    straight,
+  });
   const mountProgress = useMountProgress(
     enterTransition,
-    index * staggerDelay,
+    index * staggerDelay + particleLead,
     index
   );
   const enterComplete = useEnterComplete(mountProgress);
   const entranceScaleY = useTransform(mountProgress, [0, 1], [0, 1]);
   const entranceScaleX = useTransform(mountProgress, [0, 1], [0, 1]);
 
-  const rings = Array.from({ length: layers }, (_, l) => {
-    const scale = 1 - (l / layers) * 0.35;
-    const opacity = 0.18 + (l / (layers - 1 || 1)) * 0.65;
-    return {
-      d: vSegmentPath(normStart, normEnd, segH, fullW, scale, straight),
-      opacity,
-    };
-  });
+  const rings = segmentLayers(layers).map(({ scale, opacity }) => ({
+    d: vSegmentPath(normStart, normEnd, segH, fullW, scale, straight),
+    opacity,
+  }));
 
   return (
     <m.div
       animate={{ opacity: dimmed ? 0.4 : 1 }}
       className="pointer-events-none relative shrink-0 overflow-visible"
+      ref={frameRef}
       style={{
         width: fullW,
         height: segH,
@@ -623,6 +876,8 @@ function SegmentLabel({
   align?: "center" | "start" | "end";
 }) {
   const display = stage.displayValue ?? formatValue(stage.value);
+  const particleLead =
+    useContext(ParticleRevealContext)?.leadFor("funnel") ?? 0;
 
   const valueEl = showValues && (
     <span className="whitespace-nowrap font-semibold text-foreground text-sm">
@@ -651,7 +906,7 @@ function SegmentLabel({
         )}
         initial={{ opacity: 0 }}
         transition={{
-          delay: index * staggerDelay + 0.25,
+          delay: index * staggerDelay + 0.25 + particleLead,
           duration: 0.35,
           ease: "easeOut",
         }}
@@ -720,7 +975,7 @@ function SegmentLabel({
         padding: isHorizontal ? "8% 0" : "0 8%",
       }}
       transition={{
-        delay: index * staggerDelay + 0.25,
+        delay: index * staggerDelay + 0.25 + particleLead,
         duration: 0.35,
         ease: "easeOut",
       }}

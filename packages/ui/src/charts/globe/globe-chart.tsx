@@ -660,6 +660,8 @@ export function GlobeChart({
       const visible = intersecting && !document.hidden;
       if (visible !== visibleRef.current) {
         visibleRef.current = visible;
+        // Pauses CSS loops such as the marker pulse, which rAF doesn't drive.
+        el.toggleAttribute("data-offscreen", !visible);
         if (visible) {
           wakeRef.current();
         }

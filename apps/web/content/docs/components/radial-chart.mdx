@@ -3,6 +3,7 @@ title: Radial Chart
 description: "Composable React radial charts: 24-hour clocks, categories and time series around a circle or arc, with bar, dot, ring, line and area layers"
 ---
 
+import { ParticleRevealExample } from "@/components/docs/particle-reveal-demo";
 import {
   RadialChartCustomize,
   RadialChartCustomizePreview,
@@ -676,6 +677,25 @@ Pass a preset id for defaults, or a `RadialDotPattern`:
 | `stroke`      | `string`            | `color`                 | Ring around each dot so patterned dots read as circles; `"none"` hides it |
 | `ringWidth`   | `number`            | `1`                     | Ring width in px                                                           |
 | `units`       | `"dot" \| "chart"`  | `"dot"`                 | Fit the tile to each dot, or one continuous texture across the chart       |
+
+## Particle reveal
+
+Wrap the chart in `ParticleReveal` and its layers form out of particles: `RadialBar`, `RadialRingBar`, `RadialDotBar`, `RadialArea` and `RadialLine`. Each layer keeps its own clockwise stagger. The axis, legend and centre enter as usual.
+
+<ComponentShowcase
+  code={`<ParticleReveal>
+  <RadialChart data={data} series={series}>
+    <RadialAxis />
+    <RadialBar />
+  </RadialChart>
+</ParticleReveal>`}
+  liveChartPreview
+  previewMinHeight={360}
+>
+  <ParticleRevealExample kind="bars" />
+</ComponentShowcase>
+
+See [Particle Reveal](/docs/utility/particle-reveal) for installation and every setting.
 
 ## Hooks
 

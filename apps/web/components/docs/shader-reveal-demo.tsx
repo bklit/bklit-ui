@@ -17,12 +17,12 @@ import type {
   CustomizeValue,
   CustomizeValues,
 } from "@/components/docs/customize/types";
+import { ShaderRevealChart } from "@/components/effects/shader-reveal-chart";
 import {
   SHADER_CHART_KINDS,
   SHADER_EFFECT_PRESETS,
   type ShaderChartKind,
-  ShaderRevealChart,
-} from "@/components/effects/shader-reveal-chart";
+} from "@/components/effects/shader-reveal-options";
 
 type PaletteChoice = "siri" | "aurora" | "ember" | "series";
 

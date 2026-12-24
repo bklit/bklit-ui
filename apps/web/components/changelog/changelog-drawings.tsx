@@ -238,6 +238,45 @@ function Reveal() {
   );
 }
 
+/** A ring that is solid up to its front and still dust past it. */
+function Gather() {
+  const front = 214;
+  const noise = (i: number, salt: number) => {
+    const v = Math.sin(i * 12.9898 + salt * 78.233) * 43_758.5453;
+    return v - Math.floor(v);
+  };
+  /** Dust drifts further out, and gets finer, the longer it has to wait. */
+  const dust = (count: number, salt: number, size: number) =>
+    repeat(count, (i) => {
+      const ahead = i / count;
+      const [x, y] = polar(
+        front + 4 + ahead * 138,
+        112 + noise(i, salt) * 48 + ahead * (noise(i, salt + 1) * 78 - 26)
+      )
+        .split(" ")
+        .map(Number) as [number, number];
+      return dot(x, y, round(size * (1.2 - ahead * 0.6)));
+    });
+  return (
+    <>
+      <Stroke d={dot(280, 220, 112) + dot(280, 220, 160)} tone="guide" />
+      <Dial />
+      <Stroke
+        d={repeat(
+          Math.floor(front / 3),
+          (i) => `M${polar(i * 3 + 1.5, 112)}L${polar(i * 3 + 1.5, 160)}`
+        )}
+        tone="secondary"
+      />
+      <Stroke d={dust(150, 3, 1.8)} tone="secondary" />
+      <Stroke
+        d={`${arc(112, 0, front)}L${polar(front, 160)}${arc(160, 0, front)}M${polar(0, 112)}L${polar(0, 160)}`}
+      />
+      <Stroke d={dust(60, 7, 3)} />
+    </>
+  );
+}
+
 const bayer = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5];
 /** A real 4×4 Bayer threshold, fading from the line to the floor. */
 function Dither() {
@@ -970,6 +1009,7 @@ export const changelogDrawings: Record<
   ComponentType<{ turn?: number }>
 > = {
   "2026-12-24-treemap-chart": Terrain,
+  "2026-12-24-particle-reveal": Gather,
   "2026-12-23-npm-package": Package,
   "2026-12-23-bklit-cli": Command,
   "2026-12-17-globe-chart": Globe,

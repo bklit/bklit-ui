@@ -4,6 +4,7 @@ description: A composable React pie and donut chart with animated slices, hover 
 ---
 
 import { PieChart, PieSlice, PieCenter } from "@bklitui/ui/charts";
+import { ParticleRevealExample } from "@/components/docs/particle-reveal-demo";
 import { PieTicksDemo } from "@/components/docs/pie-chart-demo";
 import {
   PieChartCustomize,
@@ -221,6 +222,29 @@ The pie chart features animations on mount:
 4. **Center Content** - Value animates when switching between slices
 
 All animations use spring physics for natural motion.
+
+## Particle reveal
+
+Wrap the chart in `ParticleReveal` and each slice forms out of particles in its own colour, landing as the slice sweeps open. It works on pies, donuts and `PieTicks`.
+
+<ComponentShowcase
+  code={`<ParticleReveal>
+  <PieChart data={data} innerRadius={70} padAngle={0.02}>
+    {data.map((item, index) => (
+      <PieSlice index={index} key={item.label} />
+    ))}
+    <PieCenter defaultLabel="Visits" suffix="k" />
+  </PieChart>
+</ParticleReveal>`}
+  liveChartPreview
+  previewMinHeight={360}
+>
+  <ParticleRevealExample kind="donut" />
+</ComponentShowcase>
+
+Slices filled with a gradient or pattern use their `color` for the particles.
+
+See [Particle Reveal](/docs/utility/particle-reveal) for installation and every setting.
 
 ## Dependencies
 

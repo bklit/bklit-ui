@@ -294,6 +294,8 @@ Close alternate:
 ### Motion and loading
 
 - **Enter animation** — How marks draw in on mount: grow, fade or reveal. Bklit: on by default; `animationDuration` / `enterTransition` on the root, `Bar animationType="grow" | "fade"`, `animate={false}` per series.
+- **Particle reveal** — A chart forms out of a swarm of small glowing dots that fly in and settle into its shape as it enters. Also called particle assemble, dust or swarm. Bklit: wrap a ring, pie, radial or funnel chart in `ParticleReveal` (`leadIn`, `spread`, `swirl`, `density`); for a line, `ParticleLine`.
+- **Shader reveal** — A band of light rides the edge of the marks as they draw, then glows around the pointer. Bklit: `ChartShaderReveal` on area and line charts, `ShaderReveal` on bar, pie and radar charts.
 - **Stagger** — Each bar or slice starts its animation slightly after the previous one. Bklit: `Bar staggerDelay`, `FunnelChart staggerDelay`.
 - **Spring** — Physics-based easing that settles naturally instead of on a fixed curve. Bklit: `enterTransition={{ type: "spring", stiffness, damping }}`.
 - **Data transition** — Animating from old values to new ones when the data changes. Bklit: built in; `yDomainTween` animates the y axis.
