@@ -258,6 +258,34 @@
       ]
     },
     {
+      "name": "chart-accessibility",
+      "type": "registry:component",
+      "title": "Chart Accessibility",
+      "description": "Gives every chart a name, a summary, a keyboard explorer and its data as a table, for screen readers and agents",
+      "files": [
+        {
+          "path": "src/charts/chart-accessibility.tsx",
+          "type": "registry:component",
+          "target": "components/charts/chart-accessibility.tsx"
+        },
+        {
+          "path": "src/charts/chart-description.ts",
+          "type": "registry:component",
+          "target": "components/charts/chart-description.ts"
+        },
+        {
+          "path": "src/charts/chart-config-context.tsx",
+          "type": "registry:component",
+          "target": "components/charts/chart-config-context.tsx"
+        },
+        {
+          "path": "src/charts/static-chart-preview-context.tsx",
+          "type": "registry:component",
+          "target": "components/charts/static-chart-preview-context.tsx"
+        }
+      ]
+    },
+    {
       "name": "gradients",
       "type": "registry:component",
       "title": "Chart Gradients",
@@ -961,7 +989,8 @@
       "title": "Chart Tooltip",
       "description": "Composable tooltip components for charts",
       "registryDependencies": [
-        "@bklit/chart-context"
+        "@bklit/chart-context",
+        "@bklit/chart-accessibility"
       ],
       "dependencies": [
         "@number-flow/react",
@@ -1277,6 +1306,11 @@
           "path": "src/charts/use-resolved-chart-children.ts",
           "type": "registry:component",
           "target": "components/charts/use-resolved-chart-children.ts"
+        },
+        {
+          "path": "src/charts/chart-pointer.ts",
+          "type": "registry:component",
+          "target": "components/charts/chart-pointer.ts"
         }
       ]
     },
@@ -1487,6 +1521,11 @@
           "path": "src/charts/use-resolved-chart-children.ts",
           "type": "registry:component",
           "target": "components/charts/use-resolved-chart-children.ts"
+        },
+        {
+          "path": "src/charts/bar-chart-description.ts",
+          "type": "registry:component",
+          "target": "components/charts/bar-chart-description.ts"
         }
       ]
     },
@@ -1626,6 +1665,11 @@
           "path": "src/charts/use-resolved-chart-children.ts",
           "type": "registry:component",
           "target": "components/charts/use-resolved-chart-children.ts"
+        },
+        {
+          "path": "src/charts/chart-pointer.ts",
+          "type": "registry:component",
+          "target": "components/charts/chart-pointer.ts"
         }
       ]
     },
@@ -2079,6 +2123,11 @@
           "path": "src/charts/use-resolved-chart-children.ts",
           "type": "registry:component",
           "target": "components/charts/use-resolved-chart-children.ts"
+        },
+        {
+          "path": "src/charts/chart-pointer.ts",
+          "type": "registry:component",
+          "target": "components/charts/chart-pointer.ts"
         }
       ]
     },
@@ -2175,6 +2224,16 @@
           "path": "src/charts/use-resolved-chart-children.ts",
           "type": "registry:component",
           "target": "components/charts/use-resolved-chart-children.ts"
+        },
+        {
+          "path": "src/charts/candlestick-description.ts",
+          "type": "registry:component",
+          "target": "components/charts/candlestick-description.ts"
+        },
+        {
+          "path": "src/charts/chart-pointer.ts",
+          "type": "registry:component",
+          "target": "components/charts/chart-pointer.ts"
         }
       ]
     },
@@ -2185,7 +2244,8 @@
       "description": "A composable pie chart with animations and customizable slices",
       "registryDependencies": [
         "@bklit/chart-animation",
-        "@bklit/chart-parent-size"
+        "@bklit/chart-parent-size",
+        "@bklit/chart-accessibility"
       ],
       "dependencies": [
         "@number-flow/react",
@@ -2272,6 +2332,11 @@
           "path": "src/charts/arc-geometry.ts",
           "type": "registry:component",
           "target": "components/charts/arc-geometry.ts"
+        },
+        {
+          "path": "src/charts/pie-description.ts",
+          "type": "registry:component",
+          "target": "components/charts/pie-description.ts"
         }
       ]
     },
@@ -2282,7 +2347,8 @@
       "description": "A composable radar/spider chart with multiple data series",
       "registryDependencies": [
         "@bklit/chart-animation",
-        "@bklit/chart-parent-size"
+        "@bklit/chart-parent-size",
+        "@bklit/chart-accessibility"
       ],
       "dependencies": [
         "d3-scale",
@@ -2319,6 +2385,11 @@
           "path": "src/charts/radar-labels.tsx",
           "type": "registry:component",
           "target": "components/charts/radar-labels.tsx"
+        },
+        {
+          "path": "src/charts/radar-description.ts",
+          "type": "registry:component",
+          "target": "components/charts/radar-description.ts"
         }
       ]
     },
@@ -2329,7 +2400,8 @@
       "description": "A composable donut/ring chart with progress indicators",
       "registryDependencies": [
         "@bklit/chart-animation",
-        "@bklit/chart-parent-size"
+        "@bklit/chart-parent-size",
+        "@bklit/chart-accessibility"
       ],
       "dependencies": [
         "@number-flow/react",
@@ -2421,6 +2493,11 @@
           "path": "src/charts/particle-reveal/settings.ts",
           "type": "registry:component",
           "target": "components/charts/particle-reveal/settings.ts"
+        },
+        {
+          "path": "src/charts/ring-description.ts",
+          "type": "registry:component",
+          "target": "components/charts/ring-description.ts"
         }
       ]
     },
@@ -2433,7 +2510,8 @@
         "@bklit/chart-animation",
         "@bklit/chart-parent-size",
         "@bklit/patterns",
-        "@bklit/legend"
+        "@bklit/legend",
+        "@bklit/chart-accessibility"
       ],
       "dependencies": [
         "d3-scale",
@@ -2569,7 +2647,8 @@
       "title": "Gauge",
       "description": "Radial or linear gauge — notch, solid or sector arcs with ruler, needle, zones, progress ring, dots and glow",
       "registryDependencies": [
-        "@bklit/chart-parent-size"
+        "@bklit/chart-parent-size",
+        "@bklit/chart-accessibility"
       ],
       "dependencies": [
         "@number-flow/react",
@@ -2636,6 +2715,11 @@
           "path": "src/charts/chart-child-passthrough.ts",
           "type": "registry:component",
           "target": "components/charts/chart-child-passthrough.ts"
+        },
+        {
+          "path": "src/charts/gauge-description.ts",
+          "type": "registry:component",
+          "target": "components/charts/gauge-description.ts"
         }
       ]
     },
@@ -2767,6 +2851,11 @@
           "path": "src/charts/chart-child-passthrough.ts",
           "type": "registry:component",
           "target": "components/charts/chart-child-passthrough.ts"
+        },
+        {
+          "path": "src/charts/heatmap/heatmap-description.ts",
+          "type": "registry:component",
+          "target": "components/charts/heatmap/heatmap-description.ts"
         }
       ]
     },
@@ -2873,6 +2962,16 @@
           "path": "src/charts/chart-child-passthrough.ts",
           "type": "registry:component",
           "target": "components/charts/chart-child-passthrough.ts"
+        },
+        {
+          "path": "src/charts/region-description.ts",
+          "type": "registry:component",
+          "target": "components/charts/region-description.ts"
+        },
+        {
+          "path": "src/charts/choropleth/choropleth-region-pointer.tsx",
+          "type": "registry:component",
+          "target": "components/charts/choropleth/choropleth-region-pointer.tsx"
         }
       ]
     },
@@ -2949,6 +3048,11 @@
           "path": "src/charts/chart-child-passthrough.ts",
           "type": "registry:component",
           "target": "components/charts/chart-child-passthrough.ts"
+        },
+        {
+          "path": "src/charts/region-description.ts",
+          "type": "registry:component",
+          "target": "components/charts/region-description.ts"
         }
       ]
     },
@@ -2959,7 +3063,8 @@
       "description": "An animated funnel chart with multi-layer halo rings, hover interactions, and staggered entrance animations",
       "registryDependencies": [
         "@bklit/chart-animation",
-        "@bklit/chart-utils"
+        "@bklit/chart-utils",
+        "@bklit/chart-accessibility"
       ],
       "dependencies": [
         "motion"
@@ -2979,6 +3084,11 @@
           "path": "src/charts/particle-reveal/settings.ts",
           "type": "registry:component",
           "target": "components/charts/particle-reveal/settings.ts"
+        },
+        {
+          "path": "src/charts/funnel-description.ts",
+          "type": "registry:component",
+          "target": "components/charts/funnel-description.ts"
         }
       ]
     },
@@ -3129,6 +3239,11 @@
           "path": "src/charts/chart-child-passthrough.ts",
           "type": "registry:component",
           "target": "components/charts/chart-child-passthrough.ts"
+        },
+        {
+          "path": "src/charts/gantt/gantt-description.ts",
+          "type": "registry:component",
+          "target": "components/charts/gantt/gantt-description.ts"
         }
       ]
     },
@@ -3187,6 +3302,11 @@
           "path": "src/charts/sankey/index.ts",
           "type": "registry:component",
           "target": "components/charts/sankey/index.ts"
+        },
+        {
+          "path": "src/charts/sankey/sankey-description.ts",
+          "type": "registry:component",
+          "target": "components/charts/sankey/sankey-description.ts"
         }
       ]
     },
@@ -3196,7 +3316,8 @@
       "title": "Sunburst Chart",
       "description": "A composable hierarchical sunburst chart with drill-down zoom and animated segments",
       "registryDependencies": [
-        "@bklit/chart-animation"
+        "@bklit/chart-animation",
+        "@bklit/chart-accessibility"
       ],
       "dependencies": [
         "motion"
@@ -3256,6 +3377,11 @@
           "path": "src/charts/chart-child-passthrough.ts",
           "type": "registry:component",
           "target": "components/charts/chart-child-passthrough.ts"
+        },
+        {
+          "path": "src/charts/hierarchy-description.ts",
+          "type": "registry:component",
+          "target": "components/charts/hierarchy-description.ts"
         }
       ]
     },
@@ -3400,6 +3526,11 @@
           "path": "src/charts/use-hydrated-reduced-motion.ts",
           "type": "registry:component",
           "target": "components/charts/use-hydrated-reduced-motion.ts"
+        },
+        {
+          "path": "src/charts/hierarchy-description.ts",
+          "type": "registry:component",
+          "target": "components/charts/hierarchy-description.ts"
         }
       ]
     },
@@ -3410,7 +3541,8 @@
       "description": "Tiny inline line, area, and bar charts for tables, KPI cards, and dense dashboards, with hover sync and a shared resize observer",
       "registryDependencies": [
         "@bklit/chart-context",
-        "@bklit/chart-animation"
+        "@bklit/chart-animation",
+        "@bklit/chart-accessibility"
       ],
       "dependencies": [
         "d3-shape",

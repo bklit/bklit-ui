@@ -270,7 +270,7 @@ What changed and why:
 | `<ChartTooltipContent indicator="line" />` | no equivalent — rows show a dot |
 | `<ChartTooltipContent nameKey="browser" />` (pie) | `PieCenter` shows the hovered slice label/value |
 | `ChartConfig` with `icon` | Render icons in `content` or next to `LegendLabel` yourself |
-| Bar chart `accessibilityLayer` | drop |
+| `accessibilityLayer` | drop: every Bklit chart has keyboard steps, a summary and a data table by default. Pass `accessibility={{ label }}` to name it |
 | `<Bar dataKey fill="var(--color-desktop)" radius={8} />` | `<Bar dataKey fill="var(--chart-1)" lineCap={8} />` |
 | `<Pie data dataKey="visitors" nameKey="browser" />` with `fill` per row (`"var(--color-chrome)"`) | `PieChart data={rows.map(r => ({ label: config[r.browser].label, value: r.visitors, color: config[r.browser].color }))}` |
 | Radial "Shape"/"Text" examples using `PolarRadiusAxis` + `Label` | `RingChart` + `RingCenter`, or `Gauge` for one value |

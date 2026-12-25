@@ -150,7 +150,7 @@ const BarValueXAxis = memo(function BarValueXAxis({
   );
 
   return createPortal(
-    <div className="pointer-events-none absolute inset-0">
+    <div aria-hidden="true" className="pointer-events-none absolute inset-0">
       <AnimatePresence initial={false}>
         {ticks.map((value) => {
           const x = scale(value);
@@ -287,7 +287,7 @@ const BarXAxisInner = memo(function BarXAxisInner({
   const crosshairX = tooltipData ? tooltipData.x + margin.left : null;
 
   return createPortal(
-    <div className="pointer-events-none absolute inset-0">
+    <div aria-hidden="true" className="pointer-events-none absolute inset-0">
       {labelsToShow.map((item) => (
         <BarXAxisLabel
           crosshairX={crosshairX}

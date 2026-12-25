@@ -15,6 +15,8 @@ import { CandlestickChartDataUpdateDemo } from "@/components/docs/candlestick-ch
 
 Use the Bklit UI candlestick chart to plot open, high, low and close prices for stocks, crypto or any trading data. It shares its time axis, tooltip and grid with the line and area charts, so you can combine it with them in a composed chart. See the [candlestick chart examples](/charts/candlestick-chart) for gradients and pattern fills.
 
+It's readable by screen readers and AI agents as well as people, with no setup. See [Accessibility](#accessibility).
+
 ## When to use a candlestick chart
 
 Use candles when the range inside each period matters, not only where it ended. The body spans open to close and the wick spans low to high.
@@ -174,7 +176,26 @@ Dragging a finger across the plot moves the tooltip. The plot turns off the brow
 
 ## Accessibility
 
-Candles are drawn in an SVG with `aria-hidden="true"`. Axis labels are HTML text, but no price is available to a screen reader, and the tooltip works only with a mouse or touch. Give the latest price and change in text, and offer the data as a table.
+The candlestick chart is made for everyone who reads it: people looking at it, people using a screen reader, and AI agents reading the page. This is on by default and changes nothing in the drawing.
+
+- **Summary.** A name and a short description, written from your data: "Opened at $181.46, closed at $194.83. High $203.44 (Dec 18, 2026), low $173.16 (Dec 2, 2026)."
+- **Keyboard.** Tab to the chart, then use the arrow keys to move through the candles. The hover follows along, and each stop is read out: "Dec 2, 2026: Open $176.51, High $180.21, Low $173.16, Close $176.70"
+- **Data table.** A real HTML table, hidden from view, with the open, high, low and close of every candle. It is part of the server-rendered page, so agents and crawlers get the numbers without reading pixels.
+
+Name the chart, and show the table to everyone if you like, with the `accessibility` prop:
+
+```tsx
+<CandlestickChart
+  accessibility={{
+    label: "ACME daily price",
+    formatValue: (value) => `$${value.toFixed(2)}`,
+    table: "toggle",
+  }}
+  data={data}
+>
+```
+
+See [Accessible charts](/docs/accessibility) for every option.
 
 Up and down differ only by color, and the default green and red are hard to separate for many color-blind readers. Set `positiveFill` and `negativeFill` to a light and a dark color, or put a pattern on one direction with `bodyPatternNegative`. With `prefers-reduced-motion`, data updates snap instead of morphing.
 

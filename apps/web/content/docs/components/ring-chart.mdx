@@ -17,6 +17,8 @@ import { RingChartDataUpdateDemo } from "@/components/docs/polar-data-update-dem
 
 Use the Bklit UI ring chart to show progress towards several goals at once, each as its own concentric ring, like an activity tracker.
 
+It's readable by screen readers and AI agents as well as people, with no setup. See [Accessibility](#accessibility).
+
 ## Installation
 
 <InstallationTabs name="ring-chart" dependencies={["@number-flow/react", "d3-shape", "motion"]} />
@@ -67,6 +69,7 @@ The root component that provides context to all children.
 | `hoveredIndex` | `number \| null` | - | Controlled hover state |
 | `onHoverChange` | `(index: number \| null) => void` | - | Hover state callback |
 | `className` | `string` | `""` | Additional CSS class |
+| `accessibility` | `boolean \| ChartAccessibilityOptions` | `true` | Name, summary, keyboard steps and data table for screen readers and agents. See [Accessibility](#accessibility) |
 
 ### Ring
 
@@ -222,6 +225,28 @@ const fills = rings.map((r, i) => ({ ...r, fill: `url(#ring-dither-${i})` }));
   ))}
 </RingChart>
 ```
+
+## Accessibility
+
+The ring chart is made for everyone who reads it: people looking at it, people using a screen reader, and AI agents reading the page. This is on by default and changes nothing in the drawing.
+
+- **Summary.** A name and a short description, written from your data: "Ring chart with 3 rings. Installs 78%, Stars 92%, and Articles 25%."
+- **Keyboard.** Tab to the chart, then use the arrow keys to move through the rings. The hover follows along, and each stop is read out: "Stars: Now 460, Out of 500, Progress 92%"
+- **Data table.** A real HTML table, hidden from view, with every ring with its value, its maximum and its progress. It is part of the server-rendered page, so agents and crawlers get the numbers without reading pixels.
+
+Name the chart, and show the table to everyone if you like, with the `accessibility` prop:
+
+```tsx
+<RingChart
+  accessibility={{
+    label: "Goals this month",
+    table: "toggle",
+  }}
+  data={data}
+>
+```
+
+See [Accessible charts](/docs/accessibility) for every option.
 
 ## Theming
 

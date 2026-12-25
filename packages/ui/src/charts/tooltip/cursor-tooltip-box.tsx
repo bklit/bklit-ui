@@ -174,6 +174,26 @@ export function CursorTooltipBox({
   );
 }
 
+/**
+ * Puts the panel at a spot in the chart without a pointer. The event doesn't
+ * bubble, so only the panel's own listener on the container hears it.
+ */
+export function moveCursorTooltip(
+  container: HTMLElement | null,
+  x: number,
+  y: number
+) {
+  const box = container?.getBoundingClientRect();
+  if (box) {
+    container?.dispatchEvent(
+      new PointerEvent("pointermove", {
+        clientX: box.left + x,
+        clientY: box.top + y,
+      })
+    );
+  }
+}
+
 function CursorTooltipPanel({
   container,
   x,
@@ -209,6 +229,7 @@ function CursorTooltipPanel({
   return createPortal(
     <m.div
       animate={{ opacity: 1 }}
+      aria-hidden="true"
       className={cn(
         "pointer-events-none absolute top-0 left-0 z-50",
         className

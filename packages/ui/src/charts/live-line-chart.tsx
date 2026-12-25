@@ -18,6 +18,11 @@ import {
 } from "react";
 import { cn } from "@/lib/utils";
 import {
+  type ChartAccessibilityProps,
+  useChartAccessibility,
+  useChartPointAt,
+} from "./chart-accessibility";
+import {
   isClipExcludedComponent,
   isUnderlayComponent,
 } from "./chart-child-passthrough";
@@ -29,6 +34,12 @@ import {
   type TooltipData,
   useStableMargin,
 } from "./chart-context";
+import {
+  type ChartRow,
+  type ChartText,
+  describeSeries,
+  seriesColumns,
+} from "./chart-description";
 import { hmsTimeFmt, lazyLabels } from "./chart-formatters";
 import { ParentSize } from "./chart-parent-size";
 import { DEFAULT_CHART_LIFECYCLE } from "./chart-phase";
@@ -47,7 +58,7 @@ export interface LiveLinePoint {
   value: number;
 }
 
-export interface LiveLineChartProps {
+export interface LiveLineChartProps extends ChartAccessibilityProps {
   /** Streaming data — array of { time: unixSeconds, value } */
   data: LiveLinePoint[];
   /** Latest value (smoothly interpolated to) */
@@ -243,6 +254,17 @@ function liveTooltipKey(
   return `${Math.round(tooltip.x)}:${Math.round(tooltip.yPositions[dataKey] ?? 0)}`;
 }
 
+/** Rounded up: a hair to the left would read the second before. */
+function xAtTime(
+  time: number,
+  domainEndMs: number,
+  windowMs: number,
+  innerWidth: number
+) {
+  const share = 1 - (domainEndMs - time * 1000) / windowMs;
+  return Math.max(0, Math.min(innerWidth, Math.ceil(share * innerWidth)));
+}
+
 function resolveLiveTooltip(
   cursorX: number | null,
   innerWidth: number,
@@ -314,6 +336,8 @@ interface InnerProps {
   width: number;
   height: number;
   containerRef: React.RefObject<HTMLDivElement | null>;
+  /** Time held under the crosshair by the keyboard, in seconds. */
+  heldTimeRef: React.RefObject<number | null>;
   children: ReactNode;
 }
 
@@ -343,6 +367,7 @@ const LiveLineChartCore = memo(function LiveLineChartCore({
   width,
   height,
   containerRef,
+  heldTimeRef,
   children,
 }: InnerProps) {
   const windowMs = windowSecs * 1000;
@@ -410,8 +435,11 @@ const LiveLineChartCore = memo(function LiveLineChartCore({
       );
       animRef.current = next;
 
+      const heldTime = heldTimeRef.current;
       const nextTooltip = resolveLiveTooltip(
-        cursorXRef.current,
+        heldTime === null
+          ? cursorXRef.current
+          : xAtTime(heldTime, next.now + leadingMs, windowMs, innerWidth),
         innerWidth,
         innerHeight,
         next,
@@ -664,6 +692,28 @@ const LiveLineChartCore = memo(function LiveLineChartCore({
 // Public component
 // ---------------------------------------------------------------------------
 
+const LIVE_TABLE_MS = 10_000;
+
+/** `data` as it was at the last tick: a table that never rests can't be read. */
+function useSampled(data: LiveLinePoint[], everyMs: number) {
+  const [sampled, setSampled] = useState(data);
+  const latestRef = useRef(data);
+  useEffect(() => {
+    latestRef.current = data;
+  }, [data]);
+  const isEmpty = sampled.length === 0 && data.length === 0;
+  useEffect(() => {
+    if (isEmpty) {
+      return;
+    }
+    const sample = () => setSampled(latestRef.current);
+    sample();
+    const id = setInterval(sample, everyMs);
+    return () => clearInterval(id);
+  }, [everyMs, isEmpty]);
+  return sampled;
+}
+
 export function LiveLineChart({
   data,
   value,
@@ -676,6 +726,7 @@ export function LiveLineChart({
   margin: marginProp,
   paused = false,
   children: childrenProp,
+  accessibility,
   className,
   style,
 }: LiveLineChartProps) {
@@ -683,10 +734,62 @@ export function LiveLineChart({
   const containerRef = useRef<HTMLDivElement>(null);
   const margin = useStableMargin({ ...DEFAULT_MARGIN, ...marginProp });
 
+  const [held, setHeld] = useState<LiveLinePoint[] | null>(null);
+  const sampled = useSampled(data, LIVE_TABLE_MS);
+  const points = useMemo(() => {
+    const source = held ?? sampled;
+    const end = source.at(-1)?.time ?? 0;
+    return source.filter(({ time }) => time > end - windowSecs + 1);
+  }, [held, sampled, windowSecs]);
+  const describe = useCallback(
+    (text: ChartText) => {
+      const clock = new Intl.DateTimeFormat("en-US", {
+        hour: "2-digit",
+        hourCycle: "h23",
+        minute: "2-digit",
+        second: "2-digit",
+        timeZone: text.timeZone,
+      });
+      const [column] = seriesColumns([dataKey], text.names);
+      return {
+        ...describeSeries({
+          ...text,
+          kind: "Live line chart",
+          data: points as unknown as ChartRow[],
+          rowKey: "time",
+          columns: [{ key: "value", label: column?.label ?? dataKey }],
+          formatRow:
+            text.formatRow ??
+            ((time) => clock.format(new Date(Number(time) * 1000))),
+        }),
+        note: "Updated every 10 seconds. The chart pauses while you step through it.",
+      };
+    },
+    [dataKey, points]
+  );
+  const a11y = useChartAccessibility({
+    accessibility,
+    describe,
+    onFocusChange: (isFocused) => setHeld(isFocused ? data : null),
+    startsAtEnd: true,
+  });
+  const heldTimeRef = useRef<number | null>(null);
+  useChartPointAt(
+    a11y.pointAtRef,
+    useCallback(
+      (index) => {
+        heldTimeRef.current =
+          index === null ? null : (points[index]?.time ?? null);
+      },
+      [points]
+    )
+  );
+
   return (
     <LazyMotion features={domAnimation}>
       <div
         className={cn("relative w-full", className)}
+        {...a11y.rootProps}
         ref={containerRef}
         style={{ height: 300, touchAction: "none", ...style }}
       >
@@ -694,16 +797,17 @@ export function LiveLineChart({
           {({ width, height }) => (
             <LiveLineChartInner
               containerRef={containerRef}
-              data={data}
+              data={held ?? data}
               dataKey={dataKey}
               exaggerate={exaggerate}
               height={height}
+              heldTimeRef={heldTimeRef}
               lerpSpeed={lerpSpeed}
               margin={margin}
               nowOffsetUnits={nowOffsetUnits}
               numXTicks={numXTicks}
-              paused={paused}
-              value={value}
+              paused={paused || held !== null}
+              value={held?.at(-1)?.value ?? value}
               width={width}
               windowSecs={windowSecs}
             >
@@ -711,7 +815,9 @@ export function LiveLineChart({
             </LiveLineChartInner>
           )}
         </ParentSize>
+        {a11y.layer}
       </div>
+      {a11y.table}
     </LazyMotion>
   );
 }

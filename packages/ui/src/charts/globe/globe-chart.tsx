@@ -26,7 +26,15 @@ import React, {
   useSyncExternalStore,
 } from "react";
 import { cn } from "@/lib/utils";
+import {
+  type ChartAccessibilityProps,
+  useChartAccessibility,
+  useChartPointAt,
+} from "../chart-accessibility";
+import type { ChartText } from "../chart-description";
 import { useElementSize } from "../chart-parent-size";
+import { describeRegions, readRegions } from "../region-description";
+import { moveCursorTooltip } from "../tooltip/cursor-tooltip-box";
 import { useResolvedChartChildren } from "../use-resolved-chart-children";
 import {
   type GlobeApi,
@@ -68,7 +76,7 @@ export interface GlobeTransition {
   ease?: readonly [number, number, number, number];
 }
 
-export interface GlobeChartProps {
+export interface GlobeChartProps extends ChartAccessibilityProps {
   /**
    * GeoJSON FeatureCollection (e.g. countries from TopoJSON). Features with
    * `properties: null` are fine; layers receive them with `properties: {}`.
@@ -332,7 +340,8 @@ export function GlobeChart({
   zoomEnabled = false,
   zoomMin: zoomMinProp = 1,
   zoomMax: zoomMaxProp = 8,
-  ariaLabel = "World map",
+  ariaLabel,
+  accessibility,
   className,
   children: childrenProp,
 }: GlobeChartProps) {
@@ -1035,6 +1044,40 @@ export function GlobeChart({
     }
   }, []);
 
+  const map = useMemo(
+    () => readRegions(data.features, children, "GlobeTooltip"),
+    [children, data]
+  );
+  const describe = useCallback(
+    (text: ChartText) => describeRegions("Globe", map, text),
+    [map]
+  );
+  const a11y = useChartAccessibility({
+    accessibility,
+    describe,
+    formatValue: map.reader.formatValue,
+    label: ariaLabel,
+  });
+  useChartPointAt(
+    a11y.pointAtRef,
+    useCallback(
+      (index) => {
+        const region = index === null ? undefined : map.regions[index];
+        if (!region) {
+          updateHover(NO_HOVER);
+          resetZoom();
+          return;
+        }
+        focusFeature(region.featureIndex);
+        // Where the flight will leave the region.
+        const { height: h, width: w } = sizeRef.current;
+        moveCursorTooltip(containerRef.current, w / 2, h / 2);
+        updateHover({ featureIndex: region.featureIndex, markerKey: null });
+      },
+      [focusFeature, map, resetZoom, updateHover]
+    )
+  );
+
   const onPointerDown = (event: ReactPointerEvent<HTMLDivElement>) => {
     const target = event.target;
     if (!isStagePress(event, svgRef.current)) {
@@ -1304,6 +1347,7 @@ export function GlobeChart({
                 "relative w-full select-none overflow-hidden",
                 className
               )}
+              {...a11y.rootProps}
               data-slot="globe-chart"
               onPointerCancel={(event) => endPointer(event, true)}
               onPointerDown={onPointerDown}
@@ -1324,7 +1368,8 @@ export function GlobeChart({
               {width > 0 && height > 0 && (
                 <>
                   <svg
-                    aria-label={ariaLabel}
+                    aria-hidden={a11y.isOn}
+                    aria-label={ariaLabel ?? "World map"}
                     className="absolute inset-0 size-full"
                     height={height}
                     ref={svgRef}
@@ -1342,7 +1387,9 @@ export function GlobeChart({
                   {overlay}
                 </>
               )}
+              {a11y.layer}
             </div>
+            {a11y.table}
           </GlobeInteractionContext.Provider>
         </GlobeApiContext.Provider>
       </GlobeFrameStoreContext.Provider>

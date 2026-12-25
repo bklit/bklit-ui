@@ -65,6 +65,8 @@ export function GanttToday({
       ? "previous week"
       : fmtMonth.format(new Date(today.getFullYear(), today.getMonth() - 1, 1));
 
+  const text = showDate ? `${label} · ${fmtDay.format(today)}` : label;
+
   return (
     <>
       {regions.overlay
@@ -86,8 +88,8 @@ export function GanttToday({
         // click does; no aria-pressed, which would read "hide …, pressed".
         aria-label={
           panned
-            ? `${label}, back to today`
-            : `${label}, ${revealed ? "hide" : "show"} ${revealLabel}`
+            ? `${text}, back to today`
+            : `${text}, ${revealed ? "hide" : "show"} ${revealLabel}`
         }
         className={cn(
           "group absolute bottom-2 z-10 flex h-6 cursor-pointer touch-manipulation items-center rounded-full border pr-2.5 pl-1.5 font-medium text-[12px] tabular-nums outline-none transition-[scale] duration-150 ease-out before:absolute before:-inset-2 focus-visible:outline-2 focus-visible:outline-foreground/40 focus-visible:outline-offset-2 active:scale-[0.96]",

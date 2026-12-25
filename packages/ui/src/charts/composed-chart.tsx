@@ -17,6 +17,10 @@ import {
 import { cn } from "@/lib/utils";
 import { Area, type AreaProps } from "./area";
 import { Candlestick, type CandlestickProps } from "./candlestick";
+import {
+  type ChartAccessibilityProps,
+  useChartAccessibility,
+} from "./chart-accessibility";
 import { resolveChartChildElement } from "./chart-child-passthrough";
 import {
   defaultScatterColors,
@@ -25,6 +29,7 @@ import {
   useStableMargin,
 } from "./chart-context";
 import { useChartDataOverride } from "./chart-data-override";
+import { type ChartText, describeAxisChart } from "./chart-description";
 import { ChartLoadingLabel } from "./chart-loading-label";
 import { ParentSize } from "./chart-parent-size";
 import {
@@ -53,7 +58,7 @@ import {
   type YDomainOverride,
 } from "./y-domain-utils";
 
-export interface ComposedChartProps {
+export interface ComposedChartProps extends ChartAccessibilityProps {
   /** Data array — each row typically has a date and multiple numeric series */
   data: Record<string, unknown>[];
   /** Key for the x-axis (time). Default: "date" */
@@ -344,6 +349,7 @@ export function ComposedChart({
   className = "",
   style,
   children: childrenProp,
+  accessibility,
   barSize,
   maxBarSize,
   barGap = 4,
@@ -409,10 +415,33 @@ export function ComposedChart({
         chartPhase === "revealingLoading")
   );
 
+  const describe = useCallback(
+    (text: ChartText) => {
+      // Only candles add extra keys, and their row is all four prices.
+      const candleKeys = Object.values(extraDomainKeysByAxis).flat();
+      return describeAxisChart(
+        {
+          data,
+          kind: "Combined chart",
+          lines: [...candleKeys.map((dataKey) => ({ dataKey })), ...lines],
+          xDataKey,
+        },
+        text
+      );
+    },
+    [data, extraDomainKeysByAxis, lines, xDataKey]
+  );
+  const a11y = useChartAccessibility({
+    accessibility,
+    describe,
+    isLoading: status === "loading",
+  });
+
   return (
     <LazyMotion features={domAnimation}>
       <div
         className={cn("relative w-full", className)}
+        {...a11y.rootProps}
         ref={containerRef}
         style={{
           ...(aspectRatio ? { aspectRatio } : undefined),
@@ -452,6 +481,7 @@ export function ComposedChart({
                 loadingLabel={loadingLabel}
                 margin={margin}
                 onPhaseChange={handlePhaseChange}
+                pointAtRef={a11y.pointAtRef}
                 revealSignature={revealSignature}
                 tweenYDomainOnXDomainChange={tweenYDomainOnXDomainChange}
                 width={width}
@@ -474,7 +504,9 @@ export function ComposedChart({
             text={loadingLabel}
           />
         ) : null}
+        {a11y.layer}
       </div>
+      {a11y.table}
     </LazyMotion>
   );
 }

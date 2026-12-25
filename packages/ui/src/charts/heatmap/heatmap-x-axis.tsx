@@ -62,6 +62,7 @@ export const HeatmapXAxis = memo(function HeatmapXAxis({
   return createPortal(
     labels.map((tick) => (
       <div
+        aria-hidden="true"
         className="pointer-events-none absolute"
         key={tick.key}
         style={{

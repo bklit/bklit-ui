@@ -8,9 +8,14 @@ import {
   type Transition,
   useReducedMotion,
 } from "motion/react";
-import { type ReactNode, useId, useMemo, useRef } from "react";
+import { type ReactNode, useCallback, useId, useMemo, useRef } from "react";
 import { cn } from "@/lib/utils";
+import {
+  type ChartAccessibilityProps,
+  useChartAccessibility,
+} from "./chart-accessibility";
 import { useChartDataOverride } from "./chart-data-override";
+import type { ChartText } from "./chart-description";
 import { ParentSize } from "./chart-parent-size";
 import {
   type ChartStatFlowFormat,
@@ -41,6 +46,7 @@ import {
   ZONE_BAND_WIDTH,
   zoneColorAt,
 } from "./gauge-arc-layers";
+import { describeGauge } from "./gauge-description";
 import {
   clamp01,
   DEFAULT_GAUGE_SWEEP_TRANSITION,
@@ -103,7 +109,7 @@ const FILL_ENTER_DELAY = 0.12;
 
 export type GaugeOrientation = "arc" | "linear";
 
-export interface GaugeProps {
+export interface GaugeProps extends ChartAccessibilityProps {
   /** Arc (default) or horizontal linear notch track */
   orientation?: GaugeOrientation;
   /** Fill level 0–100 */
@@ -183,7 +189,10 @@ export interface GaugeProps {
   geometryScrubbing?: boolean;
 }
 
-interface GaugeInnerProps extends Omit<GaugeProps, "className" | "minWidth"> {
+interface GaugeInnerProps
+  extends Omit<GaugeProps, "accessibility" | "className" | "minWidth"> {
+  /** The reading is in the text beside the drawing. */
+  isDescribed: boolean;
   width: number;
   height: number;
 }
@@ -1147,9 +1156,17 @@ function GaugeLinearInner(props: GaugeInnerProps) {
 
 function GaugeInner(props: GaugeInnerProps) {
   if (props.orientation === "linear") {
-    return <GaugeLinearInner {...props} />;
+    return (
+      <div aria-hidden={props.isDescribed} className="contents">
+        <GaugeLinearInner {...props} />
+      </div>
+    );
   }
-  return <GaugeArcInner {...props} />;
+  return (
+    <div aria-hidden={props.isDescribed} className="contents">
+      <GaugeArcInner {...props} />
+    </div>
+  );
 }
 
 export function Gauge({
@@ -1162,6 +1179,7 @@ export function Gauge({
   value: valueProp,
   centerValue: centerValueProp,
   zones: zonesProp,
+  accessibility,
   ...gaugeProps
 }: GaugeProps) {
   const { value, centerValue, zones } = useChartDataOverride("Gauge", {
@@ -1169,7 +1187,38 @@ export function Gauge({
     centerValue: centerValueProp,
     zones: zonesProp,
   });
-  const props = { ...gaugeProps, value, centerValue, zones };
+  const {
+    defaultLabel,
+    formatOptions = defaultChartStatFlowFormat,
+    prefix = "",
+    suffix = "",
+  } = gaugeProps;
+  const formatValue = useCallback(
+    (reading: number) =>
+      `${prefix}${new Intl.NumberFormat("en-US", formatOptions).format(reading)}${suffix}`,
+    [formatOptions, prefix, suffix]
+  );
+  const describe = useCallback(
+    (text: ChartText) =>
+      describeGauge(
+        { formatted: text.formatValue(centerValue ?? value), value, zones },
+        { ...text, valueLabel: text.valueLabel ?? defaultLabel }
+      ),
+    [centerValue, defaultLabel, value, zones]
+  );
+  const a11y = useChartAccessibility({
+    accessibility,
+    describe,
+    formatValue,
+    isStill: true,
+  });
+  const props = {
+    ...gaugeProps,
+    value,
+    centerValue,
+    zones,
+    isDescribed: a11y.isOn,
+  };
   const isLinear = orientation === "linear";
   const resolvedMinWidth = minWidth ?? (isLinear ? 200 : 300);
   const resolvedLinearHeight = linearHeight ?? DEFAULT_LINEAR_GAUGE_HEIGHT;
@@ -1181,6 +1230,7 @@ export function Gauge({
           <div
             className={cn("relative w-full max-w-full", className)}
             style={{ width: widthProp }}
+            {...a11y.rootProps}
           >
             <GaugeInner
               height={heightProp ?? resolvedLinearHeight}
@@ -1188,14 +1238,19 @@ export function Gauge({
               width={widthProp}
               {...props}
             />
+            {a11y.layer}
           </div>
+          {a11y.table}
         </LazyMotion>
       );
     }
 
     return (
       <LazyMotion features={domAnimation}>
-        <div className={cn("relative w-full min-w-0 max-w-full", className)}>
+        <div
+          className={cn("relative w-full min-w-0 max-w-full", className)}
+          {...a11y.rootProps}
+        >
           {/* Explicit height: visx 4's <ParentSize> renders children absolutely,
             so a content-sized wrapper would collapse to zero height. */}
           <div
@@ -1215,7 +1270,9 @@ export function Gauge({
               }
             </ParentSize>
           </div>
+          {a11y.layer}
         </div>
+        {a11y.table}
       </LazyMotion>
     );
   }
@@ -1223,14 +1280,19 @@ export function Gauge({
   if (widthProp != null && heightProp != null) {
     return (
       <LazyMotion features={domAnimation}>
-        <div className={cn("relative inline-flex max-w-full", className)}>
+        <div
+          className={cn("relative inline-flex max-w-full", className)}
+          {...a11y.rootProps}
+        >
           <GaugeInner
             height={heightProp}
             orientation="arc"
             width={widthProp}
             {...props}
           />
+          {a11y.layer}
         </div>
+        {a11y.table}
       </LazyMotion>
     );
   }
@@ -1239,6 +1301,7 @@ export function Gauge({
     <LazyMotion features={domAnimation}>
       <div
         className={cn("relative w-full max-w-full", className)}
+        {...a11y.rootProps}
         style={{ minWidth: resolvedMinWidth }}
       >
         <div className="mx-auto aspect-[21/16] w-full max-w-[560px]">
@@ -1255,7 +1318,9 @@ export function Gauge({
             }
           </ParentSize>
         </div>
+        {a11y.layer}
       </div>
+      {a11y.table}
     </LazyMotion>
   );
 }

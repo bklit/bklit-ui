@@ -24,7 +24,17 @@ import {
   useState,
 } from "react";
 import { cn } from "@/lib/utils";
+import {
+  type ChartAccessibilityProps,
+  useChartAccessibility,
+  useChartPointAt,
+} from "./chart-accessibility";
 import { useChartDataOverride } from "./chart-data-override";
+import {
+  type ChartText,
+  describeSeries,
+  humanizeKey,
+} from "./chart-description";
 import { useElementSize } from "./chart-parent-size";
 import {
   cartesianToAngle,
@@ -194,7 +204,7 @@ export interface RadialChartContextValue {
   ringBand: (index: number) => RadialRingBand;
 }
 
-export interface RadialChartProps {
+export interface RadialChartProps extends ChartAccessibilityProps {
   /** One datum per angular bin, clockwise from the start angle (e.g. 96 × 15 min) */
   data: Record<string, unknown>[];
   /** Datum key with the bin label / category / time. Default: "time" */
@@ -656,6 +666,7 @@ export function RadialChart({
   maxWidth = 640,
   className,
   children: childrenProp,
+  accessibility,
 }: RadialChartProps) {
   const children = useResolvedChartChildren(childrenProp);
   const { data } = useChartDataOverride("RadialChart", {
@@ -716,6 +727,22 @@ export function RadialChart({
     },
     [isControlled, onHoverChange]
   );
+  const describe = useCallback(
+    (text: ChartText) =>
+      describeSeries({
+        ...text,
+        kind: "Radial chart",
+        data,
+        rowKey: text.rowKey ?? xDataKey,
+        columns: series.map(({ dataKey, label }) => ({
+          key: dataKey,
+          label: text.names?.[dataKey] ?? label ?? humanizeKey(dataKey),
+        })),
+      }),
+    [data, series, xDataKey]
+  );
+  const a11y = useChartAccessibility({ accessibility, describe });
+  useChartPointAt(a11y.pointAtRef, setHoveredIndex);
   const [hoveredSeries, setHoveredSeries] = useState<number | null>(null);
 
   // Data -------------------------------------------------------------------
@@ -1056,6 +1083,7 @@ export function RadialChart({
       <RadialChartContext.Provider value={contextValue}>
         <div
           className={cn("mx-auto flex w-full flex-col items-center", className)}
+          {...a11y.rootProps}
           style={{ maxWidth }}
         >
           <div
@@ -1103,9 +1131,11 @@ export function RadialChart({
                 ) : null}
               </>
             ) : null}
+            {a11y.layer}
           </div>
           {belowChildren}
         </div>
+        {a11y.table}
       </RadialChartContext.Provider>
     </LazyMotion>
   );

@@ -15,6 +15,8 @@ import {
 
 Use the Bklit UI funnel chart to show how users drop off between the steps of a conversion flow, such as visits, sign-ups and purchases. Each stage animates in and highlights on hover. For vertical layouts, per-segment colors and patterns, see the [funnel chart examples](/charts/funnel-chart).
 
+It's readable by screen readers and AI agents as well as people, with no setup. See [Accessibility](#accessibility).
+
 ## When to use a funnel chart
 
 A funnel works when every user passes through the same steps in the same order, and each step is a subset of the one before it. Three to six steps read best.
@@ -171,9 +173,28 @@ See [Particle Reveal](/docs/utility/particle-reveal) for installation and every 
 
 ## Accessibility
 
-The segments are SVG hidden from assistive technology. The stage names, values and percentages are HTML text in stage order, so a screen reader can read them, but nothing ties each group together or names the chart. Add a heading, and a table like the one above if people need the exact figures.
+The funnel chart is made for everyone who reads it: people looking at it, people using a screen reader, and AI agents reading the page. This is on by default and changes nothing in the drawing.
 
-Hovering only dims the other stages. It shows no extra information, so keyboard users miss no data. The entrance animation doesn't check `prefers-reduced-motion`. To shorten it to a quick label fade for those users, pass the props yourself:
+- **Summary.** A name and a short description, written from your data: "Funnel with 4 stages, from Visits 12,000 to Paid 1,650 (13.8%). Biggest drop, Cart to Checkout: 57.4% lost."
+- **Keyboard.** Tab to the chart, then use the arrow keys to move through the stages. The hover follows along, and each stop is read out: "Cart: People 5,400, Of first stage 45%, Of previous stage 45%"
+- **Data table.** A real HTML table, hidden from view, with every stage with its value, its share of the first stage and its share of the stage before. It is part of the server-rendered page, so agents and crawlers get the numbers without reading pixels.
+
+Name the chart, and show the table to everyone if you like, with the `accessibility` prop:
+
+```tsx
+<FunnelChart
+  accessibility={{
+    label: "Checkout funnel",
+    valueLabel: "People",
+    table: "toggle",
+  }}
+  data={data}
+/>
+```
+
+See [Accessible charts](/docs/accessibility) for every option.
+
+Hovering only dims the other stages. The entrance animation doesn't check `prefers-reduced-motion`. To shorten it to a quick label fade for those users, pass the props yourself:
 
 ```tsx
 const reducedMotion = useReducedMotion();
@@ -217,6 +238,7 @@ Import `useReducedMotion` from `motion/react`.
 | `renderPattern` | `(id: string, color: string) => ReactNode` | - | Custom SVG pattern for the innermost ring |
 | `className` | `string` | - | Additional CSS class |
 | `style` | `CSSProperties` | - | Additional inline styles |
+| `accessibility` | `boolean \| ChartAccessibilityOptions` | `true` | Name, summary, keyboard steps and data table for screen readers and agents. See [Accessibility](#accessibility) |
 
 ### FunnelStage
 

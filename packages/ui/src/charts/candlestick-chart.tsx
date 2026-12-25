@@ -18,6 +18,12 @@ import {
   useSyncExternalStore,
 } from "react";
 import { cn } from "@/lib/utils";
+import { describeCandles } from "./candlestick-description";
+import {
+  type ChartAccessibilityProps,
+  type ChartPointAtRef,
+  useChartAccessibility,
+} from "./chart-accessibility";
 import {
   isClipExcludedComponent,
   isPostOverlayComponent,
@@ -32,12 +38,14 @@ import {
   useStableMargin,
 } from "./chart-context";
 import { useChartDataOverride } from "./chart-data-override";
+import type { ChartText } from "./chart-description";
 import { shortDateFmt } from "./chart-formatters";
 import { ParentSize } from "./chart-parent-size";
 import {
   DEFAULT_CHART_LIFECYCLE,
   DEFAULT_Y_DOMAIN_TWEEN_MS,
 } from "./chart-phase";
+import { ChartPointer } from "./chart-pointer";
 import {
   decimateOhlcData,
   maxRenderPointsForWidth,
@@ -57,7 +65,7 @@ export interface OHLCDataPoint {
   close: number;
 }
 
-export interface CandlestickChartProps {
+export interface CandlestickChartProps extends ChartAccessibilityProps {
   /** OHLC data array */
   data: OHLCDataPoint[];
   /** Key in data for the x-axis (date). Default: "date" */
@@ -112,6 +120,7 @@ interface ChartInnerProps {
   xDomainSlotCount?: number;
   children: ReactNode;
   containerRef: React.RefObject<HTMLDivElement | null>;
+  pointAtRef: ChartPointAtRef;
   yDomainTween: boolean;
   yDomainTweenDuration: number;
 }
@@ -139,6 +148,7 @@ const ChartCore = memo(function ChartCore({
   xDomainSlotCount,
   children,
   containerRef,
+  pointAtRef,
   yDomainTween,
   yDomainTweenDuration,
 }: ChartInnerProps) {
@@ -453,6 +463,7 @@ const ChartCore = memo(function ChartCore({
           {postOverlayChildren}
         </g>
       </svg>
+      <ChartPointer pointAtRef={pointAtRef} />
     </ChartProvider>
   );
 });
@@ -472,6 +483,7 @@ export function CandlestickChart({
   xDomain,
   xDomainSlotCount,
   children: childrenProp,
+  accessibility,
   yDomainTween = true,
   yDomainTweenDuration = DEFAULT_Y_DOMAIN_TWEEN_MS,
 }: CandlestickChartProps) {
@@ -483,10 +495,20 @@ export function CandlestickChart({
   const margin = useStableMargin({ ...DEFAULT_MARGIN, ...marginProp });
   const dataAsRecords = data as unknown as Record<string, unknown>[];
 
+  const describe = useCallback(
+    (text: ChartText) => describeCandles(data, xDataKey, text),
+    [data, xDataKey]
+  );
+  const a11y = useChartAccessibility({
+    accessibility,
+    describe,
+  });
+
   return (
     <LazyMotion features={domAnimation}>
       <div
         className={cn("relative w-full", className)}
+        {...a11y.rootProps}
         ref={containerRef}
         style={{ aspectRatio, touchAction: "none", ...style }}
       >
@@ -501,6 +523,7 @@ export function CandlestickChart({
               enterTransition={enterTransition}
               height={height}
               margin={margin}
+              pointAtRef={a11y.pointAtRef}
               revealSignature={revealSignature}
               width={width}
               xDataKey={xDataKey}
@@ -513,7 +536,9 @@ export function CandlestickChart({
             </ChartInner>
           )}
         </ParentSize>
+        {a11y.layer}
       </div>
+      {a11y.table}
     </LazyMotion>
   );
 }

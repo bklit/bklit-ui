@@ -15,12 +15,17 @@ import {
 } from "react";
 import { cn } from "@/lib/utils";
 import {
+  type ChartAccessibilityProps,
+  useChartAccessibility,
+} from "./chart-accessibility";
+import {
   isNonSeriesChartChild,
   type LineConfig,
   type Margin,
   useStableMargin,
 } from "./chart-context";
 import { useChartDataOverride } from "./chart-data-override";
+import { type ChartText, describeAxisChart } from "./chart-description";
 import { ChartLoadingLabel } from "./chart-loading-label";
 import { ParentSize } from "./chart-parent-size";
 import {
@@ -37,7 +42,7 @@ import {
 } from "./time-series-chart-shell";
 import { useResolvedChartChildren } from "./use-resolved-chart-children";
 
-export interface LineChartProps {
+export interface LineChartProps extends ChartAccessibilityProps {
   /** Data array - each item should have a date field and numeric values */
   data: Record<string, unknown>[];
   /** Key in data for the x-axis (date). Default: "date" */
@@ -181,6 +186,7 @@ export function LineChart({
   style,
   onPhaseChange,
   children: childrenProp,
+  accessibility,
 }: LineChartProps) {
   const children = useResolvedChartChildren(childrenProp);
   const { data } = useChartDataOverride("LineChart", {
@@ -217,10 +223,22 @@ export function LineChart({
         chartPhase === "revealingLoading")
   );
 
+  const describe = useCallback(
+    (text: ChartText) =>
+      describeAxisChart({ data, kind: "Line chart", lines, xDataKey }, text),
+    [data, lines, xDataKey]
+  );
+  const a11y = useChartAccessibility({
+    accessibility,
+    describe,
+    isLoading: status === "loading",
+  });
+
   return (
     <LazyMotion features={domAnimation}>
       <div
         className={cn("relative w-full", className)}
+        {...a11y.rootProps}
         ref={containerRef}
         style={{
           ...(aspectRatio ? { aspectRatio } : undefined),
@@ -244,6 +262,7 @@ export function LineChart({
                 loadingLabel={loadingLabel}
                 margin={margin}
                 onPhaseChange={handlePhaseChange}
+                pointAtRef={a11y.pointAtRef}
                 revealSignature={revealSignature}
                 tweenYDomainOnXDomainChange={tweenYDomainOnXDomainChange}
                 width={width}
@@ -265,7 +284,9 @@ export function LineChart({
             text={loadingLabel}
           />
         ) : null}
+        {a11y.layer}
       </div>
+      {a11y.table}
     </LazyMotion>
   );
 }

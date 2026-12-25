@@ -45,7 +45,6 @@ export const SunburstHint = memo(function SunburstHint({
 
   return (
     <div
-      aria-live="polite"
       className={
         className ?? "mt-3 min-h-5 text-center text-muted-foreground text-sm"
       }

@@ -6,15 +6,20 @@ Documentation source files live under `apps/web/content/docs/` (MDX, Fumadocs). 
 
 ## Getting Started
 
-- [Introduction](./apps/web/content/docs/index.mdx): Beautiful, modern UI components for React applications
-- [Installation](./apps/web/content/docs/installation.mdx): How to install and configure Bklit UI in your project
+- [Introduction](./apps/web/content/docs/index.mdx): Bklit UI is an open-source library of animated, composable chart components for React (shadcn/ui) and React Native (Expo, beta).
+- [Installation](./apps/web/content/docs/installation.mdx): Add Bklit UI React charts to Next.js, Vite or any React app in one command, with or without shadcn/ui and Tailwind CSS.
 
 ## Guides
 
-- [React Native](./apps/web/content/docs/react-native.mdx): Bklit line and area charts for React Native and Expo. Same composable API as the web charts, drawn with Skia and animated on the UI thread with Reanimated.
-- [Skills](./apps/web/content/docs/skills/index.mdx): Teach your coding agent to build, style and migrate charts using your project's components and theme.
+- [Accessible Charts](./apps/web/content/docs/accessibility.mdx): Every Bklit chart can be read by people, screen readers and AI agents, with a summary, keyboard support and a real data table built in.
+- [MCP](./apps/web/content/docs/mcp.mdx): Let Claude Code, Cursor, VS Code, Codex and OpenCode browse and install Bklit charts through the shadcn MCP server.
+- [Migrating from Chart.js](./apps/web/content/docs/migrating-from-chartjs.mdx): Move react-chartjs-2 charts to Bklit UI React components. Turn datasets into components, map options to props, and replace canvas plugins with JSX.
+- [Migrating from Recharts](./apps/web/content/docs/migrating-from-recharts.mdx): Move React charts from Recharts (or shadcn/ui charts) to Bklit UI. Component-by-component mapping, before and after code, and an AI prompt to do it for you.
+- [npm package](./apps/web/content/docs/npm-package.mdx): Install @bklit/ui to use Bklit UI's animated React charts with plain CSS, CSS Modules, StyleX or Tailwind CSS. No shadcn/ui needed.
+- [React Native](./apps/web/content/docs/react-native.mdx): "React Native charts for Expo: line, area, bar, candlestick, radar, gauge and more, with the web API, drawn with Skia and animated with Reanimated."
 - [Build](./apps/web/content/docs/skills/build.mdx): Install a chart and connect it to your data and theme.
 - [Design](./apps/web/content/docs/skills/design.mdx): Match chart colors, shapes and textures to your app.
+- [Skills](./apps/web/content/docs/skills/index.mdx): Teach your coding agent to build, style and migrate charts using your project's components and theme.
 - [Migrate](./apps/web/content/docs/skills/migrate.mdx): Move Recharts, shadcn or TanStack charts to Bklit UI.
 - [Vocabulary](./apps/web/content/docs/skills/vocabulary.mdx): Describe a chart part and find its name and Bklit prop.
 - [Theming](./apps/web/content/docs/theming.mdx): Theme your charts with CSS custom properties — multi-hue palettes, trend colors, sequential scales, and custom palette export.
@@ -22,43 +27,54 @@ Documentation source files live under `apps/web/content/docs/` (MDX, Fumadocs). 
 
 ## Chart Components
 
-- [Area Chart](./apps/web/content/docs/components/area-chart.mdx): A composable area chart with gradient fills, tooltips, and hover interactions
-- [Bar Chart](./apps/web/content/docs/components/bar-chart.mdx): A composable bar chart with spring animations, stacked bars, horizontal orientation, and grouped series support
-- [Candlestick Chart](./apps/web/content/docs/components/candlestick-chart.mdx): A composable OHLC candlestick chart with gradients, patterns, tooltips, and hover interactions
-- [Choropleth Chart](./apps/web/content/docs/components/choropleth-chart.mdx): A composable geographic map chart for visualizing data across regions with interactive tooltips, zoom controls, and pattern support
+- [Area Chart](./apps/web/content/docs/components/area-chart.mdx): A composable React area chart with gradient fills, tooltips, and hover interactions
+- [Bar Chart](./apps/web/content/docs/components/bar-chart.mdx): A composable React bar chart with spring animations, stacked bars, horizontal orientation, and grouped series support
+- [Box Plot Chart](./apps/web/content/docs/components/box-plot-chart.mdx): A React box plot built on the bar chart, with quartile boxes, median lines, whiskers, outliers, patterns and per-row colours
+- [Candlestick Chart](./apps/web/content/docs/components/candlestick-chart.mdx): A composable React candlestick chart for OHLC data with gradients, patterns, tooltips, and hover interactions
+- [Choropleth Chart](./apps/web/content/docs/components/choropleth-chart.mdx): A composable React choropleth map chart for visualizing data across regions with interactive tooltips, zoom controls, and pattern support
 - [Composed Chart](./apps/web/content/docs/components/composed-chart.mdx): Mix every time-series mark — SeriesBar, Line, Area, Scatter, Candlestick, ProfitLossLine and Band — on one shared time axis
-- [Funnel Chart](./apps/web/content/docs/components/funnel-chart.mdx): An animated funnel chart with multi-layer halo rings, hover interactions, and staggered entrance animations
-- [Gauge](./apps/web/content/docs/components/gauge-chart.mdx): Notch, solid or sector dial (or a linear notch track) with rulers, needles, zones, progress rings, dots, glow, a center label and a zero-bounce sweep animation
-- [Heatmap Chart](./apps/web/content/docs/components/heatmap-chart.mdx): A contribution heatmap with animated cells, configurable level colors and patterns, and an interactive legend
-- [Components](./apps/web/content/docs/components/index.mdx): A collection of chart components for your applications.
-- [Line Chart](./apps/web/content/docs/components/line-chart.mdx): A composable line chart with tooltips, markers, and hover interactions
-- [Live Line Chart](./apps/web/content/docs/components/live-line-chart.mdx): Real-time streaming line chart with smooth scrolling, crosshair, and animated axes
-- [Pie Chart](./apps/web/content/docs/components/pie-chart.mdx): A composable pie and donut chart with animated slices, hover interactions, patterns, gradients, and an interactive legend
-- [Profit/Loss Line](./apps/web/content/docs/components/profit-loss-line.mdx): Sign-colored line segments for profit and loss on a shared zero baseline
-- [Radar Chart](./apps/web/content/docs/components/radar-chart.mdx): A composable multi-series radar chart with animated polygons, hover interactions, and customizable metrics
-- [Radial Chart](./apps/web/content/docs/components/radial-chart.mdx): Composable radial charts — 24-hour clocks, categories and time series around a circle or a partial arc, plus angular ring bars — with dot bar, stacked bar, ring bar, line and area layers
-- [Ring Chart](./apps/web/content/docs/components/ring-chart.mdx): A composable multi-ring progress chart with animated arcs, hover interactions, and a reusable legend component
-- [Sankey Chart](./apps/web/content/docs/components/sankey-chart.mdx): A composable sankey diagram for visualizing flow between nodes with animated links and interactive tooltips
-- [Scatter Chart](./apps/web/content/docs/components/scatter-chart.mdx): A composable time-series scatter chart with hover dimming, optional offset rings, jitter, and animated enter
-- [Sparkline](./apps/web/content/docs/components/sparkline.mdx): Tiny line, area and bar charts built for density — one path per chart, a shared resize observer, lightweight enter animations and a minimal hover crosshair
-- [Sunburst Chart](./apps/web/content/docs/components/sunburst-chart.mdx): A composable hierarchical sunburst chart with drill-down zoom, animated segments, breadcrumb navigation, and legend sync
+- [Funnel Chart](./apps/web/content/docs/components/funnel-chart.mdx): An animated React funnel chart with multi-layer halo rings, hover interactions, and staggered entrance animations
+- [Gantt Chart](./apps/web/content/docs/components/gantt-chart.mdx): A composable React Gantt chart with dependencies, progress, a Today reveal, panning and pinch zoom
+- [Gauge Chart](./apps/web/content/docs/components/gauge-chart.mdx): "A React gauge chart with a notch, solid or sector dial or a linear track, plus needles, zones, progress rings, a center label and a sweep animation"
+- [Globe Chart](./apps/web/content/docs/components/globe-chart.mdx): A React globe chart that morphs a 3D globe into a flat world map, with countries coloured by value, markers and click to zoom
+- [Heatmap Chart](./apps/web/content/docs/components/heatmap-chart.mdx): A React heatmap chart for contribution calendars, with animated cells, configurable level colors and patterns, and an interactive legend
+- [Components](./apps/web/content/docs/components/index.mdx): "Every Bklit UI React chart component: area, bar, line, pie, candlestick, heatmap, sankey and more. Copy-paste into any shadcn/ui project."
+- [Line Chart](./apps/web/content/docs/components/line-chart.mdx): A composable React line chart with tooltips, markers, and hover interactions
+- [Live Line Chart](./apps/web/content/docs/components/live-line-chart.mdx): A real-time React line chart for streaming data with smooth scrolling, crosshair, and animated axes
+- [Particle Line](./apps/web/content/docs/components/particle-line.mdx): A LineChart series revealed by glowing WebGL particles that shatter and re-form when the data changes, resting as a plain SVG line
+- [Pie Chart](./apps/web/content/docs/components/pie-chart.mdx): A composable React pie and donut chart with animated slices, hover interactions, patterns, gradients, and an interactive legend
+- [Profit/Loss Line](./apps/web/content/docs/components/profit-loss-line.mdx): A React line chart with sign-colored segments for profit and loss on a shared zero baseline
+- [Radar Chart](./apps/web/content/docs/components/radar-chart.mdx): A composable multi-series React radar chart with animated polygons, hover interactions, and customizable metrics
+- [Radial Chart](./apps/web/content/docs/components/radial-chart.mdx): "Composable React radial charts: 24-hour clocks, categories and time series around a circle or arc, with bar, dot, ring, line and area layers"
+- [Ring Chart](./apps/web/content/docs/components/ring-chart.mdx): A composable React ring chart for multi-ring progress with animated arcs, hover interactions, and a reusable legend component
+- [Sankey Chart](./apps/web/content/docs/components/sankey-chart.mdx): A composable React sankey diagram for visualizing flow between nodes with animated links and interactive tooltips
+- [Scatter Chart](./apps/web/content/docs/components/scatter-chart.mdx): A composable time-series React scatter chart with hover dimming, optional offset rings, jitter, and animated enter
+- [Sparkline](./apps/web/content/docs/components/sparkline.mdx): "Tiny React line, area and bar sparklines built for density: one path per chart, a shared resize observer and a minimal hover crosshair"
+- [Sunburst Chart](./apps/web/content/docs/components/sunburst-chart.mdx): A composable hierarchical React sunburst chart with drill-down zoom, animated segments, breadcrumb navigation, and legend sync
+- [Treemap Chart](./apps/web/content/docs/components/treemap-chart.mdx): A composable React treemap chart with squared, convex and bubble layouts, contour lines, drill-down, patterns and animated data changes
+- [Violin Chart](./apps/web/content/docs/components/violin-chart.mdx): A React violin plot built on the bar chart, with split, half, grouped and raincloud variants, box plots inside and an optional crosshair
+- [Waterfall Chart](./apps/web/content/docs/components/waterfall-chart.mdx): A React waterfall chart for running totals, built on the bar chart, with gains, losses, subtotals and per-bar colours
 
 ## Utilities
 
-- [Axis](./apps/web/content/docs/utility/axis/index.mdx): X and Y axis components for line and area charts
+- [Axis](./apps/web/content/docs/utility/axis/index.mdx): "X and Y axis components for Bklit UI React line and area charts: date labels, value ticks, number formatting and left or right placement"
 - [X Axis](./apps/web/content/docs/utility/axis/x-axis.mdx): Date labels for the horizontal axis in line and area charts
 - [Y Axis](./apps/web/content/docs/utility/axis/y-axis.mdx): Value labels for the vertical axis in line and area charts
 - [Background](./apps/web/content/docs/utility/background.mdx): Pattern fill for the plot area when grid lines are hidden — presets, edge fade, and enter animation
-- [Band](./apps/web/content/docs/utility/band.mdx): Shaded range between per-row upper and lower values on a line chart — range area charts, min/max ranges, confidence intervals, Bollinger bands, and two-tone gap fills between two series
+- [Band](./apps/web/content/docs/utility/band.mdx): "Shaded range between upper and lower values on a React line chart: range areas, min/max, confidence intervals, Bollinger bands and gap fills"
 - [Brush](./apps/web/content/docs/utility/brush.mdx): Time-range brush for zooming area and line charts with a mini-chart strip and draggable selection handles
+- [Callout](./apps/web/content/docs/utility/callout.mdx): Pin a label to one data point with a leader line and a marker — "Dec 2025 · 61M"
 - [Custom Indicator](./apps/web/content/docs/utility/custom-indicator.mdx): Create custom tooltip indicators for charts using the useChart hook
 - [Deadline](./apps/web/content/docs/utility/deadline.mdx): Due-date marker for date x axes — a vertical line with a striped, gradient, or solid region to its right that fades out
+- [Dither](./apps/web/content/docs/utility/dither.mdx): Ordered (Bayer) dithering as a chart fill — colour that breaks into square pixels, like a gradient fading out
 - [Grid](./apps/web/content/docs/utility/grid.mdx): A customizable grid component for charts with horizontal and vertical lines, edge fade, edge line hiding, and dashed styling
 - [Legend](./apps/web/content/docs/utility/legend.mdx): A composable legend component for charts with progress bars, markers, and customizable layouts
 - [Markers](./apps/web/content/docs/utility/markers.mdx): Annotate dates on time-series charts — rich icon badges with a radial fan-out and tooltip, or your own minimal glyphs built on useChart
+- [Particle Reveal](./apps/web/content/docs/utility/particle-reveal.mdx): Wrap a ring, pie, radial or funnel chart and it forms out of particles as it enters
 - [Patterns](./apps/web/content/docs/utility/patterns.mdx): Pattern presets for series, bands and backgrounds — PatternPreset, the full preset list, and PatternTile for custom tiles
 - [Projection Line](./apps/web/content/docs/utility/projection-line.mdx): Forecast segment extending a line series past the last data point — dashed stroke, gradient, and horizon marker
 - [Reference Area](./apps/web/content/docs/utility/reference-area.mdx): Shaded Y band for target ranges and thresholds on cartesian charts — solid or pattern fill, dashed edges, and Y-axis tick coloring
+- [Shader Reveal](./apps/web/content/docs/utility/shader-reveal.mdx): A WebGL light that rides a chart's enter animation, then wakes around the pointer on hover
 - [Tooltip](./apps/web/content/docs/utility/tooltip.mdx): An interactive tooltip component for charts with crosshair, dots, date picker, and customizable content
 - [Trend Line](./apps/web/content/docs/utility/trend-line.mdx): Least-squares regression line over a series on line, area, bar, and composed charts — dashed, solid, or gradient stroke with optional edge fade
 - [useChart Hook](./apps/web/content/docs/utility/use-chart.mdx): Access chart state and context for building custom chart components

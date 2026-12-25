@@ -18,6 +18,8 @@ import { PieChartDataUpdateDemo } from "@/components/docs/polar-data-update-demo
 
 Use the Bklit UI pie chart to show parts of a whole. Set `innerRadius` to turn it into a donut chart, put a label in the centre with `PieCenter`, and pair it with a `Legend`. Slices animate in and respond to hover. Install the React component with the shadcn or Bklit CLI.
 
+It's readable by screen readers and AI agents as well as people, with no setup. See [Accessibility](#accessibility).
+
 ## Installation
 
 <InstallationTabs name="pie-chart" dependencies={["@number-flow/react", "d3-shape", "motion"]} />
@@ -65,6 +67,7 @@ The root component that provides context to all children.
 | `hoveredIndex` | `number \| null` | - | Controlled hover state |
 | `onHoverChange` | `(index: number \| null) => void` | - | Hover state callback |
 | `className` | `string` | `""` | Additional CSS class |
+| `accessibility` | `boolean \| ChartAccessibilityOptions` | `true` | Name, summary, keyboard steps and data table for screen readers and agents. See [Accessibility](#accessibility) |
 
 ### PieSlice
 
@@ -189,6 +192,29 @@ const fills = data.map((d, i) => ({ ...d, fill: `url(#pie-dither-${i})` }));
   ))}
 </PieChart>
 ```
+
+## Accessibility
+
+The pie chart is made for everyone who reads it: people looking at it, people using a screen reader, and AI agents reading the page. This is on by default and changes nothing in the drawing.
+
+- **Summary.** A name and a short description, written from your data: "Pie chart with 4 slices, 10,240 in total. Largest, Phone 5,200 (50.8%). Smallest, Watch 240 (2.3%)."
+- **Keyboard.** Tab to the chart, then use the arrow keys to move through the slices. The hover follows along, and each stop is read out: "Laptop: Visits 3,900, Share 38.1%"
+- **Data table.** A real HTML table, hidden from view, with every slice with its value and share. It is part of the server-rendered page, so agents and crawlers get the numbers without reading pixels.
+
+Name the chart, and show the table to everyone if you like, with the `accessibility` prop:
+
+```tsx
+<PieChart
+  accessibility={{
+    label: "Visits by device",
+    valueLabel: "Visits",
+    table: "toggle",
+  }}
+  data={data}
+>
+```
+
+See [Accessible charts](/docs/accessibility) for every option.
 
 ## Theming
 

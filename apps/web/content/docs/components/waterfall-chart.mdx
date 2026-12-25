@@ -16,6 +16,8 @@ Use a waterfall chart to show how a starting value turns into an end value, one 
 
 A waterfall is a `BarChart` with range bars. The `waterfallData` helper works out where each bar starts and ends.
 
+It's readable by screen readers and AI agents as well as people, with no setup. See [Accessibility](#accessibility).
+
 ## Installation
 
 <InstallationTabs name="waterfall-chart" dependencies={["motion"]} />
@@ -119,6 +121,31 @@ Everything else on [`Bar`](/docs/components/bar-chart#bar) works as usual: `line
 ### Tooltip
 
 The tooltip shows `dataKey`'s value by default, which for a waterfall is the running total. Pass `ChartTooltip rows` to show the change instead, and `dotColor` so the hover dot matches the bar.
+
+## Accessibility
+
+The waterfall chart is made for everyone who reads it: people looking at it, people using a screen reader, and AI agents reading the page. This is on by default and changes nothing in the drawing.
+
+- **Summary.** A name and a short description, written from your data: "Waterfall chart from Start $420 to Net $170. Largest increase, Sales +$130. Largest decrease, Goods -$180."
+- **Keyboard.** Tab to the chart, then use the arrow keys to move through the bars. The hover follows along, and each stop is read out: "Sales: Change +$130, Running total $550"
+- **Data table.** A real HTML table, hidden from view, with every step with its change and the running total. It is part of the server-rendered page, so agents and crawlers get the numbers without reading pixels.
+
+Name the chart, and show the table to everyone if you like, with the `accessibility` prop:
+
+```tsx
+<BarChart
+  accessibility={{
+    label: "From revenue to net profit",
+    formatValue: (value) => `$${value}`,
+    table: "toggle",
+  }}
+  data={data}
+>
+```
+
+See [Accessible charts](/docs/accessibility) for every option.
+
+Increases and decreases are read with a plus or minus sign, so the meaning never depends on colour.
 
 ## Coming from Recharts
 

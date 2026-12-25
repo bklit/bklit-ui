@@ -16,6 +16,8 @@ Use a violin chart to see the shape of each group, not only its summary. Each ou
 
 A violin chart is a `BarChart` with a `Violin` layer. The `violinData` helper works out the outlines and the box plot numbers from your raw samples.
 
+It's readable by screen readers and AI agents as well as people, with no setup. See [Accessibility](#accessibility).
+
 ## Installation
 
 <InstallationTabs name="violin-chart" dependencies={["motion", "@number-flow/react"]} />
@@ -235,7 +237,28 @@ The value axis starts at zero and fits every outline. Set `valueDomain` on `BarC
 
 ## Accessibility
 
-The chart is one tab stop. The left and right arrows move between violins (up and down on horizontal charts), and the name and median are read out. With `showCrosshair`, the other two arrows move along the values, and the value and the share of samples nearby are read out. With `prefers-reduced-motion`, everything appears in place.
+The violin chart is made for everyone who reads it: people looking at it, people using a screen reader, and AI agents reading the page. This is on by default and changes nothing in the drawing.
+
+- **Summary.** A name and a short description, written from your data: "Violin chart of 4 groups. Highest median, Checkout 263 ms. Lowest median, Profile 89 ms."
+- **Keyboard.** The chart is one tab stop. The left and right arrows move between violins (up and down on horizontal charts), and the name and median are read out. With `showCrosshair`, the other two arrows move along the values, and the value and the share of samples nearby are read out.
+- **Data table.** A real HTML table, hidden from view, with the median, quartiles, range and sample count of every group. It is part of the server-rendered page, so agents and crawlers get the numbers without reading pixels.
+
+Name the chart, and show the table to everyone if you like, with the `accessibility` prop:
+
+```tsx
+<BarChart
+  accessibility={{
+    label: "Response time by page",
+    formatValue: (value) => `${value} ms`,
+    table: "toggle",
+  }}
+  data={data}
+>
+```
+
+See [Accessible charts](/docs/accessibility) for every option.
+
+With `prefers-reduced-motion`, everything appears in place.
 
 ## Gallery
 

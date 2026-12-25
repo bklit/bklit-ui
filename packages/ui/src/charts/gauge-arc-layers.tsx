@@ -68,6 +68,8 @@ export interface GaugeZone {
   from: number;
   /** End of the zone, 0–100 */
   to: number;
+  /** What the zone means. A colour alone says it to some people only. */
+  label?: string;
   color: string;
 }
 

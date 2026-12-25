@@ -95,6 +95,12 @@ export function interpolateGaugeHex(
   return `#${r.toString(16).padStart(2, "0")}${g.toString(16).padStart(2, "0")}${b.toString(16).padStart(2, "0")}`;
 }
 
+/**
+ * `Math.sin` and `Math.hypot` can differ in the last digit between Node and the
+ * browser, which React reports as a hydration mismatch.
+ */
+const px = (value: number) => Math.round(value * 1000) / 1000;
+
 export function createNotchPath(
   points: NotchPoint,
   cornerRadiusPx: number,
@@ -112,7 +118,7 @@ export function createNotchPath(
   const d41 = dist(x4, y4, x1, y1);
 
   if (cornerRadiusPx <= 0) {
-    return `M ${x1} ${y1} L ${x2} ${y2} L ${x3} ${y3} L ${x4} ${y4} Z`;
+    return `M ${px(x1)} ${px(y1)} L ${px(x2)} ${px(y2)} L ${px(x3)} ${px(y3)} L ${px(x4)} ${px(y4)} Z`;
   }
 
   const minEdge = Math.min(d12, d23, d34, d41);
@@ -140,7 +146,7 @@ export function createNotchPath(
   const p4a = { x: lerp(x4, x3, r3), y: lerp(y4, y3, r3) };
   const p4b = { x: lerp(x4, x1, r4), y: lerp(y4, y1, r4) };
 
-  return `M ${p1a.x} ${p1a.y} Q ${x1} ${y1} ${p1b.x} ${p1b.y} L ${p2a.x} ${p2a.y} Q ${x2} ${y2} ${p2b.x} ${p2b.y} L ${p3a.x} ${p3a.y} Q ${x3} ${y3} ${p3b.x} ${p3b.y} L ${p4a.x} ${p4a.y} Q ${x4} ${y4} ${p4b.x} ${p4b.y} Z`;
+  return `M ${px(p1a.x)} ${px(p1a.y)} Q ${px(x1)} ${px(y1)} ${px(p1b.x)} ${px(p1b.y)} L ${px(p2a.x)} ${px(p2a.y)} Q ${px(x2)} ${px(y2)} ${px(p2b.x)} ${px(p2b.y)} L ${px(p3a.x)} ${px(p3a.y)} Q ${px(x3)} ${px(y3)} ${px(p3b.x)} ${px(p3b.y)} L ${px(p4a.x)} ${px(p4a.y)} Q ${px(x4)} ${px(y4)} ${px(p4b.x)} ${px(p4b.y)} Z`;
 }
 
 export function resolveGaugeBgFill(options: {

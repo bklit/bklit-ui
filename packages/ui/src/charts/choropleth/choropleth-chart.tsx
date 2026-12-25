@@ -15,10 +15,16 @@ import React, {
 } from "react";
 import { cn } from "@/lib/utils";
 import {
+  type ChartAccessibilityProps,
+  useChartAccessibility,
+} from "../chart-accessibility";
+import {
   type ChartDataOverrideCodec,
   useChartDataOverride,
 } from "../chart-data-override";
+import type { ChartText } from "../chart-description";
 import { ParentSize } from "../chart-parent-size";
+import { describeRegions, readRegions } from "../region-description";
 import { useResolvedChartChildren } from "../use-resolved-chart-children";
 import { ChoroplethBackground as ChoroplethBackgroundLayer } from "./choropleth-background";
 import {
@@ -47,6 +53,7 @@ import {
   createChoroplethMercator,
   projectFeaturePaths,
 } from "./choropleth-projection";
+import { RegionPointer } from "./choropleth-region-pointer";
 import { ChoroplethTooltip as ChoroplethTooltipLayer } from "./choropleth-tooltip";
 import {
   choroplethWheelDelta,
@@ -54,7 +61,7 @@ import {
 } from "./choropleth-zoom-matrix";
 import { useChoroplethZoomState } from "./use-choropleth-zoom-state";
 
-export interface ChoroplethChartProps {
+export interface ChoroplethChartProps extends ChartAccessibilityProps {
   /** GeoJSON FeatureCollection data */
   data: FeatureCollection<Geometry, ChoroplethFeatureProperties>;
   /** Chart margins */
@@ -832,6 +839,7 @@ export function ChoroplethChart({
   perspective,
   className = "",
   children: childrenProp,
+  accessibility,
 }: ChoroplethChartProps) {
   const children = useResolvedChartChildren(childrenProp);
   const { data } = useChartDataOverride(
@@ -840,6 +848,19 @@ export function ChoroplethChart({
     choroplethDataCodec
   );
   const margin = { ...DEFAULT_MARGIN, ...marginProp };
+  const map = useMemo(
+    () => readRegions(data.features, children, "ChoroplethTooltip"),
+    [children, data]
+  );
+  const describe = useCallback(
+    (text: ChartText) => describeRegions("Map", map, text),
+    [map]
+  );
+  const a11y = useChartAccessibility({
+    accessibility,
+    describe,
+    formatValue: map.reader.formatValue,
+  });
   // Keyed on values so inline literals don't re-render the memoized map.
   const zoomDuration = zoomTransition?.duration;
   const zoomEase = zoomTransition?.ease?.join(",");
@@ -851,7 +872,11 @@ export function ChoroplethChart({
 
   return (
     <LazyMotion features={domAnimation}>
-      <div className={cn("relative w-full", className)} style={{ aspectRatio }}>
+      <div
+        className={cn("relative w-full", className)}
+        {...a11y.rootProps}
+        style={{ aspectRatio }}
+      >
         <ParentSize debounceTime={10}>
           {({ width, height }) =>
             width > 0 && height > 0 ? (
@@ -873,11 +898,19 @@ export function ChoroplethChart({
                 zoomMin={zoomMin}
               >
                 {children}
+                {a11y.isOn ? (
+                  <RegionPointer
+                    pointAtRef={a11y.pointAtRef}
+                    regions={map.regions}
+                  />
+                ) : null}
               </ChoroplethChartInner>
             ) : null
           }
         </ParentSize>
+        {a11y.layer}
       </div>
+      {a11y.table}
     </LazyMotion>
   );
 }

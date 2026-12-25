@@ -6,11 +6,17 @@ import {
   Children,
   isValidElement,
   type ReactNode,
+  useCallback,
   useMemo,
   useRef,
 } from "react";
 import { cn } from "@/lib/utils";
 import { DEFAULT_CHART_ENTER_TRANSITION } from "./animation";
+import {
+  type ChartAccessibilityProps,
+  type ChartPointAtRef,
+  useChartAccessibility,
+} from "./chart-accessibility";
 import {
   defaultScatterColors,
   isNonSeriesChartChild,
@@ -19,6 +25,7 @@ import {
   useStableMargin,
 } from "./chart-context";
 import { useChartDataOverride } from "./chart-data-override";
+import { type ChartText, describeAxisChart } from "./chart-description";
 import { useElementSize } from "./chart-parent-size";
 import { type ChartPhase, DEFAULT_Y_DOMAIN_TWEEN_MS } from "./chart-phase";
 import { Scatter, type ScatterProps } from "./scatter";
@@ -30,7 +37,7 @@ import {
 } from "./scatter-jitter";
 import { useResolvedChartChildren } from "./use-resolved-chart-children";
 
-export interface ScatterChartProps {
+export interface ScatterChartProps extends ChartAccessibilityProps {
   /** Data array — each item should have a date field and numeric values */
   data: Record<string, unknown>[];
   /** Key in data for the x-axis (date). Default: "date" */
@@ -116,6 +123,21 @@ function extractScatterConfigs(children: ReactNode): LineConfig[] {
   return configs;
 }
 
+/**
+ * Keyed by a string signature so new `children` identities (every parent
+ * render) keep the same `lines` reference and skip the scale work.
+ */
+function useScatterLines(children: ReactNode) {
+  const linesSignature = useMemo(
+    () => JSON.stringify(extractScatterConfigs(children)),
+    [children]
+  );
+  return useMemo(
+    () => JSON.parse(linesSignature) as LineConfig[],
+    [linesSignature]
+  );
+}
+
 interface ChartInnerProps {
   width: number;
   height: number;
@@ -128,6 +150,7 @@ interface ChartInnerProps {
   revealSignature?: string;
   children: ReactNode;
   containerRef: React.RefObject<HTMLDivElement | null>;
+  pointAtRef: ChartPointAtRef;
   jitter: ResolvedScatterJitterConfig | null;
   formatXLabel?: (date: Date) => string;
   onPhaseChange?: (phase: ChartPhase) => void;
@@ -147,22 +170,14 @@ function ChartInner({
   revealSignature,
   children,
   containerRef,
+  pointAtRef,
   jitter,
   formatXLabel,
   onPhaseChange,
   yDomainTween,
   yDomainTweenDuration,
 }: ChartInnerProps) {
-  // Keyed by a string signature so new `children` identities (every parent
-  // render) keep the same `lines` reference and skip the scale work.
-  const linesSignature = useMemo(
-    () => JSON.stringify(extractScatterConfigs(children)),
-    [children]
-  );
-  const lines = useMemo(
-    () => JSON.parse(linesSignature) as LineConfig[],
-    [linesSignature]
-  );
+  const lines = useScatterLines(children);
 
   return (
     <ScatterChartInner
@@ -177,6 +192,7 @@ function ChartInner({
       lines={lines}
       margin={margin}
       onPhaseChange={onPhaseChange}
+      pointAtRef={pointAtRef}
       revealSignature={revealSignature}
       width={width}
       xDataKey={xDataKey}
@@ -199,6 +215,7 @@ export function ScatterChart({
   aspectRatio = "2 / 1",
   className = "",
   children: childrenProp,
+  accessibility,
   jitter: jitterProp,
   formatXLabel,
   onPhaseChange,
@@ -209,6 +226,7 @@ export function ScatterChart({
   const { data } = useChartDataOverride("ScatterChart", {
     data: dataProp,
   });
+  const lines = useScatterLines(children);
   const containerRef = useRef<HTMLDivElement>(null);
   const margin = useStableMargin({ ...DEFAULT_MARGIN, ...marginProp });
   const { width, height } = useElementSize(containerRef, 10);
@@ -223,10 +241,21 @@ export function ScatterChart({
     [hasJitter, jitterX, jitterY, jitterSeed]
   );
 
+  const describe = useCallback(
+    (text: ChartText) =>
+      describeAxisChart({ data, kind: "Scatter chart", lines, xDataKey }, text),
+    [data, lines, xDataKey]
+  );
+  const a11y = useChartAccessibility({
+    accessibility,
+    describe,
+  });
+
   return (
     <LazyMotion features={domAnimation}>
       <div
         className={cn("relative w-full", className)}
+        {...a11y.rootProps}
         ref={containerRef}
         style={{ aspectRatio, touchAction: "none" }}
       >
@@ -242,6 +271,7 @@ export function ScatterChart({
             jitter={jitter}
             margin={margin}
             onPhaseChange={onPhaseChange}
+            pointAtRef={a11y.pointAtRef}
             revealSignature={revealSignature}
             width={width}
             xDataKey={xDataKey}
@@ -251,7 +281,9 @@ export function ScatterChart({
             {children}
           </ChartInner>
         ) : null}
+        {a11y.layer}
       </div>
+      {a11y.table}
     </LazyMotion>
   );
 }

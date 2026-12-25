@@ -24,6 +24,7 @@ export const CHART_IMPORT_MODULES: Record<string, readonly string[]> = {
   "box-plot": ["BoxPlotFields","BoxPlotOptions","BoxPlotRow","boxPlotData","boxPlotStats"],
   "candlestick": ["Candlestick","CandlestickProps"],
   "candlestick-chart": ["CandlestickChart","CandlestickChartProps","OHLCDataPoint"],
+  "chart-accessibility": ["ChartAccessibility","ChartAccessibilityOptions","ChartAccessibilityProps"],
   "chart-brush": ["ChartBrush","ChartBrushProps","ChartBrushSelection"],
   "chart-brush-layout": ["ChartBrushLayout","ChartBrushLayoutProps","ChartBrushLayoutState"],
   "chart-brush-selection-overlay": ["ChartBrushPatternPreset","ChartBrushSelectionOverlay","ChartBrushSelectionOverlayProps","ChartBrushSelectionPattern"],

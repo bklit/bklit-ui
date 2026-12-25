@@ -1200,7 +1200,7 @@ export function RevenueChart() {
     ],
     chooseOther: [
       "You need Highcharts Stock, Maps or Gantt features and commercial support.",
-      "You need the same charts across many frameworks, or exporting and accessibility modules out of the box.",
+      "You need the same charts across many frameworks, or an exporting module out of the box.",
       "You render millions of points and want WebGL through the Boost module.",
     ],
     otherCode: {

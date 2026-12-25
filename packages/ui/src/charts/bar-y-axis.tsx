@@ -110,6 +110,7 @@ const BarYAxisInner = memo(function BarYAxisInner({
 
   return createPortal(
     <div
+      aria-hidden="true"
       className="pointer-events-none absolute top-0 bottom-0"
       style={{
         left: 0,

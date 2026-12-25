@@ -16,6 +16,8 @@ import { ProfitLossLineDataUpdateDemo } from "@/components/docs/profit-loss-line
 
 Use the profit/loss line to show a running balance or P&L over time. Segments above zero take the profit colour and segments below take the loss colour, splitting exactly where the line crosses zero.
 
+It's readable by screen readers and AI agents as well as people, with no setup. See [Accessibility](#accessibility).
+
 ## Installation
 
 <InstallationTabs name="profit-loss-line" dependencies={["d3-shape"]} />
@@ -136,6 +138,31 @@ See the [Line Chart](/docs/components/line-chart) docs for full `Grid` props.
 ### Background
 
 Use [`Background`](/docs/utility/background) instead of `Grid` for a pattern fill behind the profit/loss line. See **Pattern Background** examples on the [line chart gallery](/charts/line-chart).
+
+## Accessibility
+
+The profit and loss line is made for everyone who reads it: people looking at it, people using a screen reader, and AI agents reading the page. This is on by default and changes nothing in the drawing.
+
+- **Summary.** A name and a short description, written from your data: "Line chart of Profit by date, Dec 1, 2026 to Dec 16, 2026, 16 points. Profit: lowest -$795 (Dec 3, 2026), highest $904 (Dec 8, 2026)."
+- **Keyboard.** Tab to the chart, then use the arrow keys to move through the points. The hover follows along, and each stop is read out: "Dec 2, 2026: Profit -$724"
+- **Data table.** A real HTML table, hidden from view, with a row per date. It is part of the server-rendered page, so agents and crawlers get the numbers without reading pixels.
+
+Name the chart, and show the table to everyone if you like, with the `accessibility` prop:
+
+```tsx
+<LineChart
+  accessibility={{
+    label: "Daily profit",
+    names: { profit: "Profit" },
+    table: "toggle",
+  }}
+  data={data}
+>
+```
+
+See [Accessible charts](/docs/accessibility) for every option.
+
+Losses are read with a minus sign, so nobody has to tell the two colours apart. `ProfitLossLine` sits inside a [`LineChart`](/docs/components/line-chart#accessibility), which takes the prop.
 
 ## Gallery
 

@@ -26,8 +26,18 @@ import {
 } from "react";
 import { cn } from "@/lib/utils";
 import { DEFAULT_ANIMATION_EASING } from "./animation";
+import {
+  type ChartAccessibilityProps,
+  useChartAccessibility,
+  useChartPointAt,
+} from "./chart-accessibility";
 import { chartCssVars } from "./chart-context";
 import { useChartDataOverride } from "./chart-data-override";
+import {
+  type ChartText,
+  describeSeries,
+  humanizeKey,
+} from "./chart-description";
 import {
   buildSparklineAreaPath,
   buildSparklineBarSegment,
@@ -73,7 +83,7 @@ export const DEFAULT_SPARKLINE_HOVER_SPRING: SparklineSpringConfig = {
   damping: 30,
 };
 
-export interface SparklineBaseProps<T> {
+export interface SparklineBaseProps<T> extends ChartAccessibilityProps {
   data: readonly T[];
   /** Field (or accessor) holding the numeric value. */
   dataKey: SparklineDataKey<T>;
@@ -381,6 +391,8 @@ function SparklineFrame<T>({
     interactive = true,
     hoverIndex: hoverIndexProp,
     onHoverChange,
+    accessibility,
+    "aria-label": label,
     className,
     style,
   } = config;
@@ -441,41 +453,85 @@ function SparklineFrame<T>({
     [setHoverIndex]
   );
 
-  const label = config["aria-label"] ?? describeSparkline(values);
+  const describe = useCallback(
+    (text: ChartText) => {
+      const { rowKey } = text;
+      return {
+        ...describeSeries({
+          ...text,
+          kind: "Sparkline",
+          // No axis to name a point after, so it is counted unless `rowKey` says.
+          data: values.map((value, index) => ({
+            row: rowKey
+              ? (data[index] as Record<string, unknown>)[rowKey]
+              : `Point ${index + 1}`,
+            value,
+          })),
+          rowKey: "row",
+          rowLabel: text.rowLabel ?? (rowKey ? humanizeKey(rowKey) : "Point"),
+          columns: [
+            {
+              key: "value",
+              label:
+                text.valueLabel ??
+                (typeof dataKey === "string" ? humanizeKey(dataKey) : "Value"),
+            },
+          ],
+        }),
+        summary: `Sparkline of ${describeSparkline(values)}.`,
+      };
+    },
+    [data, dataKey, values]
+  );
+  const a11y = useChartAccessibility({
+    accessibility,
+    describe,
+    // Often one per table row, where each would be another tab stop.
+    exploresByDefault: false,
+    isStill: !interactive,
+    label,
+  });
+  useChartPointAt(a11y.pointAtRef, setHoverIndex);
 
   return (
-    <div
-      className={cn(
-        "relative min-w-0",
-        widthProp === undefined && "w-full",
-        className
-      )}
-      ref={containerRef}
-      style={{ width: widthProp, height, ...style }}
-    >
-      {width > 0 ? (
-        <svg
-          aria-label={label}
-          className="block overflow-visible"
-          height={height}
-          onPointerLeave={interactive ? handlePointerLeave : undefined}
-          onPointerMove={interactive ? handlePointerMove : undefined}
-          role="img"
-          style={interactive ? { touchAction: "pan-y" } : undefined}
-          width={width}
-        >
-          {children({
-            width,
-            height,
-            layout,
-            values,
-            hoverIndex,
-            color,
-            gradientId,
-          })}
-        </svg>
-      ) : null}
-    </div>
+    <>
+      <div
+        {...a11y.rootProps}
+        className={cn(
+          "relative min-w-0",
+          widthProp === undefined && "w-full",
+          className
+        )}
+        ref={containerRef}
+        style={{ width: widthProp, height, ...style }}
+      >
+        {width > 0 ? (
+          <svg
+            aria-hidden={a11y.isOn}
+            aria-label={label ?? describeSparkline(values)}
+            className="block overflow-visible"
+            height={height}
+            onPointerLeave={interactive ? handlePointerLeave : undefined}
+            onPointerMove={interactive ? handlePointerMove : undefined}
+            role="img"
+            style={interactive ? { touchAction: "pan-y" } : undefined}
+            width={width}
+          >
+            {children({
+              width,
+              height,
+              layout,
+              values,
+              hoverIndex,
+              color,
+              gradientId,
+            })}
+          </svg>
+        ) : null}
+        {a11y.layer}
+      </div>
+      {a11y.table}
+    </>
   );
 }
 

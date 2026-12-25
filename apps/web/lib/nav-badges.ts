@@ -13,6 +13,7 @@ const navBadgesByUrl: Record<string, NavBadgeKind> = {
   "/docs/components/treemap-chart": "new",
   "/docs/components/violin-chart": "new",
   "/charts/violin-chart": "new",
+  "/docs/accessibility": "new",
   "/docs/react-native": "beta",
   "/docs/utility/callout": "new",
   "/docs/utility/particle-reveal": "new",

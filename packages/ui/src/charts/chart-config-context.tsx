@@ -1,6 +1,7 @@
 "use client";
 
 import { createContext, type ReactNode, useContext, useMemo } from "react";
+import type { ChartAccessibility } from "./chart-accessibility";
 
 export interface SpringConfig {
   stiffness: number;
@@ -14,6 +15,8 @@ export interface ChartConfigValue {
   tooltipBoxSpring: SpringConfig;
   /** Line/area hover-highlight band (x + width). */
   highlightSpring: SpringConfig;
+  /** Text, table and keyboard support of the charts inside. Default: on. */
+  accessibility?: ChartAccessibility;
 }
 
 export const DEFAULT_CHART_CONFIG: ChartConfigValue = {

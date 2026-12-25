@@ -1038,6 +1038,50 @@ function Globe({ turn = 0 }: { turn?: number }) {
   );
 }
 
+const readings = [70, 118, 92, 150, 126, 164, 104, 138];
+/** Each bar drops into its own column of a table, and one column is picked out. */
+function Readable() {
+  const x = (i: number) => 60 + i * 55;
+  return (
+    <>
+      <Stroke
+        d={
+          repeat(4, (i) => `M60 ${76 + i * 46}H500`) +
+          repeat(9, (i) => `M${x(i)} 214V376`)
+        }
+        tone="guide"
+      />
+      <Stroke
+        d={readings
+          .map((h, i) =>
+            repeat(
+              Math.floor(h / 7),
+              (j) => `M${x(i) + 9} ${214 - 7 * (j + 1)}h37`
+            )
+          )
+          .join("")}
+        tone="secondary"
+      />
+      <Stroke
+        d={readings.map((h, i) => box(x(i) + 9, 214 - h, 37, h)).join("")}
+      />
+      <Stroke d={repeat(4, (i) => `M60 ${244 + i * 44}H500`)} />
+      <Stroke
+        d={readings
+          .map((h, i) =>
+            repeat(3, (row) => {
+              const width = round((h / 164) * (37 - row * 8));
+              return `M${round(x(i) + 27.5 - width / 2)} ${266 + row * 44}h${width}`;
+            })
+          )
+          .join("")}
+        tone="secondary"
+      />
+      <Stroke d={pill(x(5) - 3, 38, 61, 350, 12)} />
+    </>
+  );
+}
+
 /** Carries the world map data, so it loads on its own. */
 const Choropleth = dynamic(() =>
   import("@/components/docs/component-gallery/choropleth").then(
@@ -1050,6 +1094,7 @@ export const changelogDrawings: Record<
   string,
   ComponentType<{ turn?: number }>
 > = {
+  "2026-12-25-accessible-charts": Readable,
   "2026-12-24-treemap-chart": Terrain,
   "2026-12-24-violin-charts": ViolinShape,
   "2026-12-24-particle-reveal": Gather,

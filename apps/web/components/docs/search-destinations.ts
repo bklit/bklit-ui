@@ -13,6 +13,7 @@ const pages: SearchLink[] = [
   ),
   ["React Native", "/docs/react-native"],
   ["Theming", "/docs/theming"],
+  ["Accessible Charts", "/docs/accessibility"],
   ["Chart Studio", "/studio"],
 ];
 
