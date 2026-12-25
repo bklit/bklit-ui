@@ -201,5 +201,5 @@ Sparklines are single elements: no children, no `Grid`/axes/`ChartTooltip`. Prop
 | `isAnimationActive={false}` | `animate={false}` | Enter animation on by default (line draws, area wipes, bars grow); reduced motion becomes a short fade. |
 | `animationDuration` / `animationEasing` | `animationDuration` (ms, default 900) / `animationEasing` (CSS easing) | |
 | `YAxis domain` (hidden axis) | `yDomain={[min, max]}` | Either end may be `undefined` to use the data. Bars always include 0. |
-| `accessibilityLayer` / `aria-label` | `aria-label` | Generated from the data when omitted. |
+| `accessibilityLayer` / `aria-label` | `aria-label`, or `accessibility={{ label }}` | Generated from the data when omitted. Keyboard steps and a data table are on by default. |
 | `className` / `style` | `className` / `style` | On the wrapper `div`. |

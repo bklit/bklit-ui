@@ -15,6 +15,8 @@ import {
 
 Use the Bklit UI live line chart for data that arrives continuously, such as metrics, prices or sensor readings. New points scroll in smoothly and the axes animate to fit.
 
+It's readable by screen readers and AI agents as well as people, with no setup. See [Accessibility](#accessibility).
+
 ## Installation
 
 <InstallationTabs name="live-line-chart" dependencies={["d3-shape", "d3-scale", "d3-array", "motion"]} />
@@ -136,6 +138,7 @@ const momentumColors = {
 | `lerpSpeed` | `number` | `0.08` | Y-range interpolation speed (0–1) |
 | `margin` | `Partial<Margin>` | - | Chart margins |
 | `paused` | `boolean` | `false` | Freeze chart scrolling |
+| `accessibility` | `boolean \| ChartAccessibilityOptions` | `true` | Name, summary, keyboard steps and data table for screen readers and agents. See [Accessibility](#accessibility) |
 
 ### LiveXAxis / LiveYAxis
 
@@ -177,6 +180,31 @@ See **Live Line - Grid** in the [live line chart examples](/charts/live-line-cha
 ### Background
 
 Use [`Background`](/docs/utility/background) instead of `Grid` for a pattern fill behind the live line. See **Pattern Background** examples on the [live line chart gallery](/charts/live-line-chart).
+
+## Accessibility
+
+The live line chart is made for everyone who reads it: people looking at it, people using a screen reader, and AI agents reading the page. This is on by default and changes nothing in the drawing.
+
+- **Summary.** A name and a short description, written from your data: "Live line chart of Price by time, 20:35:00 to 20:35:28, 26 points. Price: lowest $141.06 (20:35:01), highest $145.86 (20:35:12)."
+- **Keyboard.** Tab to the chart, then use the arrow keys to move through the points, starting from the newest. The hover follows along, and each stop is read out: "20:35:36: Price $138.81"
+- **Data table.** A real HTML table, hidden from view, with the points in the visible window. It is part of the server-rendered page, so agents and crawlers get the numbers without reading pixels.
+
+Name the chart, and show the table to everyone if you like, with the `accessibility` prop:
+
+```tsx
+<LiveLineChart
+  accessibility={{
+    label: "ACME live price",
+    formatValue: (value) => `$${value.toFixed(2)}`,
+    table: "toggle",
+  }}
+  data={data}
+>
+```
+
+See [Accessible charts](/docs/accessibility) for every option.
+
+The table is refreshed every 10 seconds rather than on every tick, so a screen reader is not interrupted by the stream. While the keyboard is on the chart, the data holds still.
 
 ## Loading state
 

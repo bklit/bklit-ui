@@ -52,6 +52,12 @@ export const homeFaq: HomeFaqItem[] = [
       "Yes. [Blocks](/blocks) has installable dashboard sections, including SaaS analytics and finance dashboards with sample data, and every chart can be added on its own.",
   },
   {
+    id: "accessibility",
+    question: "Are the charts accessible to screen readers and AI agents?",
+    answer:
+      "Yes, by default. Every React chart comes with a name, a summary, keyboard steps and its data as a real HTML table, so screen readers can read it aloud and AI agents can use the numbers without looking at a picture. The [accessible charts guide](/docs/accessibility) explains what is included and how to change it.",
+  },
+  {
     id: "react-native",
     question: "Does Bklit UI support React Native and Expo?",
     answer:

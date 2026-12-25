@@ -19,6 +19,8 @@ import {
 
 Use a treemap to show what a nested total is made of: spend by team, bundle size by package, disk usage by folder. Each cell's area is its share of the total. Click a group to open it, and use the path above the chart to go back.
 
+It's readable by screen readers and AI agents as well as people, with no setup. See [Accessibility](#accessibility).
+
 ## Installation
 
 <InstallationTabs name="treemap-chart" dependencies={["motion", "@number-flow/react"]} />
@@ -240,6 +242,7 @@ Pass new `data` and the cells move, resize and count to their new values. Cells 
 | `playKey` | `number` | `0` | Bump to replay the entrance |
 | `aspectRatio` | `string` | `"16 / 9"` | CSS aspect ratio of the drawing |
 | `className`, `style` | - | - | For the wrapper around the chart and breadcrumb |
+| `accessibility` | `boolean \| ChartAccessibilityOptions` | `true` | Name, summary, keyboard steps and data table for screen readers and agents. See [Accessibility](#accessibility) |
 
 ### TreemapCells
 
@@ -311,10 +314,27 @@ Nodes without a positive value are left out.
 
 ## Accessibility
 
-- Cells can be reached with Tab. Arrow keys move between them, Enter opens a group and Escape goes back up.
-- Each cell is announced with its name, value and share.
-- Labels are drawn light or dark to keep a contrast of at least 4.5:1 on their cell.
-- With `prefers-reduced-motion`, cells jump to their new place.
+The treemap is made for everyone who reads it: people looking at it, people using a screen reader, and AI agents reading the page. This is on by default and changes nothing in the drawing.
+
+- **Summary.** A name and a short description, written from your data: "Treemap of Budget, $1210K in total, 3 top-level groups. Largest, Product $660K (54.5%)."
+- **Keyboard.** Tab to the chart and use the arrow keys to move between cells. Enter opens a group and Escape goes back up. Each cell is read out with its name, value and share.
+- **Data table.** A real HTML table, hidden from view, with every cell with its parent, value and share. It is part of the server-rendered page, so agents and crawlers get the numbers without reading pixels.
+
+Name the chart, and show the table to everyone if you like, with the `accessibility` prop:
+
+```tsx
+<TreemapChart
+  accessibility={{
+    label: "Budget by team",
+    table: "toggle",
+  }}
+  data={data}
+>
+```
+
+See [Accessible charts](/docs/accessibility) for every option.
+
+Labels are drawn light or dark to keep a contrast of at least 4.5:1 on their cell. With `prefers-reduced-motion`, cells jump to their new place.
 
 ## Examples
 

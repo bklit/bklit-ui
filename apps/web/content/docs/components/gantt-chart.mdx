@@ -22,6 +22,8 @@ import {
 
 Use the Bklit UI Gantt chart to plan projects on a timeline. Tasks show progress and dependencies, the view pans and pinch-zooms, and a Today marker keeps your place. It's a React component you install with the shadcn or Bklit CLI. The [Gantt chart examples](/charts/gantt-chart) cover roadmaps, project plans and schedules.
 
+It's readable by screen readers and AI agents as well as people, with no setup. See [Accessibility](#accessibility).
+
 ## When to use a Gantt chart
 
 Use one when tasks have start and end dates, and people need to see overlap, order and what is late.
@@ -468,6 +470,7 @@ Pure helpers are exported for custom parts and tests: `GANTT_SCALES`, `ganttScal
 | `selected` / `defaultSelected` / `onSelectedChange` | `{ rowId, segment } \| null` | `null` | Selected bar (click one) |
 | `selectable` | `boolean` | `true` | Click a bar to select it |
 | `idKey` / `nameKey` / `startKey` / `endKey` / `segmentsKey` | `string` | field names | Map your fields |
+| `accessibility` | `boolean \| ChartAccessibilityOptions` | `true` | Name, summary, keyboard steps and data table for screen readers and agents. See [Accessibility](#accessibility) |
 
 Other `div` props (`className`, `style`, `aria-*`) pass through to the root.
 
@@ -538,14 +541,33 @@ Other `div` props (`className`, `style`, `aria-*`) pass through to the root.
 
 ## Accessibility
 
-- The Today chip is a `button` whose accessible name starts with its visible text and says what a click does ("Today, show November", "Today, hide previous week").
-- `GanttScaleToggle` is a `fieldset` of toggle buttons (`aria-pressed`), and the arrow keys move between scales.
-- Status isn't colour-only: kinds can carry a pattern or an outline, and the tooltip names the status.
-- Under `prefers-reduced-motion` the intro is skipped and every viewport change jumps.
-- `GanttLabels` renders a list, so screen readers can go through the task names. The bars are separate from that list and have no role or accessible name. Start dates are plain text, while durations, progress and dependencies aren't announced.
-- Selecting a bar, opening the tooltip, panning, and drawing a dependency need a pointer. From the keyboard you can only change the scale, use the Today chip and clear a selection with Escape.
+The Gantt chart is made for everyone who reads it: people looking at it, people using a screen reader, and AI agents reading the page. This is on by default and changes nothing in the drawing.
 
-If people need to work with the plan without a pointer, add a table with task, start, end, progress and predecessors.
+- **Summary.** A name and a short description, written from your data: "Gantt chart of 5 rows, starting Dec 1, 2026, last end date Dec 23, 2026. 1 with no end date."
+- **Keyboard.** Tab to the chart, then use the arrow keys to move through the bars. The hover follows along, and each stop is read out: "Build API: Status In progress, Start Dec 6, 2026, End Dec 16, 2026, Done 60%, Waits for Write spec"
+- **Data table.** A real HTML table, hidden from view, with every task with its status, dates, progress and what it waits for. It is part of the server-rendered page, so agents and crawlers get the numbers without reading pixels.
+
+Name the chart, and show the table to everyone if you like, with the `accessibility` prop:
+
+```tsx
+<GanttChart
+  accessibility={{
+    label: "Release plan",
+    table: "toggle",
+  }}
+  data={data}
+>
+```
+
+See [Accessible charts](/docs/accessibility) for every option.
+
+Around the bars:
+
+- The Today chip is a `button` whose accessible name starts with its visible text and says what a click does.
+- `GanttScaleToggle` is a `fieldset` of toggle buttons (`aria-pressed`), and the arrow keys move between scales.
+- Status isn't colour-only: kinds can carry a pattern or an outline, and the tooltip and the table name the status.
+- Under `prefers-reduced-motion` the intro is skipped and every viewport change jumps.
+- Selecting a bar, panning, and drawing a dependency still need a pointer.
 
 ## Questions
 

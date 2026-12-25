@@ -57,6 +57,8 @@ export const chartData = [
 
 Use the Bklit UI area chart to show how one or more values change over time as filled areas. It supports multiple series, gradient and pattern fills, a crosshair tooltip, brush zoom, projections and markers. Like every Bklit chart, it installs into your React app with the shadcn or Bklit CLI, so the source is yours to edit.
 
+It's readable by screen readers and AI agents as well as people, with no setup. See [Accessibility](#accessibility).
+
 ## Installation
 
 <InstallationTabs name="area-chart" dependencies={["d3-shape", "motion"]} />
@@ -114,6 +116,7 @@ The root component that provides context to all children. It shares the same pro
 | `style` | `CSSProperties` | — | Inline container styles (e.g. fixed height for a brush strip) |
 | `stacked` | `boolean` | `false` | Stack the areas in child order (first child at the bottom). Negative values stack down from zero. See [Stacked areas](#stacked-areas) |
 | `stackOffset` | `"none" \| "expand"` | `"none"` | With `stacked`, `"expand"` scales each row so the stack fills 0–1 (percent area chart) |
+| `accessibility` | `boolean \| ChartAccessibilityOptions` | `true` | Name, summary, keyboard steps and data table for screen readers and agents. See [Accessibility](#accessibility) |
 
 ### Area
 
@@ -737,12 +740,35 @@ series use the same final label count so comparisons stay aligned.
 Labels are opt-in, so charts without `showValue` keep their existing rendering.
 Value labels are drawn by `AreaChart`; `showValue` on an `Area` inside
 `ComposedChart` is currently ignored.
-Use `valueLabelFormatter` for currency, units, or localized digits. The SVG
-labels are visual annotations; provide a chart summary or accessible data table
-when people need the underlying values without relying on the visual plot.
+Use `valueLabelFormatter` for currency, units, or localized digits. The
+labels are visual only. Every value is also in the chart's
+[accessible table](#accessibility).
 
 Open [Studio with value labels](/studio?chart=area-chart&areaShowValue=true)
 to adjust the label count and preview multiple series at different widths.
+
+## Accessibility
+
+The area chart is made for everyone who reads it: people looking at it, people using a screen reader, and AI agents reading the page. This is on by default and changes nothing in the drawing.
+
+- **Summary.** A name and a short description, written from your data: "Area chart of Desktop and Mobile by date, Dec 1, 2026 to Dec 12, 2026, 12 points. Desktop: lowest 1,190 (Dec 3, 2026), highest 2,080 (Dec 12, 2026)."
+- **Keyboard.** Tab to the chart, then use the arrow keys to move through the points. The hover follows along, and each stop is read out: "Dec 2, 2026: Desktop 1,310, Mobile 870"
+- **Data table.** A real HTML table, hidden from view, with a row per date and a column per series. It is part of the server-rendered page, so agents and crawlers get the numbers without reading pixels.
+
+Name the chart, and show the table to everyone if you like, with the `accessibility` prop:
+
+```tsx
+<AreaChart
+  accessibility={{
+    label: "Visits by device",
+    names: { desktop: "Desktop visits", mobile: "Mobile visits" },
+    table: "toggle",
+  }}
+  data={data}
+>
+```
+
+See [Accessible charts](/docs/accessibility) for every option.
 
 ## Theming
 

@@ -14,6 +14,8 @@ import {
 
 Use the Bklit UI sankey chart to show how quantities flow between stages, such as traffic sources to pages or budget to spending categories. Link widths are proportional to the value they carry. The [sankey chart examples](/charts/sankey-chart) include pattern fills and layouts without labels.
 
+It's readable by screen readers and AI agents as well as people, with no setup. See [Accessibility](#accessibility).
+
 ## When to use a sankey diagram
 
 Use one when a total splits, merges or both, and the size of each path matters: budgets, energy, traffic sources, support tickets by outcome.
@@ -80,6 +82,7 @@ The root component that computes the layout and provides context to children.
 | `className` | `string` | `""` | Additional CSS class |
 | `hoveredNodeIndex` | `number \| null` | - | Controlled hovered node |
 | `onNodeHoverChange` | `(index: number \| null) => void` | - | Called when node hover changes. Only fires when `hoveredNodeIndex` is also set |
+| `accessibility` | `boolean \| ChartAccessibilityOptions` | `true` | Name, summary, keyboard steps and data table for screen readers and agents. See [Accessibility](#accessibility) |
 
 ### SankeyNode
 
@@ -251,7 +254,26 @@ Columns always run left to right. There is no top-to-bottom layout.
 
 ## Accessibility
 
-The whole diagram, including its labels, is one SVG with `aria-hidden="true"`, so screen readers get nothing from it. Nodes and links can't be focused, and the tooltip needs a mouse or a tap. Put the flows in a table near the chart, with source, target and value columns.
+The sankey diagram is made for everyone who reads it: people looking at it, people using a screen reader, and AI agents reading the page. This is on by default and changes nothing in the drawing.
+
+- **Summary.** A name and a short description, written from your data: "Sankey diagram with 7 nodes and 9 links. Largest link, Home to Left: 4,600 sessions."
+- **Keyboard.** Tab to the chart, then use the arrow keys to move through the links. The hover follows along, and each stop is read out: "Search to Home: 1,800 sessions"
+- **Data table.** A real HTML table, hidden from view, with every link with its source, target and value. It is part of the server-rendered page, so agents and crawlers get the numbers without reading pixels.
+
+Name the chart, and show the table to everyone if you like, with the `accessibility` prop:
+
+```tsx
+<SankeyChart
+  accessibility={{
+    label: "Where sessions go",
+    valueLabel: "Sessions",
+    table: "toggle",
+  }}
+  data={data}
+>
+```
+
+See [Accessible charts](/docs/accessibility) for every option.
 
 The tooltip respects `prefers-reduced-motion`. The node and link entrance doesn't yet.
 

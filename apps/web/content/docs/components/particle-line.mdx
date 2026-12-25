@@ -22,6 +22,8 @@ Use particle line when a React line chart should make an entrance: the series is
 
 To form a ring, pie, radial or funnel chart out of particles, wrap it in [Particle Reveal](/docs/utility/particle-reveal).
 
+It's readable by screen readers and AI agents as well as people, with no setup. See [Accessibility](#accessibility).
+
 ## Installation
 
 <InstallationTabs name="particle-line" dependencies={["d3-shape", "motion"]} />
@@ -191,6 +193,31 @@ Hovering works like `Line highlight` on the sky recipes: the glow fades out, the
 | `segment` | `false \| ParticleLineSegment` | `{ mode: "swarm" }` | Particles inside a dragged segment; see [Segments](#segments). `false` = off |
 
 Colours must be hex — they are uploaded to the GPU, so CSS variables are not resolved.
+
+## Accessibility
+
+The particle line is made for everyone who reads it: people looking at it, people using a screen reader, and AI agents reading the page. This is on by default and changes nothing in the drawing.
+
+- **Summary.** A name and a short description, written from your data: "Line chart of Orders by date, Dec 1, 2026 to Dec 14, 2026, 14 points. Orders: lowest 120 (Dec 2, 2026), highest 209 (Dec 8, 2026)."
+- **Keyboard.** Tab to the chart, then use the arrow keys to move through the points. The hover follows along, and each stop is read out: "Dec 2, 2026: Orders 120"
+- **Data table.** A real HTML table, hidden from view, with a row per date. It is part of the server-rendered page, so agents and crawlers get the numbers without reading pixels.
+
+Name the chart, and show the table to everyone if you like, with the `accessibility` prop:
+
+```tsx
+<LineChart
+  accessibility={{
+    label: "Orders per day",
+    names: { orders: "Orders" },
+    table: "toggle",
+  }}
+  data={data}
+>
+```
+
+See [Accessible charts](/docs/accessibility) for every option.
+
+`ParticleLine` sits inside a [`LineChart`](/docs/components/line-chart#accessibility), which writes the text. The particles are decoration and are hidden from assistive technology.
 
 ## Notes
 

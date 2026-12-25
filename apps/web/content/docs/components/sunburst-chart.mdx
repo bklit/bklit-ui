@@ -15,6 +15,8 @@ import {
 
 Use the Bklit UI sunburst chart to explore hierarchical data, such as file sizes, org charts or nested categories, as rings. Click a segment to zoom in and use the breadcrumb to zoom back out.
 
+It's readable by screen readers and AI agents as well as people, with no setup. See [Accessibility](#accessibility).
+
 ## Installation
 
 <InstallationTabs name="sunburst-chart" dependencies={["motion"]} />
@@ -135,6 +137,7 @@ The root component that computes the layout and provides context to children.
 | `enterTransition` | `Transition` | - | Override enter animation transition |
 | `enterStaggerScale` | `number` | `1` | Scale ring-by-ring stagger timing |
 | `className` | `string` | `""` | Wrapper class |
+| `accessibility` | `boolean \| ChartAccessibilityOptions` | `true` | Name, summary, keyboard steps and data table for screen readers and agents. See [Accessibility](#accessibility) |
 
 ### SunburstSegment
 
@@ -227,6 +230,29 @@ interface SunburstNode {
 Use `buildArcs(data)` to get the flat `arcs` array, `maxDepth`, and `focusById` map for controlled drill-down and legend wiring.
 
 See the [sunburst chart examples](/charts/sunburst-chart) for pattern fills, legend sync, and drill-down interaction.
+
+## Accessibility
+
+The sunburst chart is made for everyone who reads it: people looking at it, people using a screen reader, and AI agents reading the page. This is on by default and changes nothing in the drawing.
+
+- **Summary.** A name and a short description, written from your data: "Sunburst chart of Budget, $1210K in total, 3 top-level groups. Largest, Product $660K (54.5%)."
+- **Keyboard.** Tab to the chart, then use the arrow keys to move through the segments. The hover follows along, and each stop is read out: "Engineering: Part of Product, Budget $420K, Share of parent 63.6%"
+- **Data table.** A real HTML table, hidden from view, with every segment with its parent, value and share of the parent. It is part of the server-rendered page, so agents and crawlers get the numbers without reading pixels.
+
+Name the chart, and show the table to everyone if you like, with the `accessibility` prop:
+
+```tsx
+<SunburstChart
+  accessibility={{
+    label: "Budget by team",
+    valueLabel: "Budget",
+    table: "toggle",
+  }}
+  data={data}
+>
+```
+
+See [Accessible charts](/docs/accessibility) for every option.
 
 ## Theming
 

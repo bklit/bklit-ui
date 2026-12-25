@@ -1,0 +1,132 @@
+---
+title: Accessible Charts
+description: Every Bklit chart can be read by people, screen readers and AI agents, with a summary, keyboard support and a real data table built in.
+seoTitle: Accessible React Charts for Screen Readers and AI Agents
+---
+
+import { AccessibleChartDemo } from "@/components/docs/accessible-chart-demo";
+
+A chart is usually a picture. If you can't see it, or you're an agent reading the page's HTML, there is nothing there. Every Bklit chart for React also writes what it shows as text, from the same data it draws:
+
+- **People looking at it** get the chart they already had. Nothing in the drawing changes.
+- **People using a screen reader or a keyboard** get a name, a summary, and a way to step through the points.
+- **AI agents, crawlers and browser assistants** get the numbers as a real HTML table, with no screenshot to interpret.
+
+It's on by default. There is nothing to install or configure.
+
+<ComponentShowcase
+  code={`<BarChart
+  accessibility={{
+    formatValue: (value) => \`$\${value.toLocaleString("en-US")}\`,
+    label: "Revenue and costs by month",
+    table: "toggle",
+  }}
+  data={data}
+  xDataKey="month"
+>
+  <Grid horizontal />
+  <Bar dataKey="revenue" fill="var(--chart-1)" />
+  <Bar dataKey="costs" fill="var(--chart-3)" />
+  <BarXAxis />
+  <ChartTooltip />
+</BarChart>`}
+  liveChartPreview
+  previewMinHeight={420}
+>
+  <AccessibleChartDemo />
+</ComponentShowcase>
+
+Press Tab until the chart has a focus ring, then use the arrow keys. Choose **View as table** to see what a screen reader and an agent get.
+
+## What each chart adds
+
+| Part | What it does |
+|------|--------------|
+| Name | Says what the chart is, such as "Bar chart of Revenue and Costs". Set your own with `label` |
+| Summary | One or two sentences with the range, the highest and lowest values, or whatever matters for that chart type |
+| Keyboard steps | One tab stop. Arrow keys move through the points, the tooltip follows, and each point is read out |
+| Data table | Every plotted value in a `<table>` with row and column headings, hidden from view |
+
+Each chart type describes itself in its own terms. A funnel names its biggest drop, a candlestick chart gives the open and close, and a heatmap names its busiest day. The **Accessibility** section on each [component page](/docs/components) shows the exact wording.
+
+Only the fields you plot are written. Other fields in your rows, such as ids or emails, never reach the table.
+
+## Keyboard
+
+| Key | Action |
+|-----|--------|
+| Tab | Move to the chart, and out again |
+| Left / Right, Up / Down | Previous or next point |
+| Home / End | First or last point |
+| Page Up / Page Down | Jump several points |
+| Escape | Hide the tooltip |
+
+Sparklines leave keyboard steps off until you set `explorer: true`, so a table with one per row doesn't gain a tab stop on every row. Heatmaps move a week sideways and a day up or down. Treemaps and violin charts have their own arrow keys, described on their pages.
+
+## Options
+
+Pass an object to `accessibility` on any chart root. Every field is optional.
+
+| Option | Type | Default | Description |
+|--------|------|---------|-------------|
+| `label` | `string` | from the data | Name of the chart |
+| `summary` | `string` | from the data | Replaces the generated summary |
+| `table` | `"hidden" \| "toggle"` | `"hidden"` | `"toggle"` adds a "View as table" button under the chart |
+| `explorer` | `boolean` | `true`, sparklines `false` | Keyboard steps. `false` removes the tab stop and keeps the text |
+| `names` | `Record<string, string>` | the `dataKey`, spelled out | Series names by `dataKey` |
+| `rowKey` | `string` | the chart's axis key | Field that names each row |
+| `rowLabel` | `string` | from the chart type | Heading of the first column |
+| `valueLabel` | `string` | from the chart type | Heading of the value column, on charts with one value |
+| `formatValue` | `(value: number) => string` | up to 2 decimals | Adds units and currency |
+| `formatRow` | `(value: unknown) => string` | dates like "Dec 2, 2026" | Formats what names each row |
+| `maxRows` | `number` | `100` | Most rows in the table |
+
+The most useful one is `label`. Say what the chart is about, not what it looks like: "Revenue by month" beats "Blue bars".
+
+```tsx
+<LineChart
+  accessibility={{
+    label: "Website visits, last 30 days",
+    names: { desktop: "Desktop", mobile: "Mobile" },
+  }}
+  data={data}
+>
+```
+
+### Set it once for the whole app
+
+`ChartConfigProvider` sets the options for every chart inside it. A chart's own options win, field by field.
+
+```tsx
+import { ChartConfigProvider } from "@/components/charts/chart-config-context";
+
+<ChartConfigProvider value={{ accessibility: { table: "toggle" } }}>
+  <Dashboard />
+</ChartConfigProvider>
+```
+
+### Turn it off
+
+Pass `accessibility={false}`, or set it on the provider. Do this when the same numbers are already on the page as text, or when the chart is decoration.
+
+## For AI agents
+
+Agents mostly read HTML. In frameworks that render on the server, such as Next.js, the summary and the table are in the first response, before any JavaScript runs. An agent that fetches the page can answer "which month had the highest costs?" from the table instead of guessing from an image.
+
+The same text serves browser agents, which work from the accessibility tree, and search crawlers. In an app that renders only in the browser, the table appears when the chart does.
+
+## Large data
+
+The table holds up to 100 rows. With more points than that, it keeps the first and last, the highest and lowest of each series, and an even spread in between, and its caption says so. Treemaps, sunbursts and sankey diagrams keep their largest items. The keyboard still reaches every point on charts that step through a series.
+
+Raise `maxRows` for the full data, or lower it on pages with dozens of charts.
+
+## What it can't do for you
+
+- Text is written in English, with dates in the viewer's time zone. Pass `label`, `summary`, `names` and the formatters for other languages.
+- Color choices are yours. Give series a pattern, a direct label or enough contrast so they don't depend on hue.
+- Dragging, panning and brush zoom still need a pointer on most charts.
+- Maps need a tooltip component inside them, because that is where the region names and values are set.
+- [React Native charts](/docs/react-native) don't have this yet.
+
+If you installed a chart before this was added, run the install command again to update it.

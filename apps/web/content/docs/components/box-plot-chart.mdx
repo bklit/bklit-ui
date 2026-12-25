@@ -18,6 +18,8 @@ A box plot hides whether a group has one peak or two. When that matters, use a [
 
 A box plot is a `BarChart` with three layers. The `boxPlotData` helper works out the numbers from your raw samples.
 
+It's readable by screen readers and AI agents as well as people, with no setup. See [Accessibility](#accessibility).
+
 ## Installation
 
 <InstallationTabs name="box-plot-chart" dependencies={["motion"]} />
@@ -129,6 +131,31 @@ Every layer can be styled on its own:
 ### Grouped box plots
 
 For two or more boxes per group, add a `Bar`, `BarWhisker` and `BarTick` per series. Pass each overlay the `barKey` of its box so they line up, and give everything the same `groupGap`. See the grouped example in the [gallery](/charts/box-plot-chart).
+
+## Accessibility
+
+The box plot is made for everyone who reads it: people looking at it, people using a screen reader, and AI agents reading the page. This is on by default and changes nothing in the drawing.
+
+- **Summary.** A name and a short description, written from your data: "Box plot of 4 groups. Highest median, Checkout 263 ms. Lowest median, Profile 89 ms."
+- **Keyboard.** Tab to the chart, then use the arrow keys to move through the boxes. The hover follows along, and each stop is read out: "Search: Median 192 ms, Lower quartile 173 ms, Upper quartile 212 ms, Low 148 ms, High 246 ms, Outliers 418 ms, Samples 10"
+- **Data table.** A real HTML table, hidden from view, with the median, quartiles, whiskers, outliers and sample count of every group. It is part of the server-rendered page, so agents and crawlers get the numbers without reading pixels.
+
+Name the chart, and show the table to everyone if you like, with the `accessibility` prop:
+
+```tsx
+<BarChart
+  accessibility={{
+    label: "Response time by page",
+    formatValue: (value) => `${value} ms`,
+    table: "toggle",
+  }}
+  data={data}
+>
+```
+
+See [Accessible charts](/docs/accessibility) for every option.
+
+The numbers come from `boxPlotData`, so the text always matches the boxes.
 
 ## Coming from Recharts
 

@@ -20,6 +20,8 @@ import { ComposedChartDataUpdateDemo } from "@/components/docs/composed-chart-da
 
 Use the Bklit UI composed chart when one React chart needs several kinds of marks, such as bars for volume with a line for the trend, or candlesticks with a band. Every series shares one time axis, tooltip and grid.
 
+It's readable by screen readers and AI agents as well as people, with no setup. See [Accessibility](#accessibility).
+
 ## Installation
 
 <InstallationTabs
@@ -237,6 +239,29 @@ const data = useMemo(() => fullData.slice(range === "14d" ? -14 : -30), [range])
 >
   <ComposedChartDataUpdateDemo />
 </ComponentShowcase>
+
+## Accessibility
+
+The composed chart is made for everyone who reads it: people looking at it, people using a screen reader, and AI agents reading the page. This is on by default and changes nothing in the drawing.
+
+- **Summary.** A name and a short description, written from your data: "Combined chart of Orders and Trend by date, Dec 1, 2026 to Dec 14, 2026, 14 points. Orders: lowest 120 (Dec 2, 2026), highest 209 (Dec 8, 2026)."
+- **Keyboard.** Tab to the chart, then use the arrow keys to move through the dates. The hover follows along, and each stop is read out: "Dec 2, 2026: Orders 120, Trend 143"
+- **Data table.** A real HTML table, hidden from view, with a row per date and a column per series. It is part of the server-rendered page, so agents and crawlers get the numbers without reading pixels.
+
+Name the chart, and show the table to everyone if you like, with the `accessibility` prop:
+
+```tsx
+<ComposedChart
+  accessibility={{
+    label: "Orders and their average",
+    names: { orders: "Orders", average: "7-day average" },
+    table: "toggle",
+  }}
+  data={data}
+>
+```
+
+See [Accessible charts](/docs/accessibility) for every option.
 
 ## See also
 

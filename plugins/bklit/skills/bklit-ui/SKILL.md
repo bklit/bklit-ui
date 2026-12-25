@@ -126,6 +126,12 @@ import { chartCssVars } from "@/components/charts/chart-context";
 - `ChartMarkers` is a **sibling** of `ChartTooltip`; marker hover content goes inside `ChartTooltip` children.
 - `TrendLine` (`@bklit/trend-line`) fits an existing series' `dataKey`; place it after that series (line, area, bar incl. horizontal, composed).
 
+### Accessibility
+- Every web chart writes its own name, summary, keyboard steps and hidden data table for screen readers and agents. **On by default**: don't add a second table, `role` or `aria-*` around a chart.
+- Always pass `accessibility={{ label: "Revenue by month" }}` on the root, plus `formatValue` for units and `names` for series whose `dataKey` isn't readable. `table: "toggle"` adds a visible "View as table" button. Keyboard steps are on for every chart except sparklines (`explorer: true`).
+- `valueLabel` names the single value of pie, ring, funnel, gauge, sankey, sunburst and heatmap charts. Maps read names and values from their tooltip component. Name gauge zones with `zones[].label`.
+- App-wide: `<ChartConfigProvider value={{ accessibility: { … } }}>` from `chart-config-context`. `accessibility={false}` only when the same numbers are already text on the page. Not on React Native yet. Docs: `bklit.com/docs/accessibility`.
+
 ### Animation and loading → [animation.md](./rules/animation.md), [loading.md](./rules/loading.md)
 - Default enter: **1100ms**, ease `cubic-bezier(0.85, 0, 0.15, 1)`; bars stagger across ~40% of that.
 - Replay with `revealSignature` or a new `key`.
