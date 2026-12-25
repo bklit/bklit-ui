@@ -19,10 +19,12 @@ concurrency:
 
 jobs:
   submit:
+    # Vercel adds the project's name only while several projects deploy this repo.
     if: >-
       github.event_name == 'workflow_dispatch' ||
       (github.event.deployment_status.state == 'success' &&
-       github.event.deployment.environment == 'Production – bklit-ui')
+       (github.event.deployment.environment == 'Production' ||
+        github.event.deployment.environment == 'Production – bklit-ui'))
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
