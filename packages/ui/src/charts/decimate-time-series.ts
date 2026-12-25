@@ -12,77 +12,99 @@ export function decimateTimeSeries<T extends Record<string, unknown>>(
     return data;
   }
 
-  const getY = (point: T, index: number): number => {
-    if (valueKeys.length === 0) {
-      for (const val of Object.values(point)) {
-        if (typeof val === "number") {
-          return val;
-        }
-      }
-      return index;
-    }
+  const keys = valueKeys.length ? valueKeys : [undefined];
+  const keep = new Uint8Array(len);
+  keep[0] = 1;
+  keep[len - 1] = 1;
 
-    let sum = 0;
+  // Keep both sides of every gap, even if that exceeds the drawing budget.
+  // A missing row alone would still let the gap widen to the next sample.
+  for (const key of valueKeys) {
+    let defined = Number.isFinite(data[0]?.[key]);
+    for (let i = 1; i < len; i++) {
+      const next = Number.isFinite(data[i]?.[key]);
+      if (defined !== next) {
+        keep[i - 1] = 1;
+        keep[i] = 1;
+      }
+      defined = next;
+    }
+  }
+
+  const bucketStart = (i: number) =>
+    1 + Math.floor((i * (len - 2)) / (maxPoints - 2));
+  let previous = 0;
+  for (let i = 0; i < maxPoints - 2; i++) {
+    const start = bucketStart(i);
+    const end = bucketStart(i + 1);
+    const nextEnd = Math.min(bucketStart(i + 2), len);
+    const best =
+      end === start + 1
+        ? start
+        : selectBucketPoint(data, keys, previous, start, end, nextEnd);
+    keep[best] = 1;
+    previous = best;
+  }
+  return data.filter((_, index) => keep[index]);
+}
+
+function selectBucketPoint(
+  data: Record<string, unknown>[],
+  keys: (string | undefined)[],
+  previous: number,
+  start: number,
+  end: number,
+  nextEnd: number
+): number {
+  let best = start;
+  let maxArea = -1;
+
+  // Compare triangle areas, not averaged values: opposing moves must
+  // not cancel each other out. All series still share one sampled row.
+  for (const key of keys) {
+    const ay = seriesValue(data[previous], key);
+    if (!Number.isFinite(ay)) {
+      continue;
+    }
+    let sumX = 0;
+    let sumY = 0;
     let count = 0;
-    for (const key of valueKeys) {
-      const val = point[key];
-      if (typeof val === "number") {
-        sum += val;
+    for (let j = end; j < nextEnd; j++) {
+      const y = seriesValue(data[j], key);
+      if (Number.isFinite(y)) {
+        sumX += j;
+        sumY += y;
         count++;
       }
     }
-    return count > 0 ? sum / count : index;
-  };
-
-  const sampled: T[] = [data[0] as T];
-  const bucketSize = (len - 2) / (maxPoints - 2);
-  let previousIndex = 0;
-
-  for (let i = 0; i < maxPoints - 2; i++) {
-    const rangeStart = Math.floor((i + 1) * bucketSize) + 1;
-    const rangeEnd = Math.min(Math.floor((i + 2) * bucketSize) + 1, len - 1);
-
-    const nextRangeStart = Math.floor((i + 2) * bucketSize) + 1;
-    const nextRangeEnd = Math.min(Math.floor((i + 3) * bucketSize) + 1, len);
-    const nextCount = Math.max(0, nextRangeEnd - nextRangeStart);
-
-    let avgX = len - 1;
-    let avgY = getY(data[len - 1] as T, len - 1);
-    if (nextCount > 0) {
-      avgX = 0;
-      avgY = 0;
-      for (let j = nextRangeStart; j < nextRangeEnd; j++) {
-        avgX += j;
-        avgY += getY(data[j] as T, j);
-      }
-      avgX /= nextCount;
-      avgY /= nextCount;
-    }
-
-    const pointA = data[previousIndex] as T;
-    const ax = previousIndex;
-    const ay = getY(pointA, previousIndex);
-
-    let maxArea = -1;
-    let maxIndex = rangeStart;
-
-    for (let j = rangeStart; j < rangeEnd; j++) {
-      const area =
-        Math.abs(
-          (ax - avgX) * (getY(data[j] as T, j) - ay) - (ax - j) * (avgY - ay)
-        ) * 0.5;
+    const avgX = count ? sumX / count : end;
+    const avgY = count ? sumY / count : ay;
+    for (let j = start; j < end; j++) {
+      const y = seriesValue(data[j], key);
+      const area = Math.abs(
+        (previous - avgX) * (y - ay) - (previous - j) * (avgY - ay)
+      );
       if (area > maxArea) {
         maxArea = area;
-        maxIndex = j;
+        best = j;
       }
     }
-
-    sampled.push(data[maxIndex] as T);
-    previousIndex = maxIndex;
   }
+  return best;
+}
 
-  sampled.push(data[len - 1] as T);
-  return sampled;
+function seriesValue(
+  row: Record<string, unknown> | undefined,
+  key: string | undefined
+): number {
+  if (!row) {
+    return Number.NaN;
+  }
+  const value =
+    key === undefined ? Object.values(row).find(Number.isFinite) : row[key];
+  return typeof value === "number" && Number.isFinite(value)
+    ? value
+    : Number.NaN;
 }
 
 /** ~1.5 points per pixel — enough for crisp curves without over-drawing. */

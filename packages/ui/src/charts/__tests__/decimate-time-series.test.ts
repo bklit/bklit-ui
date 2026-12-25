@@ -1,11 +1,16 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
+import { curveLinear } from "d3-shape";
 import {
   decimateOhlcData,
   decimateTimeSeries,
   maxRenderPointsForWidth,
   ohlcBucketStartTimes,
 } from "../decimate-time-series";
+import {
+  computeSeriesPathPoints,
+  seriesPathFromPoints,
+} from "../series-path-utils";
 
 describe("decimateTimeSeries", () => {
   it("returns the original array when under the point budget", () => {
@@ -19,6 +24,53 @@ describe("decimateTimeSeries", () => {
     assert.equal(sampled[0]?.v, 0);
     assert.equal(sampled.at(-1)?.v, 99);
     assert.equal(sampled.length, 20);
+  });
+
+  for (const [current, previous] of [
+    [null, 10],
+    [20, 0],
+  ] as const) {
+    it(`keeps both paths accurate at (${current}, ${previous}) when downsampling`, () => {
+      const data = Array.from({ length: 365 }, (_, i) => ({
+        date: new Date(i),
+        current: i === 73 ? current : 10,
+        previous: i === 73 ? previous : 10,
+      }));
+      const sampled = decimateTimeSeries(data, maxRenderPointsForWidth(240), [
+        "current",
+        "previous",
+      ]);
+      for (const key of ["current", "previous"] as const) {
+        const points = computeSeriesPathPoints(
+          sampled,
+          (row) => row.date as Date,
+          (date) => date.getTime(),
+          (value) => value,
+          key,
+          false
+        );
+        const path = seriesPathFromPoints(points, curveLinear);
+        const gap = key === "current" && current === null;
+        assert.equal(path.split("M").length - 1, gap ? 2 : 1);
+        const point = points.find((p) => p.x === 73);
+        if (gap) {
+          assert(point?.gap);
+          assert(points.some((p) => p.x === 72));
+          assert(points.some((p) => p.x === 74));
+        } else {
+          assert.equal(point?.y, key === "current" ? current : previous);
+        }
+      }
+    });
+  }
+
+  it("keeps the first interior spike without duplicating the endpoint", () => {
+    const data = Array.from({ length: 100 }, (_, i) => ({
+      v: i === 1 ? -10 : 0,
+    }));
+    const sampled = decimateTimeSeries(data, 10, ["v"]);
+    assert.equal(sampled[1]?.v, -10);
+    assert.equal(new Set(sampled).size, 10);
   });
 
   it("preserves spikes in the series", () => {
