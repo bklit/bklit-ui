@@ -1,0 +1,32 @@
+---
+title: Accessible charts
+description: Every chart can now be read by people, screen readers and AI agents, with no setup.
+date: 2026-12-25
+image: /changelog/2026-12-25-accessible-charts.svg
+imageAlt: A row of bars standing on a ruled table, with thin lines dropping from each bar to its own column and one column outlined
+tags: [accessibility, agents, screen-readers]
+---
+
+Ask an agent what a chart says and it usually has to guess from a picture. A screen reader often gets even less. Every Bklit chart for React now writes down what it shows, from the same data it draws, so people, screen readers and AI agents all get the same numbers.
+
+## On by default
+
+There is nothing to set up, and the charts look the same. Each one gets a name, a short summary and a hidden data table. The table is real HTML and part of the server-rendered page, so an agent that fetches the page can read the values without running any JavaScript.
+
+Only the fields you plot are included. An id or email sitting in your rows stays out.
+
+## Step through with the keyboard
+
+Tab to a chart and use the arrow keys. The tooltip follows, and each point is read out: "Feb: Revenue $21,500, Costs $13,900". Escape hides the tooltip. Sparklines leave this off until you ask for it, so a table full of them stays quick to tab through.
+
+## Summaries that fit the chart
+
+A line chart gives its range, its high and its low. A funnel names its biggest drop. A candlestick chart gives the open and the close, a heatmap its busiest day, and a sankey diagram its largest link. It covers every chart type, from sparklines to the globe.
+
+## Make it your own
+
+The new `accessibility` prop sets the name, the units and the series names. Add `table: "toggle"` and a "View as table" button appears under the chart for everyone. Set it once for a whole app with `ChartConfigProvider`, or pass `accessibility={false}` where the numbers are already on the page.
+
+Already using Bklit? Run the install command for a chart again to update it. React Native charts don't have this yet.
+
+See the [accessible charts guide](/docs/accessibility) for every option.
