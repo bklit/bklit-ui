@@ -53,16 +53,22 @@ export function useViolinPointer(
 
   useEffect(() => {
     container.tabIndex = 0;
-    container.setAttribute("role", "group");
-    container.setAttribute("aria-label", label);
+    // The chart's `accessibility` prop names it, unless that is off.
+    const isNamed = container.hasAttribute("aria-label");
+    if (!isNamed) {
+      container.setAttribute("role", "group");
+      container.setAttribute("aria-label", label);
+    }
     const { outline, touchAction } = container.style;
     // `ViolinTooltip` draws the focus ring; vertical swipes still scroll.
     container.style.outline = "none";
     container.style.touchAction = "pan-y";
     return () => {
       container.removeAttribute("tabindex");
-      container.removeAttribute("role");
-      container.removeAttribute("aria-label");
+      if (!isNamed) {
+        container.removeAttribute("role");
+        container.removeAttribute("aria-label");
+      }
       container.style.outline = outline;
       container.style.touchAction = touchAction;
     };

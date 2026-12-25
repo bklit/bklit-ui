@@ -18,7 +18,14 @@ import {
   useState,
 } from "react";
 import { cn } from "@/lib/utils";
+import {
+  type ChartAccessibilityProps,
+  type ChartPointAtRef,
+  useChartAccessibility,
+  useChartPointAt,
+} from "../chart-accessibility";
 import { useChartDataOverride } from "../chart-data-override";
+import type { ChartText } from "../chart-description";
 import { ParentSize } from "../chart-parent-size";
 import { localPoint } from "../local-point";
 import {
@@ -28,13 +35,14 @@ import {
   SankeyProvider,
   type SankeyTooltipData,
 } from "./sankey-context";
+import { describeFlow } from "./sankey-description";
 
 export interface SankeyData {
   nodes: SankeyNodeDatum[];
   links: SankeyLinkDatum[];
 }
 
-export interface SankeyChartProps {
+export interface SankeyChartProps extends ChartAccessibilityProps {
   /** Sankey data with nodes and links */
   data: SankeyData;
   /** Chart margins */
@@ -64,6 +72,7 @@ export interface SankeyChartProps {
 const DEFAULT_MARGIN: Margin = { top: 40, right: 180, bottom: 40, left: 180 };
 
 interface SankeyChartInnerProps {
+  pointAtRef: ChartPointAtRef;
   data: SankeyData;
   width: number;
   height: number;
@@ -89,6 +98,7 @@ function SankeyChartInner(props: SankeyChartInnerProps) {
 }
 
 const SankeyChartCore = memo(function SankeyChartCore({
+  pointAtRef,
   data,
   width,
   height,
@@ -195,6 +205,33 @@ const SankeyChartCore = memo(function SankeyChartCore({
     }
   }, []);
 
+  useChartPointAt(
+    pointAtRef,
+    useCallback(
+      (index) => {
+        const link = index === null ? undefined : graph.links[index];
+        if (index === null || !link) {
+          setHoveredLinkIndex(null);
+          setTooltipData(null);
+          return;
+        }
+        // The layout swaps node indices for node objects.
+        const source = link.source as { x1?: number };
+        const target = link.target as { x0?: number };
+        const x = ((source.x1 ?? 0) + (target.x0 ?? 0)) / 2;
+        setHoveredLinkIndex(index);
+        setTooltipData({
+          type: "link",
+          linkIndex: index,
+          x,
+          y: ((link.y0 ?? 0) + (link.y1 ?? 0)) / 2,
+          data: link,
+        });
+      },
+      [graph.links]
+    )
+  );
+
   const handleMouseLeave = useCallback(() => {
     setHoveredNodeIndex(null);
     setHoveredLinkIndex(null);
@@ -259,15 +296,25 @@ export function SankeyChart({
   children,
   hoveredNodeIndex,
   onNodeHoverChange,
+  accessibility,
 }: SankeyChartProps) {
   const { data } = useChartDataOverride("SankeyChart", {
     data: dataProp,
   });
   const margin = { ...DEFAULT_MARGIN, ...marginProp };
+  const describe = useCallback(
+    (text: ChartText) => describeFlow(data, text),
+    [data]
+  );
+  const a11y = useChartAccessibility({ accessibility, describe });
 
   return (
     <LazyMotion features={domAnimation}>
-      <div className={cn("relative w-full", className)} style={{ aspectRatio }}>
+      <div
+        className={cn("relative w-full", className)}
+        style={{ aspectRatio }}
+        {...a11y.rootProps}
+      >
         <ParentSize>
           {({ width, height }) => (
             <SankeyChartInner
@@ -280,6 +327,7 @@ export function SankeyChart({
               nodePadding={nodePadding}
               nodeWidth={nodeWidth}
               onNodeHoverChange={onNodeHoverChange}
+              pointAtRef={a11y.pointAtRef}
               revealSignature={revealSignature}
               width={width}
             >
@@ -287,7 +335,9 @@ export function SankeyChart({
             </SankeyChartInner>
           )}
         </ParentSize>
+        {a11y.layer}
       </div>
+      {a11y.table}
     </LazyMotion>
   );
 }

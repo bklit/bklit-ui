@@ -12,8 +12,15 @@ import {
   useState,
 } from "react";
 import { cn } from "@/lib/utils";
+import {
+  type ChartAccessibilityProps,
+  type ChartPointAtRef,
+  useChartAccessibility,
+  useChartPointAt,
+} from "../chart-accessibility";
 import type { Margin } from "../chart-context";
 import { useChartDataOverride } from "../chart-data-override";
+import type { ChartText } from "../chart-description";
 import { ChartLoadingLabel } from "../chart-loading-label";
 import { useElementSize } from "../chart-parent-size";
 import {
@@ -45,6 +52,7 @@ import {
   useHeatmap,
   useHeatmapInteraction,
 } from "./heatmap-context";
+import { describeCalendar } from "./heatmap-description";
 import { HeatmapPatternDefs } from "./heatmap-pattern-defs";
 import { resolveHeatmapSeparatorConfigWithData } from "./heatmap-resolve-separator";
 import {
@@ -61,7 +69,7 @@ import {
 
 export type HeatmapLayout = "fluid" | "fill";
 
-export interface HeatmapChartProps {
+export interface HeatmapChartProps extends ChartAccessibilityProps {
   /** Column data — one entry per week (or category) with row bins inside. */
   data: HeatmapColumn[];
   /** Visible time range — filters week columns that overlap the domain. */
@@ -210,6 +218,7 @@ function computeHeatmapDimensions({
 }
 
 interface HeatmapChartInnerProps {
+  pointAtRef: ChartPointAtRef;
   width: number;
   height: number;
   data: HeatmapColumn[];
@@ -243,6 +252,7 @@ interface HeatmapChartInnerProps {
 }
 
 function HeatmapChartInner({
+  pointAtRef,
   width,
   height: parentHeight,
   data,
@@ -439,7 +449,9 @@ function HeatmapChartInner({
   return (
     <HeatmapProvider value={contextValue}>
       <HeatmapInteractionRoot>
-        <HeatmapChartSurface layout={layout}>{children}</HeatmapChartSurface>
+        <HeatmapChartSurface layout={layout} pointAtRef={pointAtRef}>
+          {children}
+        </HeatmapChartSurface>
       </HeatmapInteractionRoot>
     </HeatmapProvider>
   );
@@ -447,23 +459,66 @@ function HeatmapChartInner({
 
 function HeatmapChartSurface({
   layout,
+  pointAtRef,
   children,
 }: {
   layout: HeatmapLayout;
+  pointAtRef: ChartPointAtRef;
   children: ReactNode;
 }) {
   const {
+    binHeight,
+    binWidth,
     containerRef,
+    data,
     height,
     width,
     margin,
+    xScale,
+    yScale,
     levelStyles,
     chartPhase,
     loadingOpacity,
     loadingLabel,
     showLoadingLabel,
   } = useHeatmap();
-  const { clearInteraction } = useHeatmapInteraction();
+  const { clearInteraction, setHoveredCell, setTooltipData } =
+    useHeatmapInteraction();
+  useChartPointAt(
+    pointAtRef,
+    useCallback(
+      (index) => {
+        const rowCount = data[0]?.bins.length ?? 1;
+        const column = Math.floor((index ?? 0) / rowCount);
+        const row = (index ?? 0) % rowCount;
+        const day = data[column]?.bins[row];
+        if (index === null || !day) {
+          clearInteraction();
+          return;
+        }
+        setHoveredCell({ column, row });
+        setTooltipData({
+          column,
+          row,
+          count: day.count,
+          date: day.date,
+          x: margin.left + xScale(column) + binWidth / 2,
+          y: margin.top + yScale(row) + binHeight / 2,
+        });
+      },
+      [
+        binHeight,
+        binWidth,
+        clearInteraction,
+        data,
+        margin,
+        setHoveredCell,
+        setTooltipData,
+        xScale,
+        yScale,
+      ]
+    )
+  );
   const reducedOpacity =
     chartPhase === "loading" || chartPhase === "exitingReady"
       ? loadingOpacity
@@ -647,6 +702,7 @@ export function HeatmapChart({
   columnSeparators,
   weekStartDay = 0,
   children,
+  accessibility,
 }: HeatmapChartProps) {
   const { data } = useChartDataOverride("HeatmapChart", {
     data: dataProp,
@@ -679,12 +735,37 @@ export function HeatmapChart({
     [levelStyles]
   );
 
+  const rowCount = data[0]?.bins.length ?? 7;
+  const describe = useCallback(
+    (text: ChartText) =>
+      describeCalendar(
+        rotateHeatmapColumnBins(
+          filterHeatmapColumns(data, xDomain),
+          weekStartDay
+        ).map(({ bins }) => bins),
+        text
+      ),
+    [data, weekStartDay, xDomain]
+  );
+  const a11y = useChartAccessibility({
+    accessibility,
+    // Right is next week and Down is tomorrow, as on the calendar.
+    arrowSteps: {
+      ArrowDown: 1,
+      ArrowLeft: -rowCount,
+      ArrowRight: rowCount,
+      ArrowUp: -1,
+    },
+    describe,
+    isLoading: status === "loading",
+  });
+
   const revealDurationMs = resolveHeatmapWaveTiming({
     animationDurationMs: animationDuration,
     enterTransition,
     enterStaggerScale,
     columnCount: data.length,
-    rowCount: data[0]?.bins.length ?? 7,
+    rowCount,
   }).totalMs;
 
   const { chartPhase, isLoaded, revealEpoch, revealMode, animateCells } =
@@ -718,6 +799,7 @@ export function HeatmapChart({
           layout === "fill" && "h-full min-h-0",
           className
         )}
+        {...a11y.rootProps}
         ref={parentRef}
         style={aspectRatio ? { aspectRatio } : undefined}
       >
@@ -743,6 +825,7 @@ export function HeatmapChart({
           loadingLabel={loadingLabel}
           loadingOpacity={loadingOpacity}
           margin={margin}
+          pointAtRef={a11y.pointAtRef}
           revealEpoch={revealEpoch}
           revealMode={revealMode}
           showLoadingCells={showLoadingCells}
@@ -754,7 +837,9 @@ export function HeatmapChart({
         >
           {children}
         </HeatmapChartInner>
+        {a11y.layer}
       </div>
+      {a11y.table}
     </LazyMotion>
   );
 }

@@ -14,6 +14,7 @@ import {
   useState,
 } from "react";
 import { DEFAULT_ANIMATION_EASING } from "./animation";
+import type { ChartPointAtRef } from "./chart-accessibility";
 import {
   isClipExcludedComponent,
   isPostOverlayComponent,
@@ -33,6 +34,7 @@ import {
   DEFAULT_CHART_LIFECYCLE,
   DEFAULT_Y_DOMAIN_TWEEN_MS,
 } from "./chart-phase";
+import { ChartPointer } from "./chart-pointer";
 import { useReferenceAreaConfigs } from "./reference-area-config";
 import {
   minDistinctStepRatio,
@@ -58,6 +60,7 @@ export interface ScatterChartInnerProps {
   revealSignature?: string;
   children: ReactNode;
   containerRef: React.RefObject<HTMLDivElement | null>;
+  pointAtRef: ChartPointAtRef;
   lines: LineConfig[];
   /** X-axis tick / date-pill label formatter. Default: "Jan 1" */
   formatXLabel?: (date: Date) => string;
@@ -81,6 +84,7 @@ export function ScatterChartInner({
   revealSignature = "",
   children,
   containerRef,
+  pointAtRef,
   lines,
   jitter = null,
   formatXLabel,
@@ -379,6 +383,7 @@ export function ScatterChartInner({
           </g>
         </svg>
       </ScatterJitterContext.Provider>
+      <ChartPointer pointAtRef={pointAtRef} />
     </ChartProvider>
   );
 }

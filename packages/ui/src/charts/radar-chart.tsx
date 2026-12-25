@@ -12,7 +12,14 @@ import {
   useState,
 } from "react";
 import { cn } from "@/lib/utils";
+import {
+  type ChartAccessibilityProps,
+  type ChartPointAtRef,
+  useChartAccessibility,
+  useChartPointAt,
+} from "./chart-accessibility";
 import { useChartDataOverride } from "./chart-data-override";
+import type { ChartText } from "./chart-description";
 import { ParentSize } from "./chart-parent-size";
 import {
   createRadarInteractionController,
@@ -24,8 +31,9 @@ import {
   type RadarPointerEventLike,
   RadarProvider,
 } from "./radar-context";
+import { describeRadar } from "./radar-description";
 
-export interface RadarChartProps {
+export interface RadarChartProps extends ChartAccessibilityProps {
   /** Data array - each item represents a data series (polygon) */
   data: RadarData[];
   /** Metrics to display on the radar */
@@ -63,6 +71,7 @@ export interface RadarChartProps {
 }
 
 interface RadarChartInnerProps {
+  pointAtRef: ChartPointAtRef;
   width: number;
   height: number;
   data: RadarData[];
@@ -83,6 +92,7 @@ interface RadarChartInnerProps {
 }
 
 function RadarChartInner({
+  pointAtRef,
   width,
   height,
   data,
@@ -163,6 +173,17 @@ function RadarChartInner({
   }, [controller, hoveredIndexProp, isControlled]);
 
   useEffect(() => () => controller.dispose(), [controller]);
+
+  useChartPointAt(
+    pointAtRef,
+    useCallback(
+      (index) => {
+        controller.syncActiveIndex(index);
+        setHoveredIndex(index);
+      },
+      [controller, setHoveredIndex]
+    )
+  );
 
   const [pointSeriesIndices, setPointSeriesIndices] = useState<number[]>([]);
   const registerPointSeries = useCallback((index: number, enabled: boolean) => {
@@ -400,17 +421,25 @@ export function RadarChart({
   lockOnPointClick = true,
   onPointClick,
   children,
+  accessibility,
 }: RadarChartProps) {
   const { data, metrics } = useChartDataOverride("RadarChart", {
     data: dataProp,
     metrics: metricsProp,
   });
+  const describe = useCallback(
+    (text: ChartText) => describeRadar(data, metrics, text),
+    [data, metrics]
+  );
+  const a11y = useChartAccessibility({ accessibility, describe });
+
   // If fixed size is provided, use it directly
   if (fixedSize) {
     return (
       <LazyMotion features={domAnimation}>
         <div
           className={cn("relative flex items-center justify-center", className)}
+          {...a11y.rootProps}
           style={{ width: fixedSize, height: fixedSize }}
         >
           <RadarChartInner
@@ -428,12 +457,15 @@ export function RadarChart({
             motionReplayKey={motionReplayKey}
             onHoverChange={onHoverChange}
             onPointClickProp={onPointClick}
+            pointAtRef={a11y.pointAtRef}
             staggerScale={staggerScale}
             width={fixedSize}
           >
             {children}
           </RadarChartInner>
+          {a11y.layer}
         </div>
+        {a11y.table}
       </LazyMotion>
     );
   }
@@ -441,7 +473,10 @@ export function RadarChart({
   // Otherwise use ParentSize for responsive sizing
   return (
     <LazyMotion features={domAnimation}>
-      <div className={cn("relative aspect-square w-full", className)}>
+      <div
+        className={cn("relative aspect-square w-full", className)}
+        {...a11y.rootProps}
+      >
         <ParentSize debounceTime={10}>
           {({ width, height }) => (
             <RadarChartInner
@@ -459,6 +494,7 @@ export function RadarChart({
               motionReplayKey={motionReplayKey}
               onHoverChange={onHoverChange}
               onPointClickProp={onPointClick}
+              pointAtRef={a11y.pointAtRef}
               staggerScale={staggerScale}
               width={width}
             >
@@ -466,7 +502,9 @@ export function RadarChart({
             </RadarChartInner>
           )}
         </ParentSize>
+        {a11y.layer}
       </div>
+      {a11y.table}
     </LazyMotion>
   );
 }

@@ -43,7 +43,7 @@ export interface FunnelStage {
   gradient?: FunnelGradientStop[];
 }
 
-export interface FunnelChartProps {
+export interface FunnelChartProps extends ChartAccessibilityProps {
   data: FunnelStage[];
   orientation?: "horizontal" | "vertical";
   color?: string;
@@ -117,8 +117,15 @@ export interface FunnelChartProps {
 
 // ─── Defaults ───────────────────────────────────────────────────────
 
+import {
+  type ChartAccessibilityProps,
+  useChartAccessibility,
+  useChartPointAt,
+} from "./chart-accessibility";
 import { useChartDataOverride } from "./chart-data-override";
+import type { ChartText } from "./chart-description";
 import { intFmt } from "./chart-formatters";
+import { describeFunnel } from "./funnel-description";
 
 const fmtPct = (p: number) => `${Math.round(p)}%`;
 const fmtVal = intFmt;
@@ -1021,6 +1028,7 @@ export function FunnelChart({
   labelOrientation,
   labelAlign = "center",
   grid: gridProp = false,
+  accessibility,
 }: FunnelChartProps) {
   const { data } = useChartDataOverride("FunnelChart", {
     data: dataProp,
@@ -1043,6 +1051,13 @@ export function FunnelChart({
     },
     [isControlled, onHoverChange]
   );
+
+  const describe = useCallback(
+    (text: ChartText) => describeFunnel(data, text),
+    [data]
+  );
+  const a11y = useChartAccessibility({ accessibility, describe, formatValue });
+  useChartPointAt(a11y.pointAtRef, setHoveredIndex);
 
   const measure = useCallback(() => {
     if (!ref.current) {
@@ -1100,6 +1115,7 @@ export function FunnelChart({
           "relative w-full select-none overflow-visible",
           className
         )}
+        {...a11y.rootProps}
         ref={ref}
         style={{
           aspectRatio: horiz ? "2.2 / 1" : "1 / 1.8",
@@ -1274,6 +1290,8 @@ export function FunnelChart({
               return (
                 <m.div
                   animate={{ opacity: isDimmed ? 0.4 : 1 }}
+                  // The table has every number a label shows.
+                  aria-hidden={a11y.isOn}
                   className="absolute cursor-pointer"
                   key={`lbl-${stage.label}`}
                   onMouseEnter={() => setHoveredIndex(i)}
@@ -1301,7 +1319,9 @@ export function FunnelChart({
             })}
           </>
         )}
+        {a11y.layer}
       </div>
+      {a11y.table}
     </LazyMotion>
   );
 }

@@ -21,12 +21,17 @@ import {
 } from "./area-stack";
 import { AreaValueLabels } from "./area-value-labels";
 import {
+  type ChartAccessibilityProps,
+  useChartAccessibility,
+} from "./chart-accessibility";
+import {
   isNonSeriesChartChild,
   type LineConfig,
   type Margin,
   useStableMargin,
 } from "./chart-context";
 import { useChartDataOverride } from "./chart-data-override";
+import { type ChartText, describeAxisChart } from "./chart-description";
 import { ChartLoadingLabel } from "./chart-loading-label";
 import { ParentSize } from "./chart-parent-size";
 import {
@@ -44,7 +49,7 @@ import {
 import { useResolvedChartChildren } from "./use-resolved-chart-children";
 import { normalizeYAxisId } from "./y-axis-scales";
 
-export interface AreaChartProps {
+export interface AreaChartProps extends ChartAccessibilityProps {
   /** Data array - each item should have a date field and numeric values */
   data: Record<string, unknown>[];
   /** Key in data for the x-axis (date). Default: "date" */
@@ -189,6 +194,7 @@ export function AreaChart({
   stackOffset = "none",
   onPhaseChange,
   children: childrenProp,
+  accessibility,
 }: AreaChartProps) {
   const children = useResolvedChartChildren(childrenProp);
   const { data } = useChartDataOverride("AreaChart", {
@@ -255,10 +261,31 @@ export function AreaChart({
         chartPhase === "revealingLoading")
   );
 
+  const describe = useCallback(
+    (text: ChartText) =>
+      describeAxisChart(
+        {
+          data,
+          kind: stacked ? "Stacked area chart" : "Area chart",
+          // A stacked band's base is the running total below it, not its data.
+          lines: stacked ? lines.map(({ dataKey }) => ({ dataKey })) : lines,
+          xDataKey,
+        },
+        text
+      ),
+    [data, lines, stacked, xDataKey]
+  );
+  const a11y = useChartAccessibility({
+    accessibility,
+    describe,
+    isLoading: status === "loading",
+  });
+
   return (
     <LazyMotion features={domAnimation}>
       <div
         className={cn("relative w-full", className)}
+        {...a11y.rootProps}
         ref={containerRef}
         style={{ aspectRatio, touchAction: "none", ...style }}
       >
@@ -278,6 +305,7 @@ export function AreaChart({
                 loadingLabel={loadingLabel}
                 margin={margin}
                 onPhaseChange={handlePhaseChange}
+                pointAtRef={a11y.pointAtRef}
                 revealSignature={revealSignature}
                 tweenYDomainOnXDomainChange={tweenYDomainOnXDomainChange}
                 width={width}
@@ -301,7 +329,9 @@ export function AreaChart({
             text={loadingLabel}
           />
         ) : null}
+        {a11y.layer}
       </div>
+      {a11y.table}
     </LazyMotion>
   );
 }

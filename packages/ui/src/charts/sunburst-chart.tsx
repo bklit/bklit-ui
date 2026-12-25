@@ -15,7 +15,14 @@ import {
   useState,
   useSyncExternalStore,
 } from "react";
+import {
+  type ChartAccessibilityProps,
+  useChartAccessibility,
+  useChartPointAt,
+} from "./chart-accessibility";
 import { useChartDataOverride } from "./chart-data-override";
+import type { ChartText } from "./chart-description";
+import { describeHierarchy } from "./hierarchy-description";
 import {
   type ArcDatum,
   buildArcs,
@@ -85,7 +92,7 @@ function sortSunburstSegments(
   });
 }
 
-export interface SunburstChartProps {
+export interface SunburstChartProps extends ChartAccessibilityProps {
   data: SunburstNode;
   size?: number;
   /** Bump to replay the initialization animation. */
@@ -142,6 +149,7 @@ const SunburstChartCore = memo(function SunburstChartCore({
   enterTransition,
   enterStaggerScale = 1,
   children: childrenProp,
+  accessibility,
 }: SunburstChartProps) {
   const children = useResolvedChartChildren(childrenProp);
   const fullRadius = size / 2;
@@ -206,6 +214,13 @@ const SunburstChartCore = memo(function SunburstChartCore({
     },
     [arcs, isHoverControlled, onHoverChange]
   );
+
+  const describe = useCallback(
+    (text: ChartText) => describeHierarchy("Sunburst chart", data, text),
+    [data]
+  );
+  const a11y = useChartAccessibility({ accessibility, describe });
+  useChartPointAt(a11y.pointAtRef, setHoveredArcIndex);
 
   const setHoveredArc = useCallback(
     (arc: ArcDatum | null) => {
@@ -482,6 +497,7 @@ const SunburstChartCore = memo(function SunburstChartCore({
     <SunburstProvider value={providerValue}>
       <div
         className={className}
+        {...a11y.rootProps}
         ref={containerRef}
         style={{ maxWidth: "100%", width: size }}
       >
@@ -491,11 +507,12 @@ const SunburstChartCore = memo(function SunburstChartCore({
             componentDisplayName(child) === "SunburstBreadcrumb"
         )}
         <div
-          className="mx-auto w-full"
+          className="relative mx-auto w-full"
           style={{ aspectRatio: "1 / 1", maxWidth: size }}
         >
           <m.svg
             animate={{ opacity: 1 }}
+            aria-hidden={a11y.isOn}
             aria-label={`Sunburst chart of ${data.name}`}
             initial={{ opacity: 0 }}
             onPointerLeave={() => setHoveredArc(null)}
@@ -508,6 +525,7 @@ const SunburstChartCore = memo(function SunburstChartCore({
             {defsChildren.length > 0 ? <defs>{defsChildren}</defs> : null}
             {orderedSvgChildren}
           </m.svg>
+          {a11y.layer}
         </div>
         {outsideChildren.filter(
           (child) =>
@@ -515,6 +533,7 @@ const SunburstChartCore = memo(function SunburstChartCore({
             componentDisplayName(child) === "SunburstHint"
         )}
       </div>
+      {a11y.table}
     </SunburstProvider>
   );
 });

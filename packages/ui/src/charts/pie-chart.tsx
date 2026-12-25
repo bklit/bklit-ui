@@ -17,7 +17,14 @@ import {
 } from "react";
 import { cn } from "@/lib/utils";
 import { arcPath } from "./arc-path";
+import {
+  type ChartAccessibilityProps,
+  type ChartPointAtRef,
+  useChartAccessibility,
+  useChartPointAt,
+} from "./chart-accessibility";
 import { useChartDataOverride } from "./chart-data-override";
+import type { ChartText } from "./chart-description";
 import { ParentSize } from "./chart-parent-size";
 import {
   defaultPieColors,
@@ -26,13 +33,14 @@ import {
   type PieData,
   PieProvider,
 } from "./pie-context";
+import { describePie } from "./pie-description";
 import { type PolarFrame, PolarFrameContext } from "./polar-frame-context";
 import { useResolvedChartChildren } from "./use-resolved-chart-children";
 
 /** Default hover offset in pixels */
 export const DEFAULT_HOVER_OFFSET = 10;
 
-export interface PieChartProps {
+export interface PieChartProps extends ChartAccessibilityProps {
   /** Data array - each item represents a slice */
   data: PieData[];
   /** Chart size in pixels. If not provided, uses parent container size */
@@ -73,6 +81,7 @@ export interface PieChartProps {
 }
 
 interface PieChartInnerProps {
+  pointAtRef: ChartPointAtRef;
   width: number;
   height: number;
   data: PieData[];
@@ -135,6 +144,7 @@ function PieChartInner(props: PieChartInnerProps) {
 }
 
 const PieChartCore = memo(function PieChartCore({
+  pointAtRef,
   width,
   height,
   data,
@@ -171,6 +181,7 @@ const PieChartCore = memo(function PieChartCore({
     },
     [isControlled, onHoverChange]
   );
+  useChartPointAt(pointAtRef, setHoveredIndex);
 
   // Use the smaller dimension to ensure the chart fits
   const size = Math.min(width, height);
@@ -472,6 +483,7 @@ export function PieChart({
   enterStaggerScale = 1,
   geometryScrubbing = false,
   children: childrenProp,
+  accessibility,
 }: PieChartProps) {
   const children = useResolvedChartChildren(childrenProp);
   const { data } = useChartDataOverride("PieChart", {
@@ -479,12 +491,19 @@ export function PieChart({
   });
   const containerRef = useRef<HTMLDivElement>(null);
 
+  const describe = useCallback(
+    (text: ChartText) => describePie(data, text),
+    [data]
+  );
+  const a11y = useChartAccessibility({ accessibility, describe });
+
   // If fixed size is provided, use it directly
   if (fixedSize) {
     return (
       <LazyMotion features={domAnimation}>
         <div
           className={cn("relative flex items-center justify-center", className)}
+          {...a11y.rootProps}
           ref={containerRef}
           style={{ width: fixedSize, height: fixedSize }}
         >
@@ -502,12 +521,15 @@ export function PieChart({
             innerRadius={innerRadius}
             onHoverChange={onHoverChange}
             padAngle={padAngle}
+            pointAtRef={a11y.pointAtRef}
             startAngle={startAngle}
             width={fixedSize}
           >
             {children}
           </PieChartInner>
+          {a11y.layer}
         </div>
+        {a11y.table}
       </LazyMotion>
     );
   }
@@ -517,6 +539,7 @@ export function PieChart({
     <LazyMotion features={domAnimation}>
       <div
         className={cn("relative aspect-square w-full", className)}
+        {...a11y.rootProps}
         ref={containerRef}
       >
         <ParentSize debounceTime={10}>
@@ -535,6 +558,7 @@ export function PieChart({
               innerRadius={innerRadius}
               onHoverChange={onHoverChange}
               padAngle={padAngle}
+              pointAtRef={a11y.pointAtRef}
               startAngle={startAngle}
               width={width}
             >
@@ -542,7 +566,9 @@ export function PieChart({
             </PieChartInner>
           )}
         </ParentSize>
+        {a11y.layer}
       </div>
+      {a11y.table}
     </LazyMotion>
   );
 }

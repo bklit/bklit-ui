@@ -758,6 +758,7 @@ function TooltipBoxInner({
   if (!entrance) {
     return createPortal(
       <div
+        aria-hidden="true"
         className={cn("pointer-events-none absolute z-50", className)}
         data-slot="tooltip-panel"
         ref={tooltipRef}
@@ -778,6 +779,7 @@ function TooltipBoxInner({
   return createPortal(
     <m.div
       animate={{ opacity: 1 }}
+      aria-hidden="true"
       className={cn("pointer-events-none absolute z-50", className)}
       data-slot="tooltip-panel"
       exit={{ opacity: 0 }}

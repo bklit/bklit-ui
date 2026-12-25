@@ -58,6 +58,7 @@ export const HeatmapYAxis = memo(function HeatmapYAxis({
   return createPortal(
     labels.map((tick) => (
       <div
+        aria-hidden="true"
         className="pointer-events-none absolute"
         key={tick.row}
         style={{

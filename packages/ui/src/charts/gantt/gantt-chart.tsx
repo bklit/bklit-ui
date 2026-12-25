@@ -34,6 +34,12 @@ import {
   useSyncExternalStore,
 } from "react";
 import { cn } from "@/lib/utils";
+import {
+  type ChartAccessibilityProps,
+  useChartAccessibility,
+  useChartPointAt,
+} from "../chart-accessibility";
+import type { ChartText } from "../chart-description";
 import { toValidDate } from "../date-ranges";
 import { useResolvedChartChildren } from "../use-resolved-chart-children";
 import {
@@ -46,6 +52,7 @@ import {
   type GanttRowWindow,
   type GanttSelection,
 } from "./gantt-context";
+import { describeSchedule, ganttSpans } from "./gantt-description";
 import { type GanttConfig, GanttPatternDef, ganttKind } from "./gantt-fill";
 import {
   ganttHorizon,
@@ -112,6 +119,8 @@ function slotOf(child: ReactElement): GanttSlot {
 }
 
 const EMPTY_CONFIG: GanttConfig = {};
+/** Bars are listed down the chart. */
+const ROW_STEPS = { ArrowDown: 1, ArrowUp: -1 };
 
 /**
  * The chart's local day. No `today` prop: the server (and the hydration
@@ -274,6 +283,27 @@ function useHoverCell({
     setCell(null);
   }, []);
 
+  /** Hovers the middle of a bar's visible part, or nothing. */
+  const hoverSpan = useCallback(
+    (span: { row: number; from: number; to: number } | null) => {
+      const from = t0.get();
+      const to = t1.get();
+      const start = Math.max(span?.from ?? to, from);
+      const end = Math.min(span?.to ?? to, to);
+      pointerRef.current =
+        span && end > start
+          ? {
+              x:
+                (((start + end) / 2 - from) / (to - from)) *
+                plotWidthRef.current,
+              y: (span.row + 0.5) * rowHeight,
+            }
+          : null;
+      syncCell();
+    },
+    [rowHeight, syncCell, t0, t1]
+  );
+
   const x = cell
     ? ((cell.day + 0.5 - t0.get()) / (t1.get() - t0.get())) * plotWidth
     : 0;
@@ -281,7 +311,7 @@ function useHoverCell({
     () => (cell ? { row: cell.row, day: cell.day, x } : null),
     [cell, x]
   );
-  return { hover, onPointerMove, onPointerLeave };
+  return { hover, hoverSpan, onPointerMove, onPointerLeave };
 }
 
 function partitionSlots(children: ReactNode) {
@@ -780,6 +810,7 @@ function useGanttViewport({
 
 export interface GanttChartProps<T extends Record<string, unknown>>
   extends Omit<HTMLAttributes<HTMLDivElement>, "children">,
+    ChartAccessibilityProps,
     GanttKeys {
   data: readonly T[];
   /** Segment `kind` → look (fill, gradient, pattern, stroke, label). */
@@ -872,6 +903,7 @@ export function GanttChart<T extends Record<string, unknown>>({
   className,
   style,
   children: childrenProp,
+  accessibility,
   ...rest
 }: GanttChartProps<T>) {
   const children = useResolvedChartChildren(childrenProp);
@@ -990,6 +1022,7 @@ export function GanttChart<T extends Record<string, unknown>>({
 
   const {
     hover,
+    hoverSpan,
     onPointerMove: onHoverMove,
     onPointerLeave,
   } = useHoverCell({
@@ -1000,6 +1033,42 @@ export function GanttChart<T extends Record<string, unknown>>({
     t0,
     t1,
   });
+  const described = useMemo(() => rows.map(({ row }) => row), [rows]);
+  const describe = useCallback(
+    (text: ChartText) =>
+      describeSchedule(
+        described,
+        Object.fromEntries(
+          Object.entries(config).map(([kind, { label }]) => [kind, label])
+        ),
+        text
+      ),
+    [config, described]
+  );
+  const a11y = useChartAccessibility({
+    accessibility,
+    arrowSteps: ROW_STEPS,
+    describe,
+  });
+  useChartPointAt(
+    a11y.pointAtRef,
+    useCallback(
+      (index) => {
+        const span = index === null ? undefined : ganttSpans(described)[index];
+        const bar = span && rows[span.row]?.segments[span.segment];
+        hoverSpan(
+          span && bar
+            ? {
+                row: span.row,
+                from: bar.from,
+                to: bar.to ?? Number.POSITIVE_INFINITY,
+              }
+            : null
+        );
+      },
+      [described, hoverSpan, rows]
+    )
+  );
   const panInput = useGanttPan({
     enabled: pannable,
     rootRef,
@@ -1175,20 +1244,26 @@ export function GanttChart<T extends Record<string, unknown>>({
   if (!ready) {
     // Same footprint as the chart, so the page doesn't jump when it mounts.
     return (
-      <div
-        aria-busy
-        className={cn("relative", className)}
-        data-slot="gantt-chart"
-        style={{
-          ...style,
-          minHeight: chartHeight({
-            rowsHeight: rows.length * rowHeight,
-            bodyHeight,
-            hasHeader,
-            hasFooter,
-          }),
-        }}
-      />
+      <>
+        <div
+          aria-busy
+          {...a11y.rootProps}
+          className={cn("relative", className)}
+          data-slot="gantt-chart"
+          style={{
+            ...style,
+            minHeight: chartHeight({
+              rowsHeight: rows.length * rowHeight,
+              bodyHeight,
+              hasHeader,
+              hasFooter,
+            }),
+          }}
+        >
+          {a11y.layer}
+        </div>
+        {a11y.table}
+      </>
     );
   }
 
@@ -1202,6 +1277,7 @@ export function GanttChart<T extends Record<string, unknown>>({
               data-slot="gantt-chart"
               ref={rootRef}
               style={rootStyle}
+              {...a11y.rootProps}
               {...(rest as Record<string, unknown>)}
             >
               {patternKinds.length > 0 ? (
@@ -1293,7 +1369,9 @@ export function GanttChart<T extends Record<string, unknown>>({
                   }}
                 />
               </div>
+              {a11y.layer}
             </m.div>
+            {a11y.table}
           </GanttHoverContext.Provider>
         </GanttContext.Provider>
       </MotionConfig>

@@ -21,7 +21,14 @@ import {
 import { cn } from "@/lib/utils";
 import { DEFAULT_ANIMATION_EASING } from "./animation";
 import type { BarProps } from "./bar";
+import { describeBarChart } from "./bar-chart-description";
 import { topSquareCenterY } from "./bar-squares-layout";
+import {
+  type ChartAccessibilityProps,
+  type ChartPointAtRef,
+  useChartAccessibility,
+  useChartPointAt,
+} from "./chart-accessibility";
 import {
   forEachChartChild,
   isClipExcludedComponent,
@@ -41,6 +48,7 @@ import {
 } from "./chart-context";
 import { useChartDataOverride } from "./chart-data-override";
 import { isGradientDefComponent, isPatternDefComponent } from "./chart-defs";
+import type { ChartText } from "./chart-description";
 import { shortDateFmt } from "./chart-formatters";
 import { ParentSize } from "./chart-parent-size";
 import {
@@ -78,7 +86,7 @@ const FALLBACK_LOADING_BARS = 12;
 
 export type BarOrientation = "vertical" | "horizontal";
 
-export interface BarChartProps {
+export interface BarChartProps extends ChartAccessibilityProps {
   /** Data array - each item should have an x-axis key and numeric values */
   data: Record<string, unknown>[];
   /** Key in data for the categorical axis. Default: "name" */
@@ -257,6 +265,29 @@ function extractBarConfigs(children: ReactNode): LineConfig[] {
   return configs;
 }
 
+/** Rows run down a horizontal chart, so Down is the next one. */
+const LIST_STEPS = { ArrowDown: 1, ArrowUp: -1 };
+
+function hasViolinTooltip(children: ReactNode) {
+  let isFound = false;
+  forEachChartChild(children, (child) => {
+    const { displayName } = child.type as { displayName?: string };
+    isFound ||= displayName === "ViolinTooltip";
+  });
+  return isFound;
+}
+
+function useBarLines(children: ReactNode) {
+  const linesSignature = useMemo(
+    () => JSON.stringify(extractBarConfigs(children)),
+    [children]
+  );
+  return useMemo(
+    () => JSON.parse(linesSignature) as LineConfig[],
+    [linesSignature]
+  );
+}
+
 /** Children that stand in for a range `Bar`, like `Violin`. */
 interface BarSeriesChild {
   __barSeries?: (
@@ -310,6 +341,7 @@ interface ChartInnerProps {
   squareSnap?: { squareGap: number; groupGap?: number; fit?: boolean };
   children: ReactNode;
   containerRef: React.RefObject<HTMLDivElement | null>;
+  pointAtRef: ChartPointAtRef;
   onPhaseChange?: (phase: ChartPhase) => void;
   status: ChartStatus;
   loadingFill?: string;
@@ -344,6 +376,7 @@ const ChartCore = memo(function ChartCore({
   squareSnap,
   children,
   containerRef,
+  pointAtRef,
   onPhaseChange,
   status,
   loadingFill,
@@ -365,14 +398,7 @@ const ChartCore = memo(function ChartCore({
   // Bar and overlay configs, keyed by a string signature so new `children`
   // identities (every parent render) keep the same references and skip the
   // domain and scale work.
-  const linesSignature = useMemo(
-    () => JSON.stringify(extractBarConfigs(children)),
-    [children]
-  );
-  const lines = useMemo(
-    () => JSON.parse(linesSignature) as LineConfig[],
-    [linesSignature]
-  );
+  const lines = useBarLines(children);
   const overlayDomainsSignature = useMemo(
     () => JSON.stringify(extractOverlayDomainKeys(children)),
     [children]
@@ -627,22 +653,11 @@ const ChartCore = memo(function ChartCore({
     : getPrimaryYScale(liveYScales, valueScale);
 
   // Mouse move handler
-  const handleMouseMove = useCallback(
-    (event: React.MouseEvent<SVGGElement>) => {
-      const point = localPoint(event);
-      if (!point) {
-        return;
-      }
-
-      const pos = isHorizontal ? point.y - margin.top : point.x - margin.left;
-
-      // Find which band the mouse is over
-      const bandIndex = Math.floor(pos / columnWidth);
-      const clampedIndex = Math.max(0, Math.min(data.length - 1, bandIndex));
-      const d = data[clampedIndex];
-
+  const tooltipAt = useCallback(
+    (rowIndex: number): TooltipData | null => {
+      const d = data[rowIndex];
       if (!d) {
-        return;
+        return null;
       }
 
       // Calculate positions for each bar
@@ -665,7 +680,7 @@ const ChartCore = memo(function ChartCore({
             const value = d[line.dataKey];
             if (typeof value === "number") {
               const offset =
-                stackOffsets?.get(clampedIndex)?.get(line.dataKey) ?? 0;
+                stackOffsets?.get(rowIndex)?.get(line.dataKey) ?? 0;
               const axisScale =
                 yScales[normalizeYAxisId(line.yAxisId)] ?? valueScale;
               xPositions[line.dataKey] = axisScale(offset + value) ?? 0;
@@ -693,8 +708,7 @@ const ChartCore = memo(function ChartCore({
         for (const line of lines) {
           const value = d[line.dataKey];
           if (typeof value === "number") {
-            const offset =
-              stackOffsets?.get(clampedIndex)?.get(line.dataKey) ?? 0;
+            const offset = stackOffsets?.get(rowIndex)?.get(line.dataKey) ?? 0;
             const axisScale =
               yScales[normalizeYAxisId(line.yAxisId)] ?? primaryYScale;
             // Outer end of the segment, shifted by the same per-side stack
@@ -755,28 +769,24 @@ const ChartCore = memo(function ChartCore({
         tooltipX = barPos + bandWidth / 2;
       }
 
-      scheduleTooltip({
+      return {
         point: d,
-        index: clampedIndex,
+        index: rowIndex,
         x: tooltipX,
         yPositions,
         xPositions: Object.keys(xPositions).length > 0 ? xPositions : undefined,
-      });
+      };
     },
     [
       categoryScale,
       valueScale,
       data,
       lines,
-      margin.left,
-      margin.top,
       categoryAccessor,
-      columnWidth,
       bandWidth,
       isHorizontal,
       stacked,
       stackGap,
-      scheduleTooltip,
       yScales,
       primaryYScale,
       squareSnap,
@@ -785,9 +795,48 @@ const ChartCore = memo(function ChartCore({
     ]
   );
 
+  const handleMouseMove = useCallback(
+    (event: React.MouseEvent<SVGGElement>) => {
+      const point = localPoint(event);
+      if (!point) {
+        return;
+      }
+      const pos = isHorizontal ? point.y - margin.top : point.x - margin.left;
+      const band = Math.floor(pos / columnWidth);
+      const tooltip = tooltipAt(Math.max(0, Math.min(data.length - 1, band)));
+      if (tooltip) {
+        scheduleTooltip(tooltip);
+      }
+    },
+    [
+      columnWidth,
+      data.length,
+      isHorizontal,
+      margin.left,
+      margin.top,
+      scheduleTooltip,
+      tooltipAt,
+    ]
+  );
+
   const handleMouseLeave = useCallback(() => {
     clearTooltip();
   }, [clearTooltip]);
+
+  useChartPointAt(
+    pointAtRef,
+    useCallback(
+      (index) => {
+        const tooltip = index === null ? null : tooltipAt(index);
+        if (tooltip) {
+          scheduleTooltip(tooltip);
+        } else {
+          clearTooltip();
+        }
+      },
+      [clearTooltip, scheduleTooltip, tooltipAt]
+    )
+  );
 
   const canInteract = isLoaded;
 
@@ -912,6 +961,7 @@ export function BarChart({
   stackGap = 0,
   squareSnap,
   children: childrenProp,
+  accessibility,
   onPhaseChange,
   status = "ready",
   loadingFill,
@@ -922,13 +972,28 @@ export function BarChart({
   const { data } = useChartDataOverride("BarChart", {
     data: dataProp,
   });
+  const lines = useBarLines(children);
   const containerRef = useRef<HTMLDivElement>(null);
   const margin = useStableMargin({ ...DEFAULT_MARGIN, ...marginProp });
+
+  const describe = useCallback(
+    (text: ChartText) => describeBarChart({ data, lines, xDataKey }, text),
+    [data, lines, xDataKey]
+  );
+  const a11y = useChartAccessibility({
+    accessibility,
+    describe,
+    arrowSteps: orientation === "horizontal" ? LIST_STEPS : undefined,
+    // `ViolinTooltip` steps through rows and along the value axis.
+    hasOwnExplorer: useMemo(() => hasViolinTooltip(children), [children]),
+    isLoading: status === "loading",
+  });
 
   return (
     <LazyMotion features={domAnimation}>
       <div
         className={cn("relative w-full overflow-visible", className)}
+        {...a11y.rootProps}
         ref={containerRef}
         style={{ aspectRatio }}
       >
@@ -947,6 +1012,7 @@ export function BarChart({
               margin={margin}
               onPhaseChange={onPhaseChange}
               orientation={orientation}
+              pointAtRef={a11y.pointAtRef}
               revealSignature={revealSignature}
               squareSnap={squareSnap}
               stacked={stacked}
@@ -962,7 +1028,9 @@ export function BarChart({
             </ChartInner>
           )}
         </ParentSize>
+        {a11y.layer}
       </div>
+      {a11y.table}
     </LazyMotion>
   );
 }

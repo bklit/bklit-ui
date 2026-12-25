@@ -102,6 +102,11 @@ export {
   type CandlestickChartProps,
   type OHLCDataPoint,
 } from "./candlestick-chart";
+export type {
+  ChartAccessibility,
+  ChartAccessibilityOptions,
+  ChartAccessibilityProps,
+} from "./chart-accessibility";
 export {
   ChartBrush,
   type ChartBrushProps,

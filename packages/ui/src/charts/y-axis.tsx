@@ -199,7 +199,7 @@ const YAxisInner = memo(function YAxisInner({
   ]);
 
   return createPortal(
-    <div className="pointer-events-none absolute inset-0">
+    <div aria-hidden="true" className="pointer-events-none absolute inset-0">
       <div
         className="absolute overflow-hidden"
         style={{

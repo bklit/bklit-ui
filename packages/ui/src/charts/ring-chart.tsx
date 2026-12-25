@@ -15,7 +15,14 @@ import {
 } from "react";
 import { cn } from "@/lib/utils";
 import { arcPath } from "./arc-path";
+import {
+  type ChartAccessibilityProps,
+  type ChartPointAtRef,
+  useChartAccessibility,
+  useChartPointAt,
+} from "./chart-accessibility";
 import { useChartDataOverride } from "./chart-data-override";
+import type { ChartText } from "./chart-description";
 import { ParentSize } from "./chart-parent-size";
 import { type PolarFrame, PolarFrameContext } from "./polar-frame-context";
 import {
@@ -25,10 +32,11 @@ import {
   RingProvider,
   ringCssVars,
 } from "./ring-context";
+import { describeRings } from "./ring-description";
 import { RING_GRID_PADDING } from "./ring-grid";
 import { useResolvedChartChildren } from "./use-resolved-chart-children";
 
-export interface RingChartProps {
+export interface RingChartProps extends ChartAccessibilityProps {
   /** Data array - each item represents a ring */
   data: RingData[];
   /** Chart size in pixels. If not provided, uses parent container size */
@@ -70,6 +78,7 @@ export interface RingChartProps {
 }
 
 interface RingChartInnerProps {
+  pointAtRef: ChartPointAtRef;
   width: number;
   height: number;
   data: RingData[];
@@ -142,6 +151,7 @@ interface ScrubRingLayer {
 }
 
 const RingChartCore = memo(function RingChartCore({
+  pointAtRef,
   width,
   height,
   data,
@@ -178,6 +188,7 @@ const RingChartCore = memo(function RingChartCore({
     },
     [isControlled, onHoverChange]
   );
+  useChartPointAt(pointAtRef, setHoveredIndex);
 
   // Use the smaller dimension to ensure the chart fits
   const size = Math.min(width, height);
@@ -479,6 +490,7 @@ export function RingChart({
   enterStaggerScale = 1,
   geometryScrubbing = false,
   children: childrenProp,
+  accessibility,
 }: RingChartProps) {
   const children = useResolvedChartChildren(childrenProp);
   const { data } = useChartDataOverride("RingChart", {
@@ -486,12 +498,19 @@ export function RingChart({
   });
   const containerRef = useRef<HTMLDivElement>(null);
 
+  const describe = useCallback(
+    (text: ChartText) => describeRings(data, text),
+    [data]
+  );
+  const a11y = useChartAccessibility({ accessibility, describe });
+
   // If fixed size is provided, use it directly
   if (fixedSize) {
     return (
       <LazyMotion features={domAnimation}>
         <div
           className={cn("relative flex items-center justify-center", className)}
+          {...a11y.rootProps}
           ref={containerRef}
           style={{ width: fixedSize, height: fixedSize }}
         >
@@ -507,6 +526,7 @@ export function RingChart({
             hoveredIndexProp={hoveredIndex}
             onHoverChange={onHoverChange}
             padding={padding}
+            pointAtRef={a11y.pointAtRef}
             ringGap={ringGap}
             startAngle={startAngle}
             strokeWidth={strokeWidth}
@@ -514,7 +534,9 @@ export function RingChart({
           >
             {children}
           </RingChartInner>
+          {a11y.layer}
         </div>
+        {a11y.table}
       </LazyMotion>
     );
   }
@@ -524,6 +546,7 @@ export function RingChart({
     <LazyMotion features={domAnimation}>
       <div
         className={cn("relative aspect-square w-full", className)}
+        {...a11y.rootProps}
         ref={containerRef}
       >
         <ParentSize debounceTime={10}>
@@ -540,6 +563,7 @@ export function RingChart({
               hoveredIndexProp={hoveredIndex}
               onHoverChange={onHoverChange}
               padding={padding}
+              pointAtRef={a11y.pointAtRef}
               ringGap={ringGap}
               startAngle={startAngle}
               strokeWidth={strokeWidth}
@@ -549,7 +573,9 @@ export function RingChart({
             </RingChartInner>
           )}
         </ParentSize>
+        {a11y.layer}
       </div>
+      {a11y.table}
     </LazyMotion>
   );
 }

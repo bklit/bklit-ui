@@ -228,6 +228,7 @@ export function SparklineGridDemo() {
         const Component = gridVariants[i % 3] ?? LineSparkline;
         return (
           <Component
+            accessibility={false}
             color={`var(--chart-${(i % 5) + 1})`}
             data={data}
             dataKey="value"

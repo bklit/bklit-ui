@@ -19,10 +19,15 @@ import {
 } from "react";
 import { cn } from "@/lib/utils";
 import {
+  type ChartAccessibilityProps,
+  useChartAccessibility,
+} from "../chart-accessibility";
+import {
   forEachChartChild,
   resolveChartChildElement,
 } from "../chart-child-passthrough";
 import { useChartDataOverride } from "../chart-data-override";
+import type { ChartText } from "../chart-description";
 import {
   useElementSize,
   useIsomorphicLayoutEffect,
@@ -31,6 +36,7 @@ import {
   type ChartStatFlowFormat,
   defaultChartStatFlowFormat,
 } from "../chart-stat-flow";
+import { describeHierarchy } from "../hierarchy-description";
 import { useHydratedReducedMotion } from "../use-hydrated-reduced-motion";
 import { useResolvedChartChildren } from "../use-resolved-chart-children";
 import type { TreemapCellsProps } from "./treemap-cells";
@@ -78,7 +84,7 @@ import {
   type TreemapLayout,
 } from "./treemap-scene";
 
-export interface TreemapChartProps {
+export interface TreemapChartProps extends ChartAccessibilityProps {
   /** One root node. Parents add up their children. */
   data: TreemapNode;
   /** How cells are arranged; switching morphs them. Default: `"squared"` */
@@ -255,6 +261,18 @@ function useFormat(
   }, [options, prefix, suffix]);
 }
 
+/** `useFormat` in a fixed locale, so the server and the browser agree. */
+function useServerFormat(
+  options: ChartStatFlowFormat,
+  prefix: string,
+  suffix: string
+) {
+  return useMemo(() => {
+    const { format } = new Intl.NumberFormat("en-US", options);
+    return (value: number) => `${prefix}${format(value)}${suffix}`;
+  }, [options, prefix, suffix]);
+}
+
 interface Shown {
   scene: Scene;
   morphKey: string;
@@ -319,6 +337,7 @@ const TreemapChartCore = memo(function TreemapChartCore({
   className,
   style,
   children: childrenProp,
+  accessibility,
 }: TreemapChartProps) {
   const children = useResolvedChartChildren(childrenProp);
   const containerRef = useRef<HTMLDivElement>(null);
@@ -336,6 +355,18 @@ const TreemapChartCore = memo(function TreemapChartCore({
   const colors = useStable(colorsProp);
   const hierarchy = useHierarchy(data, sort);
   const layers = useMemo(() => readLayers(children), [children]);
+
+  const describe = useCallback(
+    (text: ChartText) => describeHierarchy("Treemap", data, text),
+    [data]
+  );
+  const a11y = useChartAccessibility({
+    accessibility,
+    describe,
+    formatValue: useServerFormat(formatOptions, prefix, suffix),
+    // Its cells take focus, arrows and Enter.
+    hasOwnExplorer: true,
+  });
 
   const root = at(hierarchy.nodes, 0);
   const [ownFocusId, setOwnFocusId] = useState(root.id);
@@ -586,7 +617,11 @@ const TreemapChartCore = memo(function TreemapChartCore({
 
   return (
     <TreemapProvider value={context}>
-      <div className={cn("flex w-full flex-col", className)} style={style}>
+      <div
+        className={cn("flex w-full flex-col", className)}
+        style={style}
+        {...a11y.rootProps}
+      >
         {layers.above}
         <div
           className="relative min-h-0 w-full flex-auto"
@@ -656,8 +691,10 @@ const TreemapChartCore = memo(function TreemapChartCore({
             />
           </svg>
           {layers.tooltips}
+          {a11y.layer}
         </div>
       </div>
+      {a11y.table}
     </TreemapProvider>
   );
 });

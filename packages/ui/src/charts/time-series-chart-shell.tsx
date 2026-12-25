@@ -25,6 +25,7 @@ import {
   bandKeysByAxis,
   extractBandConfigs,
 } from "./band-config";
+import type { ChartPointAtRef } from "./chart-accessibility";
 import {
   isClipExcludedComponent,
   isPostOverlayComponent,
@@ -49,6 +50,7 @@ import {
   DEFAULT_Y_DOMAIN_TWEEN_MS,
   isChartInteractionPhase,
 } from "./chart-phase";
+import { ChartPointer } from "./chart-pointer";
 import { ChartRevealClip } from "./chart-reveal-clip";
 import {
   decimateTimeSeries,
@@ -184,6 +186,7 @@ export interface TimeSeriesChartInnerProps {
   revealSignature?: string;
   children: ReactNode;
   containerRef: React.RefObject<HTMLDivElement | null>;
+  pointAtRef?: ChartPointAtRef;
   /** Series keys driving y-domain and tooltip (Line / Area / SeriesBar configs). */
   lines: LineConfig[];
   /**
@@ -273,6 +276,7 @@ export const TimeSeriesChartInner = memo(function TimeSeriesChartCore({
   revealSignature = "",
   children,
   containerRef,
+  pointAtRef,
   lines,
   clipPathId,
   composedBarDataKeys,
@@ -909,6 +913,7 @@ export const TimeSeriesChartInner = memo(function TimeSeriesChartCore({
               {postOverlayChildren}
             </g>
           </svg>
+          <ChartPointer pointAtRef={pointAtRef} />
         </ChartHoverStoreProvider>
       </ChartStableContextProvider>
     </ReferenceAreaRegistrationContext.Provider>

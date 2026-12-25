@@ -95,7 +95,7 @@ const LiveXAxisInner = memo(function LiveXAxisInner({
   }, [animatedPillX, pillX]);
 
   return createPortal(
-    <div className="pointer-events-none absolute inset-0">
+    <div aria-hidden="true" className="pointer-events-none absolute inset-0">
       {/* Time labels */}
       {labels.map((l) => (
         <div
