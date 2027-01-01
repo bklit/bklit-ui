@@ -73,6 +73,17 @@ describe("decimateTimeSeries", () => {
     assert.equal(new Set(sampled).size, 10);
   });
 
+  it("keeps a spike shortly after a gap", () => {
+    const data = Array.from({ length: 1000 }, (_, i) => {
+      if (i < 333) {
+        return { v: null };
+      }
+      return { v: i === 340 ? 100 : 10 };
+    });
+    const sampled = decimateTimeSeries(data, 64, ["v"]);
+    assert(sampled.some((row) => row.v === 100));
+  });
+
   it("preserves spikes in the series", () => {
     const data = Array.from({ length: 50 }, (_, i) => ({
       v: i === 25 ? 1000 : i,

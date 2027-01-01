@@ -62,10 +62,7 @@ function selectBucketPoint(
   // Compare triangle areas, not averaged values: opposing moves must
   // not cancel each other out. All series still share one sampled row.
   for (const key of keys) {
-    const ay = seriesValue(data[previous], key);
-    if (!Number.isFinite(ay)) {
-      continue;
-    }
+    const previousY = seriesValue(data[previous], key);
     let sumX = 0;
     let sumY = 0;
     let count = 0;
@@ -78,7 +75,10 @@ function selectBucketPoint(
       }
     }
     const avgX = count ? sumX / count : end;
-    const avgY = count ? sumY / count : ay;
+    const nextY = count ? sumY / count : 0;
+    // After a gap there is no previous value: measure from the next average.
+    const ay = Number.isFinite(previousY) ? previousY : nextY;
+    const avgY = count ? nextY : ay;
     for (let j = start; j < end; j++) {
       const y = seriesValue(data[j], key);
       const area = Math.abs(
