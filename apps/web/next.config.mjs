@@ -14,7 +14,11 @@ const ogImagesBaseUrl = process.env.OG_IMAGES_BASE_URL?.replace(/\/$/, "");
 const nextConfig = {
   reactStrictMode: true,
   transpilePackages: ["@bklitui/ui", "@bklitui/studio", "geist"],
-  serverExternalPackages: ["@sparticuz/chromium-min", "puppeteer-core"],
+  serverExternalPackages: [
+    "@sparticuz/chromium-min",
+    "puppeteer-core",
+    "vibegarden",
+  ],
   outputFileTracingIncludes: {
     "/api/og/studio": ["./lib/og-fonts/**"],
   },
@@ -97,4 +101,11 @@ const nextConfig = {
   },
 };
 
-export default withMDX(nextConfig);
+const appConfig = withMDX(nextConfig);
+
+export default process.env.NODE_ENV === "development"
+  ? async (...args) =>
+      (await import("vibegarden/next/config")).withVibegarden(appConfig)(
+        ...args
+      )
+  : appConfig;

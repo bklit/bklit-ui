@@ -5,6 +5,7 @@ import { GeistMono } from "geist/font/mono";
 import type { Metadata, Viewport } from "next";
 import { Source_Serif_4 } from "next/font/google";
 import localFont from "next/font/local";
+import Script from "next/script";
 import type { ReactNode } from "react";
 import {
   GOOGLE_TAG_ID,
@@ -167,6 +168,9 @@ export default function RootLayout({ children }: { children: ReactNode }) {
             <ChartThemeProvider>{children}</ChartThemeProvider>
           </RootProvider>
         </GithubStatsProvider>
+        {process.env.NODE_ENV === "development" && (
+          <Script src="/vibegarden/bubble.js" strategy="afterInteractive" />
+        )}
       </body>
     </html>
   );
